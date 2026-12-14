@@ -19,7 +19,7 @@ const CONFIG = {
     ogTitle: "Haha tròn 5 tháng tuổi · 11.12.2026",
     ogDescription:
       "Trang kỷ niệm bé Phạm Nhật Duy (Haha) tròn 5 tháng tuổi — lá thư nhỏ, ảnh kỷ niệm 0–5 tháng và lời chúc từ gia đình.",
-    ogImage: "https://thaipv-collab.github.io/GiadinhHaHa/haha-5-thang-deploy/assets/photos/cover.jpg",
+    ogImage: "https://hahaduynhat.github.io/assets/photos/cover.jpg",
   },
 
   /* 2. BÌA THƯ (PHẦN ĐẦU TRANG)
@@ -32,6 +32,17 @@ const CONFIG = {
     milestoneLine: "Tròn 5 tháng tuổi · 11.12.2026",
     // Đặt ảnh bìa tại assets/photos/cover.jpg (nếu chưa có file, trang tự hiện thẻ chờ dễ thương)
     coverPhoto: "assets/photos/cover.jpg",
+    // Bộ ảnh bìa chuyển hóa AI phong cách Studio Ghibli riêng theo từng lễ hội Việt Nam
+    ghibliCovers: {
+      winter: "assets/photos/cover-ghibli-winter.jpg",
+      spring: "assets/photos/cover-ghibli-spring.jpg",
+      liberation: "assets/photos/cover-ghibli-vietnam.jpg",
+      summer: "assets/photos/cover-ghibli-summer.jpg",
+      gratitude: "assets/photos/cover-ghibli-gratitude.jpg",
+      national: "assets/photos/cover-ghibli-vietnam.jpg",
+      autumn: "assets/photos/cover-ghibli-autumn.jpg",
+      culture: "assets/photos/cover-ghibli-culture.jpg",
+    },
     heroBgPhoto: "assets/photos/hero-bg.jpg",
     coverCaption: "Chào ông bà và cả nhà, con là Haha đây ạ!",
     // Đặt file ghi âm tiếng cười/bi bô thật của bé tại assets/audio/haha-laugh.mp3
@@ -326,12 +337,14 @@ const CONFIG = {
      → Khi thêm bài mới (chỉ cần điền youtubeId hoặc file mp3 trong assets/audio/),
        trang web sẽ tự động phối một bảng màu lễ hội Giáng Sinh riêng phù hợp! */
   playlist: [
+    // --- MÙA GIÁNG SINH (26/11 – 10/01) ---
     {
       id: "default-bg",
       title: "Nhạc Giáng Sinh Dịu Êm",
       artist: "Bản gốc kỷ niệm nhà Haha",
       src: "assets/audio/bg-music.mp3",
       themeId: "nordic-pine",
+      season: "winter",
       isDefault: true,
     },
     {
@@ -340,6 +353,7 @@ const CONFIG = {
       artist: "Mariah Carey",
       youtubeId: "RmUWWVZw28E",
       themeId: "velvet-crimson",
+      season: "winter",
     },
     {
       id: "mistletoe",
@@ -347,6 +361,7 @@ const CONFIG = {
       artist: "Justin Bieber",
       youtubeId: "LUjn3RpkcKY",
       themeId: "frosty-midnight",
+      season: "winter",
     },
     {
       id: "merry-christmas",
@@ -354,6 +369,397 @@ const CONFIG = {
       artist: "Ed Sheeran & Elton John",
       youtubeId: "Q_yuO8UNGmY",
       themeId: "cozy-cinnamon",
+      season: "winter",
+    },
+
+    // --- TẾT NGUYÊN ĐÁN & MÙA XUÂN VIỆT NAM (11/01 – 31/03) ---
+    {
+      id: "ngay-tet-que-em",
+      title: "Ngày Tết Quê Em 🌸",
+      artist: "Gala Nhạc Việt · Nhạc Tết Xuân",
+      youtubeId: "dAdf1yofqmg",
+      themeId: "spring-tet",
+      season: "spring",
+    },
+    {
+      id: "happy-new-year",
+      title: "Happy New Year ✨",
+      artist: "ABBA · Chào Năm Mới",
+      youtubeId: "3Uo0JAUWijM",
+      themeId: "spring-tet",
+      season: "spring",
+    },
+
+    // --- GIẢI PHÓNG MIỀN NAM 30/4 & QUỐC TẾ LAO ĐỘNG 1/5 ---
+    {
+      id: "nhu-co-bac",
+      title: "Như Có Bác Trong Ngày Đại Thắng",
+      artist: "Tốp ca Nhạc viện TP.HCM · 30/4",
+      youtubeId: "KdW-JHLHpQQ",
+      themeId: "vietnam-red",
+      season: "liberation",
+    },
+
+    // --- MÙA HÈ & QUỐC TẾ THIẾU NHI 1/6 ---
+    {
+      id: "trai-dat-nay",
+      title: "Trái Đất Này Là Của Chúng Mình",
+      artist: "Bảo An ft Phi Long · Thiếu Nhi 1/6",
+      youtubeId: "iyAzlm8hS2w",
+      themeId: "summer-breeze",
+      season: "summer",
+    },
+
+    // --- QUỐC KHÁNH 2/9 ---
+    {
+      id: "viet-nam-oi",
+      title: "Việt Nam Ơi 🇻🇳",
+      artist: "Minh Beta · Quốc Khánh 2/9",
+      youtubeId: "S5TtIKDrqAo",
+      themeId: "vietnam-red",
+      season: "national",
+    },
+
+    // --- TẾT TRUNG THU ---
+    {
+      id: "chiec-den-ong-sao",
+      title: "Chiếc Đèn Ông Sao 🏮",
+      artist: "Vầng Trăng Tuổi Thơ · Trung Thu",
+      youtubeId: "60k1N_VHcds",
+      themeId: "autumn-moon",
+      season: "autumn",
+    },
+
+    // --- BÀI HÁT DÙNG CHUNG CÁC DỊP LỄ TRỌNG ĐẠI & VĂN HÓA VIỆT NAM (30/4 · 27/7 · 2/9 · 23/11) ---
+    {
+      id: "mot-vong-viet-nam",
+      title: "Một Vòng Việt Nam",
+      artist: "Tùng Dương · Tự Hào Việt Nam",
+      youtubeId: "INQ20VdF9uQ",
+      themeId: "heritage-gold",
+      seasons: ["liberation", "gratitude", "national", "culture"],
     },
   ],
+
+  /* 10b. KHO ẢNH TRANG TRÍ 3D TÁCH NỀN (NANO BANANA) ĐA DẠNG CHO TỪNG DỊP LỄ VIỆT NAM */
+  seasonalAssets: {
+    winter: {
+      logoHat: "assets/seasonal/icon-santa-hat.png",
+      cornerCharm: "assets/seasonal/icon-snowman.png",
+      cornerCharms: [
+        "assets/seasonal/icon-snowman.png",
+        "assets/seasonal/icon-xmas-tree.png",
+        "assets/seasonal/icon-santa-hat.png",
+      ],
+      stampImg: "assets/photos/letter-bell.png",
+    },
+    spring: {
+      logoHat: "assets/seasonal/icon-tet-lantern.png",
+      cornerCharm: "assets/seasonal/icon-tet-lixi.png",
+      cornerCharms: [
+        "assets/seasonal/icon-tet-lixi.png",
+        "assets/seasonal/icon-tet-lantern.png",
+        "assets/seasonal/icon-lotus-pink.png",
+      ],
+      stampImg: "assets/seasonal/icon-tet-lantern.png",
+    },
+    liberation: {
+      logoHat: "assets/seasonal/icon-vietnam-star.png",
+      cornerCharm: "assets/seasonal/icon-vietnam-star.png",
+      cornerCharms: [
+        "assets/seasonal/icon-vietnam-star.png",
+        "assets/seasonal/icon-lotus-pink.png",
+        "assets/seasonal/icon-dongson-drum.png",
+      ],
+      stampImg: "assets/seasonal/icon-vietnam-star.png",
+    },
+    summer: {
+      logoHat: "assets/seasonal/icon-summer-sun.png",
+      cornerCharm: "assets/seasonal/icon-pinwheel.png",
+      cornerCharms: [
+        "assets/seasonal/icon-pinwheel.png",
+        "assets/seasonal/icon-summer-sun.png",
+        "assets/seasonal/icon-lotus-pink.png",
+      ],
+      stampImg: "assets/seasonal/icon-summer-sun.png",
+    },
+    gratitude: {
+      logoHat: "assets/seasonal/icon-lotus-pink.png",
+      cornerCharm: "assets/seasonal/icon-lotus-pink.png",
+      cornerCharms: [
+        "assets/seasonal/icon-lotus-pink.png",
+        "assets/seasonal/icon-vietnam-star.png",
+        "assets/seasonal/icon-dongson-drum.png",
+      ],
+      stampImg: "assets/seasonal/icon-lotus-pink.png",
+    },
+    national: {
+      logoHat: "assets/seasonal/icon-vietnam-star.png",
+      cornerCharm: "assets/seasonal/icon-vietnam-star.png",
+      cornerCharms: [
+        "assets/seasonal/icon-vietnam-star.png",
+        "assets/seasonal/icon-dongson-drum.png",
+        "assets/seasonal/icon-lotus-pink.png",
+      ],
+      stampImg: "assets/seasonal/icon-vietnam-star.png",
+    },
+    autumn: {
+      logoHat: "assets/seasonal/icon-midautumn-moon.png",
+      cornerCharm: "assets/seasonal/icon-midautumn-moon.png",
+      cornerCharms: [
+        "assets/seasonal/icon-midautumn-moon.png",
+        "assets/seasonal/icon-tet-lantern.png",
+        "assets/seasonal/icon-lotus-pink.png",
+      ],
+      stampImg: "assets/seasonal/icon-midautumn-moon.png",
+    },
+    culture: {
+      logoHat: "assets/seasonal/icon-dongson-drum.png",
+      cornerCharm: "assets/seasonal/icon-dongson-drum.png",
+      cornerCharms: [
+        "assets/seasonal/icon-dongson-drum.png",
+        "assets/seasonal/icon-lotus-pink.png",
+        "assets/seasonal/icon-tet-lantern.png",
+      ],
+      stampImg: "assets/seasonal/icon-dongson-drum.png",
+    },
+  },
+
+  /* 10c. TRỢ LÝ ẢO GEMINI CHO TRANG WEB NHÀ HAHA
+     → Luôn trả lời tức thì mọi câu hỏi về bé Haha, lịch âm/thời tiết & hướng dẫn trang web mà KHÔNG cần API key.
+     → Để hỏi thêm mọi chủ đề ngoài trang web như Gemini thật, có thể dán proxyUrl (Google Apps Script) hoặc nhập API key miễn phí ngay trong nút ⚙️ của khung chat! */
+  gemini: {
+    proxyUrl: "",
+    apiKey: "",
+    model: "gemini-2.5-flash",
+  },
+
+  /* 11. QUẺ NĂNG LƯỢNG HẰNG NGÀY TỪ HAHA (Cào nhũ vàng / Lật thẻ 3D)
+     → Bố mẹ có thể thêm hoặc sửa các câu chúc vui hằng ngày tại đây */
+  dailyFortune: {
+    eyebrow: "Quà năng lượng mỗi ngày",
+    title: "Rút 1 quẻ năng lượng từ Haha",
+    subtitle: "Dùng ngón tay cào nhẹ lớp nhũ vàng (hoặc bấm nút) để xem hôm nay Haha nhắn gì nhé!",
+    cards: [
+      {
+        tag: "Quẻ Đại Cát · Năng lượng 100%",
+        message: "Hôm nay ông bà nhớ uống đủ nước và cười thật tươi như Haha thì mọi chuyện đều êm ru nha!",
+        luck: "Độ dễ thương: 100% · Niềm vui: Tràn đầy",
+      },
+      {
+        tag: "Quẻ An Lành · Bình yên",
+        message: "Nếu hôm nay có chút mệt, chỉ cần ngắm hai cái má bánh bao của con 5 giây là nạp đầy pin ngay ạ!",
+        luck: "Sức khỏe: Dồi dào · Năng lượng: Vô cực",
+      },
+      {
+        tag: "Quẻ Rộn Ràng · Tiếng cười",
+        message: "Hôm nay sẽ có một niềm vui nho nhỏ gõ cửa nhà mình — cứ mở lòng đón nhận như Haha hóng chuyện nhé!",
+        luck: "May mắn: Rực rỡ · Tiếng cười: Giòn tan",
+      },
+      {
+        tag: "Quẻ Ấm Áp · Sum vầy",
+        message: "Gửi tới người đang mở thẻ này một cái ôm thật chặt và mười cái thơm má ngọt lịm từ bé Haha ♥",
+        luck: "Yêu thương: Ngập tràn · Bình an: Cả ngày",
+      },
+      {
+        tag: "Quẻ Hạnh Phúc · Ngọt ngào",
+        message: "Đừng lo nghĩ nhiều nhé cả nhà ơi — cứ ăn ngon, ngủ ngon như Haha là đời đẹp lung linh liền!",
+        luck: "Giấc ngủ: Êm đềm · Tâm trạng: Phơi phới",
+      },
+      {
+        tag: "Quẻ Tỏa Sáng · Rạng rỡ",
+        message: "Hôm nay bạn đặc biệt rạng rỡ đó nha! Haha chấm 1000 điểm cho tinh thần tích cực hôm nay luôn!",
+        luck: "Rạng rỡ: Tuyệt đối · Năng lượng: Tích cực",
+      },
+      {
+        tag: "Quẻ Dịu Dàng · Thảnh thơi",
+        message: "Chậm lại một nhịp, hít thở thật sâu và tự thưởng cho mình một ly trà ấm hay một giấc nghỉ trưa nhé ạ!",
+        luck: "Thư thái: 100% · Nhẹ nhàng: Như mây",
+      },
+      {
+        tag: "Quẻ May Mắn · Bất ngờ vui",
+        message: "Haha bấm quẻ thấy hôm nay ai đọc dòng này sẽ gặp toàn chuyện vui và được mọi người yêu quý lắm luôn!",
+        luck: "Vận may: Lấp lánh · Nụ cười: Tỏa nắng",
+      },
+    ],
+  },
+
+  /* 12. BẢNG HUY HIỆU "NHỮNG LẦN ĐẦU TIÊN" & SỔ LỚN KHÔN CỦA HAHA
+     → Khi bé đạt cột mốc mới, chỉ cần đổi unlocked: true và điền ngày + ghi chú.
+     → Với biểu đồ lớn khôn (growthRecords), bố mẹ điền số đo THẬT theo từng tháng:
+       Ví dụ: { label: "Sơ sinh", weightKg: 3.2, heightCm: 50, note: "Ngày con chào đời!" } */
+  milestones: {
+    eyebrow: "Sổ thành tựu đầu đời",
+    title: "Những lần đầu tiên của Haha",
+    subtitle: "Chạm vào từng huy hiệu sáng vàng để xem lại mẩu chuyện đáng nhớ của con.",
+    badges: [
+      {
+        id: "born",
+        icon: "★",
+        title: "Chào đời",
+        date: "11.07.2026",
+        unlocked: true,
+        story: "Ngày thiên thần nhỏ Phạm Nhật Duy (Haha) chính thức đến với thế giới trong niềm hạnh phúc vỡ òa của cả nhà.",
+      },
+      {
+        id: "first-smile",
+        icon: "☺",
+        title: "Nụ cười đầu tiên",
+        date: "Tháng thứ 2",
+        unlocked: true,
+        story: "Khoảnh khắc con nhoẻn miệng cười tươi làm sáng bừng cả căn phòng và tan chảy trái tim ông bà, bố mẹ.",
+      },
+      {
+        id: "chatting",
+        icon: "♫",
+        title: "Biết hóng chuyện",
+        date: "Tháng thứ 3",
+        unlocked: true,
+        story: "Mỗi khi cả nhà trò chuyện, đôi mắt tròn xoe của Haha lại chăm chú nhìn theo và bi bô đáp lời siêu cưng.",
+      },
+      {
+        id: "roll-spray",
+        icon: "✦",
+        title: "Lẫy & phun mưa",
+        date: "Tháng thứ 4",
+        unlocked: true,
+        story: "Con đã cứng cáp hơn hẳn, bắt đầu lẫy khéo léo và có tuyệt chiêu phun mưa làm cả nhà cười nghiêng ngả.",
+      },
+      {
+        id: "first-xmas",
+        icon: "❄",
+        title: "Giáng Sinh đầu tiên",
+        date: "11.12.2026",
+        unlocked: true,
+        story: "Tròn 5 tháng tuổi đúng mùa Giáng Sinh ấm áp đầu tiên bên ông bà, bố mẹ và tràn ngập lời chúc yêu thương.",
+      },
+      {
+        id: "first-tooth",
+        icon: "✧",
+        title: "Chiếc răng đầu tiên",
+        date: "Sắp mở khóa",
+        unlocked: false,
+        story: "Bố mẹ đang háo hức chờ chiếc răng sữa xinh xắn đầu tiên của Haha nhú lên!",
+      },
+      {
+        id: "first-sit",
+        icon: "♛",
+        title: "Tự ngồi vững",
+        date: "Sắp mở khóa",
+        unlocked: false,
+        story: "Sắp tới Haha sẽ tự ngồi thật vững để khám phá thêm nhiều đồ chơi thú vị.",
+      },
+      {
+        id: "first-word",
+        icon: "♥",
+        title: "Gọi Ba / Mẹ lần đầu",
+        date: "Sắp mở khóa",
+        unlocked: false,
+        story: "Tiếng gọi đầu đời mà bố mẹ và ông bà mong chờ nhất!",
+      },
+      {
+        id: "first-step",
+        icon: "👣",
+        title: "Bước đi đầu tiên",
+        date: "Sắp mở khóa",
+        unlocked: false,
+        story: "Những bước chân chập chững đầu tiên đánh dấu hành trình khôn lớn rực rỡ của con.",
+      },
+    ],
+    // Tạm thời hiển thị chuẩn trung bình WHO bé trai 0–5 tháng (bố mẹ thay bằng số đo riêng của Haha bất cứ lúc nào!)
+    growthIsReference: true,
+    growthReferenceNote:
+      "Số liệu tạm hiển thị theo chuẩn trung bình WHO bé trai 0–5 tháng (bố mẹ sẽ cập nhật số đo riêng của Haha sau nhé!).",
+    growthRecords: [
+      {
+        label: "Sơ sinh",
+        weightKg: 3.3,
+        heightCm: 49.9,
+        compare: "≈ 1 quả dưa lưới nhỏ xinh",
+        note: "Khởi đầu bé xíu gọn lỏn trong vòng tay bố mẹ",
+      },
+      {
+        label: "Tháng 1",
+        weightKg: 4.5,
+        heightCm: 54.7,
+        compare: "≈ 1 quả bưởi Diễn tròn đầy",
+        note: "Bắt đầu cứng cáp hơn và tăng cân nhanh nhất giai đoạn đầu",
+      },
+      {
+        label: "Tháng 2",
+        weightKg: 5.6,
+        heightCm: 58.4,
+        compare: "≈ 1 quả dưa hấu mini ngọt lịm",
+        note: "Hai cái má bắt đầu phúng phính và hay cười đáp lại cả nhà",
+      },
+      {
+        label: "Tháng 3",
+        weightKg: 6.4,
+        heightCm: 61.4,
+        compare: "≈ 1 chú mèo con mũm mĩm",
+        note: "Giữ cổ vững hơn nhiều, mắt tròn xoe hóng chuyện khắp nơi",
+      },
+      {
+        label: "Tháng 4",
+        weightKg: 7.0,
+        heightCm: 63.9,
+        compare: "≈ 1 quả bí ngô tròn trĩnh",
+        note: "Biết lẫy khéo, tay cầm nắm đồ chơi và phun mưa siêu tinh nghịch",
+      },
+      {
+        label: "Tháng 5",
+        weightKg: 7.5,
+        heightCm: 65.9,
+        compare: "≈ 1 chú gấu bông cỡ lớn ôm vừa tay",
+        note: "Cân nặng trung bình hơn gấp đôi lúc mới sinh — tràn đầy năng lượng!",
+      },
+    ],
+    rhythmCards: [
+      {
+        icon: "🌙",
+        title: "Giấc ngủ mỗi ngày",
+        value: "14 – 15 giờ",
+        detail: "Gồm giấc đêm dài yên bình và 3 giấc ngủ ngắn ban ngày.",
+      },
+      {
+        icon: "🍼",
+        title: "Cữ ăn trung bình",
+        value: "5 – 6 cữ / ngày",
+        detail: "Mỗi cữ cách nhau khoảng 3–4 tiếng, ăn ngoan nạp năng lượng lớn nhanh.",
+      },
+      {
+        icon: "🤸",
+        title: "Vận động nổi bật",
+        value: "Lẫy & giữ cổ vững",
+        detail: "Ngẩng cao đầu quan sát xung quanh, tay với đồ chơi rất nhanh nhạy.",
+      },
+      {
+        icon: "🗣️",
+        title: "Giao tiếp & cảm xúc",
+        value: "Cười giòn & bi bô",
+        detail: "Nhận rõ giọng bố mẹ, ông bà và thích phát âm những chuỗi âm đáng yêu.",
+      },
+    ],
+  },
+
+  /* 13. BĂNG CASSETTE "GIỌNG NÓI KỶ NIỆM"
+     → Bố mẹ chỉ cần thả thêm file .mp3 / .m4a vào assets/audio/ rồi thêm dòng mới vào đây */
+  voiceCassette: {
+    title: "Băng Cassette Giọng Nói Kỷ Niệm",
+    subtitle: "Lưu giữ tiếng cười và những lời yêu thương bằng giọng thật của cả nhà.",
+    clips: [
+      {
+        id: "haha-laugh-clip",
+        title: "Tiếng cười giòn tan của Haha",
+        speaker: "Bé Haha · Tháng thứ 4–5",
+        src: "assets/audio/haha-laugh.mp3",
+      },
+      {
+        id: "santa-laugh-clip",
+        title: "Ông Già Noel chúc Giáng Sinh",
+        speaker: "Mùa Giáng Sinh đầu tiên",
+        src: "assets/audio/santa-laugh.mp3",
+      },
+    ],
+  },
 };
