@@ -1,0 +1,5086 @@
+/* ==========================================================================
+   NORDIC WINTER EDITORIAL — Giao diện Giáng Sinh tinh tế mừng Haha tròn 5 tháng
+   (Giữ độ tương phản cao, chữ lớn dễ đọc cho ông bà, thuần CSS không framework)
+   ========================================================================== */
+:root {
+  /* Nền giấy kem tuyết & mực chữ espresso đậm (tương phản > 12:1) */
+  --bg-cream: #FAF5EC;
+  --bg-paper: #FFFDF9;
+  --bg-card: #FFFFFF;
+  --text-main: #2B1F1A;
+  --text-soft: #5E4B42;
+  --text-accent: #1E4635;
+
+  /* Bảng màu Giáng Sinh Bắc Âu: Xanh thông rừng, Đỏ tầm gửi, Vàng champagne */
+  --pine: #1E4635;
+  --pine-hover: #153527;
+  --pine-deep: #132A21;
+  --pine-soft: #EBF2EE;
+
+  --berry: #8E2933;
+  --berry-deep: #6E1D26;
+  --berry-soft: #FAEEEF;
+
+  --gold: #C69B4B;
+  --gold-bright: #DFBA70;
+  --gold-soft: #F7EFE0;
+  --gold-line: rgba(198, 155, 75, 0.42);
+
+  /* Sắc pastel mùa đông dịu cho 6 chương & 5 thẻ quà tặng */
+  --pastel-peach: #DFB59A;
+  --pastel-peach-soft: #FBF1EA;
+  --pastel-sage: #A7C7B2;
+  --pastel-sage-soft: #EDF5EF;
+  --pastel-sky: #A9C9DF;
+  --pastel-sky-soft: #EEF5FA;
+  --pastel-butter: #E3CD96;
+  --pastel-butter-soft: #FBF6E8;
+  --pastel-lavender: #C9BBD8;
+  --pastel-lavender-soft: #F4F0F9;
+  --pastel-blush: #DFA4AE;
+  --pastel-blush-soft: #FBF0F2;
+
+  /* Nút hành động */
+  --accent-primary: var(--pine);
+  --accent-primary-hover: var(--pine-hover);
+  --accent-zalo: #1F6BA8;
+  --accent-zalo-hover: #175485;
+
+  /* Viền & bóng đổ giấy mỹ thuật */
+  --border-soft: #E7DACB;
+  --border-dotted: #D5BE9C;
+  --timeline-line: rgba(198, 155, 75, 0.55);
+  --shadow-paper: 0 18px 46px rgba(43, 31, 26, 0.08);
+  --shadow-polaroid: 0 12px 28px rgba(43, 31, 26, 0.12);
+
+  /* Hệ thống phông chữ Giáng Sinh nghệ thuật & dễ đọc */
+  --font-script: 'Great Vibes', Georgia, cursive;
+  --font-hand: 'Mali', 'Be Vietnam Pro', cursive;
+  --font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+
+  /* Độ hiển thị của ảnh nền Giáng Sinh (blur 1.8px đã được xử lý sẵn vào ảnh để 0% tải GPU) */
+  --bg-img-opacity: 0.8;
+  --bg-img-filter: none;
+  --bg-tint-top: rgba(250, 245, 236, 0.14);
+  --bg-tint-bottom: rgba(250, 245, 236, 0.22);
+  --hero-card-bg: rgba(255, 253, 249, 0.74);
+  --hero-kicker-color: #1F5B3A;
+  --ui-pill-bg: rgba(19, 42, 33, 0.88);
+  --closing-top: #1A3A2D;
+  --coming-soon-bg:
+    radial-gradient(circle at 25% 20%, rgba(242, 209, 132, 0.22), transparent 45%),
+    radial-gradient(circle at 78% 80%, rgba(169, 146, 206, 0.22), transparent 48%),
+    linear-gradient(145deg, #1F3B31 0%, #273142 52%, #192922 100%);
+
+  /* Độ rộng đọc thoải mái */
+  --container-max: 740px;
+}
+
+/* ==========================================================================
+   THIẾT LẬP CƠ BẢN (ƯU TIÊN ĐIỆN THOẠI)
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  position: relative;
+  background-color: var(--bg-cream);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.8;
+  overflow-x: hidden;
+}
+
+/* Ảnh nền Giáng Sinh cố định (đã pre-bake blur sẵn vào file ảnh -> 0% tốn GPU blur khi cuộn!) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("assets/photos/bg-christmas-soft.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  opacity: var(--bg-img-opacity, 0.8);
+  filter: var(--bg-img-filter, none);
+  transform: translateZ(0);
+  contain: strict;
+  transition: opacity 0.35s ease, filter 0.65s ease;
+}
+
+/* Lớp phủ ánh kem cực nhẹ để hài hòa tông màu mà không che mất ảnh nền */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    var(--bg-tint-top, rgba(250, 245, 236, 0.14)) 0%,
+    var(--bg-tint-bottom, rgba(250, 245, 236, 0.22)) 100%
+  );
+  transition: background 0.75s ease;
+}
+
+#hero,
+#main-content,
+#closing {
+  position: relative;
+  z-index: 2;
+}
+
+body.no-scroll {
+  overflow: hidden;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  color: var(--text-main);
+  line-height: 1.24;
+  margin-top: 0;
+}
+
+p {
+  margin-top: 0;
+}
+
+button,
+a {
+  font-family: inherit;
+  -webkit-tap-highlight-color: rgba(198, 155, 75, 0.22);
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 22px;
+  position: relative;
+  z-index: 2;
+}
+
+.section {
+  padding: 72px 0;
+  position: relative;
+  contain: layout style;
+}
+
+.section:not(#hero) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}
+
+/* Phân cấp rõ ràng: Tiêu đề gọn ôm chữ + bóng đổ 3D nổi khối mềm */
+.section-header {
+  position: relative;
+  text-align: center;
+  width: fit-content;
+  max-width: min(96%, 520px);
+  margin: 0 auto 18px;
+  background: var(--sec-bg, rgba(255, 253, 249, 0.95));
+  padding: 11px 18px 13px;
+  border-radius: 18px;
+  border: 1.5px solid var(--sec-border, rgba(198, 155, 75, 0.42));
+  box-shadow:
+    0 12px 26px rgba(24, 16, 12, 0.16),
+    0 4px 10px rgba(24, 16, 12, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Phối màu pastel Giáng Sinh riêng cho từng phần: Tiêu đề & Nội dung cùng 1 sắc để liên kết tự nhiên */
+.section-letter {
+  --sec-bg: rgba(255, 250, 240, 0.93);
+  --sec-border: rgba(212, 175, 106, 0.55);
+}
+
+.section-timeline {
+  --sec-bg: rgba(236, 246, 239, 0.9);
+  --sec-border: rgba(139, 184, 154, 0.58);
+}
+
+.section-videos {
+  --sec-bg: rgba(236, 244, 251, 0.91);
+  --sec-border: rgba(143, 182, 212, 0.58);
+}
+
+.section-loves {
+  --sec-bg: rgba(252, 241, 236, 0.91);
+  --sec-border: rgba(219, 174, 146, 0.58);
+}
+
+.section-puzzle {
+  --sec-bg: rgba(253, 247, 232, 0.93);
+  --sec-border: rgba(214, 180, 108, 0.6);
+}
+
+.section-wishes {
+  --sec-bg: rgba(252, 240, 242, 0.92);
+  --sec-border: rgba(209, 148, 159, 0.58);
+}
+
+.section-ornament {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--gold);
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  margin-bottom: 4px;
+}
+
+.section-ornament::before,
+.section-ornament::after {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.section-title {
+  font-size: clamp(1.16rem, 4.2vw, 1.72rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--pine);
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.section-subtitle {
+  color: var(--text-soft);
+  font-size: 0.88rem;
+  font-style: italic;
+  line-height: 1.55;
+  max-width: 38ch;
+  margin: 4px auto 0;
+  opacity: 0.92;
+}
+
+/* ==========================================================================
+   MÀN CHÀO SÂN: VIDEO TUYẾT RƠI GIÁNG SINH CHUYỂN MƯỢT SANG TRANG WEB
+   ========================================================================== */
+.snow-intro[hidden] {
+  display: none;
+}
+
+.snow-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: url("assets/photos/intro-poster.jpg") center / cover no-repeat;
+  overflow: hidden;
+  transition: opacity 1.65s cubic-bezier(0.25, 0.8, 0.25, 1);
+  cursor: pointer;
+}
+
+.intro-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 1.65s cubic-bezier(0.25, 0.8, 0.25, 1),
+    transform 1.75s cubic-bezier(0.25, 0.8, 0.25, 1),
+    filter 1.65s ease-out;
+  pointer-events: none;
+}
+
+.snow-intro.is-clearing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.snow-intro.is-clearing .intro-video {
+  transform: scale(1.1);
+  filter: blur(18px) brightness(1.08);
+}
+
+.snow-intro.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.snow-intro-badge {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 28px;
+  transition: opacity 0.85s ease, transform 0.85s ease;
+}
+
+.snow-intro-star {
+  font-size: 1.5rem;
+  color: var(--gold-bright);
+  text-shadow: 0 0 18px rgba(242, 209, 132, 0.9);
+}
+
+.snow-intro-name {
+  font-family: var(--font-script);
+  font-size: clamp(4.2rem, 18vw, 6.2rem);
+  line-height: 1.05;
+  color: #FAF5EC;
+  text-shadow: 0 6px 28px rgba(223, 186, 112, 0.55);
+}
+
+.snow-intro-sub {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: #F4D795;
+  letter-spacing: 0.04em;
+}
+
+/* ==========================================================================
+   LỚP TUYẾT RƠI, THANH TIẾN TRÌNH, HẠT TƯƠNG TÁC & NÚT ÂM THANH
+   ========================================================================== */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(198, 155, 75, 0.14);
+  z-index: 950;
+  pointer-events: none;
+}
+
+.scroll-progress-bar {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+  background: linear-gradient(90deg, var(--pine), var(--gold), var(--berry));
+}
+
+.scroll-progress-star {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translate3d(-7px, -50%, 0);
+  will-change: transform;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 0 6px rgba(223, 186, 112, 0.85);
+}
+
+/* Tạm dừng toàn bộ hoạt ảnh ngoài khung nhìn để giải phóng 100% GPU khi đang cuộn phần khác */
+.is-offscreen,
+.is-offscreen *,
+.is-offscreen *::before,
+.is-offscreen *::after {
+  animation-play-state: paused !important;
+}
+
+/* Tuyết rơi nằm phía sau chữ và thẻ nội dung (z-index: 1 < content z-index: 2) */
+.snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 985;
+}
+
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 990;
+  overflow: hidden;
+}
+
+.fx-particle {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  user-select: none;
+  font-size: 15px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 5px rgba(198, 155, 75, 0.4));
+}
+
+.fx-heart {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  user-select: none;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.fx-sparkle-heart {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  user-select: none;
+  filter: drop-shadow(0 6px 12px rgba(217, 45, 45, 0.28));
+}
+
+/* Sticker cắt mặt bé Haha tròn xinh có viền sticker trắng kem */
+.fx-haha-sticker {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  user-select: none;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #FFFDF9;
+  box-shadow:
+    0 8px 18px rgba(43, 31, 26, 0.28),
+    0 0 0 1.5px rgba(223, 186, 112, 0.78);
+  background: #FFFDF9;
+}
+
+.fx-haha-sticker img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ==========================================================================
+   SÂN KHẤU ĐIỆN ẢNH MỞ HỘP QUÀ BÍ MẬT NGÀY 11.12
+   ========================================================================== */
+.gift-cinema[hidden] {
+  display: none;
+}
+
+.gift-cinema {
+  position: fixed;
+  inset: 0;
+  z-index: 980;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(24, 52, 40, 0.86) 0%, rgba(8, 17, 13, 0.94) 100%);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: auto;
+}
+
+.gift-cinema.is-active {
+  opacity: 1;
+}
+
+.gift-cinema.is-fading-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gift-cinema-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255, 245, 208, 0.96) 0%, rgba(235, 194, 102, 0.45) 42%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+@keyframes cinemaFlashBurst {
+  0% { opacity: 0; transform: scale(0.4); }
+  35% { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+
+.gift-cinema.is-bursting .gift-cinema-flash {
+  animation: cinemaFlashBurst 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.gift-cinema-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  z-index: 2;
+}
+
+.gift-cinema-glow {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 209, 132, 0.42) 0%, rgba(198, 155, 75, 0.14) 48%, transparent 70%);
+  pointer-events: none;
+  animation: cinemaGlowPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes cinemaGlowPulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.7; }
+  50% { transform: scale(1.22); opacity: 1; }
+}
+
+.gift-cinema-box {
+  position: relative;
+  width: 152px;
+  height: 148px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transform-origin: center bottom;
+}
+
+/* Rung lắc tăng dần cường độ trong 2.4 giây trước khi bung mở */
+@keyframes giftEscalatingShake {
+  0%   { transform: scale(0.6) rotate(0deg); }
+  12%  { transform: scale(1) rotate(0deg); }
+  22%  { transform: scale(1.01) rotate(-3deg); }
+  30%  { transform: scale(1.02) rotate(3.5deg); }
+  38%  { transform: scale(1.03) rotate(-4.5deg); }
+  46%  { transform: scale(1.04) rotate(5deg); }
+  54%  { transform: scale(1.05) rotate(-6.5deg) translateY(-2px); }
+  62%  { transform: scale(1.06) rotate(7deg) translateY(-3px); }
+  70%  { transform: scale(1.08) rotate(-8.5deg) translateY(-4px); }
+  76%  { transform: scale(1.1) rotate(9deg) translateY(-5px); }
+  82%  { transform: scale(1.12) rotate(-10.5deg) translateY(-6px); }
+  88%  { transform: scale(1.15) rotate(11deg) translateY(-7px); }
+  94%  { transform: scale(1.18) rotate(-8deg) translateY(-8px); }
+  100% { transform: scale(1.22) rotate(0deg) translateY(-6px); }
+}
+
+.gift-cinema.is-shaking .gift-cinema-box {
+  animation: giftEscalatingShake 2.35s cubic-bezier(0.35, 0, 0.75, 1) forwards;
+}
+
+.gift-cinema-bow {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 34px;
+  z-index: 3;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s ease;
+}
+
+.gift-cinema-bow::before,
+.gift-cinema-bow::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  width: 32px;
+  height: 26px;
+  border-radius: 50% 50% 0 50%;
+  border: 4.5px solid var(--gold-bright);
+  background: var(--berry);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.gift-cinema-bow::before {
+  left: 0;
+  transform: rotate(-18deg);
+}
+
+.gift-cinema-bow::after {
+  right: 0;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(18deg);
+}
+
+.gift-cinema-lid {
+  position: relative;
+  width: 152px;
+  height: 36px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #B93A46 0%, var(--berry-deep) 100%);
+  border: 2.5px solid var(--gold-bright);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), 0 0 22px rgba(242, 209, 132, 0.45);
+  z-index: 2;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s ease;
+}
+
+.gift-cinema-lid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  left: 50%;
+  width: 24px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #FCE4A8, var(--gold));
+}
+
+.gift-cinema-body {
+  position: relative;
+  width: 134px;
+  height: 86px;
+  margin-top: -2px;
+  border-radius: 0 0 16px 16px;
+  background: linear-gradient(180deg, var(--berry) 0%, #6A1720 100%);
+  border: 2.5px solid rgba(242, 209, 132, 0.85);
+  border-top: none;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.5), 0 0 34px rgba(223, 186, 112, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.6s ease, opacity 0.55s ease;
+}
+
+.gift-cinema-body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 24px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #F4D795, var(--gold));
+}
+
+.gift-cinema-tag {
+  position: relative;
+  z-index: 2;
+  background: #FFFDF9;
+  color: var(--berry-deep);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.96rem;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+}
+
+.gift-cinema.is-bursting .gift-cinema-box {
+  transform: scale(1.22) translateY(-6px);
+}
+
+.gift-cinema.is-bursting .gift-cinema-lid,
+.gift-cinema.is-bursting .gift-cinema-bow {
+  transform: translate(-50%, -150px) rotate(-28deg) scale(1.2);
+  opacity: 0;
+}
+
+.gift-cinema.is-bursting .gift-cinema-lid {
+  transform: translateY(-150px) rotate(-26deg) scale(1.2);
+}
+
+.gift-cinema.is-bursting .gift-cinema-body {
+  transform: scale(1.26);
+  opacity: 0;
+}
+
+.gift-cinema-caption {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 1.24rem;
+  color: #FCE9C5;
+  text-shadow: 0 2px 14px rgba(242, 209, 132, 0.65);
+  letter-spacing: 0.02em;
+}
+
+.magic-toast {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  z-index: 995;
+  max-width: calc(100vw - 32px);
+  background: rgba(19, 42, 33, 0.94);
+  color: #FDF7EC;
+  border: 1px solid rgba(223, 186, 112, 0.55);
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-size: 0.96rem;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(19, 42, 33, 0.34);
+  opacity: 0;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  pointer-events: none;
+}
+
+.magic-toast.is-shown {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Thanh chữ chạy ngang gợi ý trải nghiệm — ngang hàng với nút âm thanh */
+.hint-ticker {
+  position: fixed;
+  left: 16px;
+  right: 162px;
+  bottom: 18px;
+  max-width: 520px;
+  height: 50px;
+  z-index: 915;
+  border-radius: 999px;
+  border: 1.5px solid rgba(223, 186, 112, 0.52);
+  background: var(--ui-pill-bg, rgba(19, 42, 33, 0.94));
+  box-shadow: 0 8px 20px rgba(15, 31, 25, 0.22);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  pointer-events: none;
+  overflow: hidden;
+  transition: right 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    max-width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.55s ease, border-color 0.55s ease;
+}
+
+body.sound-is-playing .hint-ticker {
+  right: 78px;
+  max-width: 600px;
+}
+
+.hint-ticker-viewport {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+.hint-ticker-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: hintMarquee 24s linear infinite;
+}
+
+.hint-ticker-group {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.hint-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 44px;
+  white-space: nowrap;
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #FAF5EC;
+}
+
+.hint-ticker-star {
+  color: var(--gold-bright);
+  font-size: 0.8rem;
+}
+
+@keyframes hintMarquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Nút bật/tắt âm thanh Giáng Sinh >= 48px dễ bấm cho ông bà */
+.sound-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  z-index: 920;
+  min-height: 50px;
+  min-width: 50px;
+  padding: 0 18px 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(223, 186, 112, 0.65);
+  background: var(--ui-pill-bg, rgba(19, 42, 33, 0.92));
+  color: #FAF5EC;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(19, 42, 33, 0.26);
+  transition: transform 0.2s ease, background-color 0.25s ease, box-shadow 0.25s ease,
+    padding 0.34s cubic-bezier(0.22, 1, 0.36, 1), gap 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sound-toggle:hover {
+  transform: translateY(-2px);
+  background: var(--pine);
+}
+
+.sound-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-bright);
+}
+
+.sound-toggle-label {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 96px;
+  opacity: 1;
+  transition: max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.sound-toggle.is-playing {
+  background: var(--berry);
+  border-color: var(--gold-bright);
+  box-shadow: 0 10px 28px rgba(142, 41, 51, 0.34);
+  width: 50px;
+  min-width: 50px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+}
+
+.sound-toggle.is-playing .sound-toggle-label {
+  max-width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sound-toggle.is-playing .sound-toggle-icon {
+  animation: noteBounce 1.9s ease-in-out infinite;
+}
+
+@keyframes noteBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-2.5px) rotate(-7deg); }
+  50% { transform: translateY(0.5px) rotate(6deg); }
+  75% { transform: translateY(-1.5px) rotate(-4deg); }
+}
+
+/* ==========================================================================
+   NÚT BẤM CHUẨN >= 50px, SANG TRỌNG, DỄ CHẠM
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 52px;
+  min-width: 48px;
+  padding: 13px 32px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 1.04rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--pine) 0%, #265742 100%);
+  color: #FFFDF9;
+  border-color: rgba(223, 186, 112, 0.55);
+  box-shadow: 0 12px 28px rgba(30, 70, 53, 0.28);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--pine-hover) 0%, var(--pine) 100%);
+  border-color: var(--gold-bright);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(30, 70, 53, 0.34);
+}
+
+.btn-wax-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #B63C47, var(--berry-deep));
+  color: #FCE9C5;
+  font-size: 0.72rem;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35), 0 2px 5px rgba(0, 0, 0, 0.25);
+  flex-shrink: 0;
+}
+
+.btn-zalo {
+  background-color: var(--accent-zalo);
+  color: #FFFFFF;
+  box-shadow: 0 10px 22px rgba(31, 107, 168, 0.26);
+}
+
+.btn-zalo:hover {
+  background-color: var(--accent-zalo-hover);
+  transform: translateY(-2px);
+}
+
+.btn-zalo-soon {
+  background-color: #EDF3F7;
+  color: #3C586E;
+  border: 1.5px dashed #9AB7CD;
+  box-shadow: none;
+  cursor: default;
+}
+
+.btn-zalo-soon:hover,
+.btn-zalo-soon:active {
+  background-color: #EDF3F7;
+  transform: none;
+}
+
+.btn-soft {
+  background-color: rgba(255, 253, 249, 0.12);
+  color: #FAF5EC;
+  border: 1.5px solid rgba(223, 186, 112, 0.65);
+}
+
+.btn-soft:hover {
+  background-color: rgba(223, 186, 112, 0.2);
+  border-color: var(--gold-bright);
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   HIỆU ỨNG HIỆN DẦN NHẸ
+   ========================================================================== */
+@keyframes gentleFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bulbBreathe {
+  0%, 100% { opacity: 0.55; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.55; transform: scale(0.94) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.08) rotate(8deg); }
+}
+
+.hero-fade {
+  animation: gentleFadeUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-fade-delay-1 { animation-delay: 0.1s; }
+.hero-fade-delay-2 { animation-delay: 0.2s; }
+.hero-fade-delay-3 { animation-delay: 0.3s; }
+
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   1. BÌA THƯ (HERO) — Đêm đông ấm áp, đèn dây phát sáng & khung ảnh ép kim
+   ========================================================================== */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 66px 22px 58px;
+  text-align: center;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse 85% 42% at 50% 0%,
+    rgba(235, 198, 120, 0.24),
+    transparent 72%
+  );
+}
+
+/* Dải đèn dây fairy lights mảnh vắt ngang mép trên có quầng sáng ấm */
+.hero-lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 86px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-lights svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero-bulb {
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 8px rgba(242, 209, 132, 0.95));
+  animation: bulbBreathe 3.4s ease-in-out infinite;
+}
+
+.hero-bulb:nth-child(even) {
+  animation-delay: 1.7s;
+  animation-duration: 4.4s;
+}
+
+.hero-deco {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.85;
+}
+
+.hero-deco-pine-left {
+  top: 14px;
+  left: -8px;
+  width: 130px;
+}
+
+.hero-deco-star-right {
+  top: 56px;
+  right: 20px;
+  width: 52px;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: starTwinkle 4.5s ease-in-out infinite;
+}
+
+.hero-deco-pine-bottom {
+  bottom: 10px;
+  right: -12px;
+  width: 124px;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--hero-card-bg, rgba(255, 253, 249, 0.86));
+  padding: 28px 22px 30px;
+  border-radius: 30px;
+  border: 1px solid var(--gold-line);
+  box-shadow:
+    0 24px 52px rgba(24, 16, 12, 0.22),
+    0 8px 18px rgba(24, 16, 12, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: background-color 0.6s ease, border-color 0.6s ease;
+}
+
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-hand);
+  font-size: clamp(0.84rem, 3.2vw, 1.02rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--hero-kicker-color, #1F5B3A);
+  transition: color 0.55s ease;
+  margin-bottom: 6px;
+  text-shadow: 0 1px 8px rgba(255, 253, 249, 0.92);
+}
+
+.hero-name {
+  margin: 4px auto 10px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-name-logo-wrap {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  transform-origin: center 65%;
+  animation: hahaGentleSway 5.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-name-logo {
+  width: clamp(195px, 56vw, 276px);
+  height: auto;
+  display: block;
+  filter: var(--logo-filter, none) drop-shadow(0 6px 14px rgba(30, 70, 53, 0.22));
+  transition: filter 0.7s ease;
+}
+
+/* Hiệu ứng light-leak ánh sáng trượt tinh tế nằm gọn bên trong nét chữ HAHA */
+.hero-name-logo-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 0%,
+    transparent 34%,
+    rgba(255, 252, 238, 0.85) 47%,
+    rgba(246, 217, 138, 0.68) 53%,
+    transparent 66%,
+    transparent 100%
+  );
+  background-size: 260% 100%;
+  background-position: 145% 0;
+  -webkit-mask-image: url("assets/photos/haha-logo.png");
+  mask-image: url("assets/photos/haha-logo.png");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: hahaLightLeak 5.8s ease-in-out infinite;
+}
+
+@keyframes hahaGentleSway {
+  0%, 100% { transform: translateY(0px) rotate(-1.4deg); }
+  50% { transform: translateY(-3px) rotate(1.4deg); }
+}
+
+@keyframes hahaLogoBlink {
+  0%, 72%, 100% {
+    opacity: 1;
+    filter: var(--logo-filter, none) drop-shadow(0 6px 14px rgba(30, 70, 53, 0.22));
+  }
+  82% {
+    opacity: 0.96;
+    filter: var(--logo-filter, none) brightness(1.16) drop-shadow(0 0 18px var(--gold-bright));
+  }
+  88% {
+    opacity: 1;
+    filter: var(--logo-filter, none) brightness(1.06) drop-shadow(0 6px 16px rgba(223, 186, 112, 0.35));
+  }
+}
+
+@keyframes hahaLightLeak {
+  0%, 56% {
+    opacity: 0;
+    background-position: 145% 0;
+  }
+  63% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.85;
+    background-position: -45% 0;
+  }
+  88%, 100% {
+    opacity: 0;
+    background-position: -45% 0;
+  }
+}
+
+.hero-fullname {
+  font-size: 1.02rem;
+  color: var(--text-soft);
+  margin-bottom: 6px;
+}
+
+.hero-milestone {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.16rem, 4.4vw, 1.38rem);
+  color: var(--berry);
+  margin-bottom: 12px;
+}
+
+.hero-day-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 15px;
+  margin: 0 auto 26px;
+  border-radius: 999px;
+  background: rgba(30, 70, 53, 0.08);
+  border: 1px solid rgba(198, 155, 75, 0.42);
+  color: var(--pine);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.hero-milestone::before,
+.hero-milestone::after {
+  content: "✦";
+  color: var(--gold);
+  font-style: normal;
+  font-size: 0.85em;
+}
+
+/* Khung ảnh bìa ép kim đôi + hào quang ánh nến ấm + ruy-băng xanh thông */
+.hero-photo-frame {
+  position: relative;
+  background: var(--bg-paper);
+  padding: 15px 15px 22px;
+  border-radius: 26px;
+  box-shadow:
+    0 24px 56px rgba(30, 70, 53, 0.16),
+    0 0 42px rgba(223, 186, 112, 0.28),
+    0 0 0 1.5px rgba(198, 155, 75, 0.55),
+    inset 0 0 0 6px var(--bg-paper),
+    inset 0 0 0 7px rgba(198, 155, 75, 0.34);
+  max-width: 332px;
+  margin: 0 auto 30px;
+}
+
+.hero-photo-frame::after {
+  content: "✦";
+  position: absolute;
+  bottom: -14px;
+  right: 22px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #B93F4A, var(--berry-deep));
+  color: #FCE9C5;
+  font-size: 0.78rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(252, 233, 197, 0.7);
+  box-shadow: 0 5px 12px rgba(110, 29, 38, 0.32);
+  pointer-events: none;
+}
+
+.hero-photo-frame::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.2deg);
+  width: 92px;
+  height: 22px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(30, 70, 53, 0.82), rgba(45, 95, 73, 0.88), rgba(30, 70, 53, 0.82));
+  border: 1px solid rgba(223, 186, 112, 0.7);
+  box-shadow: 0 4px 10px rgba(30, 70, 53, 0.18);
+  pointer-events: none;
+}
+
+.hero-photo-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--gold-soft);
+}
+
+.hero-photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 78%;
+  transition: transform 0.5s ease;
+}
+
+.hero-photo-box:hover img {
+  transform: scale(1.025);
+}
+
+.hero-photo-caption {
+  margin: 14px 0 0;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(0.84rem, 3.1vw, 0.96rem);
+  color: var(--text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Nút nhỏ xinh "Nghe tiếng Haha cười" ngay trên Bìa thư */
+.hero-laugh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 20px;
+  margin-top: 2px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(198, 155, 75, 0.65);
+  background: linear-gradient(135deg, #FFFDF9 0%, #F7EBCE 100%);
+  color: var(--berry-deep);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(43, 31, 26, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.hero-laugh-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(198, 155, 75, 0.28);
+}
+
+.hero-laugh-waves {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 14px;
+}
+
+.hero-laugh-waves i {
+  display: block;
+  width: 2.5px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--berry);
+  transition: height 0.2s ease;
+}
+
+.hero-laugh-waves i:nth-child(2) { height: 12px; }
+.hero-laugh-waves i:nth-child(3) { height: 8px; }
+
+@keyframes waveBounce {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1.25); }
+}
+
+.hero-laugh-btn.is-playing {
+  background: linear-gradient(135deg, var(--berry) 0%, #A93440 100%);
+  color: #FFFDF9;
+  border-color: var(--gold-bright);
+}
+
+.hero-laugh-btn.is-playing .hero-laugh-waves i {
+  background: #FCE9C5;
+  animation: waveBounce 0.6s ease-in-out infinite;
+}
+
+.hero-laugh-btn.is-playing .hero-laugh-waves i:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.hero-laugh-btn.is-playing .hero-laugh-waves i:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+.hero-hint {
+  margin: 14px 0 0;
+  font-size: 0.88rem;
+  color: var(--text-soft);
+  opacity: 0.86;
+}
+
+/* ==========================================================================
+   THẺ CHỜ KHI CHƯA CÓ ẢNH / VIDEO
+   ========================================================================== */
+.placeholder-card {
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 18px;
+  text-align: center;
+  border-radius: 14px;
+  border: 1.5px dashed var(--gold-line);
+  background: linear-gradient(180deg, #FCF8F0 0%, #F5ECDC 100%);
+  color: var(--text-soft);
+}
+
+.placeholder-icon {
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--gold-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.placeholder-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.06rem;
+  color: var(--pine);
+  margin: 0;
+}
+
+.placeholder-hint {
+  font-size: 0.92rem;
+  color: var(--text-soft);
+  margin: 0;
+  max-width: 280px;
+}
+
+.polaroid-img-wrap .placeholder-card,
+.closing-photo-wrap .placeholder-card,
+.hero-photo-box .placeholder-card {
+  min-height: 100%;
+  height: 100%;
+  padding: 16px;
+}
+
+/* ==========================================================================
+   2. LÁ THƯ CỦA BỐ MẸ — Phong bì đóng kín lật mở 3D thành thiệp giấy cotton
+   ========================================================================== */
+.letter-stage {
+  perspective: 1100px;
+}
+
+.letter-envelope {
+  position: relative;
+  max-width: 520px;
+  margin: 0 auto;
+  border-radius: 26px;
+  background: linear-gradient(160deg, #FFFDF9 0%, #F7EDE0 100%);
+  border: 1.5px solid rgba(198, 155, 75, 0.55);
+  box-shadow:
+    0 20px 46px rgba(43, 31, 26, 0.14),
+    inset 0 0 0 8px rgba(255, 253, 249, 0.78),
+    inset 0 0 0 9px rgba(198, 155, 75, 0.28);
+  padding: 58px 24px 36px;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.35s ease, opacity 0.4s ease;
+}
+
+.letter-envelope:hover {
+  transform: translateY(-3px);
+}
+
+.letter-envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 108px;
+  background: linear-gradient(180deg, #EFE2CE 0%, #F8EFE2 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 92%);
+  border-bottom: 1px solid rgba(198, 155, 75, 0.38);
+  transform-origin: top center;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.letter-envelope.is-opening .letter-envelope-flap {
+  transform: rotateX(165deg);
+}
+
+.letter-envelope.is-opening {
+  opacity: 0;
+  transform: scale(0.96) translateY(-10px);
+  pointer-events: none;
+}
+
+.letter-envelope[hidden] {
+  display: none;
+}
+
+.envelope-seal {
+  position: relative;
+  z-index: 2;
+  width: 68px;
+  height: 68px;
+  margin: 14px auto 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(252, 233, 197, 0.72);
+  background: radial-gradient(circle at 32% 30%, var(--berry) 0%, var(--berry-deep) 100%);
+  color: #FCE9C5;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px rgba(110, 29, 38, 0.34);
+}
+
+.envelope-title {
+  font-family: var(--font-script);
+  font-size: clamp(2rem, 7vw, 2.6rem);
+  color: var(--pine);
+  margin: 0 0 8px;
+  line-height: 1.2;
+}
+
+.envelope-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  min-height: 46px;
+  border-radius: 999px;
+  background: var(--pine);
+  color: #FFFDF9;
+  border: 1.5px solid rgba(223, 186, 112, 0.6);
+  font-size: 0.96rem;
+  font-weight: 600;
+  box-shadow: 0 8px 18px rgba(30, 70, 53, 0.24);
+}
+
+/* Hiệu ứng mở thư kiểu cuộn giấy phép thuật (Harry Potter / Marauder's Map) + luồng ánh sáng vàng */
+@keyframes magicScrollUnroll {
+  0% {
+    opacity: 0.25;
+    clip-path: inset(0 0 98% 0 round 26px);
+    transform: translateY(-14px) scale(0.97);
+    box-shadow: 0 0 36px rgba(242, 209, 132, 0.55);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0% 0 round 26px);
+    transform: translateY(0) scale(1);
+    box-shadow:
+      var(--shadow-paper),
+      0 0 0 1.5px rgba(198, 155, 75, 0.48),
+      inset 0 0 0 10px rgba(255, 252, 244, 0.92),
+      inset 0 0 0 11px rgba(198, 155, 75, 0.34);
+  }
+}
+
+@keyframes magicLightBeamSweep {
+  0% {
+    top: -12%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    top: 108%;
+    opacity: 0;
+  }
+}
+
+@keyframes magicInkAppear {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(7px);
+    text-shadow: 0 0 18px rgba(223, 186, 112, 0.98);
+  }
+  55% {
+    opacity: 0.95;
+    filter: blur(0.5px);
+    text-shadow: 0 0 10px rgba(223, 186, 112, 0.55);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+    text-shadow: none;
+  }
+}
+
+.letter-card {
+  background-color: #EFE5D3;
+  border-radius: 26px;
+  padding: 46px 34px 36px 34px;
+  box-shadow:
+    0 26px 56px rgba(24, 16, 12, 0.26),
+    0 10px 22px rgba(24, 16, 12, 0.14),
+    0 0 0 1.5px rgba(198, 155, 75, 0.48);
+  position: relative;
+  overflow: hidden;
+  transform-origin: top center;
+}
+
+/* Ảnh giấy thư handmade vintage — dùng cover để giữ nguyên 100% tỷ lệ, KHÔNG bóp méo hình */
+.letter-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url("assets/photos/letter-bg.jpg");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Ô trắng kem mờ cách đều 4 cạnh bên ngoài, chữ nằm gọn hoàn toàn bên trong */
+.letter-card::after {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  z-index: 1;
+  border-radius: 18px;
+  background: rgba(255, 252, 245, 0.72);
+  border: 1px solid rgba(198, 155, 75, 0.28);
+  box-shadow: inset 0 0 24px rgba(255, 253, 248, 0.65);
+  pointer-events: none;
+}
+
+.letter-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+.letter-card .letter-body p {
+  font-family: var(--font-hand);
+  font-size: 0.98rem;
+  line-height: 1.78;
+  color: #2A1C15;
+  font-weight: 500;
+  margin-bottom: 16px;
+  text-shadow: 0 1px 6px rgba(255, 251, 243, 0.88);
+}
+
+.letter-card .letter-greeting {
+  color: #7D202A;
+  font-size: clamp(1.58rem, 5.4vw, 2.15rem);
+  padding-top: 10px;
+  padding-right: 46px;
+  margin-bottom: 14px;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(255, 251, 243, 0.9);
+}
+
+.letter-card .letter-signature-name {
+  color: #163829;
+  font-size: 1.9rem;
+  text-shadow: 0 1px 6px rgba(255, 251, 243, 0.9);
+}
+
+.letter-card .letter-signature-date {
+  font-family: var(--font-hand);
+  font-size: 0.9rem;
+  color: #4A382E;
+  font-weight: 600;
+}
+
+/* Lớp ảnh nền bé Haha rõ nét hơn (~62% opacity, blur nhẹ 2.4px) kèm lớp màn sáng dịu giữ chữ cực sắc nét */
+.card-baby-bg-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card-baby-bg-clip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 253, 249, 0.42) 0%,
+    rgba(255, 253, 249, 0.54) 100%
+  );
+  pointer-events: none;
+}
+
+.card-baby-bg {
+  position: absolute;
+  inset: -6px;
+  background-size: cover;
+  background-position: center 24%;
+  background-repeat: no-repeat;
+  filter: blur(2.4px) brightness(1.03) saturate(1.02);
+  opacity: 0.64;
+}
+
+.hero-inner > *:not(.card-baby-bg-clip),
+.chapter > *:not(.card-baby-bg-clip):not(.chapter-dot),
+.video-card > *:not(.card-baby-bg-clip),
+.love-card > *:not(.card-baby-bg-clip):not(.love-step-num),
+.wish-card > *:not(.card-baby-bg-clip) {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-fullname,
+.chapter-caption,
+.love-title,
+.love-desc,
+.wish-message,
+.wish-author {
+  text-shadow: 0 1px 10px rgba(255, 253, 249, 0.96), 0 0 4px rgba(255, 253, 249, 0.9);
+}
+
+.chapter-caption,
+.love-desc,
+.wish-message {
+  color: #2B1F1A;
+  font-weight: 500;
+}
+
+.letter-magic-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12%;
+  height: 74px;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(242, 209, 132, 0.42) 44%,
+    rgba(255, 247, 218, 0.85) 50%,
+    rgba(242, 209, 132, 0.42) 56%,
+    transparent 100%
+  );
+  filter: blur(4px);
+}
+
+.letter-card.is-unfolded .letter-magic-beam {
+  animation: magicLightBeamSweep 1.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.letter-card[hidden] {
+  display: none;
+}
+
+.letter-card.is-unfolded {
+  animation: magicScrollUnroll 1.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ink-line {
+  opacity: 0;
+}
+
+.letter-card.is-unfolded .ink-line {
+  animation: magicInkAppear 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--ink-delay, 0.15s);
+}
+
+/* Chiếc chuông Giáng Sinh tách nền trên Lá thư — lúc lắc chậm rãi, nhẹ nhàng và liên tục */
+@keyframes subtleBellNudge {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+
+.letter-stamp {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  transform-origin: 50% 14%;
+  animation: subtleBellNudge 3.2s ease-in-out infinite;
+  transition: filter 0.22s ease;
+}
+
+.letter-bell-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 5px 10px rgba(43, 31, 26, 0.24));
+}
+
+.letter-stamp:hover {
+  filter: brightness(1.08);
+}
+
+.letter-greeting {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 7vw, 2.7rem);
+  color: var(--berry);
+  margin-bottom: 18px;
+  padding-right: 72px;
+  line-height: 1.2;
+}
+
+.letter-body p {
+  font-size: 1.1rem;
+  line-height: 1.92;
+  color: var(--text-main);
+  margin-bottom: 20px;
+  max-width: 62ch;
+}
+
+.letter-body p:last-child {
+  margin-bottom: 0;
+}
+
+.letter-signature {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(198, 155, 75, 0.35);
+  text-align: right;
+}
+
+.letter-signature-name {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: 2.15rem;
+  color: var(--pine);
+  margin-bottom: 4px;
+  line-height: 1.2;
+}
+
+.letter-signature-date {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--text-soft);
+  margin: 0;
+}
+
+/* ==========================================================================
+   3. DÒNG THỜI GIAN 0–5 THÁNG — Sợi chỉ vàng champagne & ảnh Polaroid
+   ========================================================================== */
+.timeline-list {
+  position: relative;
+  padding-left: 46px;
+}
+
+.timeline-list::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  bottom: 20px;
+  left: 17px;
+  width: 2px;
+  background: linear-gradient(
+    180deg,
+    rgba(198, 155, 75, 0.15) 0%,
+    var(--gold) 15%,
+    var(--gold) 85%,
+    var(--berry) 100%
+  );
+}
+
+.chapter {
+  position: relative;
+  padding: 20px 18px 26px;
+  margin-bottom: 32px;
+  border-radius: 24px;
+  background: var(--sec-bg, rgba(236, 246, 239, 0.94));
+  border: 1.5px solid var(--sec-border, rgba(139, 184, 154, 0.52));
+  box-shadow:
+    0 16px 34px rgba(24, 16, 12, 0.15),
+    0 5px 12px rgba(24, 16, 12, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.chapter:last-child {
+  margin-bottom: 0;
+}
+
+.chapter[data-theme="peach"] {
+  --chapter-accent: var(--pastel-peach);
+  --chapter-soft: var(--pastel-peach-soft);
+}
+.chapter[data-theme="sage"] {
+  --chapter-accent: var(--pastel-sage);
+  --chapter-soft: var(--pastel-sage-soft);
+}
+.chapter[data-theme="sky"] {
+  --chapter-accent: var(--pastel-sky);
+  --chapter-soft: var(--pastel-sky-soft);
+}
+.chapter[data-theme="butter"] {
+  --chapter-accent: var(--pastel-butter);
+  --chapter-soft: var(--pastel-butter-soft);
+}
+.chapter[data-theme="lavender"] {
+  --chapter-accent: var(--pastel-lavender);
+  --chapter-soft: var(--pastel-lavender-soft);
+}
+.chapter[data-theme="blush"] {
+  --chapter-accent: var(--pastel-blush);
+  --chapter-soft: var(--pastel-blush-soft);
+}
+
+/* Mốc tháng kiểu quả châu / huy hiệu vàng đồng */
+.chapter-dot {
+  position: absolute;
+  top: 6px;
+  left: -46px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-paper);
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 0 4px var(--bg-cream), 0 4px 10px rgba(43, 31, 26, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--pine);
+  line-height: 1;
+}
+
+.chapter-badge {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
+  color: var(--pine);
+  background: var(--chapter-soft, var(--gold-soft));
+  border: 1px solid rgba(198, 155, 75, 0.4);
+  padding: 4px 14px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.chapter-title {
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Dòng 1: "Tháng đầu tiên", "Tháng thứ 2"... — 1 kiểu font & 1 màu sắc đồng nhất */
+.chapter-title-month {
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--berry);
+  line-height: 1.3;
+}
+
+/* Dòng 2: Tiêu đề nội dung xuống dòng, giữ font serif, giảm size gọn đẹp */
+.chapter-title-main {
+  font-family: var(--font-heading);
+  font-size: clamp(1.22rem, 4.4vw, 1.52rem);
+  font-weight: 700;
+  color: var(--pine);
+  line-height: 1.25;
+}
+
+.chapter-caption {
+  color: var(--text-soft);
+  font-size: 1.02rem;
+  margin-bottom: 24px;
+  max-width: 56ch;
+}
+
+/* Chương đặc biệt "Ngày tròn 5 tháng · 11.12" — Thiệp lễ hội ép kim rực rỡ */
+.chapter-special {
+  position: relative;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(223, 186, 112, 0.24), transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(142, 41, 51, 0.1), transparent 36%),
+    linear-gradient(180deg, #FFFDF9 0%, #FBF0EC 65%, #F8E8E4 100%);
+  border: 2px solid rgba(198, 155, 75, 0.78);
+  border-radius: 28px;
+  padding: 36px 24px 30px;
+  box-shadow:
+    0 24px 56px rgba(142, 41, 51, 0.16),
+    0 0 36px rgba(223, 186, 112, 0.26),
+    inset 0 0 0 6px rgba(255, 253, 249, 0.92),
+    inset 0 0 0 7.5px rgba(198, 155, 75, 0.38);
+  margin-top: 14px;
+  overflow: visible;
+}
+
+.chapter-special::before {
+  content: "✦  ❅  ✦  ❅  ✦";
+  display: block;
+  text-align: center;
+  color: var(--gold);
+  font-size: 0.9rem;
+  letter-spacing: 0.45em;
+  margin-bottom: 14px;
+  opacity: 0.85;
+}
+
+.special-celebrate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 10px 18px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(198, 155, 75, 0.65);
+  background: linear-gradient(135deg, #FFFDF9 0%, #F7EBD2 100%);
+  color: var(--berry-deep);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(198, 155, 75, 0.22);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.special-celebrate-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(198, 155, 75, 0.32);
+}
+
+/* Hộp quà bí mật ngày 11.12 trong chương Ngày tròn 5 tháng */
+.gift-box-wrap {
+  margin: 4px 0 26px;
+  padding: 20px 18px 22px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 253, 249, 0.92) 0%, rgba(250, 236, 234, 0.85) 100%);
+  border: 1.5px dashed rgba(198, 155, 75, 0.65);
+  text-align: center;
+}
+
+.gift-box-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px;
+  color: var(--berry-deep);
+  transition: transform 0.25s ease;
+}
+
+.gift-box-btn:hover {
+  transform: translateY(-3px);
+}
+
+/* Hộp quà đung đưa lắc nhẹ mời gọi khi chưa nhấn mở */
+@keyframes giftIdleSway {
+  0%, 100% { transform: rotate(-4.5deg) translateY(0); }
+  50% { transform: rotate(4.5deg) translateY(-2px); }
+}
+
+.gift-visual {
+  position: relative;
+  width: 82px;
+  height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transform-origin: center bottom;
+}
+
+.gift-box-wrap:not(.is-opened) .gift-visual {
+  animation: giftIdleSway 2.4s ease-in-out infinite;
+}
+
+.gift-bow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 18px;
+  z-index: 3;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.gift-bow::before,
+.gift-bow::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  width: 17px;
+  height: 14px;
+  border-radius: 50% 50% 0 50%;
+  border: 3px solid var(--gold-bright);
+  background: var(--berry);
+}
+
+.gift-bow::before {
+  left: 0;
+  transform: rotate(-18deg);
+}
+
+.gift-bow::after {
+  right: 0;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(18deg);
+}
+
+.gift-lid {
+  position: relative;
+  width: 82px;
+  height: 20px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #A93440 0%, var(--berry-deep) 100%);
+  border: 1.5px solid var(--gold-bright);
+  box-shadow: 0 5px 12px rgba(110, 29, 38, 0.28);
+  z-index: 2;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gift-lid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  left: 50%;
+  width: 14px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #F4D795, var(--gold));
+}
+
+.gift-body {
+  position: relative;
+  width: 72px;
+  height: 44px;
+  margin-top: -2px;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(180deg, var(--berry) 0%, #741D26 100%);
+  border: 1.5px solid rgba(223, 186, 112, 0.72);
+  border-top: none;
+  box-shadow: 0 10px 22px rgba(110, 29, 38, 0.25);
+}
+
+.gift-body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 14px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #DFBA70, var(--gold));
+}
+
+.gift-box-wrap.is-opened .gift-lid {
+  transform: translateY(-16px) rotate(-14deg);
+}
+
+.gift-box-wrap.is-opened .gift-bow {
+  transform: translate(-50%, -18px) rotate(-14deg);
+}
+
+.gift-label {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--berry-deep);
+}
+
+.gift-secret-note {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #FFFDF9;
+  border: 1px solid rgba(198, 155, 75, 0.5);
+  color: var(--text-main);
+  font-size: 1.02rem;
+  line-height: 1.75;
+  box-shadow: 0 8px 20px rgba(43, 31, 26, 0.08);
+  animation: gentleFadeUp 0.45s ease both;
+}
+
+.gift-secret-note[hidden] {
+  display: none;
+}
+
+.gift-secret-note strong {
+  color: var(--berry);
+  font-family: var(--font-heading);
+}
+
+/* Bộ ảnh đặc biệt ngày 11.12 chỉ sổ ra sau khi mở hộp quà bí mật */
+.special-photos-reveal[hidden] {
+  display: none;
+}
+
+.special-photos-reveal.is-unlocked {
+  animation: giftPhotosUnveil 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes giftPhotosUnveil {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.chapter-special .chapter-dot {
+  top: 28px;
+  left: -48px;
+  background: radial-gradient(circle at 35% 30%, #B93F4A, var(--berry-deep));
+  color: #FCE9C5;
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 0 4px var(--bg-cream), 0 6px 14px rgba(142, 41, 51, 0.3);
+  font-size: 0.84rem;
+}
+
+.chapter-special .chapter-badge {
+  display: table;
+  margin: 0 auto 12px;
+  background: linear-gradient(135deg, var(--berry) 0%, #A63641 100%);
+  border-color: var(--gold-bright);
+  color: #FFF9EE;
+  padding: 6px 16px;
+}
+
+.chapter-special .chapter-title {
+  color: var(--berry-deep);
+}
+
+/* Dải ảnh Polaroid trượt ngang (vuốt hoặc bấm mũi tên ‹ ›) */
+.chapter-carousel {
+  position: relative;
+}
+
+.polaroid-track {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 12px 6px 14px;
+  margin: 0 -6px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.polaroid-track::-webkit-scrollbar {
+  display: none;
+}
+
+.polaroid-track.is-single {
+  justify-content: center;
+  overflow-x: visible;
+}
+
+.polaroid-track .polaroid-card {
+  flex: 0 0 88%;
+  scroll-snap-align: center;
+}
+
+.polaroid-track.is-single .polaroid-card {
+  flex: 0 1 100%;
+  max-width: 420px;
+}
+
+/* 2 nút mũi tên đặt ngay hai bên hông ảnh (bỏ thanh số ảnh ở dưới) */
+.carousel-arrow {
+  position: absolute;
+  top: 44%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(198, 155, 75, 0.72);
+  background: rgba(255, 253, 249, 0.94);
+  color: var(--pine);
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(43, 31, 26, 0.18);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.carousel-arrow[hidden] {
+  display: none;
+}
+
+.carousel-arrow-prev {
+  left: -4px;
+}
+
+.carousel-arrow-next {
+  right: -4px;
+}
+
+.carousel-arrow:hover {
+  background: #FFFFFF;
+  transform: translateY(-50%) scale(1.08);
+}
+
+/* Thẻ bí ẩn "Coming Soon" cho chương Tháng thứ 5 */
+.coming-soon-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: 4px auto 6px;
+  padding: 36px 22px 32px;
+  border-radius: 22px;
+  background: var(--coming-soon-bg);
+  border: 1.5px solid rgba(223, 186, 112, 0.65);
+  box-shadow:
+    0 18px 38px rgba(19, 32, 26, 0.26),
+    inset 0 0 0 6px rgba(255, 253, 248, 0.06);
+  text-align: center;
+  color: #FAF5EC;
+  overflow: hidden;
+}
+
+.coming-soon-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(242, 209, 132, 0.35), rgba(198, 155, 75, 0.12));
+  border: 1.5px solid rgba(242, 209, 132, 0.72);
+  color: #F6DFA9;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 22px rgba(242, 209, 132, 0.32);
+  animation: starTwinkle 3.4s ease-in-out infinite;
+}
+
+.coming-soon-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(242, 209, 132, 0.16);
+  border: 1px solid rgba(242, 209, 132, 0.55);
+  color: #F6DFA9;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.coming-soon-title {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: #FFFDF8;
+}
+
+.coming-soon-desc {
+  margin: 0 auto;
+  max-width: 30ch;
+  font-size: 0.9rem;
+  font-style: italic;
+  line-height: 1.6;
+  color: rgba(250, 245, 236, 0.84);
+}
+
+/* Nút Góp ảnh gọn nhỏ, tinh tế ở cuối mỗi chương tháng */
+.chapter-contribute {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+}
+
+.contribute-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px dashed rgba(30, 70, 53, 0.42);
+  background: rgba(255, 253, 249, 0.86);
+  color: var(--pine);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.contribute-btn:hover {
+  background: #FFFFFF;
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+.polaroid-card {
+  position: relative;
+  appearance: none;
+  border: 1px solid rgba(198, 155, 75, 0.42);
+  background:
+    linear-gradient(180deg, #FFFFFF 0%, #FFFDF8 100%);
+  padding: 13px 13px 20px;
+  border-radius: 16px;
+  box-shadow:
+    var(--shadow-polaroid),
+    inset 0 0 0 4px #FFFFFF,
+    inset 0 0 0 5px rgba(198, 155, 75, 0.16);
+  text-align: center;
+  cursor: pointer;
+  width: 100%;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+/* Chấm ghim vàng champagne tinh tế ở mép trên ảnh */
+.polaroid-card::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #F6E0AA, var(--gold));
+  border: 1.5px solid #FFFDF9;
+  box-shadow: 0 3px 6px rgba(43, 31, 26, 0.26);
+  pointer-events: none;
+}
+
+/* Họa tiết ngôi sao ánh vàng nhỏ ở góc ảnh */
+.polaroid-card::after {
+  content: "✦";
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  font-size: 0.72rem;
+  color: rgba(198, 155, 75, 0.55);
+  pointer-events: none;
+}
+
+.polaroid-card:nth-child(odd) {
+  transform: rotate(-1.2deg);
+}
+
+.polaroid-card:nth-child(even) {
+  transform: rotate(1.2deg);
+}
+
+.polaroid-card:hover,
+.polaroid-card:active,
+.polaroid-card:focus-visible {
+  transform: rotate(0deg) translateY(-4px);
+  border-color: var(--gold);
+  box-shadow: 0 18px 36px rgba(43, 31, 26, 0.16), 0 0 0 3px rgba(223, 186, 112, 0.2);
+}
+
+.polaroid-img-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--chapter-soft, var(--gold-soft));
+}
+
+.polaroid-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(var(--thumb-zoom, 1));
+  transition: transform 0.45s ease;
+}
+
+.polaroid-card:hover .polaroid-img-wrap img {
+  transform: scale(calc(var(--thumb-zoom, 1) * 1.03));
+}
+
+.polaroid-caption {
+  display: block;
+  margin-top: 12px;
+  padding: 0 4px;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(0.84rem, 3.1vw, 0.95rem);
+  color: var(--text-soft);
+  min-height: 1.4em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.polaroid-remove-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(142, 41, 51, 0.86);
+  color: #FFFFFF;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   4. KHOẢNH KHẮC CHUYỂN ĐỘNG (VIDEO) — Dải trượt ngang gọn gàng kèm mũi tên hông
+   ========================================================================== */
+.video-carousel {
+  position: relative;
+}
+
+.video-track {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 6px 4px 16px;
+  margin: 0 -4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.video-track::-webkit-scrollbar {
+  display: none;
+}
+
+.video-track .video-card {
+  flex: 0 0 88%;
+  scroll-snap-align: center;
+}
+
+.video-carousel .carousel-arrow {
+  top: 42%;
+}
+
+.video-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--sec-bg, rgba(236, 244, 251, 0.94));
+  border: 1.5px solid var(--sec-border, rgba(143, 182, 212, 0.55));
+  border-radius: 24px;
+  padding: 14px 14px 18px;
+  box-shadow:
+    0 16px 34px rgba(24, 16, 12, 0.16),
+    0 5px 12px rgba(24, 16, 12, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.video-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #1C1613;
+  border: 6px solid var(--bg-paper);
+  box-shadow:
+    var(--shadow-polaroid),
+    0 0 0 1.5px rgba(198, 155, 75, 0.45);
+}
+
+.video-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-play-btn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: rgba(19, 42, 33, 0.22);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+
+.video-play-btn[hidden] {
+  display: none;
+}
+
+.video-play-btn:hover {
+  background: rgba(19, 42, 33, 0.34);
+}
+
+.video-play-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(255, 253, 248, 0.94);
+  color: var(--pine);
+  border: 1.5px solid rgba(223, 186, 112, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 3px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26), 0 0 14px rgba(242, 209, 132, 0.35);
+  transition: transform 0.24s ease, background-color 0.24s ease;
+}
+
+.video-play-btn:hover .video-play-circle {
+  transform: scale(1.08);
+  background: rgba(255, 253, 248, 0.96);
+}
+
+/* Biểu tượng tải xuống video ở góc trên phải khung video (hiện khi nhấn xem) */
+.video-download-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(223, 186, 112, 0.7);
+  background: rgba(19, 42, 33, 0.88);
+  color: #FAF5EC;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.video-stage.is-playing-mode .video-download-btn,
+.video-stage:hover .video-download-btn,
+.video-download-btn:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.video-download-btn:hover {
+  background: var(--pine);
+  transform: scale(1.07);
+}
+
+.video-play-label {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.94rem;
+  background: rgba(19, 42, 33, 0.82);
+  border: 1px solid rgba(223, 186, 112, 0.45);
+  padding: 6px 16px;
+  border-radius: 999px;
+}
+
+.video-caption {
+  margin: 12px 6px 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(0.9rem, 3.3vw, 1.02rem);
+  color: var(--pine);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   5. NĂM ĐIỀU BỐ MẸ YÊU Ở CON — 5 thẻ quà tặng so le nối liền bằng chỉ vàng
+   ========================================================================== */
+.loves-grid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 6px 0;
+}
+
+.love-card {
+  position: relative;
+  z-index: 1;
+  width: 90%;
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  border-radius: 20px;
+  padding: 20px 22px 20px 22px;
+  border: 1px solid rgba(198, 155, 75, 0.42);
+  box-shadow:
+    0 14px 30px rgba(24, 16, 12, 0.14),
+    0 4px 10px rgba(24, 16, 12, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: transform 0.26s ease, box-shadow 0.26s ease;
+}
+
+/* Sắp xếp so le Trái - Phải - Trái - Phải - Trái mềm mại */
+.love-card:nth-child(odd) {
+  align-self: flex-start;
+  transform: rotate(-0.6deg);
+}
+
+.love-card:nth-child(even) {
+  align-self: flex-end;
+  transform: rotate(0.6deg);
+}
+
+.love-card:hover {
+  transform: rotate(0deg) translateY(-3px);
+  box-shadow: 0 16px 32px rgba(43, 31, 26, 0.12);
+}
+
+/* Huy hiệu số thứ tự 01..05 ánh vàng liên kết mạch cảm xúc */
+.love-step-num {
+  position: absolute;
+  top: -11px;
+  right: 18px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #FFFDF9 0%, #F4E6C8 100%);
+  border: 1px solid var(--gold);
+  color: var(--berry-deep);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  box-shadow: 0 3px 8px rgba(43, 31, 26, 0.12);
+}
+
+.love-card:nth-child(even) .love-step-num {
+  right: auto;
+  left: 18px;
+}
+
+/* Bỏ lỗ khoen cũ thay bằng huy hiệu số nối mạch */
+.love-card::after {
+  display: none;
+}
+
+.love-card:nth-child(1) { background: linear-gradient(135deg, #FFFDF9 0%, #FBF0EC 100%); }
+.love-card:nth-child(2) { background: linear-gradient(135deg, #FFFDF9 0%, #ECF4EE 100%); }
+.love-card:nth-child(3) { background: linear-gradient(135deg, #FFFDF9 0%, #EEF4F9 100%); }
+.love-card:nth-child(4) { background: linear-gradient(135deg, #FFFDF9 0%, #FAF4E4 100%); }
+.love-card:nth-child(5) { background: linear-gradient(135deg, #FFFDF9 0%, #F9EEF0 100%); }
+
+.love-icon {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid rgba(198, 155, 75, 0.32);
+  box-shadow: 0 4px 10px rgba(43, 31, 26, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.love-card:nth-child(1) .love-icon { color: #9F4E32; }
+.love-card:nth-child(2) .love-icon { color: var(--pine); }
+.love-card:nth-child(3) .love-icon { color: #2D628A; }
+.love-card:nth-child(4) .love-icon { color: #9A7225; }
+.love-card:nth-child(5) .love-icon { color: var(--berry); }
+
+.love-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 5px;
+  padding-right: 18px;
+}
+
+.love-desc {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.99rem;
+}
+
+/* ==========================================================================
+   6. LỜI CHÚC CỦA GIA ĐÌNH — Thiệp trích dẫn ấm áp
+   ========================================================================== */
+.wishes-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+.wish-card {
+  background: var(--sec-bg, rgba(252, 240, 242, 0.94));
+  border-radius: 20px;
+  padding: 24px 24px 22px;
+  border: 1px solid var(--sec-border, rgba(209, 148, 159, 0.48));
+  border-left: 4px solid var(--pine);
+  box-shadow:
+    0 14px 30px rgba(24, 16, 12, 0.14),
+    0 4px 10px rgba(24, 16, 12, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.wish-card:nth-child(2) {
+  border-left-color: var(--berry);
+}
+
+.wish-card:nth-child(3) {
+  border-left-color: var(--gold);
+}
+
+.wish-message {
+  font-size: 1.05rem;
+  line-height: 1.84;
+  color: var(--text-main);
+  margin-bottom: 14px;
+}
+
+.wish-author {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--pine);
+  margin: 0;
+}
+
+/* Ô Mục Thơm má Haha — Giữ trọn ảnh mẫu kiss-frame.jpg, làm mờ nhẹ họa tiết khung & tạo vùng sáng kem ở giữa để chữ cực kỳ nổi bật */
+.wishes-cta {
+  position: relative;
+  text-align: center;
+  max-width: 440px;
+  min-height: 460px;
+  margin: 0 auto 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #FAF2E1;
+  border: 2px solid rgba(198, 155, 75, 0.72);
+  border-radius: 30px;
+  padding: 90px 42px 98px;
+  box-shadow:
+    0 22px 50px rgba(43, 31, 26, 0.2),
+    0 0 32px rgba(223, 186, 112, 0.28);
+  overflow: hidden;
+}
+
+/* Lớp ảnh khung đã làm mờ sẵn 2px vào file ảnh -> 0% tốn GPU blur khi cuộn */
+.wishes-cta::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("assets/photos/kiss-frame-soft.jpg");
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Vầng sáng kem ngọc trai tập trung giữa khung giúp chữ & bộ đếm tương phản cực cao */
+.wishes-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 78% 64% at 50% 50%,
+    rgba(255, 253, 248, 0.92) 0%,
+    rgba(255, 251, 242, 0.78) 56%,
+    rgba(255, 251, 242, 0.14) 100%
+  );
+}
+
+.wishes-cta > * {
+  position: relative;
+  z-index: 2;
+}
+
+.wishes-cta-text {
+  margin: 0 auto 18px;
+  max-width: 280px;
+  color: #163729;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1.48;
+  text-shadow: 0 1px 8px rgba(255, 253, 248, 0.95);
+}
+
+.btn-kiss {
+  background: linear-gradient(135deg, var(--berry) 0%, #A93440 100%);
+  color: #FFFDF9;
+  border-color: rgba(246, 223, 169, 0.65);
+  box-shadow: 0 12px 26px rgba(142, 41, 51, 0.28);
+  font-size: 1.08rem;
+  padding: 14px 30px;
+}
+
+.btn-kiss:hover {
+  background: linear-gradient(135deg, var(--berry-deep) 0%, var(--berry) 100%);
+  border-color: var(--gold-bright);
+  transform: translateY(-2px);
+}
+
+.kiss-reply {
+  margin: 14px auto 0;
+  min-height: 3.4em;
+  max-width: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.04rem;
+  color: #163729;
+  line-height: 1.45;
+  text-shadow: 0 1px 8px rgba(255, 253, 248, 0.95);
+}
+
+.kiss-counter {
+  margin: 6px auto 0;
+  min-height: 5.8em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #3B2B22;
+  line-height: 1.4;
+  text-shadow: 0 1px 8px rgba(255, 253, 248, 0.95);
+}
+
+.kiss-tier-text {
+  display: block;
+  min-height: 2.4em;
+  max-width: 340px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.kiss-count-badge {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1.2;
+  min-height: 1.25em;
+  color: var(--berry);
+  text-shadow: 0 2px 10px rgba(223, 186, 112, 0.45);
+}
+
+@keyframes kissCountFlash {
+  0% {
+    transform: scale(0.88);
+    color: #D92B3A;
+    text-shadow: 0 0 18px rgba(245, 159, 0, 0.95);
+  }
+  45% {
+    transform: scale(1.24);
+    color: #E03131;
+    text-shadow: 0 0 24px rgba(245, 159, 0, 0.9);
+  }
+  100% {
+    transform: scale(1);
+    color: var(--berry);
+    text-shadow: 0 2px 10px rgba(223, 186, 112, 0.45);
+  }
+}
+
+.kiss-count-badge.is-flashing {
+  animation: kissCountFlash 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================================
+   KHUNG BÌNH LUẬN / GỬI LỜI CHÚC TRỰC TIẾP CHO HAHA (gọn kiểu trang phim)
+   ========================================================================== */
+.comment-box {
+  background: var(--sec-bg, rgba(252, 240, 242, 0.94));
+  border: 1.5px solid var(--sec-border, rgba(209, 148, 159, 0.52));
+  border-radius: 22px;
+  padding: 20px 18px;
+  box-shadow:
+    0 16px 34px rgba(24, 16, 12, 0.15),
+    0 5px 12px rgba(24, 16, 12, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.comment-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(198, 155, 75, 0.25);
+}
+
+.comment-box-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--pine);
+}
+
+.comment-box-count {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--berry);
+  background: var(--berry-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.comment-input,
+.comment-textarea {
+  width: 100%;
+  border-radius: 12px;
+  border: 1.5px solid rgba(198, 155, 75, 0.42);
+  background: #FFFFFF;
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 0.96rem;
+  padding: 10px 13px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.comment-input:focus,
+.comment-textarea:focus {
+  outline: none;
+  border-color: var(--pine);
+  box-shadow: 0 0 0 3px rgba(30, 70, 53, 0.14);
+}
+
+.comment-textarea {
+  resize: vertical;
+  min-height: 68px;
+  max-height: 150px;
+  line-height: 1.55;
+}
+
+.comment-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.comment-note {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--text-soft);
+}
+
+.comment-submit-btn {
+  min-height: 44px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold-bright);
+  background: linear-gradient(135deg, var(--pine) 0%, #265742 100%);
+  color: #FFFDF9;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.comment-submit-btn:hover {
+  transform: translateY(-1px);
+  background: var(--pine-hover);
+}
+
+.comment-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 270px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.comment-empty {
+  margin: 4px 0;
+  font-size: 0.92rem;
+  color: var(--text-soft);
+  text-align: center;
+  font-style: italic;
+}
+
+.comment-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: #FAF6EE;
+  border: 1px solid rgba(198, 155, 75, 0.22);
+  animation: gentleFadeUp 0.35s ease both;
+}
+
+.comment-avatar {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--pine) 0%, #2E644C 100%);
+  color: #FCE9C5;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comment-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.comment-author {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--pine);
+}
+
+.comment-time {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  flex-shrink: 0;
+}
+
+.comment-text {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--text-main);
+  word-break: break-word;
+}
+
+/* ==========================================================================
+   6.5. MINI-GAME GHÉP MẢNH KỶ NIỆM 3x3 — Trượt mượt, liền ảnh & mở thiệp bí mật
+   ========================================================================== */
+.puzzle-shell {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 24px 20px 26px;
+  border-radius: 28px;
+  background: var(--sec-bg, rgba(253, 247, 232, 0.95));
+  border: 1.5px solid var(--sec-border, rgba(214, 180, 108, 0.58));
+  box-shadow:
+    0 20px 46px rgba(43, 31, 26, 0.12),
+    inset 0 0 0 6px rgba(255, 253, 249, 0.8),
+    inset 0 0 0 7px rgba(198, 155, 75, 0.24);
+  text-align: center;
+}
+
+.puzzle-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 0 4px;
+  font-size: 0.86rem;
+  font-style: italic;
+  color: var(--text-soft);
+}
+
+.puzzle-moves {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--pine);
+}
+
+.puzzle-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  border-radius: 18px;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #F5ECDC 0%, #E8D9C0 100%);
+  border: 3px solid rgba(198, 155, 75, 0.55);
+  box-shadow: inset 0 4px 14px rgba(43, 31, 26, 0.14);
+  touch-action: none;
+  user-select: none;
+}
+
+.puzzle-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 33.3334%;
+  height: 33.3334%;
+  padding: 3px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), padding 0.5s ease, opacity 0.55s ease;
+  cursor: pointer;
+  will-change: transform;
+}
+
+.puzzle-tile-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  background-size: 300% 300%;
+  background-repeat: no-repeat;
+  box-shadow: 0 3px 10px rgba(43, 31, 26, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  transition: border-radius 0.5s ease, box-shadow 0.5s ease;
+  position: relative;
+}
+
+.puzzle-tile-num {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(19, 42, 33, 0.68);
+  color: #FCE9C5;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.puzzle-tile.is-movable .puzzle-tile-inner {
+  box-shadow: 0 4px 12px rgba(43, 31, 26, 0.24), inset 0 0 0 1.5px rgba(246, 223, 169, 0.85);
+}
+
+.puzzle-tile-missing {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.86);
+}
+
+/* Trạng thái hoàn thành: 9 mảnh liền khít 100% thành 1 ảnh duy nhất + ánh vàng quét ngang */
+.puzzle-board.is-solved {
+  border-color: var(--gold-bright);
+  box-shadow: 0 14px 36px rgba(198, 155, 75, 0.36);
+}
+
+.puzzle-board.is-solved .puzzle-tile {
+  padding: 0;
+  cursor: default;
+}
+
+.puzzle-board.is-solved .puzzle-tile-inner {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.puzzle-board.is-solved .puzzle-tile-num {
+  opacity: 0;
+}
+
+.puzzle-board.is-solved .puzzle-tile-missing {
+  opacity: 1;
+}
+
+/* Lớp ảnh nguyên vẹn 100% phủ khít khi hoàn thành để loại bỏ tuyệt đối mọi nét kẻ sub-pixel */
+.puzzle-complete-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.45s ease 0.18s;
+}
+
+.puzzle-board.is-solved .puzzle-complete-img {
+  opacity: 1;
+}
+
+.puzzle-shimmer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 245, 214, 0.68) 48%,
+    rgba(223, 186, 112, 0.45) 52%,
+    transparent 80%
+  );
+  transform: translateX(-130%);
+}
+
+@keyframes goldenSweep {
+  0% { transform: translateX(-130%); }
+  100% { transform: translateX(130%); }
+}
+
+.puzzle-board.is-solved .puzzle-shimmer {
+  animation: goldenSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+}
+
+.puzzle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.puzzle-btn {
+  min-height: 44px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid rgba(198, 155, 75, 0.55);
+  background: #FFFDF9;
+  color: var(--pine);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.puzzle-btn:hover {
+  transform: translateY(-2px);
+  background: var(--gold-soft);
+}
+
+.puzzle-btn-magic {
+  background: linear-gradient(135deg, var(--pine) 0%, #265742 100%);
+  color: #FFFDF9;
+  border-color: var(--gold-bright);
+}
+
+.puzzle-btn-magic:hover {
+  background: var(--pine-hover);
+}
+
+/* Tấm thiệp Chứng nhận kỷ niệm ép kim mở khóa sau khi xếp xong */
+.puzzle-reward {
+  margin-top: 22px;
+  padding: 24px 20px 22px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(223, 186, 112, 0.24), transparent 65%),
+    linear-gradient(180deg, #FFFDF9 0%, #FAF0E4 100%);
+  border: 2px solid var(--gold);
+  box-shadow:
+    0 16px 34px rgba(198, 155, 75, 0.24),
+    inset 0 0 0 5px #FFFDF9,
+    inset 0 0 0 6px rgba(198, 155, 75, 0.42);
+  animation: gentleFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.puzzle-reward[hidden] {
+  display: none;
+}
+
+.puzzle-reward-badge {
+  display: inline-block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--berry);
+  margin-bottom: 8px;
+}
+
+.puzzle-reward-title {
+  font-family: var(--font-script);
+  font-size: clamp(2rem, 7.5vw, 2.5rem);
+  font-weight: 400;
+  color: var(--pine);
+  margin: 0 0 10px;
+  line-height: 1.2;
+}
+
+.puzzle-reward-msg {
+  font-size: 1.02rem;
+  line-height: 1.78;
+  color: var(--text-main);
+  margin: 0 0 18px;
+}
+
+.puzzle-download-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold-bright);
+  background: linear-gradient(135deg, var(--pine) 0%, #265742 100%);
+  color: #FFFDF9;
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(30, 70, 53, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.puzzle-download-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(30, 70, 53, 0.32);
+}
+
+/* ==========================================================================
+   7. KẾT TRANG — Bầu trời đêm Giáng Sinh êm dịu, sao lấp lánh & rừng thông tuyết
+   ========================================================================== */
+.section-closing {
+  position: relative;
+  text-align: center;
+  padding: 86px 0 128px;
+  margin-top: 24px;
+  color: #FAF5EC;
+  background:
+    radial-gradient(2px 2px at 14% 20%, rgba(255, 245, 214, 0.85), transparent),
+    radial-gradient(2px 2px at 28% 12%, rgba(255, 245, 214, 0.7), transparent),
+    radial-gradient(2.5px 2.5px at 74% 16%, rgba(246, 223, 169, 0.9), transparent),
+    radial-gradient(2px 2px at 86% 28%, rgba(255, 245, 214, 0.75), transparent),
+    radial-gradient(1.5px 1.5px at 42% 24%, rgba(255, 245, 214, 0.65), transparent),
+    radial-gradient(2px 2px at 64% 32%, rgba(246, 223, 169, 0.7), transparent),
+    radial-gradient(circle at 20% 22%, rgba(223, 186, 112, 0.18), transparent 36%),
+    radial-gradient(circle at 80% 18%, rgba(223, 186, 112, 0.14), transparent 34%),
+    radial-gradient(circle at 50% 0%, rgba(198, 155, 75, 0.2), transparent 55%),
+    linear-gradient(180deg, var(--closing-top, #1A3A2D) 0%, var(--pine-deep) 100%);
+  border-top: 2px solid rgba(223, 186, 112, 0.5);
+  overflow: hidden;
+  transition: background 0.7s ease, border-color 0.6s ease;
+}
+
+.closing-forest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 76px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.48;
+}
+
+.closing-forest svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.section-closing::before {
+  content: "✦   ·   ✦   ·   ✦";
+  display: block;
+  color: var(--gold-bright);
+  letter-spacing: 0.4em;
+  font-size: 0.9rem;
+  margin-bottom: 28px;
+  opacity: 0.85;
+}
+
+.closing-card {
+  padding: 0;
+}
+
+.closing-photo-wrap {
+  max-width: 440px;
+  aspect-ratio: 4 / 3;
+  margin: 0 auto 30px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #234738;
+  border: 8px solid #FFFDF9;
+  box-shadow:
+    0 24px 54px rgba(0, 0, 0, 0.38),
+    0 0 0 1.5px rgba(223, 186, 112, 0.65);
+}
+
+.closing-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.closing-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.85rem, 6.4vw, 2.45rem);
+  font-weight: 700;
+  color: #F6DFA9;
+  margin-bottom: 12px;
+  text-shadow: 0 2px 16px rgba(223, 186, 112, 0.25);
+}
+
+.closing-note {
+  color: rgba(250, 245, 236, 0.88);
+  max-width: 460px;
+  margin: 0 auto 28px;
+  font-size: 1.04rem;
+}
+
+/* Bộ đếm ngược tịnh tiến tới mốc kế tiếp (tái sử dụng cho tháng 6, 7, 1 tuổi...) */
+.countdown-box {
+  max-width: 480px;
+  margin: 0 auto 30px;
+  padding: 20px 18px 22px;
+  border-radius: 22px;
+  background: rgba(255, 253, 249, 0.08);
+  border: 1px solid rgba(223, 186, 112, 0.42);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
+}
+
+.countdown-label {
+  margin: 0 0 4px;
+  font-size: 0.84rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+
+.countdown-target {
+  margin: 0 0 16px;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 1.12rem;
+  color: #FAF5EC;
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.countdown-unit {
+  background: rgba(12, 27, 21, 0.56);
+  border: 1px solid rgba(223, 186, 112, 0.36);
+  border-radius: 14px;
+  padding: 12px 6px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.countdown-num {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(1.45rem, 5.5vw, 1.95rem);
+  line-height: 1.1;
+  color: #F6DFA9;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-name {
+  font-size: 0.78rem;
+  color: rgba(250, 245, 236, 0.78);
+  font-weight: 500;
+}
+
+.countdown-reached {
+  margin: 8px 0 0;
+  font-family: var(--font-heading);
+  font-size: 1.12rem;
+  color: #F6DFA9;
+}
+
+/* ==========================================================================
+   HỘP XEM ẢNH LỚN (LIGHTBOX)
+   ========================================================================== */
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 27, 22, 0.94);
+  backdrop-filter: blur(6px);
+}
+
+.lightbox-dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 14px 24px;
+}
+
+.lightbox-download {
+  position: fixed;
+  top: 14px;
+  right: 72px;
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(223, 186, 112, 0.55);
+  background: rgba(19, 42, 33, 0.88);
+  color: #FAF5EC;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.lightbox-download:hover {
+  background: var(--pine);
+  transform: scale(1.06);
+}
+
+.lightbox-close {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(223, 186, 112, 0.55);
+  background: rgba(19, 42, 33, 0.88);
+  color: #FAF5EC;
+  font-size: 1.35rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-close:hover {
+  background: var(--berry);
+}
+
+.lightbox-stage {
+  position: relative;
+  width: 100%;
+  max-width: 920px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.lightbox-figure {
+  margin: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lightbox-img-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.lightbox-figure img {
+  max-height: 72vh;
+  max-width: calc(100vw - 28px);
+  width: auto;
+  height: auto;
+  border-radius: 14px;
+  border: 2px solid rgba(223, 186, 112, 0.45);
+  background: #1C2621;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+/* Ô thoại vui tinh tế của bé Haha ở góc dưới bên trái khi xem ảnh lớn */
+.lightbox-speech[hidden] {
+  display: none;
+}
+
+.lightbox-speech {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  max-width: min(270px, calc(100% - 24px));
+  padding: 9px 13px 10px;
+  border-radius: 16px 16px 16px 4px;
+  background: rgba(255, 252, 244, 0.92);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(223, 186, 112, 0.75);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+  text-align: left;
+  pointer-events: none;
+  animation: gentleFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lightbox-speech-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--berry);
+  margin-bottom: 2px;
+}
+
+.lightbox-speech-text {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 0.88rem;
+  line-height: 1.42;
+  color: var(--pine);
+}
+
+.lightbox-meta {
+  margin-top: 14px;
+  text-align: center;
+  color: #FAF5EC;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lightbox-caption {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 1.06rem;
+  font-weight: 600;
+}
+
+.lightbox-counter {
+  font-size: 0.9rem;
+  color: rgba(246, 223, 169, 0.84);
+}
+
+.lightbox-nav {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(223, 186, 112, 0.55);
+  background: rgba(19, 42, 33, 0.8);
+  color: #FAF5EC;
+  font-size: 1.9rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-nav:hover {
+  background: rgba(223, 186, 112, 0.25);
+}
+
+.lightbox-nav[hidden] {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .lightbox-nav {
+    position: fixed;
+    top: 46%;
+    transform: translateY(-50%);
+    z-index: 6;
+    width: 44px;
+    height: 44px;
+    background: rgba(19, 42, 33, 0.78);
+    backdrop-filter: blur(4px);
+  }
+  .lightbox-prev { left: 10px; }
+  .lightbox-next { right: 10px; }
+  .lightbox-meta { padding-bottom: 12px; }
+
+  .hint-ticker {
+    left: 12px;
+    right: 146px;
+    bottom: 14px;
+    height: 50px;
+    padding: 0 8px;
+  }
+
+  body.sound-is-playing .hint-ticker {
+    right: 72px;
+  }
+
+  .hint-ticker-item {
+    font-size: 0.83rem;
+    padding-right: 36px;
+  }
+
+  .sound-toggle {
+    right: 12px;
+    bottom: 14px;
+    padding: 0 14px 0 12px;
+    font-size: 0.88rem;
+  }
+
+  .sound-toggle.is-playing {
+    padding: 0;
+    width: 50px;
+  }
+}
+
+/* ==========================================================================
+   MÀN HÌNH RẤT HẸP (320px)
+   ========================================================================== */
+@media (max-width: 359px) {
+  .container { padding: 0 14px; }
+
+  .section-title { white-space: normal; }
+
+  .letter-card { padding: 30px 18px 26px; }
+
+  .letter-stamp {
+    width: 48px;
+    height: 48px;
+    font-size: 0.76rem;
+    top: 16px;
+    right: 16px;
+  }
+
+  .timeline-list { padding-left: 38px; }
+  .timeline-list::before { left: 15px; }
+
+  .chapter-dot {
+    left: -38px;
+    width: 30px;
+    height: 30px;
+    font-size: 0.8rem;
+  }
+
+  .chapter-special { padding: 24px 16px 22px; }
+  .chapter-special .chapter-dot { left: -40px; }
+
+  .btn {
+    padding: 12px 20px;
+    font-size: 0.98rem;
+  }
+}
+
+/* ==========================================================================
+   MÀN HÌNH LỚN HƠN (TABLET / MÁY TÍNH)
+   ========================================================================== */
+@media (min-width: 640px) {
+  .section { padding: 88px 0; }
+
+  .letter-card { padding: 58px 52px 46px 52px; }
+  .letter-card::after { inset: 24px; }
+
+  .timeline-list { padding-left: 56px; }
+  .timeline-list::before { left: 19px; }
+
+  .chapter { padding: 8px 0 58px; }
+
+  .chapter-dot {
+    left: -55px;
+    width: 40px;
+    height: 40px;
+    font-size: 0.98rem;
+  }
+
+  .chapter-special { padding: 38px 34px 34px; }
+  .chapter-special .chapter-dot {
+    top: 34px;
+    left: -57px;
+  }
+
+  .polaroid-track .polaroid-card,
+  .video-track .video-card {
+    flex: 0 0 47%;
+  }
+
+  .wishes-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .loves-grid {
+    gap: 22px;
+  }
+
+  .love-card {
+    width: 78%;
+  }
+}
+
+/* ==========================================================================
+   HỘP NHẠC GIÁNG SINH (PLAYLIST BUTTON + FULLSCREEN CINEMA MODAL)
+   ========================================================================== */
+.yt-bg-host {
+  position: fixed;
+  left: -9999px;
+  bottom: 0;
+  width: 2px;
+  height: 2px;
+  opacity: 0.001;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+}
+
+/* Nút mở danh sách bài hát nằm ngay phía trên nút âm thanh — đồng bộ chuẩn 50x50px */
+.playlist-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 78px;
+  z-index: 920;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(223, 186, 112, 0.68);
+  background: var(--ui-pill-bg, rgba(19, 42, 33, 0.92));
+  color: #FAF5EC;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(19, 42, 33, 0.26);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.45s ease, border-color 0.45s ease, box-shadow 0.3s ease;
+}
+
+.playlist-toggle:hover {
+  transform: translateY(-2px) scale(1.06);
+  background: var(--pine);
+  border-color: var(--gold-bright);
+  box-shadow: 0 12px 28px rgba(19, 42, 33, 0.36);
+}
+
+.playlist-toggle:active {
+  transform: scale(0.95);
+}
+
+.playlist-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-bright);
+}
+
+.playlist-theme-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--berry);
+  border: 1.5px solid #FFFDF9;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+  transition: background-color 0.45s ease, transform 0.35s ease;
+}
+
+body.sound-is-playing .playlist-toggle {
+  border-color: var(--gold-bright);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), 0 0 0 3px rgba(223, 186, 112, 0.22);
+}
+
+/* Cửa sổ danh sách nhạc tràn màn hình phong cách điện ảnh như mở hộp quà */
+.playlist-modal[hidden] {
+  display: none;
+}
+
+.playlist-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 970;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  opacity: 0;
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.playlist-modal.is-open {
+  opacity: 1;
+}
+
+.playlist-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(223, 186, 112, 0.24), transparent 46%),
+    radial-gradient(circle at 18% 82%, rgba(142, 41, 51, 0.24), transparent 48%),
+    rgba(12, 18, 22, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.playlist-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 500px;
+  max-height: min(88svh, 680px);
+  display: flex;
+  flex-direction: column;
+  padding: 28px 20px 20px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(242, 209, 132, 0.16), transparent 52%),
+    linear-gradient(165deg, rgba(255, 252, 246, 0.97) 0%, rgba(250, 244, 234, 0.96) 100%);
+  border: 1.5px solid rgba(223, 186, 112, 0.72);
+  box-shadow:
+    0 28px 72px rgba(0, 0, 0, 0.52),
+    0 0 0 6px rgba(255, 250, 240, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transform: translateY(18px) scale(0.94);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+.playlist-modal.is-open .playlist-stage {
+  transform: translateY(0) scale(1);
+}
+
+.playlist-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(198, 155, 75, 0.45);
+  background: rgba(255, 253, 249, 0.9);
+  color: var(--pine);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.playlist-close:hover {
+  transform: rotate(90deg) scale(1.06);
+  background: #FFFFFF;
+}
+
+.playlist-header {
+  text-align: center;
+  padding: 2px 32px 12px;
+  flex-shrink: 0;
+}
+
+.playlist-ornament {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 5px;
+}
+
+.playlist-title {
+  font-family: var(--font-heading);
+  font-size: clamp(0.98rem, 3.8vw, 1.38rem);
+  color: var(--pine);
+  margin: 0 0 6px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.playlist-subtitle {
+  font-size: 0.86rem;
+  font-style: italic;
+  color: var(--text-soft);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.playlist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  overflow-y: auto;
+  padding: 4px 2px 6px;
+  margin: 4px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.playlist-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(198, 155, 75, 0.32);
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s ease, border-color 0.25s ease,
+    box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.playlist-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--item-accent, var(--gold));
+  box-shadow: 0 10px 22px rgba(24, 16, 12, 0.11);
+  background: #FFFFFF;
+}
+
+.playlist-item.is-active {
+  border-color: var(--item-accent, var(--pine));
+  background: var(--item-soft, #FAF5EC);
+  box-shadow:
+    0 10px 24px rgba(24, 16, 12, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+
+.playlist-orb {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--item-orb, linear-gradient(135deg, #1E4635, #C69B4B));
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFDF9;
+  position: relative;
+}
+
+.playlist-item.is-active .playlist-orb {
+  animation: orbPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes orbPulse {
+  0%, 100% { box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18), 0 0 0 0 rgba(223, 186, 112, 0.45); }
+  50% { box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22), 0 0 0 6px rgba(223, 186, 112, 0); }
+}
+
+.playlist-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.playlist-item-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.playlist-item-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--item-accent, var(--text-main));
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.playlist-default-pill {
+  flex-shrink: 0;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(198, 155, 75, 0.2);
+  color: var(--pine);
+  border: 1px solid rgba(198, 155, 75, 0.45);
+}
+
+.playlist-item-artist {
+  font-size: 0.8rem;
+  color: var(--text-soft);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.playlist-theme-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.playlist-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.playlist-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+.playlist-theme-name {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  opacity: 0.92;
+}
+
+.playlist-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.playlist-eq span {
+  width: 3px;
+  border-radius: 3px;
+  background: var(--item-accent, var(--gold));
+  animation: eqBounce 0.9s ease-in-out infinite alternate;
+}
+
+.playlist-eq span:nth-child(1) { height: 7px; animation-delay: 0s; }
+.playlist-eq span:nth-child(2) { height: 15px; animation-delay: 0.22s; }
+.playlist-eq span:nth-child(3) { height: 10px; animation-delay: 0.44s; }
+
+@keyframes eqBounce {
+  0% { transform: scaleY(0.35); }
+  100% { transform: scaleY(1); }
+}
+
+.playlist-pick-arrow {
+  flex-shrink: 0;
+  font-size: 0.95rem;
+  color: var(--gold);
+  opacity: 0.75;
+}
+
+.playlist-footer {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(198, 155, 75, 0.42);
+  text-align: center;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.playlist-now-playing {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--pine);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.playlist-send-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--gold);
+  background: rgba(255, 253, 249, 0.78);
+  color: var(--pine);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.18s ease, border-color 0.2s ease;
+}
+
+.playlist-send-toggle:hover {
+  background: #FFFFFF;
+  border-color: var(--pine);
+  transform: translateY(-1px);
+}
+
+.playlist-send-form[hidden] {
+  display: none;
+}
+
+.playlist-send-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(198, 155, 75, 0.42);
+  text-align: left;
+  animation: gentleFadeUp 0.28s ease both;
+}
+
+.playlist-send-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.playlist-input {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(198, 155, 75, 0.48);
+  background: #FFFDF9;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.playlist-input:focus {
+  border-color: var(--pine);
+  box-shadow: 0 0 0 2px rgba(198, 155, 75, 0.22);
+}
+
+.playlist-file-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1.5px dashed rgba(198, 155, 75, 0.65);
+  background: var(--gold-soft);
+  color: var(--pine);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.playlist-file-label:hover {
+  background: #FFFFFF;
+}
+
+.playlist-file-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--pine);
+  color: #FFFDF9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.82rem;
+}
+
+.playlist-file-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.playlist-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.playlist-send-or {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-style: italic;
+  color: var(--text-soft);
+  opacity: 0.85;
+}
+
+.playlist-send-or::before,
+.playlist-send-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(198, 155, 75, 0.35);
+}
+
+.playlist-send-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.playlist-send-status {
+  font-size: 0.73rem;
+  font-style: italic;
+  color: var(--text-soft);
+  flex: 1;
+  min-width: 0;
+}
+
+.playlist-send-submit {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold-bright);
+  background: var(--pine);
+  color: #FFFDF9;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.2s ease;
+}
+
+.playlist-send-submit:hover {
+  background: var(--pine-hover);
+  transform: translateY(-1px);
+}
+
+.playlist-send-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.playlist-remove-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(142, 41, 51, 0.35);
+  background: rgba(255, 255, 255, 0.9);
+  color: #8E2933;
+  font-size: 0.85rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+.playlist-remove-btn:hover {
+  background: #8E2933;
+  color: #FFFFFF;
+}
+
+@media (max-width: 520px) {
+  .playlist-toggle {
+    right: 12px;
+    bottom: 74px;
+    width: 50px;
+    height: 50px;
+  }
+
+  .playlist-stage {
+    padding: 22px 14px 16px;
+    border-radius: 24px;
+    max-height: 92svh;
+  }
+
+  .playlist-header {
+    padding: 2px 30px 10px;
+  }
+
+  .playlist-item {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .playlist-orb {
+    width: 42px;
+    height: 42px;
+  }
+
+  .playlist-send-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   HỆ THỐNG BẢNG MÀU GIÁNG SINH ĐA SẮC THEO TỪNG BÀI HÁT
+   (Giữ nguyên ảnh, bố cục & độ tương phản cao, chỉ chuyển hóa tinh tế sắc màu)
+   ========================================================================== */
+body,
+.section-header,
+.chapter-special,
+.love-card,
+.wish-card,
+.puzzle-card,
+.video-card,
+.btn,
+.coming-soon-card {
+  transition: background-color 0.65s ease, border-color 0.55s ease, color 0.5s ease;
+}
+
+/* --- CHỦ ĐỀ 2: NHUNG ĐỎ & ÁNH KIM (All I Want For Christmas Is You) --- */
+html[data-theme="velvet-crimson"] {
+  --bg-cream: #FDF4F2;
+  --bg-paper: #FFFBF9;
+  --text-main: #2E1719;
+  --text-soft: #6C4548;
+  --text-accent: #8B1E2E;
+
+  --pine: #8B1E2E;
+  --pine-hover: #6E1422;
+  --pine-deep: #4A0F1A;
+  --pine-soft: #FAEBEF;
+
+  --berry: #B87B28;
+  --berry-deep: #8A5915;
+  --berry-soft: #FCF3E1;
+
+  --gold: #D19A3C;
+  --gold-bright: #F1CB7B;
+  --gold-soft: #FDF3DF;
+  --gold-line: rgba(209, 154, 60, 0.48);
+
+  --pastel-peach: #E2A9A2;
+  --pastel-peach-soft: #FDF0EE;
+  --pastel-sage: #DFBA8C;
+  --pastel-sage-soft: #FCF4E8;
+  --pastel-sky: #DCA3B1;
+  --pastel-sky-soft: #FCEFF2;
+  --pastel-butter: #E7C983;
+  --pastel-butter-soft: #FDF6E4;
+  --pastel-lavender: #D3A8BC;
+  --pastel-lavender-soft: #FAF0F5;
+  --pastel-blush: #D98B95;
+  --pastel-blush-soft: #FDECEF;
+
+  --border-soft: #EED5D3;
+  --border-dotted: #DEB6A8;
+  --bg-img-filter: hue-rotate(-14deg) saturate(1.08);
+  --bg-tint-top: rgba(255, 232, 228, 0.2);
+  --bg-tint-bottom: rgba(250, 218, 214, 0.28);
+  --hero-card-bg: rgba(255, 249, 247, 0.78);
+  --hero-kicker-color: #8B1E2E;
+  --logo-filter: hue-rotate(-112deg) saturate(1.45) brightness(0.92);
+  --ui-pill-bg: rgba(74, 15, 26, 0.9);
+  --closing-top: #5A1422;
+  --coming-soon-bg:
+    radial-gradient(circle at 25% 20%, rgba(241, 203, 123, 0.28), transparent 46%),
+    radial-gradient(circle at 78% 80%, rgba(217, 139, 149, 0.26), transparent 48%),
+    linear-gradient(145deg, #561623 0%, #3E1220 55%, #2A0B14 100%);
+}
+
+html[data-theme="velvet-crimson"] .section-letter {
+  --sec-bg: rgba(255, 246, 242, 0.93);
+  --sec-border: rgba(217, 156, 126, 0.6);
+}
+html[data-theme="velvet-crimson"] .section-timeline {
+  --sec-bg: rgba(253, 240, 242, 0.92);
+  --sec-border: rgba(217, 139, 149, 0.6);
+}
+html[data-theme="velvet-crimson"] .section-videos {
+  --sec-bg: rgba(253, 246, 232, 0.92);
+  --sec-border: rgba(224, 179, 102, 0.62);
+}
+html[data-theme="velvet-crimson"] .section-loves {
+  --sec-bg: rgba(252, 239, 236, 0.92);
+  --sec-border: rgba(222, 158, 146, 0.6);
+}
+html[data-theme="velvet-crimson"] .section-puzzle {
+  --sec-bg: rgba(254, 245, 229, 0.93);
+  --sec-border: rgba(219, 173, 95, 0.64);
+}
+html[data-theme="velvet-crimson"] .section-wishes {
+  --sec-bg: rgba(251, 236, 241, 0.92);
+  --sec-border: rgba(208, 134, 154, 0.6);
+}
+
+/* --- CHỦ ĐỀ 3: ĐÊM ĐÔNG & ÁNH BĂNG (Mistletoe — Justin Bieber) --- */
+html[data-theme="frosty-midnight"] {
+  --bg-cream: #F0F6FC;
+  --bg-paper: #FAFDFE;
+  --text-main: #182738;
+  --text-soft: #475E75;
+  --text-accent: #1D4468;
+
+  --pine: #1D4468;
+  --pine-hover: #14324F;
+  --pine-deep: #10253B;
+  --pine-soft: #E8F1FA;
+
+  --berry: #5A5C9E;
+  --berry-deep: #40427A;
+  --berry-soft: #EFEFFA;
+
+  --gold: #6F98C0;
+  --gold-bright: #B0D2F0;
+  --gold-soft: #E8F2FC;
+  --gold-line: rgba(111, 152, 192, 0.48);
+
+  --pastel-peach: #9EC0DF;
+  --pastel-peach-soft: #EDF5FC;
+  --pastel-sage: #9CC7C8;
+  --pastel-sage-soft: #ECF7F7;
+  --pastel-sky: #94B7DC;
+  --pastel-sky-soft: #EBF3FB;
+  --pastel-butter: #B6C2DC;
+  --pastel-butter-soft: #F1F4FA;
+  --pastel-lavender: #B8AED9;
+  --pastel-lavender-soft: #F2EFFA;
+  --pastel-blush: #A8B8DC;
+  --pastel-blush-soft: #EEF2FA;
+
+  --border-soft: #D3E2F0;
+  --border-dotted: #A9C4DD;
+  --bg-img-filter: hue-rotate(155deg) saturate(0.76) brightness(1.03);
+  --bg-tint-top: rgba(224, 240, 255, 0.22);
+  --bg-tint-bottom: rgba(210, 232, 252, 0.3);
+  --hero-card-bg: rgba(246, 251, 255, 0.78);
+  --hero-kicker-color: #1D4468;
+  --logo-filter: hue-rotate(106deg) saturate(1.18) brightness(0.92);
+  --ui-pill-bg: rgba(16, 37, 59, 0.9);
+  --closing-top: #1B3B5C;
+  --coming-soon-bg:
+    radial-gradient(circle at 25% 20%, rgba(176, 210, 240, 0.28), transparent 46%),
+    radial-gradient(circle at 78% 80%, rgba(140, 146, 214, 0.26), transparent 48%),
+    linear-gradient(145deg, #173452 0%, #1F2D4E 55%, #0E2034 100%);
+}
+
+html[data-theme="frosty-midnight"] .section-letter {
+  --sec-bg: rgba(242, 248, 255, 0.93);
+  --sec-border: rgba(135, 174, 212, 0.6);
+}
+html[data-theme="frosty-midnight"] .section-timeline {
+  --sec-bg: rgba(235, 246, 252, 0.92);
+  --sec-border: rgba(126, 174, 206, 0.6);
+}
+html[data-theme="frosty-midnight"] .section-videos {
+  --sec-bg: rgba(236, 247, 248, 0.92);
+  --sec-border: rgba(124, 182, 188, 0.6);
+}
+html[data-theme="frosty-midnight"] .section-loves {
+  --sec-bg: rgba(241, 240, 252, 0.92);
+  --sec-border: rgba(154, 148, 206, 0.6);
+}
+html[data-theme="frosty-midnight"] .section-puzzle {
+  --sec-bg: rgba(238, 245, 254, 0.93);
+  --sec-border: rgba(130, 168, 214, 0.62);
+}
+html[data-theme="frosty-midnight"] .section-wishes {
+  --sec-bg: rgba(242, 242, 252, 0.92);
+  --sec-border: rgba(148, 156, 208, 0.6);
+}
+
+/* --- CHỦ ĐỀ 4: LÒ SƯỞI & QUẾ MẬT ONG (Merry Christmas — Ed Sheeran & Elton John) --- */
+html[data-theme="cozy-cinnamon"] {
+  --bg-cream: #FCF4E6;
+  --bg-paper: #FFFBF2;
+  --text-main: #301E14;
+  --text-soft: #6C4D3A;
+  --text-accent: #853F1D;
+
+  --pine: #853F1D;
+  --pine-hover: #692F14;
+  --pine-deep: #49200D;
+  --pine-soft: #F9ECE2;
+
+  --berry: #2A5B40;
+  --berry-deep: #1D432E;
+  --berry-soft: #E9F4ED;
+
+  --gold: #D48C32;
+  --gold-bright: #F0B65E;
+  --gold-soft: #FCF0DA;
+  --gold-line: rgba(212, 140, 50, 0.48);
+
+  --pastel-peach: #E2AE84;
+  --pastel-peach-soft: #FCF1E6;
+  --pastel-sage: #A6C3A4;
+  --pastel-sage-soft: #EFF6EE;
+  --pastel-sky: #DEB988;
+  --pastel-sky-soft: #FCF3E4;
+  --pastel-butter: #E7C37A;
+  --pastel-butter-soft: #FDF5E2;
+  --pastel-lavender: #D9AC96;
+  --pastel-lavender-soft: #FAF0EA;
+  --pastel-blush: #DC9F84;
+  --pastel-blush-soft: #FBF0E9;
+
+  --border-soft: #ECDBC6;
+  --border-dotted: #D9B68E;
+  --bg-img-filter: sepia(0.24) saturate(1.12) brightness(1.02);
+  --bg-tint-top: rgba(255, 240, 214, 0.22);
+  --bg-tint-bottom: rgba(248, 224, 188, 0.3);
+  --hero-card-bg: rgba(255, 250, 240, 0.78);
+  --hero-kicker-color: #853F1D;
+  --logo-filter: hue-rotate(-78deg) saturate(1.28) brightness(0.94);
+  --ui-pill-bg: rgba(73, 32, 13, 0.9);
+  --closing-top: #522612;
+  --coming-soon-bg:
+    radial-gradient(circle at 25% 20%, rgba(240, 182, 94, 0.28), transparent 46%),
+    radial-gradient(circle at 78% 80%, rgba(82, 148, 108, 0.26), transparent 48%),
+    linear-gradient(145deg, #4E2412 0%, #372318 55%, #27130A 100%);
+}
+
+html[data-theme="cozy-cinnamon"] .section-letter {
+  --sec-bg: rgba(254, 248, 236, 0.93);
+  --sec-border: rgba(218, 166, 102, 0.62);
+}
+html[data-theme="cozy-cinnamon"] .section-timeline {
+  --sec-bg: rgba(252, 242, 232, 0.92);
+  --sec-border: rgba(214, 152, 114, 0.6);
+}
+html[data-theme="cozy-cinnamon"] .section-videos {
+  --sec-bg: rgba(241, 248, 242, 0.92);
+  --sec-border: rgba(138, 182, 150, 0.6);
+}
+html[data-theme="cozy-cinnamon"] .section-loves {
+  --sec-bg: rgba(254, 245, 228, 0.92);
+  --sec-border: rgba(224, 174, 98, 0.62);
+}
+html[data-theme="cozy-cinnamon"] .section-puzzle {
+  --sec-bg: rgba(252, 241, 228, 0.93);
+  --sec-border: rgba(212, 152, 104, 0.62);
+}
+html[data-theme="cozy-cinnamon"] .section-wishes {
+  --sec-bg: rgba(252, 242, 234, 0.92);
+  --sec-border: rgba(206, 146, 116, 0.6);
+}
+
+/* --- CHỦ ĐỀ 5 (TỰ ĐỘNG KHI THÊM BÀI MỚI): MẬN TÍM & SAO BẠC --- */
+html[data-theme="sugar-plum"] {
+  --bg-cream: #F9F2FA;
+  --bg-paper: #FEFAFF;
+  --text-main: #2A192E;
+  --text-soft: #634B6A;
+  --text-accent: #5D2A66;
+
+  --pine: #5D2A66;
+  --pine-hover: #471E4F;
+  --pine-deep: #321338;
+  --pine-soft: #F3E9F5;
+
+  --berry: #B54970;
+  --berry-deep: #8C3354;
+  --berry-soft: #FCECF2;
+
+  --gold: #C79D5E;
+  --gold-bright: #E6C48B;
+  --gold-soft: #FBF2E4;
+  --gold-line: rgba(199, 157, 94, 0.48);
+
+  --pastel-peach: #D9A7BE;
+  --pastel-peach-soft: #FAF0F5;
+  --pastel-sage: #BCA8D2;
+  --pastel-sage-soft: #F4EFFA;
+  --pastel-sky: #B6B4DC;
+  --pastel-sky-soft: #F2F1FA;
+  --pastel-butter: #DFC39B;
+  --pastel-butter-soft: #FBF4EA;
+  --pastel-lavender: #C7A4D6;
+  --pastel-lavender-soft: #F6EEF9;
+  --pastel-blush: #DA9FB6;
+  --pastel-blush-soft: #FBEEF3;
+
+  --border-soft: #E5D4EA;
+  --border-dotted: #CBAFD4;
+  --bg-img-filter: hue-rotate(245deg) saturate(0.84) brightness(1.02);
+  --bg-tint-top: rgba(246, 232, 252, 0.22);
+  --bg-tint-bottom: rgba(238, 220, 248, 0.3);
+  --hero-card-bg: rgba(254, 248, 255, 0.78);
+  --hero-kicker-color: #5D2A66;
+  --logo-filter: hue-rotate(192deg) saturate(1.18) brightness(0.9);
+  --ui-pill-bg: rgba(50, 19, 56, 0.9);
+  --closing-top: #461E4F;
+  --coming-soon-bg:
+    radial-gradient(circle at 25% 20%, rgba(230, 196, 139, 0.26), transparent 46%),
+    radial-gradient(circle at 78% 80%, rgba(199, 164, 214, 0.28), transparent 48%),
+    linear-gradient(145deg, #451E4D 0%, #311942 55%, #200D2B 100%);
+}
+
+html[data-theme="sugar-plum"] .section-letter {
+  --sec-bg: rgba(251, 244, 253, 0.93);
+  --sec-border: rgba(194, 152, 208, 0.6);
+}
+html[data-theme="sugar-plum"] .section-timeline {
+  --sec-bg: rgba(248, 241, 252, 0.92);
+  --sec-border: rgba(186, 146, 204, 0.6);
+}
+html[data-theme="sugar-plum"] .section-videos {
+  --sec-bg: rgba(252, 242, 247, 0.92);
+  --sec-border: rgba(212, 148, 174, 0.6);
+}
+html[data-theme="sugar-plum"] .section-loves {
+  --sec-bg: rgba(252, 246, 236, 0.92);
+  --sec-border: rgba(214, 178, 126, 0.6);
+}
+html[data-theme="sugar-plum"] .section-puzzle {
+  --sec-bg: rgba(249, 242, 253, 0.93);
+  --sec-border: rgba(192, 156, 210, 0.62);
+}
+html[data-theme="sugar-plum"] .section-wishes {
+  --sec-bg: rgba(252, 240, 246, 0.92);
+  --sec-border: rgba(208, 142, 172, 0.6);
+}
+
+/* --- CHỦ ĐỀ 6 (TỰ ĐỘNG KHI THÊM BÀI MỚI): KẸO BẠC HÀ & TUYẾT HỒNG --- */
+html[data-theme="candy-mint"] {
+  --bg-cream: #EFF9F5;
+  --bg-paper: #FAFFFD;
+  --text-main: #182C28;
+  --text-soft: #48645E;
+  --text-accent: #1B6458;
+
+  --pine: #1B6458;
+  --pine-hover: #134C42;
+  --pine-deep: #0E3730;
+  --pine-soft: #E5F4F0;
+
+  --berry: #BA3348;
+  --berry-deep: #912335;
+  --berry-soft: #FDECEF;
+
+  --gold: #CE9E4F;
+  --gold-bright: #EBC47D;
+  --gold-soft: #FCF3E1;
+  --gold-line: rgba(206, 158, 79, 0.48);
+
+  --pastel-peach: #E2A8B2;
+  --pastel-peach-soft: #FDF0F2;
+  --pastel-sage: #92CBBF;
+  --pastel-sage-soft: #EAF7F4;
+  --pastel-sky: #9AC7CE;
+  --pastel-sky-soft: #ECF6F8;
+  --pastel-butter: #E3CB94;
+  --pastel-butter-soft: #FCF6E8;
+  --pastel-lavender: #B8C4D8;
+  --pastel-lavender-soft: #F1F4FA;
+  --pastel-blush: #E09BA8;
+  --pastel-blush-soft: #FCEEF1;
+
+  --border-soft: #D1E7E1;
+  --border-dotted: #A4CFC4;
+  --bg-img-filter: hue-rotate(42deg) saturate(0.95) brightness(1.03);
+  --bg-tint-top: rgba(226, 248, 241, 0.22);
+  --bg-tint-bottom: rgba(214, 244, 236, 0.28);
+  --hero-card-bg: rgba(247, 254, 251, 0.78);
+  --hero-kicker-color: #1B6458;
+  --logo-filter: hue-rotate(64deg) saturate(1.06) brightness(1.02);
+  --ui-pill-bg: rgba(14, 55, 48, 0.9);
+  --closing-top: #174B42;
+  --coming-soon-bg:
+    radial-gradient(circle at 25% 20%, rgba(235, 196, 125, 0.26), transparent 46%),
+    radial-gradient(circle at 78% 80%, rgba(224, 155, 168, 0.26), transparent 48%),
+    linear-gradient(145deg, #164940 0%, #1C3E44 55%, #0D2E28 100%);
+}
+
+html[data-theme="candy-mint"] .section-letter {
+  --sec-bg: rgba(242, 252, 248, 0.93);
+  --sec-border: rgba(130, 192, 178, 0.6);
+}
+html[data-theme="candy-mint"] .section-timeline {
+  --sec-bg: rgba(236, 250, 246, 0.92);
+  --sec-border: rgba(124, 190, 176, 0.6);
+}
+html[data-theme="candy-mint"] .section-videos {
+  --sec-bg: rgba(252, 241, 244, 0.92);
+  --sec-border: rgba(218, 146, 160, 0.6);
+}
+html[data-theme="candy-mint"] .section-loves {
+  --sec-bg: rgba(253, 247, 234, 0.92);
+  --sec-border: rgba(218, 180, 114, 0.6);
+}
+html[data-theme="candy-mint"] .section-puzzle {
+  --sec-bg: rgba(238, 250, 248, 0.93);
+  --sec-border: rgba(128, 188, 180, 0.62);
+}
+html[data-theme="candy-mint"] .section-wishes {
+  --sec-bg: rgba(252, 240, 243, 0.92);
+  --sec-border: rgba(214, 142, 156, 0.6);
+}
+
+/* ==========================================================================
+   TỐI ƯU HIỆU NĂNG TỐI ĐA CHO ĐIỆN THOẠI (0% LIVE BLUR KHI CUỘN)
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* Loại bỏ 18 lớp live CSS blur trên ảnh chìm các thẻ -> cuộn 60fps mượt tuyệt đối */
+  .card-baby-bg {
+    filter: none;
+    opacity: 0.48;
+  }
+
+  /* Bỏ drop-shadow trên 7 bóng đèn SVG đang animation để nhẹ GPU phần đầu trang */
+  .hero-bulb {
+    filter: none;
+  }
+
+  /* Cô lập vùng vẽ từng thẻ để trình duyệt chỉ vẽ đúng phần đang lướt tới */
+  .chapter,
+  .love-card,
+  .wish-card,
+  .video-card,
+  .wishes-cta,
+  .puzzle-card {
+    contain: layout style;
+  }
+
+  /* Giảm nhẹ bán kính đổ bóng cho modal khi mở trên điện thoại */
+  .playlist-modal-backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background:
+      radial-gradient(circle at 50% 24%, rgba(223, 186, 112, 0.2), transparent 48%),
+      rgba(12, 18, 22, 0.92);
+  }
+}
+
+/* ==========================================================================
+   TẮT CHUYỂN ĐỘNG NẾU THIẾT BỊ BẬT GIẢM CHUYỂN ĐỘNG
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  .snow-canvas,
+  .confetti-canvas,
+  .snow-intro { display: none; }
+
+  .hero-fade,
+  .hero-fade-delay-1,
+  .hero-fade-delay-2,
+  .hero-fade-delay-3,
+  .hero-bulb,
+  .hero-deco-star-right,
+  .hero-name-logo-wrap,
+  .hero-name-logo,
+  .hero-name-logo-wrap::after,
+  .sound-toggle.is-playing .sound-toggle-icon {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .letter-card.is-unfolded,
+  .letter-card.is-unfolded .ink-line,
+  .letter-stamp {
+    animation: none;
+    opacity: 1;
+    filter: none;
+    clip-path: none;
+    transform: none;
+  }
+
+  .polaroid-card,
+  .polaroid-card:nth-child(odd),
+  .polaroid-card:nth-child(even),
+  .love-card,
+  .btn {
+    transition: none;
+    transform: none;
+  }
+}

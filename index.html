@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Haha tròn 5 tháng tuổi · 11.12.2026</title>
+  <meta name="description" content="Trang kỷ niệm bé Phạm Nhật Duy (Haha) tròn 5 tháng tuổi dành cho gia đình.">
+
+  <!-- Thẻ Open Graph đầy đủ khi chia sẻ vào nhóm Zalo / Facebook gia đình -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:url" content="https://hahaduynhat.github.io/">
+  <meta property="og:title" content="Haha tròn 5 tháng tuổi · 11.12.2026">
+  <meta property="og:description" content="Mừng bé Phạm Nhật Duy (Haha) tròn 5 tháng tuổi — lá thư nhỏ, ảnh kỷ niệm 0–5 tháng và lời chúc từ gia đình.">
+  <meta property="og:image" content="https://hahaduynhat.github.io/assets/photos/cover.jpg">
+  <meta property="og:image:width" content="748">
+  <meta property="og:image:height" content="1024">
+
+  <!-- Google Fonts: Playfair Display, Great Vibes, Mali (viết tay lá thư), Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&family=Mali:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap&subset=vietnamese" rel="stylesheet">
+
+  <link rel="preload" as="image" href="assets/photos/bg-christmas-soft.jpg">
+  <link rel="stylesheet" href="style.css?v=20261214">
+</head>
+<body>
+  <!-- Màn chào sân: Video tuyết rơi Giáng Sinh chuyển mượt sang trang web -->
+  <div id="snow-intro" class="snow-intro" aria-hidden="true">
+    <video id="intro-video" class="intro-video" src="assets/videos/intro.mp4" poster="assets/photos/intro-poster.jpg" autoplay muted playsinline preload="auto"></video>
+  </div>
+
+  <!-- Thanh tiến trình cuộn trang ánh vàng với ngôi sao trượt nhẹ (GPU-only transform) -->
+  <div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+    <span class="scroll-progress-star" id="scroll-progress-star">✦</span>
+  </div>
+
+  <!-- Lớp tuyết & ánh bokeh vàng rơi cực nhẹ (tự tắt khi prefers-reduced-motion) -->
+  <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Lớp pháo giấy lễ hội cho chương Ngày tròn 5 tháng & Phép màu Giáng Sinh -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Lớp hiệu ứng tương tác (bông tuyết tóe khi chạm, trái tim & sticker Haha) -->
+  <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+  <!-- Sân khấu điện ảnh mở Hộp quà bí mật ngày 11.12 -->
+  <div id="gift-cinema" class="gift-cinema" aria-hidden="true" hidden>
+    <div class="gift-cinema-flash" id="gift-cinema-flash"></div>
+    <div class="gift-cinema-stage" id="gift-cinema-stage">
+      <div class="gift-cinema-glow"></div>
+      <div class="gift-cinema-box" id="gift-cinema-box">
+        <div class="gift-cinema-bow"></div>
+        <div class="gift-cinema-lid"></div>
+        <div class="gift-cinema-body">
+          <span class="gift-cinema-tag">11.12</span>
+        </div>
+      </div>
+      <p class="gift-cinema-caption" id="gift-cinema-caption">Món quà đặc biệt sắp mở ra...</p>
+    </div>
+  </div>
+
+  <!-- Thông báo nhỏ dịu nhẹ khi kích hoạt bất ngờ Giáng Sinh -->
+  <div id="magic-toast" class="magic-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Trình phát YouTube ẩn phục vụ danh sách nhạc nền (chỉ kích hoạt khi chọn bài YouTube) -->
+  <div id="yt-bg-host" class="yt-bg-host" aria-hidden="true">
+    <div id="yt-bg-player"></div>
+  </div>
+
+  <!-- Cửa sổ chọn danh sách nhạc nền & đổi sắc màu Giáng Sinh (tràn màn hình phong cách điện ảnh) -->
+  <div id="playlist-modal" class="playlist-modal" role="dialog" aria-modal="true" aria-labelledby="playlist-modal-title" hidden>
+    <div class="playlist-modal-backdrop" data-playlist-close></div>
+    <div class="playlist-stage">
+      <button type="button" id="playlist-close" class="playlist-close" aria-label="Đóng danh sách nhạc">
+        <span aria-hidden="true">✕</span>
+      </button>
+      <div class="playlist-header">
+        <span class="playlist-ornament" aria-hidden="true">✦ Hộp Nhạc Giáng Sinh ✦</span>
+        <h2 id="playlist-modal-title" class="playlist-title">Chọn giai điệu &amp; sắc màu lễ hội</h2>
+        <p class="playlist-subtitle">Mỗi bản nhạc sẽ khoác lên cả trang web một không gian màu Giáng Sinh riêng biệt</p>
+      </div>
+      <div id="playlist-list" class="playlist-list" role="listbox" aria-label="Danh sách bài hát Giáng Sinh"></div>
+      <div class="playlist-footer">
+        <span id="playlist-now-playing" class="playlist-now-playing">Đang chọn: Nhạc Giáng Sinh Dịu Êm</span>
+        <button type="button" id="playlist-send-toggle" class="playlist-send-toggle" aria-expanded="false">
+          <span aria-hidden="true">♫</span> Gửi 1 bài hát tới bé Ha
+        </button>
+        <form id="playlist-send-form" class="playlist-send-form" hidden>
+          <div class="playlist-send-row">
+            <input type="text" id="song-title-input" class="playlist-input" placeholder="Tên bài hát (vd: Jingle Bells...)" maxlength="70" autocomplete="off">
+            <input type="text" id="song-sender-input" class="playlist-input" placeholder="Người gửi (vd: Cô Út, Ông ngoại...)" maxlength="40" autocomplete="off">
+          </div>
+          <label class="playlist-file-label" for="song-file-input">
+            <span class="playlist-file-icon" aria-hidden="true">♪</span>
+            <span id="song-file-name" class="playlist-file-name">Chọn file âm thanh từ máy (.mp3, .m4a, .wav...)</span>
+            <input type="file" id="song-file-input" class="playlist-file-input" accept="audio/*">
+          </label>
+          <div class="playlist-send-or"><span>hoặc dán link YouTube để cả nhà cùng nghe</span></div>
+          <input type="url" id="song-link-input" class="playlist-input" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+          <div class="playlist-send-actions">
+            <span id="song-send-status" class="playlist-send-status">Bài gửi sẽ tự có sắc màu Giáng Sinh riêng ✦</span>
+            <button type="submit" id="song-send-submit" class="playlist-send-submit">Gửi tặng Ha</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thanh chữ chạy ngang gợi ý trải nghiệm (bên trái dưới cùng, ngang nút âm thanh) -->
+  <div class="hint-ticker" aria-label="Gợi ý trải nghiệm trang kỷ niệm">
+    <div class="hint-ticker-viewport">
+      <div class="hint-ticker-track">
+        <div class="hint-ticker-group">
+          <span class="hint-ticker-item"><span class="hint-ticker-star" aria-hidden="true">✦</span> Hãy nhấn đúp vào bất kỳ trên trang web để có hiệu ứng đặc biệt</span>
+          <span class="hint-ticker-item"><span class="hint-ticker-star" aria-hidden="true">✦</span> Hãy nhấn trực tiếp vào xem từng ảnh để đọc tâm sự mỏng của Haha nhé cả nhà iu</span>
+        </div>
+        <div class="hint-ticker-group" aria-hidden="true">
+          <span class="hint-ticker-item"><span class="hint-ticker-star">✦</span> Hãy nhấn đúp vào bất kỳ trên trang web để có hiệu ứng đặc biệt</span>
+          <span class="hint-ticker-item"><span class="hint-ticker-star">✦</span> Hãy nhấn trực tiếp vào xem từng ảnh để đọc tâm sự mỏng của Haha nhé cả nhà iu</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nút mở danh sách bài hát & đổi chủ đề màu sắc (nằm ngay phía trên nút âm thanh) -->
+  <button type="button" id="playlist-toggle" class="playlist-toggle" aria-haspopup="dialog" aria-expanded="false" aria-label="Chọn bài hát &amp; đổi màu sắc Giáng Sinh" title="Chọn bài hát &amp; đổi màu sắc Giáng Sinh">
+    <span class="playlist-toggle-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h10"/>
+        <path d="M3 11h10"/>
+        <path d="M3 16h6"/>
+        <path d="M16 17V8l5-1.5V15"/>
+        <circle cx="14" cy="17.5" r="2"/>
+        <circle cx="19" cy="15.5" r="2"/>
+      </svg>
+    </span>
+    <span class="playlist-theme-dot" id="playlist-theme-dot" aria-hidden="true"></span>
+  </button>
+
+  <!-- Nút bật/tắt âm thanh Giáng Sinh (mặc định tắt, ông bà bấm để nghe nhạc nền & hiệu ứng) -->
+  <button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="false" aria-label="Bật âm thanh Giáng Sinh">
+    <span class="sound-toggle-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"/>
+        <circle cx="6" cy="18" r="3"/>
+        <circle cx="18" cy="16" r="3"/>
+      </svg>
+    </span>
+    <span class="sound-toggle-label">Âm thanh</span>
+  </button>
+
+  <!-- 1. Bìa thư (JS sẽ điền nội dung từ content.js) -->
+  <header id="hero" class="hero" aria-label="Bìa thư mừng Haha tròn 5 tháng"></header>
+
+  <main id="main-content">
+    <!-- 2. Lá thư của bố mẹ -->
+    <section id="letter" class="section section-letter" aria-labelledby="letter-heading"></section>
+
+    <!-- 3. Dòng thời gian 0–5 tháng -->
+    <section id="timeline" class="section section-timeline" aria-labelledby="timeline-heading"></section>
+
+    <!-- 4. Khoảnh khắc chuyển động (Video) -->
+    <section id="videos" class="section section-videos" aria-labelledby="videos-heading"></section>
+
+    <!-- 5. Năm điều bố mẹ yêu ở con -->
+    <section id="five-loves" class="section section-loves" aria-labelledby="loves-heading"></section>
+
+    <!-- 6. Mini-game ghép mảnh kỷ niệm 3x3 -->
+    <section id="puzzle" class="section section-puzzle" aria-labelledby="puzzle-heading"></section>
+
+    <!-- 7. Gửi nụ hôn, Lời chúc của gia đình & Khung bình luận gửi Haha -->
+    <section id="wishes" class="section section-wishes" aria-labelledby="wishes-heading"></section>
+  </main>
+
+  <!-- 7. Kết trang -->
+  <footer id="closing" class="section section-closing" aria-label="Kết trang"></footer>
+
+  <!-- Hộp xem ảnh lớn (Lightbox) -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh lớn" hidden>
+    <div class="lightbox-backdrop" data-lightbox-close></div>
+    <div class="lightbox-dialog">
+      <a id="lightbox-download" class="lightbox-download" href="#" download="haha-ky-niem.jpg" aria-label="Tải ảnh này về máy" title="Tải ảnh về máy">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12"/>
+          <path d="m7 10 5 5 5-5"/>
+          <path d="M5 21h14"/>
+        </svg>
+      </a>
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Đóng ảnh">
+        <span aria-hidden="true">✕</span>
+      </button>
+
+      <div class="lightbox-stage" id="lightbox-stage">
+        <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Ảnh trước">
+          <span aria-hidden="true">‹</span>
+        </button>
+
+        <figure class="lightbox-figure">
+          <div class="lightbox-img-stage">
+            <img id="lightbox-img" src="" alt="" width="1200" height="900">
+            <div id="lightbox-speech" class="lightbox-speech" hidden>
+              <span class="lightbox-speech-tag">Haha thì thầm</span>
+              <p id="lightbox-speech-text" class="lightbox-speech-text"></p>
+            </div>
+          </div>
+          <figcaption class="lightbox-meta">
+            <span id="lightbox-caption" class="lightbox-caption"></span>
+            <span id="lightbox-counter" class="lightbox-counter"></span>
+          </figcaption>
+        </figure>
+
+        <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Ảnh sau">
+          <span aria-hidden="true">›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="content.js?v=20261214" defer></script>
+  <script src="app.js?v=20261214" defer></script>
+</body>
+</html>
