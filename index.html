@@ -31,15 +31,46 @@
 
   <link rel="preload" as="image" href="assets/photos/cover.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/photos/bg-christmas-soft.jpg">
-  <link rel="stylesheet" href="style.css?v=20261214v">
+  <link rel="stylesheet" href="style.css?v=20261215o">
 </head>
 <body>
   <!-- Ánh sáng môi trường tự chuyển hóa theo Giờ Việt Nam (Bình minh · Ban ngày · Hoàng hôn · Đêm sao) -->
   <div id="ambient-light-sweep" class="ambient-light-sweep" aria-hidden="true"></div>
 
-  <!-- Màn chào sân: Video tuyết Giáng Sinh hoặc Mưa lễ hội 60fps tương ứng từng dịp (lì xì/hoa đào, sao vàng, bong bóng, đèn lồng...) -->
+  <!-- Lớp làm dịu nhẹ 2 mép trên/dưới màn hình giúp đọc tập trung ở giữa (0% blur GPU, siêu mượt 60fps) -->
+  <div class="viewport-edge-fade viewport-edge-fade-top" aria-hidden="true"></div>
+  <div class="viewport-edge-fade viewport-edge-fade-bottom" aria-hidden="true"></div>
+
+  <!-- Lớp tối dịu thoáng qua khoét đúng khung bo tròn Lá thư / Quẻ / Hộp quà để sáng trọn khung & tối phía sau -->
+  <div id="spotlight-dimmer" class="spotlight-dimmer" aria-hidden="true">
+    <svg class="spotlight-dimmer-svg" width="100%" height="100%" preserveAspectRatio="none">
+      <defs>
+        <mask id="spot-rect-mask">
+          <rect x="0" y="0" width="100%" height="100%" fill="white"/>
+          <rect id="spot-mask-cutout" x="0" y="0" width="0" height="0" rx="24" ry="24" fill="black"/>
+        </mask>
+      </defs>
+      <rect id="spot-dim-fill" x="0" y="0" width="100%" height="100%" fill="rgba(8, 12, 20, 0.54)" mask="url(#spot-rect-mask)"/>
+    </svg>
+  </div>
+  <div id="spotlight-fx-layer" class="spotlight-fx-layer" aria-hidden="true"></div>
+
+  <!-- Lớp tối dịu nhẹ xung quanh hộp Mini-game khi khách bắt đầu chơi (giúp tập trung tối đa, tự sáng lại khi chơi xong hoặc lướt đi) -->
+  <div id="game-focus-dimmer" class="game-focus-dimmer" aria-hidden="true">
+    <svg class="spotlight-dimmer-svg" width="100%" height="100%" preserveAspectRatio="none">
+      <defs>
+        <mask id="game-focus-mask">
+          <rect x="0" y="0" width="100%" height="100%" fill="white"/>
+          <rect id="game-focus-cutout" x="0" y="0" width="0" height="0" rx="22" ry="22" fill="black"/>
+        </mask>
+      </defs>
+      <rect x="0" y="0" width="100%" height="100%" fill="rgba(8, 12, 20, 0.44)" mask="url(#game-focus-mask)"/>
+    </svg>
+  </div>
+
+  <!-- Màn chào sân: Video tuyết Giáng Sinh (chỉ chạy đúng dịp Noel) hoặc Mưa lễ hội 60fps tương ứng từng dịp -->
   <div id="snow-intro" class="snow-intro" aria-hidden="true">
-    <video id="intro-video" class="intro-video" src="assets/videos/intro.mp4" poster="assets/photos/intro-poster.jpg" autoplay muted playsinline preload="auto"></video>
+    <video id="intro-video" class="intro-video" data-src="assets/videos/intro.mp4" muted playsinline preload="none" hidden></video>
     <canvas id="season-intro-canvas" class="season-intro-canvas" aria-hidden="true" hidden></canvas>
   </div>
 
@@ -147,23 +178,31 @@
         <h2 id="playlist-modal-title" class="playlist-title">Chọn chủ đề ngày lễ &amp; giai điệu</h2>
         <p class="playlist-subtitle">Chọn sự kiện bên dưới để đổi toàn bộ sắc màu, thư tay, hiệu ứng và lọc đúng bài hát của dịp đó</p>
       </div>
-      <div id="season-switcher" class="season-picker-box">
-        <label class="season-picker-label" for="season-select">Chủ đề &amp; Ngày lễ</label>
+      <div id="season-switcher" class="season-picker-box is-showcase">
+        <div class="season-picker-top">
+          <label class="season-picker-label" for="season-select">✨ Chọn chủ đề lễ hội</label>
+        </div>
         <div class="season-select-wrap">
-          <select id="season-select" class="season-select" aria-label="Chọn mùa hoặc ngày lễ Việt Nam">
+          <select id="season-select" class="season-select" aria-label="Chọn mùa hoặc ngày lễ">
             <option value="auto">✨ Tự động theo lịch Việt Nam</option>
-            <option value="winter">❄️ Mùa Giáng Sinh (25/12)</option>
-            <option value="spring">🌸 Tết Nguyên Đán · Xuân Việt Nam</option>
-            <option value="liberation">🇻🇳 Giải Phóng Miền Nam &amp; 1/5 (30/4 · 1/5)</option>
-            <option value="summer">☀️ Mùa Hè &amp; Quốc Tế Thiếu Nhi (1/6)</option>
-            <option value="gratitude">🕯️ Ngày Thương Binh Liệt Sĩ (27/7)</option>
-            <option value="national">🇻🇳 Quốc Khánh Việt Nam (2/9)</option>
-            <option value="autumn">🏮 Tết Trung Thu · Đêm Hội Trăng Rằm</option>
-            <option value="culture">🏛️ Ngày Di Sản Văn Hóa Việt Nam (23/11)</option>
+            <option value="winter">❄️ Giáng Sinh · Noel (25/12)</option>
+            <option value="newyear">🎆 Tết Dương Lịch (01/01)</option>
+            <option value="spring">🌸 Tết Nguyên Đán · Xuân Mới</option>
+            <option value="womensday">💐 Quốc Tế Phụ Nữ (08/03)</option>
+            <option value="hungkings">🏛️ Giỗ Tổ Hùng Vương (10/3 ÂL)</option>
+            <option value="liberation">🇻🇳 Đại Lễ 30/4 · 1/5</option>
+            <option value="summer">☀️ Quốc Tế Thiếu Nhi (01/06)</option>
+            <option value="gratitude">🪷 Tri Ân &amp; Bình An (27/07)</option>
+            <option value="national">🇻🇳 Quốc Khánh Việt Nam (02/09)</option>
+            <option value="autumn">🏮 Tết Trung Thu · Trăng Rằm</option>
+            <option value="vnwomen">🌹 Phụ Nữ Việt Nam (20/10)</option>
+            <option value="halloween">🎃 Lễ Hội Halloween (31/10)</option>
+            <option value="teachersday">📖 Ngày Nhà Giáo VN (20/11)</option>
+            <option value="culture">🥁 Di Sản Văn Hóa VN (23/11)</option>
           </select>
           <span class="season-select-chevron" aria-hidden="true">▾</span>
         </div>
-        <span id="playlist-event-label" class="playlist-event-label">♫ Nhạc dành riêng cho: Mùa Giáng Sinh</span>
+        <span id="playlist-event-label" class="playlist-event-label">♫ Nhạc dành riêng · Giáng Sinh</span>
       </div>
       <div id="playlist-list" class="playlist-list" role="listbox" aria-label="Danh sách bài hát theo chủ đề"></div>
       <div class="playlist-footer">
@@ -217,6 +256,25 @@
     </div>
   </div>
 
+  <!-- Hộp thoại Viên nang Bí ẩn (?) bay ngẫu nhiên: bật ảnh kỷ niệm hoặc sự thật đáng yêu về Haha -->
+  <div id="mystery-modal" class="mystery-modal" role="dialog" aria-modal="true" aria-labelledby="mystery-modal-title" hidden>
+    <div class="mystery-modal-backdrop" data-mystery-close></div>
+    <div class="mystery-modal-card">
+      <button type="button" id="mystery-modal-close" class="mystery-modal-close" aria-label="Đóng bí mật">✕</button>
+      <span id="mystery-modal-kicker" class="mystery-modal-kicker">✦ Bí mật nhỏ của Haha ✦</span>
+      <div id="mystery-modal-media" class="mystery-modal-media" hidden>
+        <img id="mystery-modal-img" class="mystery-modal-img" src="" alt="Khoảnh khắc ngẫu nhiên của Haha" decoding="async">
+      </div>
+      <h3 id="mystery-modal-title" class="mystery-modal-title"></h3>
+      <p id="mystery-modal-body" class="mystery-modal-body"></p>
+      <p id="mystery-modal-quote" class="mystery-modal-quote" hidden></p>
+      <div class="mystery-modal-actions">
+        <button type="button" id="mystery-open-lightbox" class="mystery-btn mystery-btn-primary" hidden>🔍 Xem ảnh lớn</button>
+        <button type="button" id="mystery-next-btn" class="mystery-btn">🎲 Mở bí mật khác</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Nút mũi tên sát viền trái: mặc định gọn là mũi tên ›, thỉnh thoảng chuyển dọc nhỏ xinh sang thời tiết -->
   <button type="button" id="weather-edge-tab" class="weather-edge-tab" aria-expanded="false" aria-controls="weather-drawer" aria-label="Mở bảng thời tiết &amp; giờ Việt Nam" title="Xem thời tiết &amp; giờ Việt Nam">
     <span class="weather-edge-arrow" aria-hidden="true">›</span>
@@ -233,7 +291,7 @@
       <div class="weather-drawer-scroll">
         <div class="weather-panel-head">
           <div>
-            <span class="weather-live-badge">● Giờ Việt Nam · Lịch Âm Dương</span>
+            <span class="weather-live-badge">● Giờ Việt Nam · Âm Dương</span>
             <div id="weather-vn-clock" class="weather-vn-clock">--:--:--</div>
             <div id="weather-vn-date" class="weather-vn-date">Đang cập nhật lịch Việt Nam...</div>
           </div>
@@ -351,39 +409,35 @@
     </svg>
   </button>
 
-  <!-- Nút Trợ lý ảo Gemini ngay dưới nút Mục lục (cùng kích thước tròn đồng bộ) -->
-  <button type="button" id="gemini-toggle" class="gemini-toggle" aria-haspopup="dialog" aria-expanded="false" aria-label="Hỏi trợ lý ảo Gemini nhà Haha" title="Hỏi trợ lý ảo Gemini nhà Haha">
+  <!-- Nút Người bạn trong nhà (AI theo 14 chủ đề lễ hội) ngay dưới nút Mục lục (cùng kích thước tròn đồng bộ) -->
+  <button type="button" id="gemini-toggle" class="gemini-toggle" aria-haspopup="dialog" aria-expanded="false" aria-label="Trò chuyện cùng Tiên Tuyết Bông nhà Haha" title="Trò chuyện cùng Tiên Tuyết Bông nhà Haha">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
       <path d="M12 2C12.7 7.1 16.9 11.3 22 12C16.9 12.7 12.7 16.9 12 22C11.3 16.9 7.1 12.7 2 12C7.1 11.3 11.3 7.1 12 2Z"/>
     </svg>
   </button>
 
-  <!-- Hộp thoại Trợ lý ảo Gemini (hỏi đáp mọi thứ về trang web nhà Haha & câu hỏi mở rộng) -->
+  <!-- Hộp thoại Người bạn AI trong nhà Haha (biến hóa thành 14 nhân vật thân thuộc theo từng chủ đề lễ hội) -->
   <div id="gemini-modal" class="gemini-modal" role="dialog" aria-modal="true" aria-labelledby="gemini-modal-title" hidden>
     <div class="gemini-modal-backdrop" data-gemini-close></div>
     <div class="gemini-panel">
       <div class="gemini-head">
         <div class="gemini-head-info">
-          <span class="gemini-avatar" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-              <path d="M12 2C12.7 7.1 16.9 11.3 22 12C16.9 12.7 12.7 16.9 12 22C11.3 16.9 7.1 12.7 2 12C7.1 11.3 11.3 7.1 12 2Z"/>
-            </svg>
-          </span>
+          <span id="gemini-avatar" class="gemini-avatar" aria-hidden="true">🧚</span>
           <div>
-            <h3 id="gemini-modal-title" class="gemini-title">Trợ lý Gemini nhà Haha</h3>
-            <span id="gemini-status-pill" class="gemini-status-pill">● Sẵn sàng hướng dẫn &amp; trò chuyện</span>
+            <h3 id="gemini-modal-title" class="gemini-title">Tiên Tuyết Bông</h3>
+            <span id="gemini-status-pill" class="gemini-status-pill">● Tiên nhỏ gác cây thông nhà Haha · Hỏi đáp mọi chủ đề ✦</span>
           </div>
         </div>
         <div class="gemini-head-actions">
-          <button type="button" id="gemini-settings-btn" class="gemini-icon-btn" aria-label="Cài đặt kết nối Gemini AI mở rộng" title="Kết nối Gemini API để hỏi mọi chủ đề ngoài trang web">⚙️</button>
-          <button type="button" id="gemini-close" class="gemini-icon-btn" aria-label="Đóng trợ lý Gemini">✕</button>
+          <button type="button" id="gemini-settings-btn" class="gemini-icon-btn" aria-label="Tùy chọn kết nối AI nâng cao" title="Tùy chọn nâng cao (không bắt buộc nhập API key)">⚙️</button>
+          <button type="button" id="gemini-close" class="gemini-icon-btn" aria-label="Đóng hộp trò chuyện">✕</button>
         </div>
       </div>
 
       <div id="gemini-settings-box" class="gemini-settings-box" hidden>
         <p class="gemini-settings-note">
-          <strong>Mặc định:</strong> Trợ lý đã tự trả lời ngay mọi câu hỏi về bé Haha, cách dùng trang web, lịch Âm &amp; thời tiết.<br>
-          Dán <strong>Gemini API key</strong> miễn phí (từ aistudio.google.com) nếu muốn hỏi đáp thêm mọi kiến thức ngoài trang web như Gemini thật:
+          <strong>Mặc định tự do (không cần API key):</strong> Người bạn trong nhà tự trả lời mọi câu hỏi về bé Haha, lịch Âm, thời tiết &amp; kết nối thẳng <strong>AI miễn phí</strong> cho mọi chủ đề đời sống.<br>
+          Chỉ cần dán API key riêng bên dưới nếu bạn muốn dùng tài khoản Google AI Studio cá nhân:
         </p>
         <div class="gemini-settings-row">
           <input type="password" id="gemini-key-input" class="gemini-key-input" placeholder="Dán Gemini API Key (AIza...) vào đây" autocomplete="off">
@@ -397,12 +451,17 @@
         <button type="button" class="gemini-chip" data-q="Bé Haha hôm nay được mấy tháng, bao nhiêu ngày tuổi rồi?">👶 Haha mấy tháng rồi?</button>
         <button type="button" class="gemini-chip" data-q="Hướng dẫn cách đổi chủ đề ngày lễ và chọn nhạc nền nhé!">🎵 Đổi nhạc &amp; chủ đề</button>
         <button type="button" class="gemini-chip" data-q="Trang web này có những tính năng thú vị gì bí mật?">✨ Mẹo hay trên web</button>
-        <button type="button" class="gemini-chip" data-q="Cách tải ảnh, gửi lời chúc và góp thêm ảnh cho Haha?">📸 Góp ảnh &amp; lời chúc</button>
+        <button type="button" class="gemini-chip" data-q="Cách xem Story 24h, tải ảnh và góp ảnh cho Haha?">📸 Story 24h &amp; góp ảnh</button>
         <button type="button" class="gemini-chip" data-q="Hôm nay ngày Âm lịch và thời tiết thế nào?">🌙 Lịch Âm &amp; thời tiết</button>
+        <button type="button" class="gemini-chip" data-q="Kể cho bé Haha nghe một câu chuyện ngắn dịu dàng ru ngủ nhé!">📖 Kể chuyện ru Haha ngủ</button>
+        <button type="button" class="gemini-chip" data-q="Viết giúp một lời chúc thật ấm áp và dễ thương gửi tặng bé Haha!">💌 Viết lời chúc cho Haha</button>
+        <button type="button" class="gemini-chip" data-q="Gợi ý kinh nghiệm chăm sóc và chơi cùng bé 5 đến 6 tháng tuổi!">🍼 Chăm bé 5–6 tháng</button>
+        <button type="button" class="gemini-chip" data-q="Sắp tới bé Haha tròn 6 tháng ăn dặm cần chuẩn bị những gì?">🥗 Chuẩn bị ăn dặm 6m</button>
+        <button type="button" class="gemini-chip" data-q="Hôm nay thời tiết này có phù hợp cho bé Haha ra ngoài dạo chơi không?">🌤️ Có nên cho bé đi chơi?</button>
       </div>
 
       <form id="gemini-form" class="gemini-form">
-        <input type="text" id="gemini-input" class="gemini-input" placeholder="Hỏi trợ lý về trang web hoặc bất cứ điều gì..." maxlength="360" autocomplete="off">
+        <input type="text" id="gemini-input" class="gemini-input" placeholder="Nhắn hỏi Tiên Bông về Haha hoặc bất cứ điều gì..." maxlength="360" autocomplete="off">
         <button type="submit" id="gemini-send" class="gemini-send" aria-label="Gửi câu hỏi">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="22" y1="2" x2="11" y2="13"/>
@@ -444,6 +503,10 @@
       </div>
     </div>
   </div>
+
+  <button type="button" id="playlist-newcomer-hint" class="playlist-newcomer-hint" aria-label="Bấm để khám phá các chủ đề lễ hội và nhạc nền" hidden>
+    <span>✨ Đổi chủ đề lễ hội &amp; nhạc!</span>
+  </button>
 
   <!-- Nút mở danh sách bài hát & đổi chủ đề màu sắc (nằm ngay phía trên nút âm thanh) -->
   <button type="button" id="playlist-toggle" class="playlist-toggle" aria-haspopup="dialog" aria-expanded="false" aria-label="Chọn bài hát &amp; đổi màu sắc Giáng Sinh" title="Chọn bài hát &amp; đổi màu sắc Giáng Sinh">
@@ -570,7 +633,92 @@
     </div>
   </div>
 
-  <script src="content.js?v=20261214v" defer></script>
-  <script src="app.js?v=20261214v" defer></script>
+  <!-- Bảng lựa chọn nhanh khi chạm vào Ảnh bìa: Xem ảnh bìa · Xem Story 24h · Đăng Story mới -->
+  <div id="hero-cover-sheet" class="hero-cover-sheet" role="dialog" aria-modal="true" aria-labelledby="hero-sheet-title" hidden>
+    <div class="hero-sheet-backdrop" data-sheet-close></div>
+    <div class="hero-sheet-card">
+      <div class="hero-sheet-head">
+        <span id="hero-sheet-title" class="hero-sheet-title">✦ Ảnh bìa &amp; Story trong ngày ✦</span>
+        <button type="button" id="hero-sheet-close" class="hero-sheet-close" aria-label="Đóng">✕</button>
+      </div>
+      <div class="hero-sheet-actions">
+        <button type="button" id="sheet-view-story-btn" class="hero-sheet-btn is-story-btn">
+          <span class="hero-sheet-icon" aria-hidden="true">✨</span>
+          <span class="hero-sheet-texts">
+            <strong>Xem Story trong ngày</strong>
+            <small id="sheet-story-sub">Ảnh khoảnh khắc tự ẩn sau 24 giờ</small>
+          </span>
+        </button>
+        <button type="button" id="sheet-view-cover-btn" class="hero-sheet-btn">
+          <span class="hero-sheet-icon" aria-hidden="true">🖼️</span>
+          <span class="hero-sheet-texts">
+            <strong>Xem ảnh bìa gia đình</strong>
+            <small>Vuốt trái / phải xem cả Ảnh gốc &amp; Ảnh Ghibli AI</small>
+          </span>
+        </button>
+        <button type="button" id="sheet-add-story-btn" class="hero-sheet-btn">
+          <span class="hero-sheet-icon" aria-hidden="true">➕</span>
+          <span class="hero-sheet-texts">
+            <strong>Đăng Story mới (tự xóa sau 24h)</strong>
+            <small>Chia sẻ khoảnh khắc trong ngày của Haha cho cả nhà</small>
+          </span>
+        </button>
+      </div>
+
+      <form id="story-upload-form" class="story-upload-form" hidden>
+        <label class="story-file-label" for="story-file-input">
+          <span aria-hidden="true">📷</span>
+          <span id="story-file-name">Chọn ảnh từ điện thoại / máy tính...</span>
+          <input type="file" id="story-file-input" accept="image/*" hidden>
+        </label>
+        <input type="text" id="story-author-input" class="story-input" placeholder="Người đăng (vd: Mẹ Ngọc, Bố Thái, Bà ngoại...)" maxlength="36" autocomplete="off">
+        <input type="text" id="story-caption-input" class="story-input" placeholder="Dòng trạng thái ngắn cho Story hôm nay (tùy chọn)..." maxlength="110" autocomplete="off">
+        <div class="story-upload-actions">
+          <button type="button" id="story-upload-cancel" class="story-cancel-btn">Hủy</button>
+          <button type="submit" id="story-upload-submit" class="story-submit-btn">Đăng Story 24h</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Trình xem Story 24h toàn màn hình kiểu mạng xã hội (Facebook / Instagram Stories) -->
+  <div id="story-modal" class="story-modal" role="dialog" aria-modal="true" aria-label="Story trong ngày của Haha" hidden>
+    <div class="story-backdrop" data-story-close></div>
+    <div class="story-frame" id="story-frame">
+      <div id="story-progress-bars" class="story-progress-bars" aria-hidden="true"></div>
+      <div class="story-topbar">
+        <div class="story-user-info">
+          <img class="story-avatar" src="assets/photos/cover.jpg" alt="Haha">
+          <div class="story-meta-texts">
+            <strong id="story-author-label" class="story-author-label">Bé Haha</strong>
+            <span id="story-time-label" class="story-time-label">Vừa xong · Tự ẩn sau 24g</span>
+          </div>
+        </div>
+        <div class="story-top-controls">
+          <button type="button" id="story-add-quick" class="story-ctrl-btn" title="Đăng thêm Story mới" aria-label="Đăng thêm Story mới">＋</button>
+          <button type="button" id="story-pause-btn" class="story-ctrl-btn" title="Tạm dừng / Tiếp tục" aria-label="Tạm dừng Story">⏸</button>
+          <button type="button" id="story-delete-btn" class="story-ctrl-btn" title="Xóa Story này" aria-label="Xóa Story này" hidden>🗑</button>
+          <button type="button" id="story-close-btn" class="story-ctrl-btn" title="Đóng Story" aria-label="Đóng Story">✕</button>
+        </div>
+      </div>
+
+      <div class="story-stage" id="story-stage">
+        <img id="story-img" class="story-img" src="" alt="Story trong ngày của Haha">
+        <div class="story-tap-left" id="story-tap-left" aria-hidden="true"></div>
+        <div class="story-tap-right" id="story-tap-right" aria-hidden="true"></div>
+      </div>
+
+      <div class="story-bottom">
+        <p id="story-caption" class="story-caption" hidden></p>
+        <div id="story-react-row" class="story-react-row" aria-label="Thả cảm xúc cho Story"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lớp sinh vật & bất ngờ tương tác ngẫu nhiên theo 14 dịp lễ (chỉ hiện ở trang chính / mục lục / thời tiết / nhạc, tự ẩn khi xem ảnh hoặc video) -->
+  <div id="critter-layer" class="critter-layer" aria-hidden="true"></div>
+
+  <script src="content.js?v=20261215o" defer></script>
+  <script src="app.js?v=20261215o" defer></script>
 </body>
 </html>

@@ -32,15 +32,21 @@ const CONFIG = {
     milestoneLine: "Tròn 5 tháng tuổi · 11.12.2026",
     // Đặt ảnh bìa tại assets/photos/cover.jpg (nếu chưa có file, trang tự hiện thẻ chờ dễ thương)
     coverPhoto: "assets/photos/cover.jpg",
-    // Bộ ảnh bìa chuyển hóa AI phong cách Studio Ghibli riêng theo từng lễ hội Việt Nam
+    // Bộ ảnh bìa chuyển hóa AI phong cách Studio Ghibli riêng biệt 100% cho cả 14 lễ hội
     ghibliCovers: {
       winter: "assets/photos/cover-ghibli-winter.jpg",
+      newyear: "assets/photos/cover-ghibli-newyear.jpg",
       spring: "assets/photos/cover-ghibli-spring.jpg",
-      liberation: "assets/photos/cover-ghibli-vietnam.jpg",
+      womensday: "assets/photos/cover-ghibli-womensday.jpg",
+      hungkings: "assets/photos/cover-ghibli-hungkings.jpg",
+      liberation: "assets/photos/cover-ghibli-liberation.jpg",
       summer: "assets/photos/cover-ghibli-summer.jpg",
       gratitude: "assets/photos/cover-ghibli-gratitude.jpg",
       national: "assets/photos/cover-ghibli-vietnam.jpg",
       autumn: "assets/photos/cover-ghibli-autumn.jpg",
+      vnwomen: "assets/photos/cover-ghibli-vnwomen.jpg",
+      halloween: "assets/photos/cover-ghibli-halloween.jpg",
+      teachersday: "assets/photos/cover-ghibli-teachersday.jpg",
       culture: "assets/photos/cover-ghibli-culture.jpg",
     },
     heroBgPhoto: "assets/photos/hero-bg.jpg",
@@ -386,7 +392,7 @@ const CONFIG = {
       title: "Happy New Year ✨",
       artist: "ABBA · Chào Năm Mới",
       youtubeId: "3Uo0JAUWijM",
-      themeId: "spring-tet",
+      themeId: "tet-golden-apricot",
       season: "spring",
     },
 
@@ -396,7 +402,7 @@ const CONFIG = {
       title: "Như Có Bác Trong Ngày Đại Thắng",
       artist: "Tốp ca Nhạc viện TP.HCM · 30/4",
       youtubeId: "KdW-JHLHpQQ",
-      themeId: "vietnam-red",
+      themeId: "victory-sunlight",
       season: "liberation",
     },
 
@@ -420,6 +426,72 @@ const CONFIG = {
       season: "national",
     },
 
+    // --- TẾT DƯƠNG LỊCH 01/01 ---
+    {
+      id: "happy-new-year-abba",
+      title: "Happy New Year 🎆",
+      artist: "ABBA · Chào Năm Mới Rực Rỡ",
+      youtubeId: "3Uo0JAUWijM",
+      themeId: "newyear-gold",
+      season: "newyear",
+    },
+
+    // --- QUỐC TẾ PHỤ NỮ 08/03 & PHỤ NỮ VIỆT NAM 20/10 ---
+    {
+      id: "nhat-ky-cua-me",
+      title: "Nhật Ký Của Mẹ 💐",
+      artist: "Hiền Thục · Official MV",
+      youtubeId: "3Waf1Gy9d90",
+      themeId: "rose-blossom",
+      seasons: ["womensday", "vnwomen"],
+    },
+    {
+      id: "bong-hong-tang-me-co",
+      title: "Bông Hồng Tặng Mẹ & Cô 🌹",
+      artist: "Nhạc Thiếu Nhi Tươi Vui",
+      youtubeId: "EMIeXa-rtCI",
+      themeId: "pastel-peony",
+      seasons: ["womensday", "vnwomen", "teachersday"],
+    },
+
+    // --- GIỖ TỔ HÙNG VƯƠNG 10/3 ÂL ---
+    {
+      id: "hao-khi-viet-nam",
+      title: "Hào Khí Việt Nam 🏛️",
+      artist: "Phan Đinh Tùng · Tự Hào Lạc Hồng",
+      youtubeId: "HK_3yHDzI0o",
+      themeId: "lac-hong-crimson",
+      seasons: ["hungkings", "liberation", "national"],
+    },
+
+    // --- HALLOWEEN ĐÁNG YÊU CHO BÉ (31/10) ---
+    {
+      id: "halloween-cute-dance",
+      title: "Happy Halloween Magic 🎃",
+      artist: "Super Simple Songs · Tươi Vui Cho Bé",
+      youtubeId: "rHtq5GIIUV8",
+      themeId: "halloween-magic",
+      season: "halloween",
+    },
+    {
+      id: "halloween-party-kids",
+      title: "Trick or Treat Halloween 🍬",
+      artist: "Giai Điệu Bí Ngô Rộn Ràng",
+      youtubeId: "DPRaY5QWKIk",
+      themeId: "candy-pumpkin",
+      season: "halloween",
+    },
+
+    // --- NGÀY NHÀ GIÁO VIỆT NAM (20/11) ---
+    {
+      id: "bui-phan-20-11",
+      title: "Bụi Phấn · Tri Ân Thầy Cô 📖",
+      artist: "Giai Điệu Ngọt Ngào 20/11",
+      youtubeId: "awms6JWdTT0",
+      themeId: "teachers-blue",
+      season: "teachersday",
+    },
+
     // --- TẾT TRUNG THU ---
     {
       id: "chiec-den-ong-sao",
@@ -430,14 +502,14 @@ const CONFIG = {
       season: "autumn",
     },
 
-    // --- BÀI HÁT DÙNG CHUNG CÁC DỊP LỄ TRỌNG ĐẠI & VĂN HÓA VIỆT NAM (30/4 · 27/7 · 2/9 · 23/11) ---
+    // --- BÀI HÁT DÙNG CHUNG CÁC DỊP LỄ TRỌNG ĐẠI & VĂN HÓA VIỆT NAM ---
     {
       id: "mot-vong-viet-nam",
       title: "Một Vòng Việt Nam",
       artist: "Tùng Dương · Tự Hào Việt Nam",
       youtubeId: "INQ20VdF9uQ",
       themeId: "heritage-gold",
-      seasons: ["liberation", "gratitude", "national", "culture"],
+      seasons: ["hungkings", "liberation", "gratitude", "national", "culture"],
     },
   ],
 
@@ -522,6 +594,66 @@ const CONFIG = {
         "assets/seasonal/icon-tet-lantern.png",
       ],
       stampImg: "assets/seasonal/icon-dongson-drum.png",
+    },
+    newyear: {
+      logoHat: "assets/seasonal/icon-tet-lantern.png",
+      cornerCharm: "assets/seasonal/icon-vietnam-star.png",
+      cornerCharms: [
+        "assets/seasonal/icon-vietnam-star.png",
+        "assets/seasonal/icon-tet-lixi.png",
+        "assets/seasonal/icon-tet-lantern.png",
+      ],
+      stampImg: "assets/seasonal/icon-vietnam-star.png",
+    },
+    womensday: {
+      logoHat: "assets/seasonal/icon-lotus-pink.png",
+      cornerCharm: "assets/seasonal/icon-lotus-pink.png",
+      cornerCharms: [
+        "assets/seasonal/icon-lotus-pink.png",
+        "assets/seasonal/icon-tet-lantern.png",
+        "assets/seasonal/icon-summer-sun.png",
+      ],
+      stampImg: "assets/seasonal/icon-lotus-pink.png",
+    },
+    vnwomen: {
+      logoHat: "assets/seasonal/icon-lotus-pink.png",
+      cornerCharm: "assets/seasonal/icon-lotus-pink.png",
+      cornerCharms: [
+        "assets/seasonal/icon-lotus-pink.png",
+        "assets/seasonal/icon-tet-lantern.png",
+        "assets/seasonal/icon-dongson-drum.png",
+      ],
+      stampImg: "assets/seasonal/icon-lotus-pink.png",
+    },
+    hungkings: {
+      logoHat: "assets/seasonal/icon-dongson-drum.png",
+      cornerCharm: "assets/seasonal/icon-dongson-drum.png",
+      cornerCharms: [
+        "assets/seasonal/icon-dongson-drum.png",
+        "assets/seasonal/icon-vietnam-star.png",
+        "assets/seasonal/icon-lotus-pink.png",
+      ],
+      stampImg: "assets/seasonal/icon-dongson-drum.png",
+    },
+    halloween: {
+      logoHat: "assets/seasonal/icon-midautumn-moon.png",
+      cornerCharm: "assets/seasonal/icon-midautumn-moon.png",
+      cornerCharms: [
+        "assets/seasonal/icon-midautumn-moon.png",
+        "assets/seasonal/icon-tet-lantern.png",
+        "assets/seasonal/icon-pinwheel.png",
+      ],
+      stampImg: "assets/seasonal/icon-midautumn-moon.png",
+    },
+    teachersday: {
+      logoHat: "assets/seasonal/icon-summer-sun.png",
+      cornerCharm: "assets/seasonal/icon-lotus-pink.png",
+      cornerCharms: [
+        "assets/seasonal/icon-lotus-pink.png",
+        "assets/seasonal/icon-summer-sun.png",
+        "assets/seasonal/icon-dongson-drum.png",
+      ],
+      stampImg: "assets/seasonal/icon-summer-sun.png",
     },
   },
 
@@ -738,27 +870,6 @@ const CONFIG = {
         title: "Giao tiếp & cảm xúc",
         value: "Cười giòn & bi bô",
         detail: "Nhận rõ giọng bố mẹ, ông bà và thích phát âm những chuỗi âm đáng yêu.",
-      },
-    ],
-  },
-
-  /* 13. BĂNG CASSETTE "GIỌNG NÓI KỶ NIỆM"
-     → Bố mẹ chỉ cần thả thêm file .mp3 / .m4a vào assets/audio/ rồi thêm dòng mới vào đây */
-  voiceCassette: {
-    title: "Băng Cassette Giọng Nói Kỷ Niệm",
-    subtitle: "Lưu giữ tiếng cười và những lời yêu thương bằng giọng thật của cả nhà.",
-    clips: [
-      {
-        id: "haha-laugh-clip",
-        title: "Tiếng cười giòn tan của Haha",
-        speaker: "Bé Haha · Tháng thứ 4–5",
-        src: "assets/audio/haha-laugh.mp3",
-      },
-      {
-        id: "santa-laugh-clip",
-        title: "Ông Già Noel chúc Giáng Sinh",
-        speaker: "Mùa Giáng Sinh đầu tiên",
-        src: "assets/audio/santa-laugh.mp3",
       },
     ],
   },

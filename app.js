@@ -529,6 +529,276 @@
         magicToast: "🏛️ Trân quý nét đẹp văn hóa & cội nguồn Việt Nam dành cho Haha ✦",
       },
     },
+    "newyear-gold": {
+      id: "newyear-gold",
+      name: "Đêm Pháo Hoa & Hoàng Kim 1/1",
+      accent: "#1E3A6E",
+      soft: "#EAF1FC",
+      orb: "linear-gradient(135deg, #1E3A6E 0%, #E5AA2B 100%)",
+      swatches: ["#1E3A6E", "#E5AA2B", "#FFE382"],
+      dot: "#E5AA2B",
+      snow: {
+        countDesktop: 44,
+        countMobile: 24,
+        speed: 0.92,
+        wind: 0.25,
+        swayAmp: 0.78,
+        shapes: ["star-5", "bokeh", "star-4", "ribbon"],
+        palette: [[255, 226, 122], [230, 172, 44], [156, 198, 255], [255, 252, 240]],
+      },
+      fx: {
+        burstGlyphs: ["🎆", "✦", "★", "✨", "♥"],
+        burstColors: ["#1E3A6E", "#E5AA2B", "#FFE382", "#FFFFFF"],
+        confettiColors: ["#1E3A6E", "#E5AA2B", "#FFE382", "#9CC6FF", "#FFFFFF"],
+        heartFill: "#D49218",
+        heartShade: "#99650A",
+        heartHighlight: "#FFE89E",
+        heartSpark: "#1E3A6E",
+        stickerRing: "#E5AA2B",
+        stickerGlow: "rgba(229, 170, 43, 0.45)",
+        magicToast: "🎆 Happy New Year! Chúc gia đình Haha năm mới rực rỡ & vạn điều tốt đẹp! ♥",
+      },
+    },
+    "rose-blossom": {
+      id: "rose-blossom",
+      name: "Hoa Hồng Phấn & Nắng Dịu",
+      accent: "#9E264C",
+      soft: "#FDECF1",
+      orb: "linear-gradient(135deg, #9E264C 0%, #E58BA6 100%)",
+      swatches: ["#9E264C", "#D46684", "#F7D48E"],
+      dot: "#D46684",
+      snow: {
+        countDesktop: 40,
+        countMobile: 22,
+        speed: 0.72,
+        wind: 0.28,
+        swayAmp: 0.92,
+        shapes: ["peach-petal", "lotus-petal", "heart-snow", "bokeh"],
+        palette: [[244, 138, 168], [255, 196, 214], [247, 212, 142], [255, 242, 246]],
+      },
+      fx: {
+        burstGlyphs: ["🌹", "💐", "🌷", "💖", "✦"],
+        burstColors: ["#9E264C", "#D46684", "#F7D48E", "#FFD0DE", "#FFFFFF"],
+        confettiColors: ["#9E264C", "#D46684", "#F7D48E", "#F9AFC4", "#FFFFFF"],
+        heartFill: "#C93B68",
+        heartShade: "#8F1E42",
+        heartHighlight: "#FFC2D4",
+        heartSpark: "#F7D48E",
+        stickerRing: "#D46684",
+        stickerGlow: "rgba(212, 102, 132, 0.44)",
+        magicToast: "💐 Gửi ngàn đóa hoa yêu thương tới Bà, Mẹ và các cô dì bên bé Haha! ♥",
+      },
+    },
+    "halloween-magic": {
+      id: "halloween-magic",
+      name: "Đêm Bí Ngô Cổ Tích 31/10",
+      accent: "#522374",
+      soft: "#F3E9FA",
+      orb: "linear-gradient(135deg, #522374 0%, #E36B1E 100%)",
+      swatches: ["#522374", "#E36B1E", "#FFDC78"],
+      dot: "#E36B1E",
+      snow: {
+        countDesktop: 40,
+        countMobile: 22,
+        speed: 0.84,
+        wind: 0.32,
+        swayAmp: 0.86,
+        shapes: ["star-5", "autumn-leaf", "firefly", "lantern"],
+        palette: [[242, 136, 48], [164, 110, 224], [255, 220, 120], [255, 240, 200]],
+      },
+      fx: {
+        burstGlyphs: ["🎃", "🍬", "🍭", "⭐", "✨"],
+        burstColors: ["#522374", "#E36B1E", "#FFDC78", "#B388EB", "#FFFFFF"],
+        confettiColors: ["#522374", "#E36B1E", "#FFDC78", "#B388EB", "#FF9A52"],
+        heartFill: "#E36B1E",
+        heartShade: "#A8490E",
+        heartHighlight: "#FFD0A6",
+        heartSpark: "#B388EB",
+        stickerRing: "#E36B1E",
+        stickerGlow: "rgba(227, 107, 30, 0.45)",
+        magicToast: "🎃 Trick or Treat! Phát thật nhiều kẹo ngọt cho chú bí ngô nhỏ Haha nha! ✨",
+      },
+    },
+    "teachers-blue": {
+      id: "teachers-blue",
+      name: "Xanh Lam Tri Ân & Nắng Thu 20/11",
+      accent: "#1D4B7A",
+      soft: "#E8F2FC",
+      orb: "linear-gradient(135deg, #1D4B7A 0%, #DF9E2C 100%)",
+      swatches: ["#1D4B7A", "#DF9E2C", "#FBE086"],
+      dot: "#DF9E2C",
+      snow: {
+        countDesktop: 36,
+        countMobile: 20,
+        speed: 0.68,
+        wind: 0.22,
+        swayAmp: 0.8,
+        shapes: ["autumn-leaf", "star-4", "bokeh", "lotus-petal"],
+        palette: [[242, 196, 86], [136, 188, 242], [255, 242, 194], [255, 255, 255]],
+      },
+      fx: {
+        burstGlyphs: ["📖", "🌻", "💐", "✦", "♥"],
+        burstColors: ["#1D4B7A", "#DF9E2C", "#FBE086", "#88BCF2", "#FFFFFF"],
+        confettiColors: ["#1D4B7A", "#DF9E2C", "#FBE086", "#88BCF2", "#FFFFFF"],
+        heartFill: "#DF9E2C",
+        heartShade: "#A36B12",
+        heartHighlight: "#FFF0B8",
+        heartSpark: "#1D4B7A",
+        stickerRing: "#DF9E2C",
+        stickerGlow: "rgba(29, 75, 122, 0.4)",
+        magicToast: "📖 Mừng Ngày Nhà Giáo Việt Nam 20/11 — gửi muôn đóa hoa tri ân ấm áp! ♥",
+      },
+    },
+    "tet-golden-apricot": {
+      id: "tet-golden-apricot",
+      name: "Hoàng Mai Vàng & Quýt Xuân Ấm",
+      accent: "#B85C0B",
+      soft: "#FFF1D6",
+      orb: "linear-gradient(135deg, #E3A018 0%, #D4472B 100%)",
+      swatches: ["#B85C0B", "#E3A018", "#D4472B"],
+      dot: "#E3A018",
+      snow: {
+        countDesktop: 44,
+        countMobile: 24,
+        speed: 0.78,
+        wind: 0.3,
+        swayAmp: 0.9,
+        shapes: ["apricot-petal", "apricot-petal", "peach-petal", "lixi"],
+        palette: [[255, 224, 92], [255, 184, 58], [244, 114, 72], [255, 248, 210]],
+      },
+      fx: {
+        burstGlyphs: ["🌼", "🧧", "✨", "🍊", "♥"],
+        burstColors: ["#E3A018", "#D4472B", "#FFE066", "#FF9A4D", "#FFFFFF"],
+        confettiColors: ["#E3A018", "#D4472B", "#FFE066", "#FF9A4D", "#FFF6D6"],
+        heartFill: "#D4472B",
+        heartShade: "#9E2E18",
+        heartHighlight: "#FFC6A8",
+        heartSpark: "#FFE066",
+        stickerRing: "#E3A018",
+        stickerGlow: "rgba(227, 160, 24, 0.45)",
+        magicToast: "🌼 Sắc Hoàng Mai Vàng rực rỡ — chúc cả nhà năm mới đại cát đại lợi bên Haha! ✨",
+      },
+    },
+    "pastel-peony": {
+      id: "pastel-peony",
+      name: "Mẫu Đơn Tím Phấn & Ngọc Bích",
+      accent: "#7D2E76",
+      soft: "#F5E6F4",
+      orb: "linear-gradient(135deg, #7D2E76 0%, #2A7F74 100%)",
+      swatches: ["#7D2E76", "#2A7F74", "#F8D4A4"],
+      dot: "#2A7F74",
+      snow: {
+        countDesktop: 38,
+        countMobile: 22,
+        speed: 0.68,
+        wind: 0.24,
+        swayAmp: 0.88,
+        shapes: ["peach-petal", "lotus-petal", "star-4", "bokeh"],
+        palette: [[228, 168, 232], [156, 226, 214], [248, 212, 164], [255, 244, 252]],
+      },
+      fx: {
+        burstGlyphs: ["🌸", "💐", "🦋", "✦", "💖"],
+        burstColors: ["#7D2E76", "#2A7F74", "#E4A8E8", "#F8D4A4", "#FFFFFF"],
+        confettiColors: ["#7D2E76", "#2A7F74", "#E4A8E8", "#9CE2D6", "#F8D4A4"],
+        heartFill: "#A33E9B",
+        heartShade: "#6E1F68",
+        heartHighlight: "#F5C2F0",
+        heartSpark: "#9CE2D6",
+        stickerRing: "#E4A8E8",
+        stickerGlow: "rgba(125, 46, 118, 0.4)",
+        magicToast: "💐 Sắc Mẫu Đơn Tím Phấn & Ngọc Bích dịu ngọt gửi tặng Bà, Mẹ và Cô! ♥",
+      },
+    },
+    "lac-hong-crimson": {
+      id: "lac-hong-crimson",
+      name: "Son Trầm Lạc Hồng & Đồng Cổ",
+      accent: "#7A1E1A",
+      soft: "#F8E5E2",
+      orb: "linear-gradient(135deg, #7A1E1A 0%, #D49A2A 100%)",
+      swatches: ["#7A1E1A", "#D49A2A", "#F7D47A"],
+      dot: "#D49A2A",
+      snow: {
+        countDesktop: 36,
+        countMobile: 20,
+        speed: 0.72,
+        wind: 0.18,
+        swayAmp: 0.62,
+        shapes: ["bronze-sun", "star-5", "bokeh", "lotus-petal"],
+        palette: [[247, 212, 122], [212, 154, 42], [198, 56, 48], [255, 245, 224]],
+      },
+      fx: {
+        burstGlyphs: ["★", "🥁", "✦", "🏛️", "♥"],
+        burstColors: ["#7A1E1A", "#D49A2A", "#F7D47A", "#C63830", "#FFFFFF"],
+        confettiColors: ["#7A1E1A", "#D49A2A", "#F7D47A", "#C63830", "#FFF3D4"],
+        heartFill: "#A3221C",
+        heartShade: "#6E120E",
+        heartHighlight: "#F8B6AE",
+        heartSpark: "#F7D47A",
+        stickerRing: "#D49A2A",
+        stickerGlow: "rgba(122, 30, 26, 0.44)",
+        magicToast: "🥁 Hào khí Lạc Hồng — chúc đại gia đình mình luôn vững vàng và bình an! ★",
+      },
+    },
+    "victory-sunlight": {
+      id: "victory-sunlight",
+      name: "Nắng Vàng Đại Thắng & Xanh Hòa Bình",
+      accent: "#195E8C",
+      soft: "#E4F2FC",
+      orb: "linear-gradient(135deg, #195E8C 0%, #C8242D 100%)",
+      swatches: ["#195E8C", "#C8242D", "#FFE066"],
+      dot: "#C8242D",
+      snow: {
+        countDesktop: 40,
+        countMobile: 22,
+        speed: 0.82,
+        wind: 0.28,
+        swayAmp: 0.72,
+        shapes: ["star-5", "star-5", "confetti-rect", "bokeh"],
+        palette: [[255, 224, 102], [200, 36, 45], [88, 178, 232], [255, 255, 255]],
+      },
+      fx: {
+        burstGlyphs: ["🇻🇳", "★", "🕊️", "✦", "🎉"],
+        burstColors: ["#195E8C", "#C8242D", "#FFE066", "#58B2E8", "#FFFFFF"],
+        confettiColors: ["#195E8C", "#C8242D", "#FFE066", "#58B2E8", "#FFFFFF"],
+        heartFill: "#C8242D",
+        heartShade: "#8F141C",
+        heartHighlight: "#FFB8BE",
+        heartSpark: "#FFE066",
+        stickerRing: "#FFE066",
+        stickerGlow: "rgba(25, 94, 140, 0.44)",
+        magicToast: "🕊️ Nắng Vàng Đại Thắng & Xanh Hòa Bình — chúc cả nhà kỳ nghỉ lễ thật rực rỡ! ★",
+      },
+    },
+    "candy-pumpkin": {
+      id: "candy-pumpkin",
+      name: "Kẹo Bí Ngô Cam Rực & Xanh Cổ Tích",
+      accent: "#C95212",
+      soft: "#FFEBD9",
+      orb: "linear-gradient(135deg, #C95212 0%, #1E746C 100%)",
+      swatches: ["#C95212", "#1E746C", "#FFE07D"],
+      dot: "#1E746C",
+      snow: {
+        countDesktop: 42,
+        countMobile: 24,
+        speed: 0.88,
+        wind: 0.34,
+        swayAmp: 0.9,
+        shapes: ["lantern", "star-5", "autumn-leaf", "firefly"],
+        palette: [[242, 136, 48], [62, 186, 172], [255, 224, 125], [255, 245, 224]],
+      },
+      fx: {
+        burstGlyphs: ["🍬", "🎃", "🍭", "⭐", "✨"],
+        burstColors: ["#C95212", "#1E746C", "#FFE07D", "#FF9A4D", "#FFFFFF"],
+        confettiColors: ["#C95212", "#1E746C", "#FFE07D", "#FF9A4D", "#78D8CE"],
+        heartFill: "#D9621C",
+        heartShade: "#9E3C08",
+        heartHighlight: "#FFD0A8",
+        heartSpark: "#78D8CE",
+        stickerRing: "#FFE07D",
+        stickerGlow: "rgba(201, 82, 18, 0.44)",
+        magicToast: "🍬 Kẹo Bí Ngô Cam Rực & Xanh Cổ Tích siêu ngọt tặng bé Haha nè! 🎃",
+      },
+    },
   };
 
   const CHRISTMAS_THEME_ORDER = [
@@ -556,7 +826,7 @@
     }
   }
 
-  function applyChristmasTheme(theme) {
+  function applyChristmasTheme(theme, skipSeasonSync) {
     const t = theme || CHRISTMAS_THEMES["nordic-pine"];
     activeTheme = t;
     if (t.id === "nordic-pine") {
@@ -575,16 +845,8 @@
     if (snowField && typeof snowField.setTheme === "function") {
       snowField.setTheme(t);
     }
-    if (typeof applySeasonAtmosphere === "function") {
-      if (t.id === "spring-tet") {
-        applySeasonAtmosphere("spring", false);
-      } else if (t.id === "summer-breeze") {
-        applySeasonAtmosphere("summer", false);
-      } else if (t.id === "autumn-moon") {
-        applySeasonAtmosphere("autumn", false);
-      } else if (t.id === "vietnam-red" || t.id === "heritage-gold") {
-        // Giữ nguyên ngày lễ đang chọn (30/4, 27/7, 2/9, 23/11)
-      } else if (document.documentElement.getAttribute("data-season")) {
+    if (!skipSeasonSync && typeof applySeasonAtmosphere === "function") {
+      if (CHRISTMAS_THEME_ORDER.indexOf(t.id) !== -1 && document.documentElement.getAttribute("data-season")) {
         applySeasonAtmosphere("winter", false);
       }
     }
@@ -1068,10 +1330,7 @@
                 !pausedByVideo &&
                 isYoutubeTrack(getCurrentTrack())
               ) {
-                try {
-                  ytPlayer.seekTo(0);
-                  ytPlayer.playVideo();
-                } catch (e) {}
+                playNextTrackInCurrentSeason();
               }
             },
             onError: function () {
@@ -1117,14 +1376,13 @@
       if (!bgAudio) {
         bgAudio = new Audio(targetSrc);
         bgAudioSrc = targetSrc;
-        bgAudio.loop = true;
+        bgAudio.loop = false;
         bgAudio.preload = "auto";
         bgAudio.volume = 0;
-        // Dự phòng cho trình duyệt di động nếu thuộc tính loop không tự phát lại
+        // Khi phát hết bài -> tự chuyển bài tiếp theo trong chủ đề đang mở (chỉ lặp lại nếu chủ đề có 1 bài!)
         bgAudio.addEventListener("ended", function () {
           if (enabled && !pausedByVideo && !isYoutubeTrack(getCurrentTrack())) {
-            bgAudio.currentTime = 0;
-            bgAudio.play().catch(function () {});
+            playNextTrackInCurrentSeason();
           }
         });
       } else if (bgAudioSrc !== targetSrc) {
@@ -1137,8 +1395,13 @@
       return bgAudio;
     }
 
+    const isIOSDevice =
+      typeof navigator !== "undefined" &&
+      (/iPad|iPhone|iPod/.test(navigator.userAgent || "") ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
     let currentYtVol = TARGET_YT_VOLUME;
     let giftRestoreTimer = null;
+    let giftDucked = false;
 
     function fadeBgVolume(toVolume, durationMs, onDone) {
       if (fadeTimer) {
@@ -1155,6 +1418,9 @@
           currentYtVol = targetYt;
           if (typeof onDone === "function") onDone();
           return;
+        }
+        if (targetYt > 0) {
+          try { ytPlayer.unMute(); } catch (e) {}
         }
         let fromYt = currentYtVol;
         try {
@@ -1203,12 +1469,49 @@
       if (preloadedRiser && !preloadedRiser.paused) {
         try { preloadedRiser.pause(); preloadedRiser.currentTime = 0; } catch (e) {}
       }
+      const wasDucked = giftDucked;
+      giftDucked = false;
       if (!enabled || pausedByVideo) return;
-      fadeBgVolume(TARGET_BG_VOLUME, durationMs || 850);
+
+      const track = getCurrentTrack();
+      if (isYoutubeTrack(track)) {
+        if (ytPlayer && ytReady) {
+          try {
+            ytPlayer.unMute();
+            if (wasDucked && isIOSDevice) {
+              ytPlayer.setVolume(TARGET_YT_VOLUME);
+              ytPlayer.playVideo();
+            } else {
+              if (typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() !== 1) {
+                ytPlayer.playVideo();
+              }
+              fadeBgVolume(TARGET_BG_VOLUME, durationMs || 850);
+            }
+          } catch (e) {}
+        }
+        return;
+      }
+
+      const audio = getBgAudio(track.src);
+      audio.muted = false;
+      if (audio.paused) {
+        audio.volume = isIOSDevice ? TARGET_BG_VOLUME : 0.03;
+        const p = audio.play();
+        if (p && typeof p.then === "function") {
+          p.then(function () {
+            if (!isIOSDevice) fadeBgVolume(TARGET_BG_VOLUME, durationMs || 850);
+          }).catch(function () {});
+        }
+      } else if (!isIOSDevice) {
+        fadeBgVolume(TARGET_BG_VOLUME, durationMs || 850);
+      } else {
+        audio.volume = TARGET_BG_VOLUME;
+      }
     }
 
     function startBgMusic(fadeInMs) {
       if (!enabled || pausedByVideo) return;
+      giftDucked = false;
       const track = getCurrentTrack();
       if (isYoutubeTrack(track)) {
         if (bgAudio && !bgAudio.paused) {
@@ -1217,15 +1520,21 @@
         loadYoutubeApi();
         if (ytPlayer && ytReady) {
           try {
+            ytPlayer.unMute();
             if (currentYtId !== track.youtubeId) {
               currentYtId = track.youtubeId;
               ytPlayer.loadVideoById(track.youtubeId);
             } else {
               ytPlayer.playVideo();
             }
-            currentYtVol = 2;
-            ytPlayer.setVolume(2);
-            fadeBgVolume(TARGET_BG_VOLUME, fadeInMs || 900);
+            if (isIOSDevice) {
+              currentYtVol = TARGET_YT_VOLUME;
+              ytPlayer.setVolume(TARGET_YT_VOLUME);
+            } else {
+              currentYtVol = 4;
+              ytPlayer.setVolume(4);
+              fadeBgVolume(TARGET_BG_VOLUME, fadeInMs || 900);
+            }
           } catch (e) {}
         } else {
           pendingYtId = track.youtubeId;
@@ -1235,14 +1544,15 @@
 
       stopYoutubeImmediate();
       const audio = getBgAudio(track.src);
-      audio.volume = 0.01;
+      audio.muted = false;
+      audio.volume = isIOSDevice ? TARGET_BG_VOLUME : 0.02;
       const p = audio.play();
       if (p && typeof p.then === "function") {
         p.then(function () {
-          fadeBgVolume(TARGET_BG_VOLUME, fadeInMs || 1100);
+          if (!isIOSDevice) fadeBgVolume(TARGET_BG_VOLUME, fadeInMs || 1000);
         }).catch(function () {});
-      } else {
-        fadeBgVolume(TARGET_BG_VOLUME, fadeInMs || 1100);
+      } else if (!isIOSDevice) {
+        fadeBgVolume(TARGET_BG_VOLUME, fadeInMs || 1000);
       }
     }
 
@@ -1588,8 +1898,22 @@
         giftRestoreTimer = null;
       }
       if (enabled && !pausedByVideo) {
-        fadeBgVolume(0.06, 220);
-        // Dự phòng an toàn: luôn tự khôi phục âm lượng đầy đủ sau màn mở quà
+        giftDucked = true;
+        const track = getCurrentTrack();
+        if (isIOSDevice) {
+          // Trên iPhone/iPad, trình duyệt khóa audio.volume -> tạm ẩn nhạc nền trong lúc riser + nổ quà để hiệu ứng rõ 100%, xong tự bật lại!
+          if (isYoutubeTrack(track)) {
+            if (ytPlayer && ytReady) {
+              try { ytPlayer.mute(); } catch (e) {}
+            }
+          } else if (bgAudio && !bgAudio.paused) {
+            try { bgAudio.pause(); } catch (e) {}
+          }
+        } else {
+          // Desktop & Android: giảm mượt âm lượng xuống cực nhẹ (~6%) cho mọi chủ đề (cả MP3 và YouTube)
+          fadeBgVolume(0.025, 220);
+        }
+        // Dự phòng an toàn tuyệt đối: luôn tự khôi phục âm lượng đầy đủ sau màn mở quà
         giftRestoreTimer = setTimeout(function () {
           restoreBgVolume(900);
         }, 6200);
@@ -1770,17 +2094,19 @@
       if (typeof onPlaylistChange === "function") onPlaylistChange();
     }
 
-    function selectTrack(index) {
+    function selectTrack(index, isAutoAdvance) {
       const list = getTracks();
       if (index < 0 || index >= list.length) return;
       const changed = currentTrackIndex !== index;
       currentTrackIndex = index;
       const track = list[currentTrackIndex];
-      applyChristmasTheme(track.theme);
+      applyChristmasTheme(track.theme, true);
       ensureContext();
-      playSparkle();
+      if (!isAutoAdvance) {
+        playSparkle();
+      }
       if (snowField && typeof snowField.flurry === "function") {
-        snowField.flurry(2800, 32);
+        snowField.flurry(isAutoAdvance ? 1600 : 2800, isAutoAdvance ? 18 : 32);
       }
       enabled = true;
       syncButton();
@@ -1797,9 +2123,49 @@
       }
       if (typeof onPlaylistChange === "function") onPlaylistChange();
       magicToast.show(
-        "♫ " + track.title + " · Sắc màu " + track.theme.name + " ✦",
+        (isAutoAdvance ? "♫ Tự chuyển bài: " : "♫ ") +
+          track.title +
+          " · Sắc màu " +
+          track.theme.name +
+          " ✦",
         3200
       );
+    }
+
+    // Tự động chuyển sang bài kế tiếp trong chủ đề đang chọn khi bài hiện tại phát hết
+    // (Nếu chủ đề hiện tại chỉ có đúng 1 bài hát -> phát lặp lại bài đó mượt mà!)
+    function playNextTrackInCurrentSeason() {
+      if (!enabled || pausedByVideo) return;
+      const list = getTracks();
+      if (!list.length) return;
+      const curSeason =
+        typeof resolveSeasonName === "function"
+          ? resolveSeasonName(activeSeasonMode)
+          : "winter";
+      const matchingIndices = [];
+      for (let i = 0; i < list.length; i += 1) {
+        if (trackFitsSeason(list[i], curSeason)) {
+          matchingIndices.push(i);
+        }
+      }
+      if (matchingIndices.length <= 1) {
+        const curTrack = getCurrentTrack();
+        if (isYoutubeTrack(curTrack)) {
+          try {
+            if (ytPlayer && ytReady) {
+              ytPlayer.seekTo(0);
+              ytPlayer.playVideo();
+            }
+          } catch (e) {}
+        } else if (bgAudio) {
+          bgAudio.currentTime = 0;
+          bgAudio.play().catch(function () {});
+        }
+        return;
+      }
+      const curPos = matchingIndices.indexOf(currentTrackIndex);
+      const nextIdx = matchingIndices[(curPos + 1) % matchingIndices.length];
+      selectTrack(nextIdx, true);
     }
 
     function enableIfNeeded() {
@@ -1850,45 +2216,61 @@
       return (track.season || "winter") === seasonKey;
     }
 
-    // Tự động chuyển nhạc mượt (fade out bài cũ -> fade in bài đầu tiên đúng chủ đề mới) khi đổi dịp lễ!
-    function switchToSeasonMusic(seasonKey) {
+    // Tự động chuyển bài hát ngay trong thao tác chọn chủ đề mới, phân biệt tuyệt đối trạng thái Bật / Tắt âm thanh!
+    function switchToSeasonMusic(seasonKey, silentInit) {
       const list = getTracks();
       if (!list.length) return;
-      const cur = list[currentTrackIndex];
-      if (trackFitsSeason(cur, seasonKey)) return;
 
+      // Ưu tiên bài hát dành riêng cho đúng dịp lễ (track.season === seasonKey) trước bài dùng chung nhiều dịp
       let nextIdx = -1;
       for (let i = 0; i < list.length; i += 1) {
-        if (trackFitsSeason(list[i], seasonKey)) {
+        if (!list[i].isContributed && list[i].season === seasonKey) {
           nextIdx = i;
           break;
         }
       }
+      if (nextIdx === -1) {
+        for (let i = 0; i < list.length; i += 1) {
+          if (trackFitsSeason(list[i], seasonKey)) {
+            nextIdx = i;
+            break;
+          }
+        }
+      }
       if (nextIdx === -1) nextIdx = 0;
-      if (nextIdx === currentTrackIndex) return;
+
+      const cur = list[currentTrackIndex];
+      if (nextIdx === currentTrackIndex && trackFitsSeason(cur, seasonKey)) return;
 
       const nextTrack = list[nextIdx];
+      currentTrackIndex = nextIdx;
+      applyChristmasTheme(nextTrack.theme, true);
+
+      // Nếu người dùng đang TẮT âm thanh -> CHỈ đổi sẵn bài hát đang chọn theo chủ đề mới, tuyệt đối KHÔNG tự phát!
       if (!enabled || pausedByVideo) {
-        currentTrackIndex = nextIdx;
+        stopBgMusic(true);
         if (typeof onPlaylistChange === "function") onPlaylistChange();
         return;
       }
 
-      // Đang phát nhạc -> giảm âm mượt bài cũ 420ms rồi chuyển sang bài của chủ đề mới & tăng âm dần 950ms
-      fadeBgVolume(0, 420, function () {
-        if (bgAudio && !bgAudio.paused) bgAudio.pause();
-        if (!isYoutubeTrack(nextTrack)) {
-          stopYoutubeImmediate();
-        } else {
-          currentYtId = "";
-        }
-        currentTrackIndex = nextIdx;
-        if (enabled && !pausedByVideo) {
-          startBgMusic(950);
-        }
-        if (typeof onPlaylistChange === "function") onPlaylistChange();
-        magicToast.show("♫ Chuyển nhạc theo chủ đề: " + nextTrack.title + " ✦", 2800);
-      });
+      // Nếu người dùng đang BẬT âm thanh -> dừng bài cũ và phát NGAY bài của chủ đề mới đồng bộ trong thao tác nhấn (không bị chặn autoplay!)
+      if (fadeTimer) {
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+      }
+      if (bgAudio && !bgAudio.paused) {
+        try { bgAudio.pause(); } catch (e) {}
+      }
+      if (!isYoutubeTrack(nextTrack)) {
+        stopYoutubeImmediate();
+      } else {
+        currentYtId = "";
+      }
+      startBgMusic(750);
+      if (typeof onPlaylistChange === "function") onPlaylistChange();
+      if (!silentInit) {
+        magicToast.show("♫ Đang phát nhạc chủ đề mới: " + nextTrack.title + " ✦", 2800);
+      }
     }
 
     // Hiệu ứng âm thanh riêng cho từng dịp lễ Việt Nam (không phát tiếng Ho-Ho-Ho ở dịp khác Noel!)
@@ -2149,19 +2531,78 @@
           [198, 134, 56],
         ],
       },
+      newyear: {
+        countDesktop: 44,
+        countMobile: 24,
+        speed: 0.9,
+        wind: 0.26,
+        swayAmp: 0.82,
+        shapes: ["star-5", "ribbon", "bokeh", "star-4"],
+        palette: [[255, 224, 112], [230, 172, 46], [164, 206, 255], [255, 248, 224]],
+      },
+      womensday: {
+        countDesktop: 42,
+        countMobile: 22,
+        speed: 0.68,
+        wind: 0.28,
+        swayAmp: 0.96,
+        shapes: ["peach-petal", "lotus-petal", "heart-snow", "bokeh"],
+        palette: [[246, 136, 168], [255, 192, 212], [248, 212, 146], [234, 96, 136]],
+      },
+      vnwomen: {
+        countDesktop: 42,
+        countMobile: 22,
+        speed: 0.68,
+        wind: 0.28,
+        swayAmp: 0.96,
+        shapes: ["peach-petal", "lotus-petal", "heart-snow", "bokeh"],
+        palette: [[246, 136, 168], [255, 192, 212], [248, 212, 146], [234, 96, 136]],
+      },
+      hungkings: {
+        countDesktop: 36,
+        countMobile: 20,
+        speed: 0.68,
+        wind: 0.24,
+        swayAmp: 0.78,
+        shapes: ["bronze-sun", "star-5", "lotus-petal", "bokeh"],
+        palette: [[234, 180, 62], [204, 48, 42], [252, 222, 140], [244, 176, 188]],
+      },
+      halloween: {
+        countDesktop: 42,
+        countMobile: 22,
+        speed: 0.84,
+        wind: 0.34,
+        swayAmp: 0.9,
+        shapes: ["lantern", "star-5", "autumn-leaf", "firefly"],
+        palette: [[242, 134, 44], [176, 116, 232], [255, 220, 118], [255, 174, 92]],
+      },
+      teachersday: {
+        countDesktop: 36,
+        countMobile: 20,
+        speed: 0.66,
+        wind: 0.22,
+        swayAmp: 0.8,
+        shapes: ["autumn-leaf", "star-4", "lotus-petal", "bokeh"],
+        palette: [[244, 194, 76], [136, 188, 242], [255, 240, 188], [248, 178, 196]],
+      },
     };
 
-    // Tự động nhận diện đầy đủ các dịp lễ trọng đại & 4 mùa của Việt Nam
+    // Tự động nhận diện đầy đủ các dịp lễ trọng đại & 4 mùa trong năm
     function detectAutoSeason() {
       const now = new Date();
       const m = now.getMonth() + 1;
       const d = now.getDate();
+      if (m === 1 && d <= 4) return "newyear";
+      if (m === 3 && d >= 5 && d <= 10) return "womensday";
       if ((m === 4 && d >= 26) || (m === 5 && d <= 3)) return "liberation";
       if (m === 7 && d >= 25 && d <= 28) return "gratitude";
       if ((m === 8 && d >= 28) || (m === 9 && d <= 4)) return "national";
-      if (m === 11 && d >= 18 && d <= 25) return "culture";
-      if ((m === 11 && d >= 26) || m === 12 || (m === 1 && d <= 10)) return "winter";
-      if ((m === 1 && d > 10) || m === 2 || m === 3) return "spring";
+      if (m === 10 && d >= 17 && d <= 22) return "vnwomen";
+      if (m === 10 && d >= 28 && d <= 31) return "halloween";
+      if (m === 11 && d >= 17 && d <= 21) return "teachersday";
+      if (m === 11 && d >= 22 && d <= 25) return "culture";
+      if ((m === 11 && d >= 26) || m === 12) return "winter";
+      if ((m === 1 && d > 4) || m === 2 || m === 3) return "spring";
       if (m >= 4 && m <= 7) return "summer";
       return "autumn";
     }
@@ -3629,59 +4070,115 @@
     const PRESETS = {
       winter: {
         bgImage: "assets/photos/bg-christmas-soft.jpg",
-        bgTint: "radial-gradient(circle at 50% 28%, rgba(255, 240, 198, 0.24), transparent 60%), linear-gradient(160deg, rgba(19, 42, 33, 0.56) 0%, rgba(30, 70, 53, 0.42) 55%, rgba(16, 36, 28, 0.58) 100%)",
+        bgTint: "radial-gradient(circle at 50% 28%, rgba(255, 240, 198, 0.2), transparent 60%), linear-gradient(160deg, rgba(19, 42, 33, 0.36) 0%, rgba(30, 70, 53, 0.28) 55%, rgba(16, 36, 28, 0.4) 100%)",
         shapes: ["star-5", "candle-glow", "star-5", "candle-glow"],
         colors: ["#FFFFFF", "#FFF4D6", "#DFBA70", "#E8F4FA"],
         upward: false,
+        stormWind: -2.2,
       },
       spring: {
-        bgImage: "assets/photos/bg-spring-tet.jpg",
-        bgTint: "radial-gradient(circle at 50% 28%, rgba(255, 224, 148, 0.28), transparent 60%), linear-gradient(160deg, rgba(122, 16, 24, 0.54) 0%, rgba(179, 29, 39, 0.4) 52%, rgba(94, 10, 17, 0.56) 100%)",
+        bgImage: "assets/photos/trans-spring.jpg",
+        bgTint: "radial-gradient(circle at 50% 28%, rgba(255, 224, 148, 0.16), transparent 60%), linear-gradient(160deg, rgba(122, 16, 24, 0.24) 0%, rgba(179, 29, 39, 0.16) 52%, rgba(94, 10, 17, 0.28) 100%)",
         shapes: ["red-envelope", "peach-petal", "apricot-blossom", "red-envelope", "apricot-blossom", "peach-petal"],
         colors: ["#F98CAC", "#FFD048", "#D41E28", "#FFE296", "#FFB5CA"],
         upward: false,
+        stormWind: -2.8,
       },
       liberation: {
-        bgImage: "assets/photos/bg-vietnam-fest.jpg",
-        bgTint: "radial-gradient(circle at 50% 25%, rgba(255, 226, 118, 0.28), transparent 60%), linear-gradient(160deg, rgba(123, 16, 22, 0.52) 0%, rgba(189, 30, 36, 0.38) 55%, rgba(92, 10, 15, 0.54) 100%)",
+        bgImage: "assets/photos/bg-liberation-304.jpg",
+        bgTint: "radial-gradient(circle at 50% 25%, rgba(255, 226, 118, 0.16), transparent 60%), linear-gradient(160deg, rgba(123, 16, 22, 0.18) 0%, rgba(189, 30, 36, 0.12) 55%, rgba(92, 10, 15, 0.2) 100%)",
         shapes: ["star-5", "ribbon", "star-5", "peach-petal", "ribbon"],
         colors: ["#FFE05C", "#E02630", "#FFF0A6", "#F6B436", "#FF8566"],
         upward: false,
+        stormWind: 2.6,
       },
       national: {
-        bgImage: "assets/photos/bg-vietnam-fest.jpg",
-        bgTint: "radial-gradient(circle at 50% 25%, rgba(255, 226, 118, 0.28), transparent 60%), linear-gradient(160deg, rgba(123, 16, 22, 0.52) 0%, rgba(189, 30, 36, 0.38) 55%, rgba(92, 10, 15, 0.54) 100%)",
+        bgImage: "assets/photos/trans-vietnam.jpg",
+        bgTint: "radial-gradient(circle at 50% 25%, rgba(255, 226, 118, 0.16), transparent 60%), linear-gradient(160deg, rgba(123, 16, 22, 0.22) 0%, rgba(189, 30, 36, 0.14) 55%, rgba(92, 10, 15, 0.24) 100%)",
         shapes: ["star-5", "ribbon", "star-5", "lotus-petal", "ribbon"],
         colors: ["#FFE05C", "#E02630", "#FFF0A6", "#F9B6C8", "#F6B436"],
         upward: false,
+        stormWind: 2.6,
       },
       summer: {
-        bgImage: "assets/photos/bg-summer-sun.jpg",
-        bgTint: "radial-gradient(circle at 50% 20%, rgba(255, 236, 146, 0.32), transparent 62%), linear-gradient(165deg, rgba(22, 134, 156, 0.44) 0%, rgba(74, 198, 216, 0.32) 56%, rgba(255, 242, 194, 0.38) 100%)",
-        shapes: ["bubble", "pinwheel", "bubble", "star-5", "pinwheel"],
-        colors: ["#FFE066", "#9CEBF8", "#FF9DB5", "#A6F0B4", "#FFFFFF"],
-        upward: true,
+        bgImage: "assets/photos/trans-summer.jpg",
+        bgTint: "radial-gradient(circle at 50% 20%, rgba(255, 244, 184, 0.16), transparent 62%), linear-gradient(165deg, rgba(22, 134, 156, 0.18) 0%, rgba(74, 198, 216, 0.1) 56%, rgba(255, 242, 194, 0.16) 100%)",
+        shapes: ["rain-streak", "rain-streak", "rain-streak", "bubble", "pinwheel"],
+        colors: ["#FFFFFF", "#D4F7FF", "#FFE066", "#9CEBF8", "#FF9DB5"],
+        upward: false,
+        stormWind: -3.2,
       },
       gratitude: {
         bgImage: "assets/photos/bg-gratitude-lotus.jpg",
-        bgTint: "radial-gradient(circle at 50% 35%, rgba(246, 206, 134, 0.28), transparent 62%), linear-gradient(165deg, rgba(52, 36, 52, 0.54) 0%, rgba(88, 62, 79, 0.4) 54%, rgba(43, 29, 36, 0.56) 100%)",
+        bgTint: "radial-gradient(circle at 50% 35%, rgba(246, 206, 134, 0.18), transparent 62%), linear-gradient(165deg, rgba(52, 36, 52, 0.34) 0%, rgba(88, 62, 79, 0.24) 54%, rgba(43, 29, 36, 0.38) 100%)",
         shapes: ["lotus-petal", "candle-glow", "lotus-petal", "candle-glow"],
         colors: ["#F4B6C6", "#F8CE78", "#FFE6BC", "#E898AE"],
         upward: false,
+        stormWind: -1.2,
       },
       autumn: {
-        bgImage: "assets/photos/bg-autumn-moon.jpg",
-        bgTint: "radial-gradient(circle at 50% 24%, rgba(255, 226, 136, 0.3), transparent 58%), linear-gradient(165deg, rgba(39, 18, 56, 0.54) 0%, rgba(76, 39, 97, 0.4) 54%, rgba(44, 20, 43, 0.56) 100%)",
+        bgImage: "assets/photos/trans-autumn.jpg",
+        bgTint: "radial-gradient(circle at 50% 24%, rgba(255, 226, 136, 0.16), transparent 58%), linear-gradient(165deg, rgba(39, 18, 56, 0.24) 0%, rgba(76, 39, 97, 0.16) 54%, rgba(44, 20, 43, 0.28) 100%)",
         shapes: ["lantern", "star-5", "autumn-leaf", "candle-glow", "lantern"],
         colors: ["#F48C32", "#FFE06B", "#E04A2E", "#FFF0B5"],
         upward: false,
+        stormWind: -2.0,
       },
       culture: {
         bgImage: "assets/photos/bg-heritage-vn.jpg",
-        bgTint: "radial-gradient(circle at 50% 28%, rgba(242, 202, 118, 0.28), transparent 60%), linear-gradient(165deg, rgba(58, 34, 16, 0.54) 0%, rgba(99, 61, 30, 0.4) 54%, rgba(42, 24, 11, 0.56) 100%)",
+        bgTint: "radial-gradient(circle at 50% 28%, rgba(242, 202, 118, 0.2), transparent 60%), linear-gradient(165deg, rgba(58, 34, 16, 0.32) 0%, rgba(99, 61, 30, 0.22) 54%, rgba(42, 24, 11, 0.36) 100%)",
         shapes: ["bronze-sun", "lotus-petal", "autumn-leaf", "candle-glow"],
         colors: ["#F0C468", "#FFE29E", "#F2B6C4", "#D69438"],
         upward: false,
+        stormWind: -1.8,
+      },
+      newyear: {
+        bgImage: "assets/photos/bg-newyear-fireworks.jpg",
+        bgTint: "radial-gradient(circle at 50% 24%, rgba(255, 224, 122, 0.2), transparent 60%), linear-gradient(160deg, rgba(20, 40, 78, 0.28) 0%, rgba(30, 58, 110, 0.2) 54%, rgba(13, 27, 54, 0.32) 100%)",
+        shapes: ["star-5", "ribbon", "star-5", "candle-glow"],
+        colors: ["#FFE382", "#E5AA2B", "#9CC6FF", "#FFFFFF"],
+        upward: false,
+        stormWind: 2.2,
+      },
+      womensday: {
+        bgImage: "assets/photos/bg-womens-floral.jpg",
+        bgTint: "radial-gradient(circle at 50% 28%, rgba(255, 210, 224, 0.22), transparent 60%), linear-gradient(160deg, rgba(158, 38, 76, 0.2) 0%, rgba(212, 102, 132, 0.14) 55%, rgba(120, 26, 56, 0.24) 100%)",
+        shapes: ["peach-petal", "lotus-petal", "peach-petal", "candle-glow"],
+        colors: ["#F68AA8", "#FFC2D4", "#F7D48E", "#FFEFF4"],
+        upward: false,
+        stormWind: -2.0,
+      },
+      vnwomen: {
+        bgImage: "assets/photos/bg-vnwomen-2010.jpg",
+        bgTint: "radial-gradient(circle at 50% 28%, rgba(255, 216, 188, 0.2), transparent 60%), linear-gradient(160deg, rgba(168, 52, 74, 0.18) 0%, rgba(218, 122, 114, 0.12) 55%, rgba(124, 34, 52, 0.22) 100%)",
+        shapes: ["peach-petal", "lotus-petal", "peach-petal", "candle-glow"],
+        colors: ["#F68AA8", "#FFC8A2", "#F7D48E", "#FFEFF4"],
+        upward: false,
+        stormWind: -2.0,
+      },
+      hungkings: {
+        bgImage: "assets/photos/bg-hungkings-lac.jpg",
+        bgTint: "radial-gradient(circle at 50% 26%, rgba(244, 207, 116, 0.2), transparent 60%), linear-gradient(165deg, rgba(110, 25, 19, 0.26) 0%, rgba(142, 36, 28, 0.18) 54%, rgba(74, 15, 11, 0.3) 100%)",
+        shapes: ["bronze-sun", "star-5", "lotus-petal", "candle-glow"],
+        colors: ["#F4CF74", "#E6AD26", "#E03832", "#FFE6B0"],
+        upward: false,
+        stormWind: -1.6,
+      },
+      halloween: {
+        bgImage: "assets/photos/bg-halloween-cute.jpg",
+        bgTint: "radial-gradient(circle at 50% 26%, rgba(255, 210, 120, 0.2), transparent 58%), linear-gradient(165deg, rgba(56, 21, 82, 0.28) 0%, rgba(82, 35, 116, 0.2) 54%, rgba(38, 13, 59, 0.32) 100%)",
+        shapes: ["lantern", "star-5", "autumn-leaf", "candle-glow"],
+        colors: ["#F2882E", "#FFDC78", "#B388EB", "#FFE9B8"],
+        upward: false,
+        stormWind: -2.2,
+      },
+      teachersday: {
+        bgImage: "assets/photos/bg-teachers-day.jpg",
+        bgTint: "radial-gradient(circle at 50% 24%, rgba(251, 224, 134, 0.2), transparent 60%), linear-gradient(165deg, rgba(20, 55, 92, 0.26) 0%, rgba(29, 75, 122, 0.16) 54%, rgba(13, 36, 62, 0.3) 100%)",
+        shapes: ["autumn-leaf", "star-5", "lotus-petal", "candle-glow"],
+        colors: ["#FBE086", "#DF9E2C", "#9CC8F8", "#FFF7DE"],
+        upward: false,
+        stormWind: -1.6,
       },
     };
     const preset = PRESETS[seasonKey] || PRESETS.winter;
@@ -3689,6 +4186,7 @@
     if (video) {
       try { video.pause(); } catch (e) {}
       video.hidden = true;
+      video.style.display = "none";
     }
     canvas.hidden = false;
     overlay.hidden = false;
@@ -3697,7 +4195,7 @@
     overlay.style.backgroundImage = preset.bgTint + ', url("' + preset.bgImage + '")';
     overlay.style.backgroundPosition = "center";
     overlay.style.backgroundSize = "cover";
-    overlay.style.opacity = isQuickSwitch ? "0.9" : "1";
+    overlay.style.opacity = "1";
 
     const ctx = canvas.getContext("2d");
     if (!ctx) {
@@ -3712,25 +4210,26 @@
     canvas.height = Math.floor(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const count = w < 640 ? (isQuickSwitch ? 44 : 58) : (isQuickSwitch ? 64 : 84);
+    const count = w < 640 ? (isQuickSwitch ? 56 : 68) : (isQuickSwitch ? 82 : 96);
     const items = [];
     for (let i = 0; i < count; i += 1) {
       const z = 0.3 + Math.random() * 0.7;
       const shape = preset.shapes[i % preset.shapes.length];
+      const isRain = shape === "rain-streak";
       items.push({
-        x: Math.random() * w,
+        x: Math.random() * (w + 120) - 60,
         y: preset.upward
           ? h + Math.random() * h * 0.45 - Math.random() * h * 0.55
           : -Math.random() * h * 0.45 + Math.random() * h * 0.55,
-        vy: (preset.upward ? -1 : 1) * (2.6 + z * z * 5.2),
-        vx: (Math.random() - 0.5) * 1.6,
-        r: 6 + z * z * 11,
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.08,
+        vy: isRain ? 13 + z * 11 : (preset.upward ? -1 : 1) * (3.6 + z * z * 6.4),
+        vx: (preset.stormWind || 0) + (isRain ? -1.4 : (Math.random() - 0.5) * 1.8),
+        r: isRain ? 12 + z * 16 : 6 + z * z * 11,
+        rot: isRain ? 0 : Math.random() * Math.PI * 2,
+        vrot: isRain ? 0 : (Math.random() - 0.5) * 0.09,
         phase: Math.random() * Math.PI * 2,
         shape: shape,
         color: preset.colors[i % preset.colors.length],
-        alpha: 0.55 + z * 0.45,
+        alpha: isRain ? 0.45 + z * 0.45 : 0.58 + z * 0.42,
       });
     }
 
@@ -3747,7 +4246,15 @@
       ctx.globalAlpha = it.alpha;
       const r = it.r;
 
-      if (it.shape === "red-envelope") {
+      if (it.shape === "rain-streak") {
+        ctx.strokeStyle = it.color;
+        ctx.lineWidth = Math.max(1.3, r * 0.085);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.95);
+        ctx.lineTo(-r * 0.28, r * 1.1);
+        ctx.stroke();
+      } else if (it.shape === "red-envelope") {
         const rw = r * 1.45;
         const rh = rw * 1.38;
         ctx.fillStyle = "#CF1B24";
@@ -3936,10 +4443,22 @@
       return;
     }
 
-    // Nếu hôm nay (hoặc dịp lễ đang chọn) không phải Giáng Sinh -> chạy Mưa lễ hội tương ứng (lì xì/hoa đào/sao vàng/bong bóng/hoa sen/đèn lồng...)
+    // Nếu hôm nay (hoặc dịp lễ đang chọn) không phải Giáng Sinh -> tuyệt đối không chạy video tuyết Noel, chạy Mưa lễ hội tương ứng!
     const currentSeason = resolveSeasonName(activeSeasonMode);
-    if (currentSeason !== "winter" && canvas) {
-      playSeasonalIntroShower(currentSeason, false);
+    if (currentSeason !== "winter") {
+      if (video) {
+        try {
+          video.pause();
+          video.removeAttribute("src");
+        } catch (e) {}
+        video.hidden = true;
+        video.style.display = "none";
+      }
+      if (canvas) {
+        playSeasonalIntroShower(currentSeason, false);
+      } else {
+        overlay.hidden = true;
+      }
       return;
     }
 
@@ -3949,8 +4468,13 @@
     }
 
     if (canvas) canvas.hidden = true;
+    const videoSrc = video.getAttribute("data-src") || "assets/videos/intro.mp4";
+    if (!video.getAttribute("src")) {
+      video.setAttribute("src", videoSrc);
+    }
     video.hidden = false;
-    overlay.classList.remove("is-canvas-mode");
+    video.style.display = "";
+    overlay.classList.remove("is-canvas-mode", "is-clearing", "is-done");
     overlay.classList.add("is-video-mode");
 
     let clearing = false;
@@ -3969,14 +4493,16 @@
           video.removeAttribute("src");
           video.load();
         } catch (e) {}
+        video.hidden = true;
+        video.style.display = "none";
         overlay.classList.add("is-done");
         overlay.hidden = true;
-      }, 1680);
+      }, 1580);
     }
 
-    // Rút ngắn thời lượng rõ xuống 0.95s rồi kéo dài pha mờ blur tan mượt 1.65s sang trang web
+    // Hiện tuyết Giáng Sinh sáng trong trẻo 1.15s rồi mới tan mượt vào trang web
     video.addEventListener("timeupdate", function () {
-      if (!clearing && video.currentTime >= 0.95) {
+      if (!clearing && video.currentTime >= 1.15) {
         startClear();
       }
     });
@@ -4220,6 +4746,48 @@
         { key: "haha", emoji: "🪷", label: "Thanh" },
         { key: "aww", emoji: "🥹", label: "Thương" },
         { key: "clap", emoji: "🥁", label: "Vang" },
+      ],
+      newyear: [
+        { key: "love", emoji: "🎆", label: "Pháo hoa" },
+        { key: "wow", emoji: "❤️", label: "Yêu" },
+        { key: "haha", emoji: "😂", label: "Haha" },
+        { key: "aww", emoji: "✨", label: "Rực rỡ" },
+        { key: "clap", emoji: "🥂", label: "Chúc mừng" },
+      ],
+      womensday: [
+        { key: "love", emoji: "💐", label: "Tặng hoa" },
+        { key: "wow", emoji: "🌹", label: "Hoa hồng" },
+        { key: "haha", emoji: "🥰", label: "Yêu" },
+        { key: "aww", emoji: "💖", label: "Cưng" },
+        { key: "clap", emoji: "✨", label: "Rạng rỡ" },
+      ],
+      vnwomen: [
+        { key: "love", emoji: "🌹", label: "Hoa hồng" },
+        { key: "wow", emoji: "💐", label: "Tặng hoa" },
+        { key: "haha", emoji: "🥰", label: "Yêu" },
+        { key: "aww", emoji: "💖", label: "Cưng" },
+        { key: "clap", emoji: "✨", label: "Rực rỡ" },
+      ],
+      hungkings: [
+        { key: "love", emoji: "🏛️", label: "Tự hào" },
+        { key: "wow", emoji: "🥁", label: "Lạc Hồng" },
+        { key: "haha", emoji: "❤️", label: "Yêu" },
+        { key: "aww", emoji: "🪷", label: "Bình an" },
+        { key: "clap", emoji: "⭐", label: "Rạng rỡ" },
+      ],
+      halloween: [
+        { key: "love", emoji: "🎃", label: "Bí ngô" },
+        { key: "wow", emoji: "🍬", label: "Kẹo ngọt" },
+        { key: "haha", emoji: "😂", label: "Haha" },
+        { key: "aww", emoji: "🥰", label: "Cưng xỉu" },
+        { key: "clap", emoji: "✨", label: "Phép màu" },
+      ],
+      teachersday: [
+        { key: "love", emoji: "📖", label: "Tri ân" },
+        { key: "wow", emoji: "🌻", label: "Tặng hoa" },
+        { key: "haha", emoji: "❤️", label: "Yêu" },
+        { key: "aww", emoji: "💐", label: "Kính mến" },
+        { key: "clap", emoji: "✨", label: "Rực rỡ" },
       ],
     };
 
@@ -5164,11 +5732,29 @@
       }
       return pad2(pick[2]) + "." + pad2(pick[1]) + "." + pick[0] + " · Tết Trung Thu 🏮";
     }
+    const HUNGKINGS_DATES = [
+      [2026, 4, 26], [2027, 4, 16], [2028, 4, 4], [2029, 4, 23], [2030, 4, 12],
+      [2031, 4, 1], [2032, 4, 19], [2033, 4, 9], [2034, 4, 28], [2035, 4, 17],
+    ];
+
+    if (seasonKey === "newyear") return nextSolar(1, 1) + " · Tết Dương Lịch 🎆";
+    if (seasonKey === "womensday") return nextSolar(3, 8) + " · Quốc Tế Phụ Nữ 8/3 💐";
+    if (seasonKey === "hungkings") {
+      let pick = HUNGKINGS_DATES[HUNGKINGS_DATES.length - 1];
+      for (let i = 0; i < HUNGKINGS_DATES.length; i += 1) {
+        const hk = HUNGKINGS_DATES[i];
+        if (hk[0] * 10000 + hk[1] * 100 + hk[2] >= todayNum - 4) { pick = hk; break; }
+      }
+      return pad2(pick[2]) + "." + pad2(pick[1]) + "." + pick[0] + " · Giỗ Tổ 10/3 ÂL 🏛️";
+    }
     if (seasonKey === "liberation") return nextSolar(4, 30) + " · Đại lễ 30/4 🇻🇳";
-    if (seasonKey === "summer") return nextSolar(6, 1) + " · Mùa Hè 1/6 ☀️";
+    if (seasonKey === "summer") return nextSolar(6, 1) + " · Thiếu Nhi 1/6 ☀️";
     if (seasonKey === "gratitude") return nextSolar(7, 27) + " · Tri Ân 27/7 🪷";
     if (seasonKey === "national") return nextSolar(9, 2) + " · Quốc Khánh 2/9 🇻🇳";
-    if (seasonKey === "culture") return nextSolar(11, 23) + " · Di Sản 23/11 🏛️";
+    if (seasonKey === "vnwomen") return nextSolar(10, 20) + " · Phụ Nữ VN 20/10 🌹";
+    if (seasonKey === "halloween") return nextSolar(10, 31) + " · Halloween 31/10 🎃";
+    if (seasonKey === "teachersday") return nextSolar(11, 20) + " · Nhà Giáo 20/11 📖";
+    if (seasonKey === "culture") return nextSolar(11, 23) + " · Di Sản 23/11 🥁";
     // Mùa Giáng Sinh: hiện ngày Giáng Sinh kế cận (25.12)
     return nextSolar(12, 25) + " · Giáng Sinh ❄️";
   }
@@ -5413,11 +5999,8 @@
         scheduleNextMorph(3000);
       }
 
-      // Nhấn vào ảnh bìa -> mở Lightbox có cả 2 ảnh (Ảnh gốc & Ảnh Ghibli AI) vuốt trái/phải xem lần lượt!
-      photoBox.addEventListener("click", function (event) {
-        const pos = getEventCoords(event, photoBox);
-        spawnSnowBurst(pos.x, pos.y, 16);
-        festiveAudio.playSparkle();
+      // Nhấn vào ảnh bìa -> mở bảng chọn nhanh: Xem ảnh bìa (Ảnh gốc & Ghibli AI) hoặc Xem / Đăng Story 24h!
+      function openHeroCoverLightbox() {
         const sMeta = SEASON_META[curGhibliSeason] || SEASON_META.winter;
         const gallery = [
           {
@@ -5434,6 +6017,19 @@
           });
         }
         lightbox.open(gallery, isShowingAi && gallery.length > 1 ? 1 : 0, photoBox);
+      }
+
+      window.__openHeroCoverLightbox = openHeroCoverLightbox;
+
+      photoBox.addEventListener("click", function (event) {
+        const pos = getEventCoords(event, photoBox);
+        spawnSnowBurst(pos.x, pos.y, 12);
+        festiveAudio.playSparkle();
+        if (typeof window.__openHeroCoverSheet === "function") {
+          window.__openHeroCoverSheet();
+        } else {
+          openHeroCoverLightbox();
+        }
       });
     } else {
       photoBox.appendChild(
@@ -5613,6 +6209,14 @@
     sig.appendChild(sigDate);
     card.appendChild(sig);
 
+    function scrollLetterTop() {
+      requestAnimationFrame(function () {
+        const rect = card.getBoundingClientRect();
+        const targetY = Math.max(0, window.scrollY + rect.top - 58);
+        window.scrollTo({ top: targetY, behavior: prefersReducedMotion ? "auto" : "smooth" });
+      });
+    }
+
     let isOpened = false;
     function openLetter(fromHero) {
       if (isOpened) return;
@@ -5626,6 +6230,7 @@
         envelope.hidden = true;
         card.hidden = false;
         card.classList.add("is-unfolded");
+        scrollLetterTop();
         return;
       }
 
@@ -5634,6 +6239,8 @@
         envelope.hidden = true;
         card.hidden = false;
         card.classList.add("is-unfolded");
+        scrollLetterTop();
+        setTimeout(scrollLetterTop, 320);
         // Phun dải bụi sao vàng lấp lánh chạy dọc theo luồng ánh sáng cuộn mở lá thư
         [0, 260, 560, 880].forEach(function (delayMs, idx) {
           setTimeout(function () {
@@ -5643,10 +6250,20 @@
             spawnSnowBurst(px, py, 14);
           }, delayMs);
         });
-      }, 380);
+      }, 300);
     }
 
     openLetterEnvelopeFn = openLetter;
+
+    // Khi chuyển sang chủ đề lễ hội khác -> gập kín lại phong thư như ban đầu để tạo bất ngờ mới!
+    window.__hahaResetHandlers = window.__hahaResetHandlers || [];
+    window.__hahaResetHandlers.push(function () {
+      isOpened = false;
+      envelope.hidden = false;
+      envelope.classList.remove("is-opening");
+      card.hidden = true;
+      card.classList.remove("is-unfolded");
+    });
 
     envelope.addEventListener("click", function () {
       openLetter(false);
@@ -5755,11 +6372,7 @@
     pager.appendChild(prevMonthBtn);
     pager.appendChild(nextMonthBtn);
 
-    const expandAllBtn = el("button", "timeline-expand-btn", "Xem tất cả các tháng");
-    expandAllBtn.type = "button";
-
     navFoot.appendChild(pager);
-    navFoot.appendChild(expandAllBtn);
     navShell.appendChild(tabsRow);
     navShell.appendChild(navFoot);
     wrap.appendChild(navShell);
@@ -5771,7 +6384,6 @@
     const regularTabBtns = [];
     const regularArrowUpdaters = [];
     let activeRegularIdx = 0;
-    let isExpandedAll = false;
 
     chapterList.forEach(function (chapter, chapterIndex) {
       const isSpecial = Boolean(chapter.isSpecial || chapter.id === "month-5");
@@ -5877,6 +6489,21 @@
         giftWrap.appendChild(giftBtn);
         giftWrap.appendChild(secretNote);
         article.appendChild(giftWrap);
+
+        // Khi chuyển sang chủ đề lễ hội khác -> đóng kín lại hộp quà như ban đầu để người xem mở quà dịp lễ mới!
+        window.__hahaResetHandlers = window.__hahaResetHandlers || [];
+        window.__hahaResetHandlers.push(function () {
+          giftWrap.classList.remove("is-opened");
+          giftBtn.setAttribute("aria-expanded", "false");
+          secretNote.hidden = true;
+          if (specialPhotosContainer) {
+            specialPhotosContainer.hidden = true;
+            specialPhotosContainer.classList.remove("is-unlocked");
+          }
+          const curS = resolveSeasonName(activeSeasonMode);
+          const gCh = SEASON_GIFT_CHAPTER[curS] || SEASON_GIFT_CHAPTER.winter;
+          giftLabel.textContent = (gCh && gCh.btnLabel) || "Chạm để mở hộp quà bí mật ✦";
+        });
       }
 
       const rawPhotos = Array.isArray(chapter.photos) ? chapter.photos : [];
@@ -6224,7 +6851,7 @@
         }
         tabBtn.addEventListener("click", function () {
           hapticTap(8);
-          selectRegularMonth(regIdx, false);
+          selectRegularMonth(regIdx);
         });
         regularTabBtns.push(tabBtn);
         tabsRow.appendChild(tabBtn);
@@ -6233,13 +6860,12 @@
       list.appendChild(article);
     });
 
-    function selectRegularMonth(idx, keepExpanded) {
+    function selectRegularMonth(idx) {
       if (!regularArticles.length) return;
       activeRegularIdx = Math.max(0, Math.min(idx, regularArticles.length - 1));
-      if (!keepExpanded) isExpandedAll = false;
 
       regularArticles.forEach(function (art, i) {
-        const show = isExpandedAll || i === activeRegularIdx;
+        const show = i === activeRegularIdx;
         art.classList.toggle("is-tab-hidden", !show);
         if (show) {
           art.classList.add("is-visible");
@@ -6252,7 +6878,7 @@
       });
 
       regularTabBtns.forEach(function (btn, i) {
-        const isAct = !isExpandedAll && i === activeRegularIdx;
+        const isAct = i === activeRegularIdx;
         btn.classList.toggle("is-active", isAct);
         btn.setAttribute("aria-selected", isAct ? "true" : "false");
         if (isAct && typeof btn.scrollIntoView === "function") {
@@ -6262,28 +6888,25 @@
         }
       });
 
-      prevMonthBtn.disabled = isExpandedAll || activeRegularIdx <= 0;
-      nextMonthBtn.disabled = isExpandedAll || activeRegularIdx >= regularArticles.length - 1;
-      expandAllBtn.classList.toggle("is-expanded", isExpandedAll);
-      expandAllBtn.textContent = isExpandedAll ? "Thu gọn xem 1 tháng" : "Xem tất cả (" + regularArticles.length + " tháng)";
+      prevMonthBtn.disabled = activeRegularIdx <= 0;
+      nextMonthBtn.disabled = activeRegularIdx >= regularArticles.length - 1;
     }
 
     prevMonthBtn.addEventListener("click", function () {
       hapticTap(8);
-      selectRegularMonth(activeRegularIdx - 1, false);
+      selectRegularMonth(activeRegularIdx - 1);
     });
     nextMonthBtn.addEventListener("click", function () {
       hapticTap(8);
-      selectRegularMonth(activeRegularIdx + 1, false);
-    });
-    expandAllBtn.addEventListener("click", function () {
-      hapticTap(8);
-      isExpandedAll = !isExpandedAll;
-      selectRegularMonth(activeRegularIdx, true);
+      selectRegularMonth(activeRegularIdx + 1);
     });
 
     // Mặc định hiển thị gọn Tháng 1 (cùng thanh chọn tất cả các tháng & Hộp quà đặc biệt ngay dưới)
-    selectRegularMonth(0, false);
+    selectRegularMonth(0);
+    window.__hahaResetHandlers = window.__hahaResetHandlers || [];
+    window.__hahaResetHandlers.push(function () {
+      selectRegularMonth(0);
+    });
 
     wrap.appendChild(list);
     section.appendChild(wrap);
@@ -6639,22 +7262,23 @@
      5. Dựng Năm điều bố mẹ yêu ở con
      -------------------------------------------------------------------------- */
   function createLoveSvg(iconName) {
-    const icons = {
-      smile:
-        '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4 4 0 0 0 7 0"/><circle cx="9.5" cy="10" r="0.8" fill="currentColor"/><circle cx="14.5" cy="10" r="0.8" fill="currentColor"/></svg>',
-      eye:
-        '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>',
-      chat:
-        '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-11.2 6.5L4 19l1.2-4.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 11.5h.01M12 11.5h.01M15 11.5h.01"/></svg>',
-      moon:
-        '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z"/></svg>',
-      heart:
-        '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-9-9.2C2 7.6 4.4 5 7.4 5c1.8 0 3.4 1 4.6 2.5C13.2 6 14.8 5 16.6 5 19.6 5 22 7.6 21 10.8 19.5 15.4 12 20 12 20Z"/></svg>',
+    const iconImgs = {
+      smile: "assets/seasonal/love-icon-smile.png",
+      eye: "assets/seasonal/love-icon-eye.png",
+      chat: "assets/seasonal/love-icon-chat.png",
+      moon: "assets/seasonal/love-icon-moon.png",
+      heart: "assets/seasonal/love-icon-heart.png",
     };
-    const fallbackOrder = ["smile", "eye", "chat", "moon", "heart"];
-    const markup = icons[iconName] || icons[fallbackOrder[0]];
+    const src = iconImgs[iconName] || iconImgs.smile;
     const wrap = el("div", "love-icon");
-    wrap.innerHTML = markup;
+    const im = document.createElement("img");
+    im.src = src;
+    im.alt = "";
+    im.loading = "lazy";
+    im.decoding = "async";
+    im.width = 42;
+    im.height = 42;
+    wrap.appendChild(im);
     return wrap;
   }
 
@@ -6672,15 +7296,21 @@
 
     const fallbackIcons = ["smile", "eye", "chat", "moon", "heart"];
     const babyPhotoPool = shuffleArray(collectPuzzleImages(CONFIG.puzzle));
-    const grid = el("div", "loves-grid");
-    (loves.items || []).slice(0, 5).forEach(function (item, index) {
-      const card = el("article", "love-card reveal");
+    const items = (loves.items || []).slice(0, 5);
+
+    // Coverflow 3D vuốt trái/phải: 1 thẻ chính lớn nổi bật ở giữa, 2 thẻ trái/phải nhỏ hơn lùi phía sau!
+    const shell = el("div", "loves-coverflow-shell reveal");
+    const stage = el("div", "loves-coverflow-stage");
+    const cards = [];
+    const dots = [];
+    let activeIdx = 0;
+
+    items.forEach(function (item, index) {
+      const card = el("article", "love-card");
       if (babyPhotoPool.length) {
         attachBabyBlurBackdrop(card, babyPhotoPool[index % babyPhotoPool.length]);
       }
-      card.appendChild(
-        el("span", "love-step-num", "✦ 0" + (index + 1))
-      );
+      card.appendChild(el("span", "love-step-num", "✦ 0" + (index + 1)));
       card.appendChild(createLoveSvg(item.icon || fallbackIcons[index]));
 
       const textWrap = el("div", "love-text");
@@ -6689,11 +7319,92 @@
         textWrap.appendChild(el("p", "love-desc", item.description));
       }
       card.appendChild(textWrap);
-      grid.appendChild(card);
+      card.addEventListener("click", function () {
+        if (index !== activeIdx) {
+          hapticTap(8);
+          festiveAudio.playSparkle();
+          setCenter(index);
+        }
+      });
+      cards.push(card);
+      stage.appendChild(card);
     });
 
-    wrap.appendChild(grid);
+    const controls = el("div", "loves-coverflow-controls");
+    const prevBtn = el("button", "loves-cf-arrow", "‹");
+    prevBtn.type = "button";
+    prevBtn.setAttribute("aria-label", "Điều trước");
+    const nextBtn = el("button", "loves-cf-arrow", "›");
+    nextBtn.type = "button";
+    nextBtn.setAttribute("aria-label", "Điều kế tiếp");
+    const dotsWrap = el("div", "loves-cf-dots");
+
+    items.forEach(function (_, index) {
+      const d = el("button", "loves-cf-dot");
+      d.type = "button";
+      d.setAttribute("aria-label", "Xem điều số " + (index + 1));
+      d.addEventListener("click", function () {
+        hapticTap(6);
+        setCenter(index);
+      });
+      dots.push(d);
+      dotsWrap.appendChild(d);
+    });
+
+    function setCenter(idx) {
+      const n = cards.length;
+      if (!n) return;
+      activeIdx = ((idx % n) + n) % n;
+      const prevIdx = (activeIdx - 1 + n) % n;
+      const nextIdx = (activeIdx + 1) % n;
+      cards.forEach(function (c, i) {
+        c.classList.remove("is-center", "is-prev", "is-next");
+        if (i === activeIdx) c.classList.add("is-center");
+        else if (i === prevIdx) c.classList.add("is-prev");
+        else if (i === nextIdx) c.classList.add("is-next");
+      });
+      dots.forEach(function (d, i) {
+        d.classList.toggle("is-active", i === activeIdx);
+      });
+    }
+
+    prevBtn.addEventListener("click", function () {
+      hapticTap(8);
+      festiveAudio.playSparkle();
+      setCenter(activeIdx - 1);
+    });
+    nextBtn.addEventListener("click", function () {
+      hapticTap(8);
+      festiveAudio.playSparkle();
+      setCenter(activeIdx + 1);
+    });
+
+    let swipeX0 = 0;
+    stage.addEventListener("touchstart", function (ev) {
+      if (ev.touches && ev.touches[0]) swipeX0 = ev.touches[0].clientX;
+    }, { passive: true });
+    stage.addEventListener("touchend", function (ev) {
+      if (!ev.changedTouches || !ev.changedTouches[0]) return;
+      const dx = ev.changedTouches[0].clientX - swipeX0;
+      if (Math.abs(dx) >= 34) {
+        hapticTap(8);
+        setCenter(activeIdx + (dx < 0 ? 1 : -1));
+      }
+    }, { passive: true });
+
+    controls.appendChild(prevBtn);
+    controls.appendChild(dotsWrap);
+    controls.appendChild(nextBtn);
+    shell.appendChild(stage);
+    shell.appendChild(controls);
+    wrap.appendChild(shell);
     section.appendChild(wrap);
+
+    setCenter(0);
+    window.__hahaResetHandlers = window.__hahaResetHandlers || [];
+    window.__hahaResetHandlers.push(function () {
+      setCenter(0);
+    });
   }
 
   /* --------------------------------------------------------------------------
@@ -6715,18 +7426,226 @@
       )
     );
 
-    const kissBtn = el("button", "btn btn-kiss", "♥ Thơm má Haha một cái");
+    const SEASON_INTERACT = {
+      winter: {
+        btn: "🎄 Gửi cái ôm Giáng Sinh",
+        unit: "cái ôm ấm áp",
+        replies: [
+          "“Haha cảm ơn ông bà nhiều lắm ạ!” ♥",
+          "“Con cười tít mắt rồi này, ôm thêm cái nữa đi ạ!” ✦",
+          "“Haha chúc cả nhà Giáng Sinh thật ấm áp!” 🎄",
+        ],
+      },
+      newyear: {
+        btn: "🎆 Bắn pháo hoa mừng 1/1",
+        unit: "tràng pháo hoa",
+        replies: [
+          "“Happy New Year! Haha chúc ông bà năm mới thật rực rỡ!” 🎆",
+          "“Chúc cả nhà năm mới vạn sự thuận lợi, sức khỏe dồi dào!” ✨",
+          "“Tiếng pháo hoa lung linh như nụ cười của Haha vậy ạ!” ♥",
+        ],
+      },
+      spring: {
+        btn: "🧧 Gửi lì xì cho Haha",
+        unit: "bao lì xì",
+        replies: [
+          "“Haha cảm ơn lì xì đầu năm của ông bà ạ! Chúc cả nhà vạn sự như ý!” 🧧",
+          "“Con nhận đầy lì xì đỏ rồi, hứa ăn ngoan chóng lớn nha!” 🌸",
+          "“Năm mới bình an, rộn ràng tiếng cười nhé cả nhà ơi!” ✨",
+        ],
+      },
+      womensday: {
+        btn: "💐 Tặng hoa 8/3 tới Bà & Mẹ",
+        unit: "bó hoa 8/3",
+        replies: [
+          "“Haha thay mặt cả nhà tặng bó hoa rạng rỡ nhất tới Bà và Mẹ yêu!” 💐",
+          "“Chúc Mẹ Ngọc, Bà nội, Bà ngoại và các cô dì luôn trẻ đẹp, hạnh phúc!” 🌹",
+          "“Ngàn đóa hồng ngọt ngào gửi tới những người phụ nữ tuyệt vời của Haha!” 💖",
+        ],
+      },
+      hungkings: {
+        btn: "🥁 Gửi lời chúc Lạc Hồng",
+        unit: "nhịp trống Lạc Hồng",
+        replies: [
+          "“Con cháu Lạc Hồng nhỏ xíu Haha chúc gia đình mình mãi bình an!” 🥁",
+          "“Uống nước nhớ nguồn — chúc ông bà sức khỏe dồi dào bên cháu yêu!” 🏛️",
+          "“Tự hào cội nguồn Việt Nam, mong Haha lớn lên thật bản lĩnh!” ✨",
+        ],
+      },
+      liberation: {
+        btn: "🇻🇳 Cùng Haha vẫy cờ 30/4",
+        unit: "lá cờ vẫy",
+        replies: [
+          "“Haha giơ tay vẫy cờ đỏ sao vàng mừng ngày thống nhất cùng cả nhà nè!” 🇻🇳",
+          "“Chàng trai nhỏ gửi lời chúc kỳ nghỉ 30/4 thật vui tươi!” ★",
+          "“Rạng rỡ cờ hoa, bình yên bên ông bà bố mẹ ạ!” ♥",
+        ],
+      },
+      summer: {
+        btn: "🎈 Tặng kẹo & bóng cho Haha",
+        unit: "món quà 1/6",
+        replies: [
+          "“Woa nhiều kẹo ngọt và bóng bay quá, Haha thích mê luôn ạ!” 🎈",
+          "“Mừng Quốc Tế Thiếu Nhi 1/6 — con cười giòn tan tặng cả nhà!” ☀️",
+          "“Cảm ơn ông bà cô chú tặng quà mùa hè cho bạn nhỏ Haha!” 🍬",
+        ],
+      },
+      gratitude: {
+        btn: "🪷 Gửi đóa sen bình an",
+        unit: "đóa sen bình an",
+        replies: [
+          "“Cảm ơn cả nhà đã gửi đóa sen bình an dịu êm tới bé Haha!” 🪷",
+          "“Mong ông bà, bố mẹ và cả gia đình mình luôn khỏe mạnh, an yên.” ♥",
+          "“Từng cánh sen thơm gói trọn lòng biết ơn và yêu thương.” 🕯️",
+        ],
+      },
+      national: {
+        btn: "🇻🇳 Cùng Haha vẫy cờ 2/9",
+        unit: "lá cờ Tổ Quốc",
+        replies: [
+          "“Công dân nhí Haha vẫy cờ sao vàng mừng Quốc Khánh 2/9 cùng cả nhà!” 🇻🇳",
+          "“Mùa thu Độc Lập thật đẹp, chúc cả nhà mình luôn hạnh phúc!” ★",
+          "“Haha cảm ơn ông bà và bố mẹ đã cùng con đón ngày hội lớn!” ♥",
+        ],
+      },
+      autumn: {
+        btn: "🏮 Rước đèn cùng Haha",
+        unit: "đèn ông sao",
+        replies: [
+          "“Đêm trăng rằm sáng quá, Haha đi rước đèn ông sao cùng cả nhà nè!” 🏮",
+          "“Chú thỏ nhỏ cảm ơn bánh Trung Thu ngọt lịm của ông bà ạ!” 🌕",
+          "“Phá cỗ Trung Thu thật vui và đầm ấm bên gia đình mình nhé!” ✨",
+        ],
+      },
+      vnwomen: {
+        btn: "🌹 Tặng hoa 20/10 tới Bà & Mẹ",
+        unit: "bó hoa 20/10",
+        replies: [
+          "“Chúc mừng ngày Phụ nữ Việt Nam 20/10! Haha gửi triệu bông hồng tới Mẹ & Bà!” 🌹",
+          "“Cảm ơn Bà và Mẹ đã luôn dịu dàng chăm sóc cho chàng trai nhỏ Haha!” 💖",
+          "“Chúc những đóa hoa đẹp nhất nhà mình luôn tươi cười rạng rỡ mỗi ngày!” 💐",
+        ],
+      },
+      halloween: {
+        btn: "🎃 Phát kẹo ngọt cho Haha",
+        unit: "viên kẹo bí ngô",
+        replies: [
+          "“Trick or Treat! Chú bí ngô nhỏ Haha nhận được thật nhiều kẹo ngọt rồi ạ!” 🎃",
+          "“Đêm Halloween cổ tích siêu đáng yêu bên ông bà và bố mẹ!” 🍬",
+          "“Haha hóa thân siêu cưng tặng cả nhà một tràng cười giòn tan nha!” ✨",
+        ],
+      },
+      teachersday: {
+        btn: "📖 Gửi hoa tri ân 20/11",
+        unit: "đóa hoa tri ân",
+        replies: [
+          "“Mừng Ngày Nhà Giáo Việt Nam 20/11! Chúc các thầy cô trong nhà luôn khỏe mạnh!” 📖",
+          "“Ông bà và bố mẹ chính là những người thầy đầu tiên tuyệt vời nhất của Haha!” 🌻",
+          "“Gửi muôn đóa hoa tươi thắm tri ân những người gieo mầm yêu thương!” 💐",
+        ],
+      },
+      culture: {
+        btn: "🥁 Gửi cái ôm ấm áp",
+        unit: "cái ôm yêu thương",
+        replies: [
+          "“Cái ôm ấm áp quá, Haha ôm lại ông bà và bố mẹ thật chặt nè!” ♥",
+          "“Mỗi khoảnh khắc bên cả nhà là di sản yêu thương quý giá nhất của con!” 🥁",
+          "“Chúc đại gia đình mình luôn gắn kết và ngập tràn tiếng cười!” ✨",
+        ],
+      },
+    };
+
+    function spawnSeasonalInteractionFx(seasonKey, cx, cy) {
+      if (prefersReducedMotion) return;
+      const layer = document.getElementById("fx-layer");
+      if (!layer) return;
+      const mobile = isCompactMobile();
+      const count = mobile ? 7 : 11;
+
+      if (seasonKey === "liberation" || seasonKey === "national") {
+        // Hiệu ứng vẫy lá Cờ Đỏ Sao Vàng thật bay tung phấp phới!
+        const flagSvg =
+          '<svg viewBox="0 0 36 24" aria-hidden="true">' +
+          '<rect x="0" y="0" width="36" height="24" rx="2.5" fill="#DA251D"/>' +
+          '<polygon points="18,4.6 19.9,10.2 25.8,10.2 21,13.6 22.8,19.2 18,15.8 13.2,19.2 15,13.6 10.2,10.2 16.1,10.2" fill="#FFDE00"/>' +
+          "</svg>";
+        for (let i = 0; i < count; i += 1) {
+          const node = document.createElement("div");
+          node.className = "fx-holiday-float fx-waving-flag";
+          node.innerHTML = i % 3 === 0 ? '<span style="font-size:24px;color:#FFD94A">★</span>' : flagSvg;
+          const dx = (Math.random() - 0.5) * (mobile ? 180 : 280);
+          const dy = -(120 + Math.random() * 140);
+          node.style.left = (cx - 18) + "px";
+          node.style.top = (cy - 14) + "px";
+          layer.appendChild(node);
+          if (typeof node.animate === "function") {
+            node.animate(
+              [
+                { transform: "translate3d(0,0,0) scale(0.45) rotate(-14deg)", opacity: 0 },
+                { transform: "translate3d(" + (dx * 0.45).toFixed(1) + "px," + (dy * 0.45).toFixed(1) + "px,0) scale(1.08) rotate(8deg)", opacity: 1, offset: 0.25 },
+                { transform: "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(0.85) rotate(-6deg)", opacity: 0 },
+              ],
+              { duration: 1350 + Math.random() * 450, easing: "cubic-bezier(0.2, 0.8, 0.25, 1)", fill: "forwards" }
+            );
+          }
+          setTimeout(function () { node.remove(); }, 1850);
+        }
+        return;
+      }
+
+      const GLYPH_MAP = {
+        winter: ["🤗", "🎄", "🔔", "❄️", "✨"],
+        newyear: ["🎆", "✨", "🥂", "⭐", "🎉"],
+        spring: ["🧧", "🪙", "🌸", "🌼", "🧧"],
+        womensday: ["💐", "🌹", "🌷", "💖", "✨"],
+        vnwomen: ["🌹", "💐", "🌷", "💖", "✨"],
+        hungkings: ["🥁", "🏛️", "🪷", "⭐", "✨"],
+        summer: ["🎈", "🍬", "🍭", "🫧", "☀️"],
+        gratitude: ["🪷", "🕯️", "💛", "✨", "🪷"],
+        autumn: ["🏮", "⭐", "🌕", "🥮", "✨"],
+        halloween: ["🎃", "🍬", "🍭", "⭐", "✨"],
+        teachersday: ["📖", "🌻", "💐", "✨", "💛"],
+        culture: ["🥁", "🪷", "🤗", "✨", "💛"],
+      };
+      const pool = GLYPH_MAP[seasonKey] || GLYPH_MAP.winter;
+      for (let i = 0; i < count; i += 1) {
+        const node = document.createElement("span");
+        node.className = "fx-holiday-float";
+        node.textContent = pool[i % pool.length];
+        node.style.fontSize = (22 + Math.floor(Math.random() * 12)) + "px";
+        node.style.left = (cx - 12) + "px";
+        node.style.top = (cy - 12) + "px";
+        layer.appendChild(node);
+        const dx = (Math.random() - 0.5) * (mobile ? 190 : 280);
+        const dy = -(115 + Math.random() * 145);
+        const rot = (Math.random() - 0.5) * 52;
+        if (typeof node.animate === "function") {
+          node.animate(
+            [
+              { transform: "translate3d(0,0,0) scale(0.4) rotate(0deg)", opacity: 0 },
+              { transform: "translate3d(" + (dx * 0.42).toFixed(1) + "px," + (dy * 0.45).toFixed(1) + "px,0) scale(1.16) rotate(" + (rot * 0.5).toFixed(1) + "deg)", opacity: 1, offset: 0.24 },
+              { transform: "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(0.84) rotate(" + rot.toFixed(1) + "deg)", opacity: 0 },
+            ],
+            { duration: 1250 + Math.random() * 480, easing: "cubic-bezier(0.22, 0.82, 0.26, 1)", fill: "forwards" }
+          );
+        }
+        setTimeout(function () { node.remove(); }, 1800);
+      }
+      if (seasonKey === "newyear") {
+        confettiField.launchAt(cx, cy, mobile ? 14 : 24);
+      }
+    }
+
+    function getCurInteract() {
+      const s = resolveSeasonName(activeSeasonMode);
+      return SEASON_INTERACT[s] || SEASON_INTERACT.winter;
+    }
+
+    const kissBtn = el("button", "btn btn-kiss", getCurInteract().btn);
     kissBtn.type = "button";
     const kissReply = el("p", "kiss-reply", "");
     const kissCounter = el("p", "kiss-counter", "");
 
-    const replies = [
-      "“Haha cảm ơn ông bà nhiều lắm ạ!” ♥",
-      "“Con cười tít mắt rồi này, thơm thêm cái nữa đi ạ!” ✦",
-      "“Chụt chụt! Haha yêu cả nhà mình nhất trên đời!” ♥",
-      "“Má con tròn tròn, ông bà thơm êm quá đi ạ!” ✦",
-      "“Haha chúc ông bà và cả nhà mùa Giáng Sinh thật ấm áp!” ♥",
-    ];
     const kissTiers = [
       "ngọt ngào",
       "siêu ngọt ngào",
@@ -6736,9 +7655,9 @@
       "mãi keo mãi mận",
       "đỉnh nóc kịch trần",
       "ngọt hơn trà sữa full topping",
-      "vượt mức pickleball đáng yêu",
-      "tan chảy cả mùa đông",
-      "huyền thoại trăm nụ hôn",
+      "vượt mức đáng yêu",
+      "ấm áp cả gia đình",
+      "huyền thoại yêu thương",
     ];
     const shuffledBeyondMax = {};
 
@@ -6760,10 +7679,11 @@
 
     function renderKissCounter(count, flash) {
       const phrase = getKissTierPhrase(count);
+      const curInt = getCurInteract();
       const cls = flash ? "kiss-count-badge is-flashing" : "kiss-count-badge";
       kissCounter.innerHTML =
         "<span>Cả nhà vừa gửi</span>" +
-        '<span class="' + cls + '">' + count + " cái thơm</span>" +
+        '<span class="' + cls + '">' + count + " " + curInt.unit + "</span>" +
         '<span class="kiss-tier-text">' + phrase + " tới Haha</span>";
     }
 
@@ -6776,6 +7696,18 @@
       renderKissCounter(kissCount, false);
     }
 
+    window.addEventListener("haha:theme-changed", function () {
+      const curInt = getCurInteract();
+      kissBtn.textContent = curInt.btn;
+      if (kissCount > 0) renderKissCounter(kissCount, false);
+    });
+
+    // Khi đổi chủ đề lễ hội -> thu gọn lời chúc vừa gửi để nút gọn gàng như mới, chạm vào mới tách mở ra!
+    window.__hahaResetHandlers = window.__hahaResetHandlers || [];
+    window.__hahaResetHandlers.push(function () {
+      kissReply.textContent = "";
+    });
+
     kissBtn.addEventListener("click", function (event) {
       kissCount += 1;
       try {
@@ -6786,16 +7718,16 @@
         window.dispatchEvent(new CustomEvent("haha:love-updated"));
       } catch (e) {}
       const pos = getEventCoords(event, kissBtn);
-      // Luân phiên nhẹ nhàng (tim / sticker / pháo bông / combo 2) giúp bấm liên tục siêu mượt trên iPhone X
-      triggerAlternatingTapFx(pos.x, pos.y);
+      spawnSeasonalInteractionFx(resolveSeasonName(activeSeasonMode), pos.x, pos.y);
       festiveAudio.playSparkle();
-      kissReply.textContent = replies[(kissCount - 1) % replies.length];
+      const curInt = getCurInteract();
+      kissReply.textContent = curInt.replies[(kissCount - 1) % curInt.replies.length];
       renderKissCounter(kissCount, true);
 
       if (kissCount >= 4 && (kissCount - 1) % 3 === 0) {
         confettiField.launchAt(pos.x, pos.y, isCompactMobile() ? 18 : 28);
         magicToast.show(
-          "✦ Mốc " + kissCount + " cái thơm — " + getKissTierPhrase(kissCount) + "! ♥",
+          "✦ Mốc " + kissCount + " " + curInt.unit + " — " + getKissTierPhrase(kissCount) + "! ♥",
           2800
         );
       }
@@ -6817,23 +7749,140 @@
     }
     wrap.appendChild(header);
 
-    const list = el("div", "wishes-list");
+    // Lời chúc của gia đình: gọn 1 khung trượt ngang tự động mỗi 5 giây + nút xổ ra xem toàn bộ 1 loạt!
+    const wishItems = Array.isArray(wishes.items) ? wishes.items : [];
+    const sliderShell = el("div", "wishes-slider-shell reveal");
+    const topCollapseBar = el("div", "wishes-collapse-top");
+    topCollapseBar.hidden = true;
+    const topCollapseBtn = el("button", "wishes-expand-btn", "▴ Thu gọn gọn gàng");
+    topCollapseBtn.type = "button";
+    topCollapseBar.appendChild(topCollapseBtn);
+    sliderShell.appendChild(topCollapseBar);
+
+    const viewport = el("div", "wishes-slider-viewport");
+    const track = el("div", "wishes-slider-track");
     const wishPhotoPool = shuffleArray(collectPuzzleImages(CONFIG.puzzle));
-    (wishes.items || []).forEach(function (item, idx) {
-      const card = el("article", "wish-card reveal");
+    const wishDots = [];
+    let wishIdx = 0;
+    let wishExpanded = false;
+    let wishTimer = null;
+
+    wishItems.forEach(function (item, idx) {
+      const card = el("article", "wish-card");
       const bgUrl =
         item.bgPhoto ||
-        (wishPhotoPool.length
-          ? wishPhotoPool[idx % wishPhotoPool.length]
-          : "");
+        (wishPhotoPool.length ? wishPhotoPool[idx % wishPhotoPool.length] : "");
       if (bgUrl) {
         attachBabyBlurBackdrop(card, bgUrl, item.bgPosition || "center 30%");
       }
       card.appendChild(el("p", "wish-message", "“" + item.message + "”"));
       card.appendChild(el("p", "wish-author", "— " + item.author));
-      list.appendChild(card);
+      track.appendChild(card);
     });
-    wrap.appendChild(list);
+    viewport.appendChild(track);
+    sliderShell.appendChild(viewport);
+
+    const sliderBar = el("div", "wishes-slider-bar");
+    const dotsWrap = el("div", "wishes-dots");
+    wishItems.forEach(function (_, idx) {
+      const d = el("button", "wishes-dot");
+      d.type = "button";
+      d.setAttribute("aria-label", "Xem lời chúc số " + (idx + 1));
+      d.addEventListener("click", function () {
+        hapticTap(6);
+        showWish(idx);
+        restartWishTimer();
+      });
+      wishDots.push(d);
+      dotsWrap.appendChild(d);
+    });
+
+    function setWishesExpanded(open, scrollBackToHeader) {
+      const wasExpanded = wishExpanded;
+      wishExpanded = Boolean(open);
+      sliderShell.classList.toggle("is-expanded", wishExpanded);
+      topCollapseBar.hidden = !wishExpanded;
+      expandWishesBtn.textContent = wishExpanded
+        ? "▴ Thu gọn trượt ngang"
+        : "▾ Xem toàn bộ (" + wishItems.length + ")";
+      if (wishExpanded) {
+        clearInterval(wishTimer);
+        wishTimer = null;
+      } else {
+        showWish(wishIdx);
+        restartWishTimer();
+        if (wasExpanded && scrollBackToHeader) {
+          requestAnimationFrame(function () {
+            const target = section.querySelector(".section-header") || sliderShell;
+            const r = target.getBoundingClientRect();
+            window.scrollTo({
+              top: Math.max(0, window.scrollY + r.top - 58),
+              behavior: prefersReducedMotion ? "auto" : "smooth",
+            });
+          });
+        }
+      }
+    }
+
+    const expandWishesBtn = el("button", "wishes-expand-btn", "▾ Xem toàn bộ (" + wishItems.length + ")");
+    expandWishesBtn.type = "button";
+    expandWishesBtn.addEventListener("click", function () {
+      hapticTap(8);
+      setWishesExpanded(!wishExpanded, true);
+    });
+    topCollapseBtn.addEventListener("click", function () {
+      hapticTap(8);
+      setWishesExpanded(false, true);
+    });
+
+    function showWish(idx) {
+      if (!wishItems.length) return;
+      wishIdx = ((idx % wishItems.length) + wishItems.length) % wishItems.length;
+      if (!wishExpanded) {
+        track.style.transform = "translate3d(-" + wishIdx * 100 + "%, 0, 0)";
+      }
+      wishDots.forEach(function (d, i) {
+        d.classList.toggle("is-active", i === wishIdx);
+      });
+    }
+
+    function restartWishTimer() {
+      clearInterval(wishTimer);
+      if (wishExpanded || wishItems.length <= 1 || prefersReducedMotion) return;
+      wishTimer = setInterval(function () {
+        if (document.hidden || wishExpanded) return;
+        showWish(wishIdx + 1);
+      }, 5000);
+    }
+
+    let wSwipeX0 = 0;
+    viewport.addEventListener("touchstart", function (ev) {
+      if (ev.touches && ev.touches[0]) wSwipeX0 = ev.touches[0].clientX;
+    }, { passive: true });
+    viewport.addEventListener("touchend", function (ev) {
+      if (wishExpanded || !ev.changedTouches || !ev.changedTouches[0]) return;
+      const dx = ev.changedTouches[0].clientX - wSwipeX0;
+      if (Math.abs(dx) >= 34) {
+        hapticTap(6);
+        showWish(wishIdx + (dx < 0 ? 1 : -1));
+        restartWishTimer();
+      }
+    }, { passive: true });
+
+    sliderBar.appendChild(dotsWrap);
+    sliderBar.appendChild(expandWishesBtn);
+    sliderShell.appendChild(sliderBar);
+    wrap.appendChild(sliderShell);
+
+    showWish(0);
+    restartWishTimer();
+
+    window.__hahaResetHandlers = window.__hahaResetHandlers || [];
+    window.__hahaResetHandlers.push(function () {
+      setWishesExpanded(false);
+      showWish(0);
+      restartWishTimer();
+    });
 
     // 3. Khung bình luận gọn kiểu trang phim để mọi người gõ lời nhắn gửi trực tiếp cho Haha
     const commentBox = el("div", "comment-box reveal");
@@ -6941,7 +7990,8 @@
                 return (
                   row.text.indexOf("__HAHA_SONG__:") !== 0 &&
                   row.text.indexOf("__HAHA_CAPSULE__:") !== 0 &&
-                  row.text.indexOf("__HAHA_REACT__:") !== 0
+                  row.text.indexOf("__HAHA_REACT__:") !== 0 &&
+                  row.text.indexOf("__HAHA_STORY__:") !== 0
                 );
               })
               .slice(0, 80);
@@ -7080,28 +8130,44 @@
     const heading = el("h2", "section-title", cfg.title);
     heading.id = "puzzle-heading";
     header.appendChild(heading);
+    let subtitleEl = null;
     if (cfg.subtitle) {
-      header.appendChild(el("p", "section-subtitle", cfg.subtitle));
+      subtitleEl = el("p", "section-subtitle", cfg.subtitle);
+      header.appendChild(subtitleEl);
     }
     wrap.appendChild(header);
 
     const shell = el("div", "puzzle-shell reveal");
 
     const statusBar = el("div", "puzzle-status");
-    const hintText = el("span", "", "Gợi ý: chạm mảnh cạnh ô trống");
-    const movesText = el("span", "puzzle-moves", "0 bước");
+    const hintText = el("span", "puzzle-hint-line", "Gợi ý: chạm hoặc vuốt mảnh cạnh ô trống");
+    const movesText = el("span", "puzzle-moves");
+    movesText.innerHTML = '<strong class="puzzle-moves-num">0</strong><span class="puzzle-moves-unit">bước</span>';
     statusBar.appendChild(hintText);
     statusBar.appendChild(movesText);
     shell.appendChild(statusBar);
+
+    const mgAltHost = el("div", "mg-board-host");
+    mgAltHost.hidden = true;
+    shell.appendChild(mgAltHost);
 
     const board = el("div", "puzzle-board");
     const completeImg = document.createElement("img");
     completeImg.className = "puzzle-complete-img";
     completeImg.alt = "Ảnh hoàn chỉnh của Haha";
     const shimmer = el("div", "puzzle-shimmer");
+    const previewOverlay = el("div", "puzzle-preview-overlay");
+    previewOverlay.hidden = true;
+    const previewImg = document.createElement("img");
+    previewImg.alt = "Ảnh mẫu gợi ý xếp hình";
+    const previewTag = el("span", "puzzle-preview-tag", "👁 Ảnh mẫu · chạm để xếp tiếp");
+    previewOverlay.appendChild(previewImg);
+    previewOverlay.appendChild(previewTag);
     board.appendChild(completeImg);
     board.appendChild(shimmer);
+    board.appendChild(previewOverlay);
 
+    // Đã bỏ hoàn toàn các vòng số 1..8 đè lên ảnh ghép cho đẹp trong trẻo!
     const tileEls = [];
     const tileInners = [];
     for (let piece = 0; piece < 9; piece += 1) {
@@ -7113,9 +8179,6 @@
       const r = Math.floor(piece / 3);
       const c = piece % 3;
       inner.style.backgroundPosition = c * 50 + "% " + r * 50 + "%";
-      if (piece < 8) {
-        inner.appendChild(el("span", "puzzle-tile-num", String(piece + 1)));
-      }
       tile.appendChild(inner);
       tile.dataset.piece = String(piece);
       board.appendChild(tile);
@@ -7126,6 +8189,7 @@
     function applySquareImage(src) {
       if (croppedCache[src]) {
         completeImg.src = croppedCache[src];
+        previewImg.src = croppedCache[src];
         tileInners.forEach(function (inner) {
           inner.style.backgroundImage = 'url("' + croppedCache[src] + '")';
         });
@@ -7134,6 +8198,7 @@
       cropImageToSquare(src, function (squareUrl) {
         croppedCache[src] = squareUrl;
         completeImg.src = squareUrl;
+        previewImg.src = squareUrl;
         tileInners.forEach(function (inner) {
           inner.style.backgroundImage = 'url("' + squareUrl + '")';
         });
@@ -7143,12 +8208,15 @@
     shell.appendChild(board);
 
     const actions = el("div", "puzzle-actions");
+    const previewBtn = el("button", "puzzle-btn puzzle-btn-hint", "👁 Ảnh mẫu");
+    previewBtn.type = "button";
     const shuffleBtn = el("button", "puzzle-btn", "↻ Xáo lại");
     shuffleBtn.type = "button";
-    const nextPhotoBtn = el("button", "puzzle-btn", "🖼 Đổi ảnh khác");
+    const nextPhotoBtn = el("button", "puzzle-btn", "🖼 Đổi ảnh");
     nextPhotoBtn.type = "button";
-    const solveBtn = el("button", "puzzle-btn puzzle-btn-magic", "✦ Xếp giúp con");
+    const solveBtn = el("button", "puzzle-btn puzzle-btn-magic", "✦ Xếp giúp (3 lần free)");
     solveBtn.type = "button";
+    actions.appendChild(previewBtn);
     actions.appendChild(shuffleBtn);
     if (imagePool.length > 1) {
       actions.appendChild(nextPhotoBtn);
@@ -7156,11 +8224,182 @@
     actions.appendChild(solveBtn);
     shell.appendChild(actions);
 
+    function setPreviewOpen(open) {
+      const show = Boolean(open && !solved);
+      previewOverlay.hidden = !show;
+      previewBtn.classList.toggle("is-active", show);
+      previewBtn.textContent = show ? "👁 Ẩn mẫu" : "👁 Ảnh mẫu";
+    }
+
+    previewBtn.addEventListener("click", function () {
+      hapticTap(6);
+      setPreviewOpen(previewOverlay.hidden);
+    });
+    previewOverlay.addEventListener("click", function () {
+      hapticTap(6);
+      setPreviewOpen(false);
+    });
+
     const reward = el("div", "puzzle-reward");
     reward.hidden = true;
-    reward.appendChild(el("span", "puzzle-reward-badge", cfg.secretBadge));
-    reward.appendChild(el("h3", "puzzle-reward-title", cfg.secretTitle));
-    reward.appendChild(el("p", "puzzle-reward-msg", cfg.secretMessage));
+    const rewardBadgeEl = el("span", "puzzle-reward-badge", cfg.secretBadge);
+    const rewardTitleEl = el("h3", "puzzle-reward-title", cfg.secretTitle);
+    const rewardMsgEl = el("p", "puzzle-reward-msg", cfg.secretMessage);
+    reward.appendChild(rewardBadgeEl);
+    reward.appendChild(rewardTitleEl);
+    reward.appendChild(rewardMsgEl);
+
+    const SEASON_GAMES = {
+      winter: {
+        mode: "puzzle",
+        title: "Ghép mảnh kỷ niệm Giáng Sinh",
+        subtitle: "Chạm hoặc vuốt mảnh ảnh để ghép trọn khoảnh khắc Noel của Haha!",
+        hint: "Gợi ý: chạm hoặc vuốt mảnh cạnh ô trống",
+        badge: "✦ Chứng nhận Giáng Sinh · Bé Haha ✦",
+        prizeTitle: "Quà Giáng Sinh Ấm Áp từ Haha 🎄",
+        prizeMsg: "Cảm ơn ông bà và cả nhà đã hoàn thành trò chơi! Chúc cả nhà mùa Giáng Sinh an lành và ngập tràn tiếng cười bên Haha! ♥",
+      },
+      spring: {
+        mode: "memory",
+        cardBack: "🧧",
+        title: "Lật Bao Lì Xì Tìm Ảnh Haha",
+        subtitle: "Lật mở các phong lì xì đỏ để tìm 6 cặp ảnh giống nhau của Haha nhé!",
+        hint: "Gợi ý: chạm 2 bao lì xì giống nhau để nhận lộc",
+        badge: "✦ Chứng nhận Khai Xuân · Tết Nhà Haha ✦",
+        prizeTitle: "Lộc Xuân An Khang & May Mắn 🧧",
+        prizeMsg: "Chúc Mừng Năm Mới! Chúc ông bà và gia đình vạn sự như ý, dồi dào sức khỏe và đón mùa Xuân rực rỡ bên Haha! 🌸",
+      },
+      liberation: {
+        mode: "wheel",
+        title: "Vòng Quay Đại Lễ 30/4 · 1/5",
+        subtitle: "Bấm Quay để nhận quà may mắn & lời chúc rạng rỡ từ bé Haha!",
+        hint: "Gợi ý: chạm nút QUAY ở tâm vòng quay sao vàng",
+        badge: "✦ Chứng nhận Đại Lễ 30/4 · Công Dân Nhí Haha ✦",
+        prizeTitle: "Quà Tự Hào Đại Lễ 30/4 · 1/5 🇻🇳",
+        prizeMsg: "Chúc đại gia đình kỳ nghỉ lễ 30/4 – 1/5 thật vui vẻ, bình an và đầy ắp khoảnh khắc sum vầy bên Haha! ★",
+      },
+      summer: {
+        mode: "catch",
+        targetEmoji: "🫧",
+        title: "Chạm Bắt Bong Bóng 1/6",
+        subtitle: "Chạm thật nhanh vào 8 bong bóng có mặt bé Haha để mở quà Thiếu Nhi!",
+        hint: "Gợi ý: chạm nhanh vào các bong bóng bay lên",
+        badge: "✦ Chứng nhận Thiếu Nhi 1/6 · Nắng Hè Haha ✦",
+        prizeTitle: "Hộp Kẹo Ngọt & Bóng Bay 1/6 🍬",
+        prizeMsg: "Chúc bé Haha và cả nhà mùa hè rực rỡ nắng vàng, tươi vui hồn nhiên và khỏe mạnh mỗi ngày nhé! ☀️",
+      },
+      gratitude: {
+        mode: "memory",
+        cardBack: "🪷",
+        title: "Lật Đóa Sen Bình An Nhà Haha",
+        subtitle: "Lật nhẹ từng đóa sen hồng tìm 6 cặp ảnh ấm áp để nhận thiệp Bình An.",
+        hint: "Gợi ý: chạm tìm 2 đóa sen có ảnh Haha giống nhau",
+        badge: "✦ Chứng nhận Bình An & Tri Ân 27/7 ✦",
+        prizeTitle: "Thiệp Hoa Sen Bình An & Yêu Thương 🪷",
+        prizeMsg: "Gửi trọn lòng biết ơn và lời chúc sức khỏe, bình yên nhất tới ông bà, bố mẹ và thiên thần nhỏ Haha! ♥",
+      },
+      national: {
+        mode: "wheel",
+        title: "Vòng Quay Quốc Khánh 2/9",
+        subtitle: "Quay Vòng Quay Sao Vàng để nhận thiệp mừng Tết Độc Lập cùng Haha!",
+        hint: "Gợi ý: chạm nút QUAY ở giữa vòng quay may mắn",
+        badge: "✦ Chứng nhận Quốc Khánh 2/9 · Bé Haha ✦",
+        prizeTitle: "Thiệp Vàng Mừng Tết Độc Lập 2/9 🇻🇳",
+        prizeMsg: "Chúc cả nhà ngày Quốc Khánh 2/9 thật rạng rỡ, tự hào và ngập tràn niềm vui bên công dân nhí Haha! ★",
+      },
+      autumn: {
+        mode: "catch",
+        targetEmoji: "🏮",
+        title: "Bắt Đèn Lồng Đêm Trăng Rằm",
+        subtitle: "Chạm bắt nhanh 8 chiếc đèn lồng Haha để mở mâm cỗ Trung Thu nhé!",
+        hint: "Gợi ý: chạm nhanh đèn lồng lung linh đang bay",
+        badge: "✦ Chứng nhận Đêm Hội Trăng Rằm · Haha ✦",
+        prizeTitle: "Mâm Cỗ Trăng Rằm & Đèn Ông Sao 🥮",
+        prizeMsg: "Trung Thu đoàn viên viên mãn — chúc ông bà, bố mẹ và chú thỏ nhỏ Haha phá cỗ thật vui dưới ánh trăng rằm! 🌕",
+      },
+      culture: {
+        mode: "puzzle",
+        title: "Ghép Bức Tranh Di Sản Ký Ức",
+        subtitle: "Xếp lại trọn vẹn khung hình đầu đời — di sản yêu thương nhà Haha!",
+        hint: "Gợi ý: chạm hoặc vuốt mảnh cạnh ô trống",
+        badge: "✦ Chứng nhận Di Sản Văn Hóa 23/11 · Haha ✦",
+        prizeTitle: "Bức Tranh Di Sản Ký Ức Gia Đình 🏛️",
+        prizeMsg: "Mỗi nụ cười của Haha là di sản vô giá của cả nhà — chúc con lớn lên nhân ái, hạnh phúc và bình an! ✦",
+      },
+      newyear: {
+        mode: "tetris",
+        blockColors: ["#F2BA36", "#E04848", "#3FA3E6", "#4AC29A", "#C084FC", "#FB923C"],
+        title: "Xếp Khối Tetris Năm Mới",
+        subtitle: "Xếp kín 3 hàng khối lấp lánh để mở lộc Năm Mới 1/1!",
+        hint: "Gợi ý: bấm ◀ ▼ ▶ di chuyển, chạm vào khối để xoay",
+        badge: "✦ Chứng nhận Khởi Đầu Năm Mới · Haha ✦",
+        prizeTitle: "Lộc Khởi Đầu Năm Mới Rực Rỡ 🎆",
+        prizeMsg: "Happy New Year! Chúc đại gia đình năm mới dồi dào sức khỏe, vạn sự hanh thông và luôn rộn ràng tiếng cười bên Haha! ✨",
+      },
+      womensday: {
+        mode: "memory",
+        cardBack: "💐",
+        title: "Lật Hoa Hồng Tặng Bà & Mẹ 8/3",
+        subtitle: "Lật mở các đóa hồng tìm 6 cặp ảnh Haha siêu cưng mừng ngày 8/3 nhé!",
+        hint: "Gợi ý: chạm tìm 2 đóa hồng có ảnh Haha giống nhau",
+        badge: "✦ Chứng nhận Hoa Hồng 8/3 · Bé Haha ✦",
+        prizeTitle: "Bó Hoa Hồng 8/3 Tặng Bà & Mẹ 💐",
+        prizeMsg: "Chúc Mẹ Ngọc, Bà nội, Bà ngoại và các cô dì luôn rạng rỡ, trẻ đẹp và ngập tràn hạnh phúc bên bé Haha! 🌹",
+      },
+      hungkings: {
+        mode: "snake",
+        foodEmoji: "🥮",
+        foodName: "bánh Lạc Hồng",
+        snakeHead: "#F4CF74",
+        snakeBody: "#D93829",
+        title: "Rắn Săn Quà Lạc Hồng 10/3",
+        subtitle: "Dẫn chú rắn nhỏ ăn đủ 8 bánh lễ vật (xuyên tường an toàn) để nhận thiệp Giỗ Tổ!",
+        hint: "Gợi ý: bấm mũi tên hoặc vuốt màn hình điều khiển chú rắn",
+        badge: "✦ Chứng nhận Giỗ Tổ Hùng Vương 10/3 ÂL ✦",
+        prizeTitle: "Thiệp Vàng Cội Nguồn Lạc Hồng 🏛️",
+        prizeMsg: "Dù ai đi ngược về xuôi — chúc đại gia đình mình luôn sum vầy, bình an và tự hào bên công dân nhí Haha! 🥁",
+      },
+      vnwomen: {
+        mode: "catch",
+        targetEmoji: "🌹",
+        title: "Hái Hoa Hồng 20/10 Tặng Mẹ & Bà",
+        subtitle: "Chạm thật nhanh 8 đóa hoa hồng Haha để kết bó hoa siêu đẹp mừng 20/10!",
+        hint: "Gợi ý: chạm nhanh vào các đóa hồng đang bay lên",
+        badge: "✦ Chứng nhận Hoa Hồng 20/10 · Bé Haha ✦",
+        prizeTitle: "Bó Hồng Nhung 20/10 Tặng Bà & Mẹ 🌹",
+        prizeMsg: "Chúc mừng Ngày Phụ Nữ Việt Nam 20/10! Gửi trọn yêu thương và ngàn nụ cười của Haha tới Bà và Mẹ! 💖",
+      },
+      halloween: {
+        mode: "snake",
+        foodEmoji: "🎃",
+        foodName: "kẹo bí ngô",
+        snakeHead: "#FFE066",
+        snakeBody: "#F2882E",
+        title: "Rắn Săn Kẹo Bí Ngô Haha",
+        subtitle: "Dẫn chú rắn đáng yêu ăn đủ 8 quả bí ngô kẹo ngọt để mở giỏ quà Halloween!",
+        hint: "Gợi ý: bấm mũi tên hoặc vuốt 4 hướng săn kẹo bí ngô",
+        badge: "✦ Chứng nhận Halloween Cổ Tích · Haha ✦",
+        prizeTitle: "Giỏ Kẹo Ngọt Bí Ngô Halloween 🎃",
+        prizeMsg: "Trick or Treat! Chúc cả nhà một đêm Halloween thật vui tươi, ấm áp và ngọt lịm tiếng cười bên chú bí ngô nhỏ Haha! 🍬",
+      },
+      teachersday: {
+        mode: "tetris",
+        blockColors: ["#F5B731", "#4A90D9", "#52C49A", "#E86D6D", "#A78BFA", "#F59E0B"],
+        title: "Xếp Khối Tetris Tri Ân 20/11",
+        subtitle: "Xếp đầy 3 hàng khối sắc màu để mở bó hoa hướng dương tri ân 20/11!",
+        hint: "Gợi ý: bấm ◀ ▼ ▶ di chuyển, chạm vào khối để xoay",
+        badge: "✦ Chứng nhận Tri Ân 20/11 · Bé Haha ✦",
+        prizeTitle: "Bó Hoa Hướng Dương Tri Ân 20/11 📖",
+        prizeMsg: "Mừng Ngày Nhà Giáo Việt Nam 20/11! Chúc các thầy cô cùng ông bà, bố mẹ luôn khỏe mạnh, rạng rỡ niềm vui! 🌻",
+      },
+    };
+
+    let activeGameSeason = "winter";
+    let activeGameCleanup = null;
+
+    function getCurGameCfg() {
+      return SEASON_GAMES[activeGameSeason] || SEASON_GAMES.winter;
+    }
 
     const downloadBtn = el(
       "button",
@@ -7170,7 +8409,11 @@
     downloadBtn.type = "button";
 
     function downloadCertificateCard() {
+      const gCfg = getCurGameCfg();
       const currentSrc = croppedCache[imagePool[currentImageIndex]] || imagePool[currentImageIndex];
+      const cs = getComputedStyle(document.documentElement);
+      const accentPine = (cs.getPropertyValue("--pine") || "#1E4635").trim();
+      const accentBerry = (cs.getPropertyValue("--berry") || "#8E2933").trim();
       const img = new Image();
       img.onload = function () {
         try {
@@ -7179,14 +8422,12 @@
           canvas.height = 1350;
           const ctx = canvas.getContext("2d");
 
-          // Nền giấy kem Giáng Sinh ấm áp
           const bgGrad = ctx.createLinearGradient(0, 0, 0, 1350);
           bgGrad.addColorStop(0, "#FAF4E8");
           bgGrad.addColorStop(1, "#F3E5D0");
           ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, 1080, 1350);
 
-          // Khung viền kép ép kim vàng champagne
           ctx.strokeStyle = "#C69B4B";
           ctx.lineWidth = 4;
           ctx.strokeRect(42, 42, 996, 1266);
@@ -7194,17 +8435,15 @@
           ctx.lineWidth = 2;
           ctx.strokeRect(60, 60, 960, 1230);
 
-          // Tiêu đề trên cùng
           ctx.textAlign = "center";
-          ctx.fillStyle = "#8E2933";
-          ctx.font = "600 28px 'Be Vietnam Pro', sans-serif";
-          ctx.fillText(cfg.secretBadge || "✦ CHỨNG NHẬN KỶ NIỆM · 11.12.2026 ✦", 540, 136);
+          ctx.fillStyle = accentBerry;
+          ctx.font = "700 26px 'Be Vietnam Pro', sans-serif";
+          ctx.fillText(gCfg.badge, 540, 136);
 
-          ctx.fillStyle = "#1E4635";
+          ctx.fillStyle = accentPine;
           ctx.font = "700 54px 'Playfair Display', Georgia, serif";
           ctx.fillText("Bé Phạm Nhật Duy (Haha)", 540, 212);
 
-          // Ảnh vuông bo góc chính giữa
           const imgSize = 580;
           const imgX = (1080 - imgSize) / 2;
           const imgY = 264;
@@ -7221,15 +8460,13 @@
           ctx.strokeRect(imgX - 18, imgY - 18, imgSize + 36, imgSize + 36);
           ctx.drawImage(img, imgX, imgY, imgSize, imgSize);
 
-          // Tiêu đề chứng nhận & lời chúc
-          ctx.fillStyle = "#8E2933";
-          ctx.font = "italic 700 44px 'Playfair Display', Georgia, serif";
-          ctx.fillText(cfg.secretTitle || "Hoàng tử nhỏ Haha tròn 5 tháng tuổi", 540, 948);
+          ctx.fillStyle = accentBerry;
+          ctx.font = "italic 700 42px 'Playfair Display', Georgia, serif";
+          ctx.fillText(gCfg.prizeTitle, 540, 948);
 
-          // Chia dòng lời chúc gọn gàng
           ctx.fillStyle = "#3E2F28";
-          ctx.font = "400 30px 'Be Vietnam Pro', sans-serif";
-          const words = String(cfg.secretMessage || "").split(/\s+/);
+          ctx.font = "400 29px 'Be Vietnam Pro', sans-serif";
+          const words = String(gCfg.prizeMsg || "").split(/\s+/);
           const lines = [];
           let line = "";
           words.forEach(function (w) {
@@ -7243,19 +8480,19 @@
           });
           if (line) lines.push(line);
           lines.slice(0, 5).forEach(function (ln, idx) {
-            ctx.fillText(ln, 540, 1020 + idx * 46);
+            ctx.fillText(ln, 540, 1018 + idx * 45);
           });
 
-          ctx.fillStyle = "#1E4635";
-          ctx.font = "italic 600 28px 'Playfair Display', Georgia, serif";
-          ctx.fillText("✦ Mùa Giáng Sinh đầu tiên của Haha · 11.12.2026 ✦", 540, 1246);
+          ctx.fillStyle = accentPine;
+          ctx.font = "italic 600 26px 'Playfair Display', Georgia, serif";
+          ctx.fillText("✦ " + getHolidayDateLine(activeGameSeason) + " · hahaduynhat.github.io ✦", 540, 1252);
 
           const link = document.createElement("a");
-          link.download = "chung-nhan-haha-5-thang.png";
+          link.download = "thiep-chung-nhan-haha-" + activeGameSeason + ".png";
           link.href = canvas.toDataURL("image/png");
           link.click();
           festiveAudio.playSparkle();
-          magicToast.show("Đã lưu tấm thiệp Chứng nhận về máy! ✦", 2800);
+          magicToast.show("Đã lưu tấm thiệp Chứng nhận lễ hội về máy! ✦", 2800);
         } catch (err) {
           magicToast.show("Không thể tạo ảnh thiệp trên trình duyệt này.", 2600);
         }
@@ -7276,6 +8513,96 @@
     let solved = false;
     let autoSolving = false;
     let autoTimer = null;
+    let freeHelpsLeft = 3;
+
+    function syncSolveBtnLabel() {
+      solveBtn.textContent = "✦ Xếp giúp (" + freeHelpsLeft + " lần free)";
+    }
+
+    // Tìm đường đi ngắn nhất chuẩn xác từ trạng thái hiện tại về tranh hoàn chỉnh (Bidirectional BFS < 3ms)
+    function findOptimalPuzzlePath(startPos) {
+      const startKey = startPos.join("");
+      const goalKey = "012345678";
+      if (startKey === goalKey) return [];
+
+      const fwd = new Map();
+      fwd.set(startKey, { prev: null, move: -1 });
+      const bwd = new Map();
+      bwd.set(goalKey, { next: null, move: -1 });
+
+      let qF = [startPos.slice()];
+      let qB = [[0, 1, 2, 3, 4, 5, 6, 7, 8]];
+      let meetKey = null;
+      let visited = 2;
+
+      function expandLevel(queue, ownMap, otherMap, isForward) {
+        const nextQueue = [];
+        for (let qi = 0; qi < queue.length; qi += 1) {
+          const arr = queue[qi];
+          const curKey = arr.join("");
+          const ePos = arr[8];
+          const nbs = getNeighbors(ePos);
+          for (let ni = 0; ni < nbs.length; ni += 1) {
+            const nbPos = nbs[ni];
+            let pIdx = -1;
+            for (let i = 0; i < 8; i += 1) {
+              if (arr[i] === nbPos) {
+                pIdx = i;
+                break;
+              }
+            }
+            if (pIdx === -1) continue;
+            const nxt = arr.slice();
+            nxt[pIdx] = ePos;
+            nxt[8] = nbPos;
+            const nKey = nxt.join("");
+            if (ownMap.has(nKey)) continue;
+            if (isForward) {
+              ownMap.set(nKey, { prev: curKey, move: nbPos });
+            } else {
+              ownMap.set(nKey, { next: curKey, move: ePos });
+            }
+            visited += 1;
+            if (otherMap.has(nKey)) {
+              meetKey = nKey;
+              return null;
+            }
+            nextQueue.push(nxt);
+          }
+        }
+        return nextQueue;
+      }
+
+      while (qF.length && qB.length && !meetKey && visited < 28000) {
+        if (qF.length <= qB.length) {
+          qF = expandLevel(qF, fwd, bwd, true) || [];
+        } else {
+          qB = expandLevel(qB, bwd, fwd, false) || [];
+        }
+      }
+
+      if (!meetKey) return null;
+
+      const leftMoves = [];
+      let cur = meetKey;
+      while (cur && cur !== startKey) {
+        const rec = fwd.get(cur);
+        if (!rec) break;
+        leftMoves.push(rec.move);
+        cur = rec.prev;
+      }
+      leftMoves.reverse();
+
+      const rightMoves = [];
+      cur = meetKey;
+      while (cur && cur !== goalKey) {
+        const rec = bwd.get(cur);
+        if (!rec) break;
+        rightMoves.push(rec.move);
+        cur = rec.next;
+      }
+      return leftMoves.concat(rightMoves);
+    }
 
     function getNeighbors(pos) {
       const r = Math.floor(pos / 3);
@@ -7309,7 +8636,90 @@
           !solved && piece !== 8 && movable.indexOf(pos) !== -1
         );
       }
-      movesText.textContent = solved ? "Hoàn thành! ✦" : moves + " bước";
+      movesText.innerHTML = solved
+        ? '<strong class="puzzle-moves-num">Hoàn thành! ✦</strong>'
+        : '<strong class="puzzle-moves-num">' + moves + '</strong><span class="puzzle-moves-unit">bước</span>';
+    }
+
+    // Chế độ tập trung chơi Mini-game (áp dụng cho cả 6 trò chơi trên 14 chủ đề):
+    // Ngay từ thao tác chơi đầu tiên -> tối dịu xung quanh hộp chơi + tạm dừng linh vật bay qua!
+    // Tự sáng bình thường & thả linh vật lại khi chơi xong, thua ván, đổi chủ đề hoặc cuộn ra khỏi vùng chơi!
+    const gameFocusDimmer = document.getElementById("game-focus-dimmer");
+    const gameFocusCutout = document.getElementById("game-focus-cutout");
+    let gameFocusActive = false;
+    let gameFocusRaf = null;
+
+    function syncGameFocusCutout() {
+      if (!gameFocusCutout) return;
+      const r = shell.getBoundingClientRect();
+      const vh = window.innerHeight || 720;
+      // Nếu người chơi cuộn ra khỏi vùng hộp game (hoặc mở modal) -> tự thoát chế độ tập trung ngay!
+      if (document.body.classList.contains("no-scroll") || r.bottom < vh * 0.22 || r.top > vh * 0.84) {
+        exitGameFocus();
+        return;
+      }
+      const pad = 4;
+      const rad = parseFloat(getComputedStyle(shell).borderRadius) || 22;
+      gameFocusCutout.setAttribute("x", (r.left - pad).toFixed(1));
+      gameFocusCutout.setAttribute("y", (r.top - pad).toFixed(1));
+      gameFocusCutout.setAttribute("width", Math.max(0, r.width + pad * 2).toFixed(1));
+      gameFocusCutout.setAttribute("height", Math.max(0, r.height + pad * 2).toFixed(1));
+      gameFocusCutout.setAttribute("rx", rad.toFixed(1));
+      gameFocusCutout.setAttribute("ry", rad.toFixed(1));
+    }
+
+    function enterGameFocus() {
+      window.__hahaGamePlaying = true;
+      if (gameFocusActive) return;
+      gameFocusActive = true;
+      shell.classList.add("is-game-focused");
+      if (gameFocusDimmer) {
+        syncGameFocusCutout();
+        gameFocusDimmer.classList.add("is-active");
+      }
+      function loop() {
+        if (!gameFocusActive) {
+          gameFocusRaf = null;
+          return;
+        }
+        syncGameFocusCutout();
+        if (gameFocusActive) gameFocusRaf = requestAnimationFrame(loop);
+      }
+      gameFocusRaf = requestAnimationFrame(loop);
+    }
+
+    function exitGameFocus() {
+      window.__hahaGamePlaying = false;
+      if (!gameFocusActive) return;
+      gameFocusActive = false;
+      if (gameFocusRaf) {
+        cancelAnimationFrame(gameFocusRaf);
+        gameFocusRaf = null;
+      }
+      shell.classList.remove("is-game-focused");
+      if (gameFocusDimmer) gameFocusDimmer.classList.remove("is-active");
+    }
+
+    function showGameReward(customTitle, customMsg) {
+      exitGameFocus();
+      const gCfg = getCurGameCfg();
+      rewardBadgeEl.textContent = gCfg.badge;
+      rewardTitleEl.textContent = customTitle || gCfg.prizeTitle;
+      rewardMsgEl.textContent = customMsg || gCfg.prizeMsg;
+      const rect = (board.hidden ? mgAltHost : board).getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      spawnSnowBurst(cx, cy, 24);
+      confettiField.launchGrandCelebration();
+      snowField.flurry(3800, isCompactMobile() ? 22 : 42);
+      festiveAudio.playCelebrationFanfare(true);
+      setTimeout(function () {
+        festiveAudio.playSeasonalMagic(activeGameSeason);
+      }, 420);
+      setTimeout(function () {
+        reward.hidden = false;
+      }, 480);
+      magicToast.show("✦ Chúc mừng! Bạn đã nhận " + (customTitle || gCfg.prizeTitle) + " ✦", 3600);
     }
 
     function celebrateSolved() {
@@ -7320,22 +8730,7 @@
       solveBtn.hidden = true;
       shuffleBtn.textContent = "↻ Chơi lại với ảnh mới";
       renderPositions();
-
-      const rect = board.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      spawnSnowBurst(cx, cy, 26);
-      confettiField.launchGrandCelebration();
-      snowField.flurry(4600, 58);
-      festiveAudio.playCelebrationFanfare(true);
-      setTimeout(function () {
-        festiveAudio.playSantaMagic(true);
-      }, 420);
-
-      setTimeout(function () {
-        reward.hidden = false;
-      }, 520);
-      magicToast.show("✦ Chúc mừng! Bạn đã mở khóa Chứng nhận kỷ niệm của Haha! ✦", 4200);
+      showGameReward();
     }
 
     function movePieceAtPos(targetPos, recordHistory, isUserMove) {
@@ -7364,6 +8759,7 @@
       posOfPiece[8] = targetPos;
 
       if (isUserMove) {
+        enterGameFocus();
         moves += 1;
         festiveAudio.playSparkle();
       }
@@ -7389,13 +8785,17 @@
       autoSolving = false;
       solved = false;
       moves = 0;
+      freeHelpsLeft = 3;
+      exitGameFocus();
       posOfPiece = [0, 1, 2, 3, 4, 5, 6, 7, 8];
       history = [];
       board.classList.remove("is-solved");
+      setPreviewOpen(false);
       reward.hidden = true;
+      syncSolveBtnLabel();
       solveBtn.hidden = false;
       shuffleBtn.textContent = "↻ Xáo lại";
-      hintText.textContent = "Gợi ý: chạm hoặc vuốt mảnh cạnh ô trống";
+      hintText.textContent = getCurGameCfg().hint || "Gợi ý: chạm hoặc vuốt mảnh cạnh ô trống";
 
       let prevEmpty = -1;
       for (let step = 0; step < 7; step += 1) {
@@ -7415,30 +8815,58 @@
     }
 
     function runMagicAutoSolve() {
-      if (solved || autoSolving) return;
-      autoSolving = true;
-      hintText.textContent = "Đang dùng phép màu xếp lại bức ảnh...";
-      solveBtn.hidden = true;
+      if (solved || autoSolving || freeHelpsLeft <= 0) return;
+      setPreviewOpen(false);
+      enterGameFocus();
 
-      if (history.length > 14) {
+      const path = findOptimalPuzzlePath(posOfPiece);
+      const isFinalHelp = freeHelpsLeft <= 1;
+      freeHelpsLeft = Math.max(0, freeHelpsLeft - 1);
+      syncSolveBtnLabel();
+
+      if (!path || path.length === 0) {
         posOfPiece = [0, 1, 2, 3, 4, 5, 6, 7, 8];
         history = [];
+        solveBtn.hidden = true;
         renderPositions();
         celebrateSolved();
         return;
       }
 
+      autoSolving = true;
+      const stepsToRun = isFinalHelp ? path.slice() : path.slice(0, 2);
+      if (isFinalHelp) {
+        solveBtn.hidden = true;
+        hintText.textContent = "Lần trợ giúp cuối: đang dùng phép màu hoàn thiện bức ảnh... ✨";
+      } else {
+        hintText.textContent = "Đang gợi ý " + stepsToRun.length + " nước đi chuẩn nhất cho bạn... ✨";
+      }
+
+      let stepIdx = 0;
       function nextStep() {
-        if (!autoSolving || history.length === 0 || isComplete()) {
-          posOfPiece = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-          renderPositions();
-          celebrateSolved();
+        if (!autoSolving) return;
+        if (stepIdx >= stepsToRun.length || isComplete()) {
+          autoSolving = false;
+          if (isComplete() || isFinalHelp) {
+            posOfPiece = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+            history = [];
+            solveBtn.hidden = true;
+            renderPositions();
+            celebrateSolved();
+          } else {
+            hintText.textContent =
+              freeHelpsLeft === 1
+                ? "Đã gợi ý 2 nước đi chuẩn! Còn 1 lần cuối (bấm là tự hoàn thiện luôn nha ✦)"
+                : "Đã gợi ý 2 nước đi chuẩn! Bạn tiếp tục xếp nhé (còn " + freeHelpsLeft + " lần free) ✦";
+          }
           return;
         }
-        const prevEmpty = history.pop();
-        movePieceAtPos(prevEmpty, false, false);
+        const targetPos = stepsToRun[stepIdx];
+        stepIdx += 1;
+        moves += 1;
+        movePieceAtPos(targetPos, true, false);
         festiveAudio.playSparkle();
-        autoTimer = setTimeout(nextStep, 210);
+        autoTimer = setTimeout(nextStep, isFinalHelp ? 210 : 250);
       }
 
       nextStep();
@@ -7497,15 +8925,927 @@
     );
 
     shuffleBtn.addEventListener("click", function () {
-      // Nếu vừa chơi xong thì bấm "Chơi lại với ảnh mới" sẽ tự đổi ảnh khác
-      shuffleBoard(solved);
+      const gCfg = getCurGameCfg();
+      if (gCfg.mode === "puzzle") {
+        // Nếu vừa chơi xong thì bấm "Chơi lại với ảnh mới" sẽ tự đổi ảnh khác
+        shuffleBoard(solved);
+      } else {
+        mountSeasonMiniGame(activeGameSeason, true);
+      }
     });
     nextPhotoBtn.addEventListener("click", function () {
       shuffleBoard(true);
     });
     solveBtn.addEventListener("click", runMagicAutoSolve);
 
-    shuffleBoard(false);
+    /* ---- 3 MINI-GAME LỄ HỘI CHUYÊN BIỆT THEO TỪNG CHỦ ĐỀ ---- */
+    function buildMemoryGame(gCfg) {
+      const grid = el("div", "mg-memory-grid");
+      const pairCount = 6;
+      const chosen = [];
+      for (let i = 0; i < pairCount; i += 1) {
+        chosen.push(imagePool[(currentImageIndex + i) % Math.max(1, imagePool.length)]);
+      }
+      const deck = [];
+      chosen.forEach(function (src, pid) {
+        deck.push({ pid: pid, src: src });
+        deck.push({ pid: pid, src: src });
+      });
+      for (let i = deck.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = deck[i];
+        deck[i] = deck[j];
+        deck[j] = tmp;
+      }
+
+      let matched = 0;
+      let flipped = [];
+      let locked = false;
+      let flipTimer = null;
+
+      function updateScore() {
+        movesText.innerHTML =
+          matched >= pairCount
+            ? '<strong class="puzzle-moves-num">Hoàn thành! ✦</strong>'
+            : '<strong class="puzzle-moves-num">' + matched + '/' + pairCount + '</strong><span class="puzzle-moves-unit">cặp</span>';
+      }
+      updateScore();
+
+      deck.forEach(function (item) {
+        const card = el("button", "mg-mem-card");
+        card.type = "button";
+        card.setAttribute("aria-label", "Lật thẻ ảnh Haha");
+        card.appendChild(el("span", "mg-mem-back", gCfg.cardBack || "🧧"));
+        const face = el("span", "mg-mem-face");
+        const im = document.createElement("img");
+        im.src = item.src;
+        im.alt = "Ảnh Haha";
+        im.loading = "lazy";
+        im.decoding = "async";
+        face.appendChild(im);
+        card.appendChild(face);
+
+        card.addEventListener("click", function (ev) {
+          if (locked || card.classList.contains("is-flipped") || card.classList.contains("is-matched")) return;
+          enterGameFocus();
+          card.classList.add("is-flipped");
+          hapticTap(8);
+          festiveAudio.playSparkle();
+          flipped.push({ card: card, pid: item.pid, ev: ev });
+          if (flipped.length < 2) return;
+
+          const first = flipped[0];
+          const second = flipped[1];
+          flipped = [];
+
+          if (first.pid === second.pid) {
+            first.card.classList.add("is-matched");
+            second.card.classList.add("is-matched");
+            matched += 1;
+            updateScore();
+            const pos = getEventCoords(second.ev, second.card);
+            spawnSnowBurst(pos.x, pos.y, 12);
+            if (matched >= pairCount) {
+              hintText.textContent = "Tuyệt vời! Bạn đã lật trọn 6 cặp kỷ niệm của Haha ✦";
+              showGameReward();
+            }
+          } else {
+            locked = true;
+            flipTimer = setTimeout(function () {
+              first.card.classList.remove("is-flipped");
+              second.card.classList.remove("is-flipped");
+              locked = false;
+            }, 680);
+          }
+        });
+        grid.appendChild(card);
+      });
+
+      mgAltHost.appendChild(grid);
+      activeGameCleanup = function () {
+        if (flipTimer) clearTimeout(flipTimer);
+      };
+    }
+
+    function buildCatchGame(gCfg) {
+      const stage = el("div", "mg-catch-stage");
+      mgAltHost.appendChild(stage);
+
+      const goal = 8;
+      let caught = 0;
+      let finished = false;
+      let spawnInterval = null;
+      const timers = [];
+
+      function updateScore() {
+        movesText.innerHTML =
+          caught >= goal
+            ? '<strong class="puzzle-moves-num">8/8 ✦</strong><span class="puzzle-moves-unit">Xuất sắc!</span>'
+            : '<strong class="puzzle-moves-num">' + caught + '/' + goal + '</strong><span class="puzzle-moves-unit">món quà</span>';
+      }
+      updateScore();
+
+      function spawnTarget() {
+        if (finished || stage.childElementCount >= 5) return;
+        const btn = el("button", "mg-catch-target");
+        btn.type = "button";
+        btn.setAttribute("aria-label", "Chạm bắt hình bé Haha");
+        const photoSrc = imagePool[Math.floor(Math.random() * Math.max(1, imagePool.length))];
+        const im = document.createElement("img");
+        im.src = photoSrc;
+        im.alt = "Haha";
+        im.decoding = "async";
+        btn.appendChild(im);
+        btn.appendChild(el("span", "mg-catch-em", gCfg.targetEmoji || "🫧"));
+
+        const leftPct = 8 + Math.random() * 68;
+        const driftX = (Math.random() - 0.5) * 44;
+        const durMs = 3400 + Math.random() * 1100;
+        btn.style.left = leftPct.toFixed(1) + "%";
+        btn.style.top = "312px";
+        btn.style.transform = "translate3d(0, 0, 0)";
+        stage.appendChild(btn);
+
+        requestAnimationFrame(function () {
+          btn.style.transition =
+            "transform " + (durMs / 1000).toFixed(2) + "s linear, opacity 0.2s ease";
+          btn.style.transform = "translate3d(" + driftX.toFixed(1) + "px, -395px, 0)";
+        });
+
+        let hit = false;
+        btn.addEventListener("pointerdown", function (ev) {
+          if (hit || finished) return;
+          enterGameFocus();
+          hit = true;
+          caught += 1;
+          updateScore();
+          hapticTap(10);
+          festiveAudio.playSparkle();
+          const pos = getEventCoords(ev, btn);
+          spawnSnowBurst(pos.x, pos.y, 12);
+          btn.style.opacity = "0";
+          btn.style.pointerEvents = "none";
+          const rmT = setTimeout(function () { btn.remove(); }, 180);
+          timers.push(rmT);
+          if (caught >= goal) {
+            finished = true;
+            if (spawnInterval) clearInterval(spawnInterval);
+            stage.querySelectorAll(".mg-catch-target").forEach(function (n) { n.remove(); });
+            hintText.textContent = "Tuyệt vời! Bạn đã bắt đủ 8 món quà của Haha ✦";
+            showGameReward();
+          }
+        });
+
+        const autoRm = setTimeout(function () {
+          if (!hit && btn.parentNode) btn.remove();
+        }, durMs + 120);
+        timers.push(autoRm);
+      }
+
+      timers.push(setTimeout(spawnTarget, 120));
+      timers.push(setTimeout(spawnTarget, 580));
+      spawnInterval = setInterval(spawnTarget, 820);
+
+      activeGameCleanup = function () {
+        finished = true;
+        if (spawnInterval) clearInterval(spawnInterval);
+        timers.forEach(clearTimeout);
+      };
+    }
+
+    function buildWheelGame(gCfg) {
+      const segments =
+        activeGameSeason === "newyear"
+          ? [
+              { label: "🎆 2027", title: "Pháo Hoa Chào Năm Mới 🎆", msg: "Happy New Year! Chúc gia đình Haha năm mới rực rỡ, tràn đầy may mắn và tiếng cười!" },
+              { label: "✨ Vạn An", title: "Lộc Bình An Năm Mới ✨", msg: "Chúc ông bà mạnh khỏe, bố mẹ thuận lợi và bé Haha ăn ngoan chóng lớn!" },
+              { label: "♥ Ôm Haha", title: "Cái Ôm Khởi Đầu Năm Mới ♥", msg: "Haha gửi tặng cả nhà cái ôm ấm áp nhất mở màn năm mới siêu hạnh phúc!" },
+              { label: "🍀 Phát Tài", title: "Lộc Tài Vượng Khí 🍀", msg: "Chúc gia đình mình một năm sung túc, an khang và đón thật nhiều tin vui!" },
+              { label: "🥂 Sum Vầy", title: "Khoảnh Khắc Sum Vầy 🥂", msg: "Hạnh phúc nhất là đón giao thừa và năm mới trọn vẹn bên thiên thần nhỏ Haha!" },
+              { label: "⭐ Tỏa Sáng", title: "Ngôi Sao Năm Mới ⭐", msg: "Chúc Haha mỗi tháng thêm cứng cáp, thông minh và luôn rạng ngời!" },
+              { label: "🎁 Quà Xinh", title: "Thiệp Vàng Khởi Đầu 🎁", msg: "Lưu ngay tấm thiệp Năm Mới bên dưới gửi khoe cả nhà nhé!" },
+              { label: "🏆 Hạnh Phúc", title: "Gia Đình Hạnh Phúc Nhất 🏆", msg: "Chúc nhà mình một năm ngập tràn bình yên và yêu thương đong đầy!" },
+            ]
+          : activeGameSeason === "hungkings"
+          ? [
+              { label: "🥁 Lạc Hồng", title: "Tự Hào Con Cháu Lạc Hồng 🥁", msg: "Giỗ Tổ Hùng Vương 10/3 ÂL — chúc bé Haha lớn lên khỏe mạnh, tự tin và giàu lòng nhân ái!" },
+              { label: "🏛️ Nhớ Nguồn", title: "Uống Nước Nhớ Nguồn 🏛️", msg: "Kính chúc ông bà, bố mẹ sức khỏe dồi dào, bình an và mãi là điểm tựa ấm áp của con!" },
+              { label: "🪷 Bình An", title: "Quẻ Sen Hồng Bình An 🪷", msg: "Gửi muôn điều bình yên và tốt lành nhất tới đại gia đình yêu thương của Haha!" },
+              { label: "♥ Sum Họp", title: "Ngày Lễ Sum Họp Ấm Áp ♥", msg: "Nghỉ lễ Giỗ Tổ thật vui và đầm ấm bên nụ cười giòn tan của chàng trai nhỏ Haha!" },
+              { label: "★ Rạng Rỡ", title: "Ánh Mặt Trời Trống Đồng ★", msg: "Chúc công dân nhí Phạm Nhật Duy một đời rạng rỡ và hạnh phúc!" },
+              { label: "✨ Lộc Vàng", title: "Thiệp Vàng Di Sản 10/3 ✨", msg: "Lưu ngay tấm thiệp Giỗ Tổ Hùng Vương làm kỷ niệm đầu đời cho Haha nhé!" },
+              { label: "🍀 Mạnh Khỏe", title: "Sức Khỏe Dồi Dào 🍀", msg: "Chúc cả nhà từ ông bà tới bé Haha luôn khỏe mạnh và bình an từng ngày!" },
+              { label: "🏆 Tự Hào", title: "Niềm Tự Hào Của Cả Nhà 🏆", msg: "Mỗi bước lớn khôn của Haha đều là niềm vui lớn nhất của ông bà và bố mẹ!" },
+            ]
+          : activeGameSeason === "national"
+          ? [
+            { label: "★ 2/9", title: "Thiệp Vàng Tết Độc Lập 2/9 🇻🇳", msg: "Chúc cả nhà ngày Quốc Khánh 2/9 thật rạng rỡ, tự hào và ngập tràn niềm vui bên công dân nhí Haha! ★" },
+            { label: "★ Sao Vàng", title: "Ngôi Sao Nhỏ Của Cả Nhà ★", msg: "Haha gửi tặng ông bà và bố mẹ 100 điểm năng lượng rạng rỡ như ánh sao vàng mùa thu Hà Nội!" },
+            { label: "♥ Ôm Haha", title: "Cái Ôm Thật Chặt Từ Haha ♥", msg: "Con gửi ông bà, bố mẹ cái ôm ấm áp nhất trần đời cùng tiếng cười giòn tan nhé!" },
+            { label: "🎆 Pháo Hoa", title: "Đêm Pháo Hoa Rực Rỡ 🎆", msg: "Chúc gia đình mình luôn rực rỡ, hạnh phúc và đón thật nhiều tin vui ngọt ngào!" },
+            { label: "✨ Quà Xinh", title: "Món Quà Bất Ngờ Từ Haha ✨", msg: "Cả nhà vừa mở trúng thẻ Quà Bí Mật — lưu ngay tấm thiệp xinh bên dưới làm kỷ niệm nhé!" },
+            { label: "🍀 Bình An", title: "Quẻ Bình An & Sức Khỏe 🍀", msg: "Chúc ông bà mạnh khỏe, bố mẹ thuận lợi và bé Haha luôn hay ăn chóng lớn, ngủ ngoan!" },
+            { label: "🍁 Thu Đẹp", title: "Sắc Thu Trong Trẻo Bên Con 🍁", msg: "Mùa thu năm nay thêm dịu dàng bội phần vì có nụ cười tít mắt của thiên thần nhỏ Haha!" },
+            { label: "🏆 Nhí Tài", title: "Công Dân Nhí Đáng Yêu Nhất 🏆", msg: "Chúc chàng trai Phạm Nhật Duy lớn lên bản lĩnh, nhân ái và luôn là niềm tự hào của cả nhà!" },
+          ]
+        : [
+            { label: "★ 30/4", title: "Quà Tự Hào Đại Lễ 30/4 · 1/5 🇻🇳", msg: "Chúc đại gia đình kỳ nghỉ lễ 30/4 – 1/5 thật vui vẻ, bình an và đầy ắp khoảnh khắc sum vầy bên Haha! ★" },
+            { label: "♥ Nụ Cười", title: "Nụ Cười Rạng Rỡ Của Haha ♥", msg: "Chúc cả nhà những ngày nghỉ lễ tràn ngập tiếng cười giòn tan bên em bé Haha!" },
+            { label: "★ Tự Hào", title: "Cờ Đỏ Sao Vàng Rực Rỡ 🇻🇳", msg: "Cùng bé Haha vẫy cờ Tổ Quốc và lưu giữ mùa đại lễ đáng nhớ đầu đời của con nhé!" },
+            { label: "🎉 Sum Vầy", title: "Bữa Cơm Sum Vầy Ấm Áp 🎉", msg: "Hạnh phúc nhất là cả đại gia đình quây quần bên nhau, cùng ngắm Haha lớn lên từng ngày!" },
+            { label: "✨ Quà Xinh", title: "Món Quà Đại Lễ Đặc Biệt ✨", msg: "Bạn vừa quay trúng tấm thiệp Đại Lễ — lưu về máy gửi khoe cả nhà trên Zalo ngay nhé!" },
+            { label: "🍀 Vạn An", title: "Lời Chúc Vạn Sự Bình An 🍀", msg: "Chúc ông bà sức khỏe dồi dào, bố mẹ bình an và công dân nhí Haha luôn khỏe mạnh ngoan ngoãn!" },
+            { label: "☀ Rực Nắng", title: "Ngày Lễ Nắng Vàng Rực Rỡ ☀️", msg: "Nắng đẹp, trời xanh và tiếng cười Haha — công thức cho kỳ nghỉ lễ tuyệt vời nhất!" },
+            { label: "🏆 Quán Quân", title: "Quán Quân Đáng Yêu Nhà Haha 🏆", msg: "Trao tặng danh hiệu Gia Đình Hạnh Phúc Nhất cho đại gia đình yêu thương của bé Haha!" },
+          ];
+
+      const wrapWheel = el("div", "mg-wheel-wrap");
+      wrapWheel.appendChild(el("span", "mg-wheel-pointer", "▼"));
+
+      const svgNS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("viewBox", "0 0 260 260");
+      svg.setAttribute("class", "mg-wheel-disc");
+
+      const sliceColors = ["#B31B26", "#D99B26", "#9E1620", "#E3AD3A", "#B31B26", "#C98D20", "#8E121B", "#DFAA35"];
+      const cx = 130;
+      const cy = 130;
+      const r = 126;
+      const count = segments.length;
+      const stepDeg = 360 / count;
+
+      segments.forEach(function (seg, idx) {
+        const startA = ((idx * stepDeg - 90) * Math.PI) / 180;
+        const endA = (((idx + 1) * stepDeg - 90) * Math.PI) / 180;
+        const x1 = cx + r * Math.cos(startA);
+        const y1 = cy + r * Math.sin(startA);
+        const x2 = cx + r * Math.cos(endA);
+        const y2 = cy + r * Math.sin(endA);
+
+        const path = document.createElementNS(svgNS, "path");
+        path.setAttribute(
+          "d",
+          "M " + cx + " " + cy + " L " + x1.toFixed(2) + " " + y1.toFixed(2) + " A " + r + " " + r + " 0 0 1 " + x2.toFixed(2) + " " + y2.toFixed(2) + " Z"
+        );
+        path.setAttribute("fill", sliceColors[idx % sliceColors.length]);
+        path.setAttribute("stroke", "#FFF3C4");
+        path.setAttribute("stroke-width", "1.5");
+        svg.appendChild(path);
+
+        // Căn chữ dọc theo trục hướng tâm giữa từng ô để tuyệt đối không đè viền chia hay chạm mép vòng!
+        const midDeg = idx * stepDeg + stepDeg / 2;
+        const midRad = ((midDeg - 90) * Math.PI) / 180;
+        const tx = cx + r * 0.63 * Math.cos(midRad);
+        const ty = cy + r * 0.63 * Math.sin(midRad);
+        const textAngle = midDeg > 180 ? midDeg + 90 : midDeg - 90;
+        const txt = document.createElementNS(svgNS, "text");
+        txt.setAttribute("x", tx.toFixed(1));
+        txt.setAttribute("y", ty.toFixed(1));
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("dominant-baseline", "central");
+        txt.setAttribute("fill", "#FFFDF4");
+        txt.setAttribute("font-size", "9.5");
+        txt.setAttribute("font-weight", "700");
+        txt.setAttribute("transform", "rotate(" + textAngle.toFixed(1) + " " + tx.toFixed(1) + " " + ty.toFixed(1) + ")");
+        txt.textContent = seg.label;
+        svg.appendChild(txt);
+      });
+
+      const spinBtn = el("button", "mg-wheel-center-btn", "QUAY");
+      spinBtn.type = "button";
+      spinBtn.setAttribute("aria-label", "Quay vòng quay may mắn");
+
+      wrapWheel.appendChild(svg);
+      wrapWheel.appendChild(spinBtn);
+      mgAltHost.appendChild(wrapWheel);
+
+      let spinning = false;
+      let curDeg = 0;
+      let spinTimer = null;
+      movesText.innerHTML = '<strong class="puzzle-moves-num">Sẵn sàng</strong><span class="puzzle-moves-unit">★</span>';
+
+      spinBtn.addEventListener("click", function () {
+        if (spinning) return;
+        enterGameFocus();
+        spinning = true;
+        reward.hidden = true;
+        hapticTap(12);
+        festiveAudio.playSparkle();
+        const extra = 1800 + Math.floor(Math.random() * 720);
+        curDeg += extra;
+        svg.style.transform = "rotate(" + curDeg + "deg)";
+        movesText.innerHTML = '<strong class="puzzle-moves-num">Đang quay...</strong>';
+        hintText.textContent = "Hồi hộp quá! Xem Haha tặng quà gì cho cả nhà nha...";
+
+        spinTimer = setTimeout(function () {
+          spinning = false;
+          const norm = ((360 - (curDeg % 360)) + 360) % 360;
+          const winIdx = Math.floor(norm / stepDeg) % count;
+          const win = segments[winIdx] || segments[0];
+          movesText.innerHTML = '<strong class="puzzle-moves-num">Trúng quà! ★</strong>';
+          hintText.textContent = "Kết quả: " + win.label;
+          showGameReward(win.title, win.msg);
+        }, 3850);
+      });
+
+      activeGameCleanup = function () {
+        if (spinTimer) clearTimeout(spinTimer);
+      };
+    }
+
+    /* ---- MINI-GAME 5: XẾP KHỐI TETRIS KINH ĐIỂN (8×12 Ô RỘNG DỄ CHƠI TRÊN ĐIỆN THOẠI) ---- */
+    function buildTetrisGame(gCfg) {
+      const COLS = 8;
+      const ROWS = 12;
+      const CELL = 26;
+      const GOAL_LINES = 3;
+      const COLORS = gCfg.blockColors || ["#F2BA36", "#E04848", "#3FA3E6", "#4AC29A", "#C084FC", "#FB923C"];
+      const SHAPES = [
+        [[1, 1, 1, 1]],
+        [[1, 1], [1, 1]],
+        [[0, 1, 0], [1, 1, 1]],
+        [[1, 0], [1, 0], [1, 1]],
+        [[0, 1], [0, 1], [1, 1]],
+        [[1, 1, 0], [0, 1, 1]],
+      ];
+
+      const wrapGame = el("div", "mg-arcade-wrap");
+      const stage = el("div", "mg-arcade-stage");
+      const canvas = document.createElement("canvas");
+      canvas.className = "mg-arcade-canvas";
+      canvas.width = COLS * CELL;
+      canvas.height = ROWS * CELL;
+      canvas.style.width = COLS * CELL + "px";
+      canvas.style.height = ROWS * CELL + "px";
+      const ctx = canvas.getContext("2d");
+
+      const overlay = el("div", "mg-arcade-overlay");
+      const ovTitle = el("p", "mg-arcade-overlay-title", "🧱 Xếp kín 3 hàng để mở quà!");
+      const startBtn = el("button", "mg-arcade-start-btn", "▶ Bắt đầu chơi");
+      startBtn.type = "button";
+      overlay.appendChild(ovTitle);
+      overlay.appendChild(startBtn);
+      stage.appendChild(canvas);
+      stage.appendChild(overlay);
+      wrapGame.appendChild(stage);
+
+      const ctrlRow = el("div", "mg-ctrl-row");
+      const btnLeft = el("button", "mg-ctrl-btn", "◀");
+      const btnDown = el("button", "mg-ctrl-btn", "▼");
+      const btnRight = el("button", "mg-ctrl-btn", "▶");
+      [btnLeft, btnDown, btnRight].forEach(function (b) { b.type = "button"; });
+      btnLeft.setAttribute("aria-label", "Sang trái");
+      btnDown.setAttribute("aria-label", "Thả nhanh");
+      btnRight.setAttribute("aria-label", "Sang phải");
+      ctrlRow.appendChild(btnLeft);
+      ctrlRow.appendChild(btnDown);
+      ctrlRow.appendChild(btnRight);
+      wrapGame.appendChild(ctrlRow);
+      mgAltHost.appendChild(wrapGame);
+
+      let grid = [];
+      let curPiece = null;
+      let lines = 0;
+      let running = false;
+      let finished = false;
+      let tickTimer = null;
+
+      function emptyGrid() {
+        grid = [];
+        for (let r = 0; r < ROWS; r += 1) {
+          grid.push(new Array(COLS).fill(null));
+        }
+      }
+
+      function updateScore() {
+        movesText.innerHTML =
+          lines >= GOAL_LINES
+            ? '<strong class="puzzle-moves-num">' + GOAL_LINES + '/' + GOAL_LINES + ' ✦</strong><span class="puzzle-moves-unit">Xuất sắc!</span>'
+            : '<strong class="puzzle-moves-num">' + lines + '/' + GOAL_LINES + '</strong><span class="puzzle-moves-unit">hàng</span>';
+      }
+
+      function collides(mat, px, py) {
+        for (let r = 0; r < mat.length; r += 1) {
+          for (let c = 0; c < mat[r].length; c += 1) {
+            if (!mat[r][c]) continue;
+            const nx = px + c;
+            const ny = py + r;
+            if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+            if (ny >= 0 && grid[ny][nx]) return true;
+          }
+        }
+        return false;
+      }
+
+      function spawnPiece() {
+        const idx = Math.floor(Math.random() * SHAPES.length);
+        const mat = SHAPES[idx].map(function (row) { return row.slice(); });
+        curPiece = {
+          mat: mat,
+          color: COLORS[idx % COLORS.length],
+          x: Math.floor((COLS - mat[0].length) / 2),
+          y: 0,
+        };
+        if (collides(curPiece.mat, curPiece.x, curPiece.y)) {
+          running = false;
+          clearInterval(tickTimer);
+          exitGameFocus();
+          ovTitle.textContent = "Hết chỗ xếp rồi — chơi ván mới nha!";
+          startBtn.textContent = "↻ Chơi lại";
+          overlay.hidden = false;
+        }
+      }
+
+      function drawCell(c, r, color, ghost) {
+        const x = c * CELL + 1;
+        const y = r * CELL + 1;
+        const s = CELL - 2;
+        ctx.save();
+        if (ghost) ctx.globalAlpha = 0.24;
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, s, s);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+        ctx.fillRect(x + 2, y + 2, s - 4, 4);
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
+        ctx.restore();
+      }
+
+      function draw() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+        ctx.lineWidth = 1;
+        for (let c = 1; c < COLS; c += 1) {
+          ctx.beginPath();
+          ctx.moveTo(c * CELL + 0.5, 0);
+          ctx.lineTo(c * CELL + 0.5, ROWS * CELL);
+          ctx.stroke();
+        }
+        for (let r = 1; r < ROWS; r += 1) {
+          ctx.beginPath();
+          ctx.moveTo(0, r * CELL + 0.5);
+          ctx.lineTo(COLS * CELL, r * CELL + 0.5);
+          ctx.stroke();
+        }
+        for (let r = 0; r < ROWS; r += 1) {
+          for (let c = 0; c < COLS; c += 1) {
+            if (grid[r][c]) drawCell(c, r, grid[r][c], false);
+          }
+        }
+        if (curPiece) {
+          let gy = curPiece.y;
+          while (!collides(curPiece.mat, curPiece.x, gy + 1)) gy += 1;
+          for (let r = 0; r < curPiece.mat.length; r += 1) {
+            for (let c = 0; c < curPiece.mat[r].length; c += 1) {
+              if (!curPiece.mat[r][c]) continue;
+              if (gy + r >= 0) drawCell(curPiece.x + c, gy + r, curPiece.color, true);
+              if (curPiece.y + r >= 0) drawCell(curPiece.x + c, curPiece.y + r, curPiece.color, false);
+            }
+          }
+        }
+      }
+
+      function lockAndClear() {
+        for (let r = 0; r < curPiece.mat.length; r += 1) {
+          for (let c = 0; c < curPiece.mat[r].length; c += 1) {
+            if (curPiece.mat[r][c] && curPiece.y + r >= 0) {
+              grid[curPiece.y + r][curPiece.x + c] = curPiece.color;
+            }
+          }
+        }
+        let cleared = 0;
+        for (let r = ROWS - 1; r >= 0; r -= 1) {
+          if (grid[r].every(Boolean)) {
+            grid.splice(r, 1);
+            grid.unshift(new Array(COLS).fill(null));
+            cleared += 1;
+            r += 1;
+          }
+        }
+        if (cleared > 0) {
+          lines += cleared;
+          updateScore();
+          hapticTap(14);
+          festiveAudio.playSparkle();
+          const rect = stage.getBoundingClientRect();
+          spawnSnowBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+          if (lines >= GOAL_LINES) {
+            running = false;
+            finished = true;
+            clearInterval(tickTimer);
+            curPiece = null;
+            draw();
+            hintText.textContent = "Tuyệt vời! Bạn đã xếp trọn 3 hàng khối rực rỡ ✦";
+            showGameReward();
+            return;
+          }
+        }
+        spawnPiece();
+        draw();
+      }
+
+      function moveX(dx) {
+        if (!running || !curPiece) return;
+        if (!collides(curPiece.mat, curPiece.x + dx, curPiece.y)) {
+          curPiece.x += dx;
+          hapticTap(4);
+          draw();
+        }
+      }
+
+      function rotatePiece() {
+        if (!running || !curPiece) return;
+        const m = curPiece.mat;
+        const next = [];
+        for (let c = 0; c < m[0].length; c += 1) {
+          const row = [];
+          for (let r = m.length - 1; r >= 0; r -= 1) row.push(m[r][c]);
+          next.push(row);
+        }
+        const kicks = [0, -1, 1, -2, 2];
+        for (let i = 0; i < kicks.length; i += 1) {
+          if (!collides(next, curPiece.x + kicks[i], curPiece.y)) {
+            curPiece.mat = next;
+            curPiece.x += kicks[i];
+            hapticTap(5);
+            draw();
+            return;
+          }
+        }
+      }
+
+      function stepDown() {
+        if (!running || !curPiece) return;
+        if (!collides(curPiece.mat, curPiece.x, curPiece.y + 1)) {
+          curPiece.y += 1;
+          draw();
+        } else {
+          lockAndClear();
+        }
+      }
+
+      function startTetris() {
+        clearInterval(tickTimer);
+        enterGameFocus();
+        emptyGrid();
+        lines = 0;
+        finished = false;
+        running = true;
+        reward.hidden = true;
+        overlay.hidden = true;
+        updateScore();
+        spawnPiece();
+        draw();
+        tickTimer = setInterval(stepDown, 560);
+      }
+
+      startBtn.addEventListener("click", function () {
+        hapticTap(10);
+        festiveAudio.playSparkle();
+        startTetris();
+      });
+      btnLeft.addEventListener("click", function () { moveX(-1); });
+      btnRight.addEventListener("click", function () { moveX(1); });
+      btnDown.addEventListener("click", stepDown);
+
+      let tx0 = 0;
+      let ty0 = 0;
+      let lastTouchEndTs = 0;
+      stage.addEventListener("touchstart", function (ev) {
+        if (!running || !ev.touches || !ev.touches[0]) return;
+        tx0 = ev.touches[0].clientX;
+        ty0 = ev.touches[0].clientY;
+      }, { passive: true });
+      stage.addEventListener("touchend", function (ev) {
+        if (!running || !ev.changedTouches || !ev.changedTouches[0]) return;
+        lastTouchEndTs = Date.now();
+        const dx = ev.changedTouches[0].clientX - tx0;
+        const dy = ev.changedTouches[0].clientY - ty0;
+        if (Math.hypot(dx, dy) < 16) {
+          rotatePiece();
+        } else if (Math.abs(dx) > Math.abs(dy)) {
+          moveX(dx > 0 ? 1 : -1);
+        } else if (dy > 18) {
+          stepDown();
+          stepDown();
+        }
+      }, { passive: true });
+      canvas.addEventListener("click", function () {
+        if (!running || Date.now() - lastTouchEndTs < 450) return;
+        rotatePiece();
+      });
+
+      function onKey(ev) {
+        if (!running || document.body.classList.contains("no-scroll")) return;
+        if (ev.key === "ArrowLeft") { ev.preventDefault(); moveX(-1); }
+        else if (ev.key === "ArrowRight") { ev.preventDefault(); moveX(1); }
+        else if (ev.key === "ArrowUp") { ev.preventDefault(); rotatePiece(); }
+        else if (ev.key === "ArrowDown") { ev.preventDefault(); stepDown(); }
+      }
+      document.addEventListener("keydown", onKey);
+
+      emptyGrid();
+      updateScore();
+      draw();
+
+      activeGameCleanup = function () {
+        running = false;
+        clearInterval(tickTimer);
+        document.removeEventListener("keydown", onKey);
+      };
+    }
+
+    /* ---- MINI-GAME 6: RẮN SĂN QUÀ LỄ HỘI (12×12 XUYÊN TƯỜNG THÂN THIỆN MỌI LỨA TUỔI) ---- */
+    function buildSnakeGame(gCfg) {
+      const GRID = 12;
+      const CELL = 22;
+      const GOAL = 8;
+      const foodEmoji = gCfg.foodEmoji || "🎃";
+      const headColor = gCfg.snakeHead || "#FFE066";
+      const bodyColor = gCfg.snakeBody || "#4AC29A";
+
+      const wrapGame = el("div", "mg-arcade-wrap");
+      const stage = el("div", "mg-arcade-stage");
+      const canvas = document.createElement("canvas");
+      canvas.className = "mg-arcade-canvas";
+      canvas.width = GRID * CELL;
+      canvas.height = GRID * CELL;
+      canvas.style.width = GRID * CELL + "px";
+      canvas.style.height = GRID * CELL + "px";
+      const ctx = canvas.getContext("2d");
+
+      const overlay = el("div", "mg-arcade-overlay");
+      const ovTitle = el("p", "mg-arcade-overlay-title", "🐍 Ăn đủ 8 " + (gCfg.foodName || "món quà") + " nhé!");
+      const startBtn = el("button", "mg-arcade-start-btn", "▶ Bắt đầu chơi");
+      startBtn.type = "button";
+      overlay.appendChild(ovTitle);
+      overlay.appendChild(startBtn);
+      stage.appendChild(canvas);
+      stage.appendChild(overlay);
+      wrapGame.appendChild(stage);
+
+      const dpad = el("div", "mg-dpad-grid");
+      const bUp = el("button", "mg-ctrl-btn mg-dpad-up", "▲");
+      const bLeft = el("button", "mg-ctrl-btn mg-dpad-left", "◀");
+      const bDown = el("button", "mg-ctrl-btn mg-dpad-down", "▼");
+      const bRight = el("button", "mg-ctrl-btn mg-dpad-right", "▶");
+      [bUp, bLeft, bDown, bRight].forEach(function (b) { b.type = "button"; });
+      bUp.setAttribute("aria-label", "Đi lên");
+      bLeft.setAttribute("aria-label", "Sang trái");
+      bDown.setAttribute("aria-label", "Đi xuống");
+      bRight.setAttribute("aria-label", "Sang phải");
+      dpad.appendChild(bUp);
+      dpad.appendChild(bLeft);
+      dpad.appendChild(bDown);
+      dpad.appendChild(bRight);
+      wrapGame.appendChild(dpad);
+      mgAltHost.appendChild(wrapGame);
+
+      let snake = [{ x: 6, y: 6 }, { x: 5, y: 6 }, { x: 4, y: 6 }];
+      let dir = { x: 1, y: 0 };
+      let nextDir = { x: 1, y: 0 };
+      let food = { x: 9, y: 6 };
+      let eaten = 0;
+      let running = false;
+      let tickTimer = null;
+
+      function updateScore() {
+        movesText.innerHTML =
+          eaten >= GOAL
+            ? '<strong class="puzzle-moves-num">' + GOAL + '/' + GOAL + ' ✦</strong><span class="puzzle-moves-unit">Xuất sắc!</span>'
+            : '<strong class="puzzle-moves-num">' + eaten + '/' + GOAL + '</strong><span class="puzzle-moves-unit">' + foodEmoji + '</span>';
+      }
+
+      function placeFood() {
+        const free = [];
+        for (let y = 0; y < GRID; y += 1) {
+          for (let x = 0; x < GRID; x += 1) {
+            if (!snake.some(function (s) { return s.x === x && s.y === y; })) {
+              free.push({ x: x, y: y });
+            }
+          }
+        }
+        if (free.length) {
+          food = free[Math.floor(Math.random() * free.length)];
+        }
+      }
+
+      function draw() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let y = 0; y < GRID; y += 1) {
+          for (let x = 0; x < GRID; x += 1) {
+            if ((x + y) % 2 === 0) {
+              ctx.fillStyle = "rgba(255, 255, 255, 0.035)";
+              ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+            }
+          }
+        }
+        // Vẽ mồi quà lung linh
+        const fx = food.x * CELL + CELL / 2;
+        const fy = food.y * CELL + CELL / 2;
+        const glow = ctx.createRadialGradient(fx, fy, 2, fx, fy, CELL * 0.72);
+        glow.addColorStop(0, "rgba(255, 232, 132, 0.52)");
+        glow.addColorStop(1, "rgba(255, 232, 132, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(fx, fy, CELL * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = "16px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(foodEmoji, fx, fy + 1);
+
+        // Vẽ thân chú rắn tròn mượt đáng yêu
+        for (let i = snake.length - 1; i >= 0; i -= 1) {
+          const seg = snake[i];
+          const cx = seg.x * CELL + CELL / 2;
+          const cy = seg.y * CELL + CELL / 2;
+          const rad = i === 0 ? CELL * 0.45 : CELL * 0.39;
+          ctx.fillStyle = i === 0 ? headColor : bodyColor;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.fill();
+          if (i === 0) {
+            ctx.fillStyle = "#1E1612";
+            ctx.beginPath();
+            ctx.arc(cx + dir.x * 3 - dir.y * 3, cy + dir.y * 3 + dir.x * 3, 2, 0, Math.PI * 2);
+            ctx.arc(cx + dir.x * 3 + dir.y * 3, cy + dir.y * 3 - dir.x * 3, 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function setDir(nx, ny) {
+        if (!running) return;
+        if (nx === -dir.x && ny === -dir.y) return;
+        nextDir = { x: nx, y: ny };
+        hapticTap(4);
+      }
+
+      function tick() {
+        if (!running) return;
+        dir = nextDir;
+        const head = {
+          x: (snake[0].x + dir.x + GRID) % GRID,
+          y: (snake[0].y + dir.y + GRID) % GRID,
+        };
+        const hitSelf = snake.slice(0, -1).some(function (s) {
+          return s.x === head.x && s.y === head.y;
+        });
+        if (hitSelf) {
+          running = false;
+          clearInterval(tickTimer);
+          exitGameFocus();
+          ovTitle.textContent = "Úi chạm đuôi rồi! Thử lại cùng Haha nha!";
+          startBtn.textContent = "↻ Chơi lại";
+          overlay.hidden = false;
+          return;
+        }
+        snake.unshift(head);
+        if (head.x === food.x && head.y === food.y) {
+          eaten += 1;
+          updateScore();
+          hapticTap(10);
+          festiveAudio.playSparkle();
+          const rect = stage.getBoundingClientRect();
+          spawnSnowBurst(rect.left + head.x * CELL + 16, rect.top + head.y * CELL + 16, 12);
+          if (eaten >= GOAL) {
+            running = false;
+            clearInterval(tickTimer);
+            draw();
+            hintText.textContent = "Tuyệt vời! Chú rắn đã săn đủ " + GOAL + " " + (gCfg.foodName || "món quà") + " ✦";
+            showGameReward();
+            return;
+          }
+          placeFood();
+        } else {
+          snake.pop();
+        }
+        draw();
+      }
+
+      function startSnake() {
+        clearInterval(tickTimer);
+        enterGameFocus();
+        snake = [{ x: 6, y: 6 }, { x: 5, y: 6 }, { x: 4, y: 6 }];
+        dir = { x: 1, y: 0 };
+        nextDir = { x: 1, y: 0 };
+        eaten = 0;
+        running = true;
+        reward.hidden = true;
+        overlay.hidden = true;
+        placeFood();
+        updateScore();
+        draw();
+        tickTimer = setInterval(tick, 185);
+      }
+
+      startBtn.addEventListener("click", function () {
+        hapticTap(10);
+        festiveAudio.playSparkle();
+        startSnake();
+      });
+      bUp.addEventListener("click", function () { setDir(0, -1); });
+      bDown.addEventListener("click", function () { setDir(0, 1); });
+      bLeft.addEventListener("click", function () { setDir(-1, 0); });
+      bRight.addEventListener("click", function () { setDir(1, 0); });
+
+      let sx0 = 0;
+      let sy0 = 0;
+      stage.addEventListener("touchstart", function (ev) {
+        if (!running || !ev.touches || !ev.touches[0]) return;
+        sx0 = ev.touches[0].clientX;
+        sy0 = ev.touches[0].clientY;
+      }, { passive: true });
+      stage.addEventListener("touchend", function (ev) {
+        if (!running || !ev.changedTouches || !ev.changedTouches[0]) return;
+        const dx = ev.changedTouches[0].clientX - sx0;
+        const dy = ev.changedTouches[0].clientY - sy0;
+        if (Math.hypot(dx, dy) < 16) return;
+        if (Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? 1 : -1, 0);
+        else setDir(0, dy > 0 ? 1 : -1);
+      }, { passive: true });
+
+      function onKey(ev) {
+        if (!running || document.body.classList.contains("no-scroll")) return;
+        if (ev.key === "ArrowUp") { ev.preventDefault(); setDir(0, -1); }
+        else if (ev.key === "ArrowDown") { ev.preventDefault(); setDir(0, 1); }
+        else if (ev.key === "ArrowLeft") { ev.preventDefault(); setDir(-1, 0); }
+        else if (ev.key === "ArrowRight") { ev.preventDefault(); setDir(1, 0); }
+      }
+      document.addEventListener("keydown", onKey);
+
+      updateScore();
+      draw();
+
+      activeGameCleanup = function () {
+        running = false;
+        clearInterval(tickTimer);
+        document.removeEventListener("keydown", onKey);
+      };
+    }
+
+    function mountSeasonMiniGame(seasonKey, forceRemount) {
+      const nextSeason = seasonKey || "winter";
+      if (!forceRemount && nextSeason === activeGameSeason && (board.hidden ? mgAltHost.childElementCount > 0 : true)) {
+        return;
+      }
+      exitGameFocus();
+      if (typeof activeGameCleanup === "function") {
+        activeGameCleanup();
+        activeGameCleanup = null;
+      }
+      if (autoTimer) {
+        clearTimeout(autoTimer);
+        autoTimer = null;
+      }
+      activeGameSeason = nextSeason;
+      const gCfg = getCurGameCfg();
+      heading.textContent = gCfg.title;
+      if (subtitleEl) subtitleEl.textContent = gCfg.subtitle;
+      hintText.textContent = gCfg.hint;
+      reward.hidden = true;
+
+      if (gCfg.mode === "puzzle") {
+        board.hidden = false;
+        mgAltHost.hidden = true;
+        mgAltHost.innerHTML = "";
+        actions.classList.remove("is-single-action");
+        previewBtn.hidden = false;
+        setPreviewOpen(false);
+        nextPhotoBtn.hidden = imagePool.length <= 1;
+        solveBtn.hidden = false;
+        shuffleBoard(false);
+      } else {
+        board.hidden = true;
+        mgAltHost.hidden = false;
+        mgAltHost.innerHTML = "";
+        actions.classList.add("is-single-action");
+        previewBtn.hidden = true;
+        setPreviewOpen(false);
+        nextPhotoBtn.hidden = true;
+        solveBtn.hidden = true;
+        shuffleBtn.textContent = gCfg.mode === "wheel" ? "↻ Làm mới vòng quay" : "↻ Chơi lại";
+        if (gCfg.mode === "memory") buildMemoryGame(gCfg);
+        else if (gCfg.mode === "catch") buildCatchGame(gCfg);
+        else if (gCfg.mode === "wheel") buildWheelGame(gCfg);
+        else if (gCfg.mode === "tetris") buildTetrisGame(gCfg);
+        else if (gCfg.mode === "snake") buildSnakeGame(gCfg);
+      }
+    }
+
+    mountSeasonMiniGame(resolveSeasonName(activeSeasonMode), true);
+    window.addEventListener("haha:theme-changed", function (ev) {
+      const s = (ev && ev.detail && ev.detail.season) || resolveSeasonName(activeSeasonMode);
+      mountSeasonMiniGame(s, false);
+    });
+    window.__hahaResetHandlers = window.__hahaResetHandlers || [];
+    window.__hahaResetHandlers.push(function () {
+      mountSeasonMiniGame(resolveSeasonName(activeSeasonMode), true);
+    });
   }
 
   /* --------------------------------------------------------------------------
@@ -7768,6 +10108,11 @@
     });
     card.appendChild(topBtn);
 
+    const feedbackMail = el("p", "closing-feedback-mail");
+    feedbackMail.innerHTML =
+      '✉ Hòm thư góp ý: <a href="mailto:vanthaiphammm@gmail.com">vanthaiphammm@gmail.com</a>';
+    card.appendChild(feedbackMail);
+
     wrap.appendChild(card);
     footer.appendChild(wrap);
 
@@ -7979,11 +10324,15 @@
 
       if (nowPlayingEl) {
         const cur = festiveAudio.getCurrentTrack();
+        nowPlayingEl.classList.remove("is-pingpong-host");
         nowPlayingEl.textContent =
           (playing ? "♫ Đang phát: " : "Đang chọn: ") +
           cur.title +
           " · " +
           cur.theme.name;
+        if (typeof window.__refreshPingPongText === "function") {
+          window.__refreshPingPongText(70);
+        }
       }
     }
 
@@ -8094,6 +10443,10 @@
       festiveAudio.playSparkle();
       requestAnimationFrame(function () {
         modal.classList.add("is-open");
+        if (typeof window.__refreshPingPongText === "function") {
+          window.__refreshPingPongText(80);
+          setTimeout(function () { window.__refreshPingPongText(10); }, 390);
+        }
       });
     }
 
@@ -8379,6 +10732,21 @@
     function getFortuneFoilPalette() {
       const season = typeof activeSeasonMode !== "undefined" ? resolveSeasonName(activeSeasonMode) : "winter";
       const themeId = (activeTheme && activeTheme.id) || "nordic-pine";
+      if (season === "newyear" || themeId === "newyear-gold") {
+        return { stops: ["#1A3466", "#E5B44A", "#13264D", "#F2CF78"], ink: "#FFFDF6", sub: "#FFF2CE", border: "rgba(255, 232, 152, 0.86)" };
+      }
+      if (season === "womensday" || season === "vnwomen" || themeId === "rose-blossom") {
+        return { stops: ["#9C2850", "#E894AE", "#7D1C3E", "#F5C2D2"], ink: "#FFFDFB", sub: "#FFEBF2", border: "rgba(255, 234, 240, 0.86)" };
+      }
+      if (season === "hungkings") {
+        return { stops: ["#8A221A", "#DDA43A", "#681610", "#ECC062"], ink: "#FFFDF6", sub: "#FFF0CE", border: "rgba(252, 224, 152, 0.86)" };
+      }
+      if (season === "halloween" || themeId === "halloween-magic") {
+        return { stops: ["#4E2270", "#E6822E", "#381554", "#F2A84C"], ink: "#FFFDF6", sub: "#FFEDD6", border: "rgba(255, 222, 148, 0.86)" };
+      }
+      if (season === "teachersday" || themeId === "teachers-blue") {
+        return { stops: ["#1D4B7A", "#E2AE42", "#143559", "#F2CE74"], ink: "#FFFDF8", sub: "#F5F9FF", border: "rgba(255, 242, 198, 0.86)" };
+      }
       if (season === "spring" || themeId === "spring-tet") {
         return { stops: ["#D42A32", "#F1B94A", "#C41E26", "#E5A22E"], ink: "#FFFDF6", sub: "#FFF2D6", border: "rgba(255, 240, 194, 0.85)" };
       }
@@ -8409,6 +10777,41 @@
       return { stops: ["#E4C06E", "#F6E2AA", "#CCA04A", "#E9CE88"], ink: "#4E320C", sub: "#5E3F14", border: "rgba(255, 253, 245, 0.82)" };
     }
 
+    const FORTUNE_EMBLEM_MAP = {
+      winter: "assets/seasonal/emblem-noel.jpg",
+      newyear: "assets/seasonal/emblem-tet-xuan.jpg",
+      spring: "assets/seasonal/emblem-tet-xuan.jpg",
+      womensday: "assets/seasonal/emblem-hoa-hong.jpg",
+      hungkings: "assets/seasonal/emblem-trong-dong.jpg",
+      liberation: "assets/seasonal/emblem-vn-flag.jpg",
+      summer: "assets/seasonal/emblem-thieu-nhi.jpg",
+      gratitude: "assets/seasonal/emblem-hoa-sen.jpg",
+      national: "assets/seasonal/emblem-vn-flag.jpg",
+      autumn: "assets/seasonal/emblem-trung-thu.jpg",
+      vnwomen: "assets/seasonal/emblem-hoa-hong.jpg",
+      halloween: "assets/seasonal/emblem-halloween.jpg",
+      teachersday: "assets/seasonal/emblem-nha-giao.jpg",
+      culture: "assets/seasonal/emblem-trong-dong.jpg",
+    };
+    const fortuneEmblemCache = {};
+
+    function getFortuneEmblemImg(seasonKey, onReady) {
+      const src = FORTUNE_EMBLEM_MAP[seasonKey] || FORTUNE_EMBLEM_MAP.winter;
+      if (fortuneEmblemCache[src]) {
+        const cached = fortuneEmblemCache[src];
+        if (cached.complete && cached.naturalWidth > 0) return cached;
+        return null;
+      }
+      const im = new Image();
+      im.decoding = "async";
+      im.onload = function () {
+        if (typeof onReady === "function") onReady();
+      };
+      im.src = src;
+      fortuneEmblemCache[src] = im;
+      return im.complete && im.naturalWidth > 0 ? im : null;
+    }
+
     function paintGoldFoil() {
       isCleared = false;
       strokeCounter = 0;
@@ -8437,13 +10840,44 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // Họa tiết sao nhỏ lấp lánh trên lớp nhũ
+      // 1. Vẽ họa tiết biểu tượng nghệ thuật Nano Banana chìm mềm mại đặc trưng từng lễ hội (Trống Đồng, Cờ VN, Đèn Ông Sao, Đào Mai, Hoa Sen, Bí Ngô...)
+      const curSeason = typeof activeSeasonMode !== "undefined" ? resolveSeasonName(activeSeasonMode) : "winter";
+      const emblemImg = getFortuneEmblemImg(curSeason, function () {
+        if (!isCleared && strokeCounter === 0) {
+          paintGoldFoil();
+        }
+      });
+      if (emblemImg) {
+        const size = Math.min(w, h) * 0.86;
+        const ex = (w - size) / 2;
+        const ey = (h - size) / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, size * 0.49, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = curSeason === "winter" ? 0.42 : 0.52;
+        ctx.drawImage(emblemImg, ex, ey, size, size);
+        ctx.restore();
+
+        // Lớp phủ trung tâm mảnh nhẹ để họa tiết Nano Banana nổi rõ mà chữ tiêu đề vẫn sắc nét 100%
+        ctx.save();
+        const veil = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, Math.min(w, h) * 0.46);
+        veil.addColorStop(0, pal.stops[0] + "44");
+        veil.addColorStop(0.62, pal.stops[2] + "1C");
+        veil.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = veil;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      }
+
+      // 2. Họa tiết sao nhỏ lấp lánh trên lớp nhũ
       ctx.fillStyle = "rgba(255, 253, 245, 0.34)";
-      for (let i = 0; i < 20; i += 1) {
+      for (let i = 0; i < 16; i += 1) {
         const sx = 22 + ((i * 59) % Math.max(40, w - 44));
         const sy = 22 + ((i * 73) % Math.max(40, h - 44));
         ctx.beginPath();
-        ctx.arc(sx, sy, 1.8 + (i % 3), 0, Math.PI * 2);
+        ctx.arc(sx, sy, 1.6 + (i % 3), 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -8458,8 +10892,12 @@
       const titleSize = Math.max(15, Math.min(19, Math.floor(safeTextW / 13.8)));
       const subSize = Math.max(12, Math.min(14, Math.floor(safeTextW / 19.5)));
 
+      ctx.save();
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(20, 12, 6, 0.32)";
+      ctx.shadowBlur = 4;
+      ctx.shadowOffsetY = 1;
       ctx.fillStyle = pal.ink;
       ctx.font = "700 " + titleSize + "px " + pool.foilFont;
       ctx.fillText(pool.foilTitle, w / 2, h / 2 - 20, safeTextW);
@@ -8469,6 +10907,7 @@
       ctx.fillText("Chà ngón tay cào nhẹ lớp nhũ", w / 2, h / 2 + 12, safeTextW);
       ctx.font = "italic 500 " + (subSize - 1) + "px 'Be Vietnam Pro', sans-serif";
       ctx.fillText("(hoặc bấm Mở nhanh ở bên dưới)", w / 2, h / 2 + 34, safeTextW);
+      ctx.restore();
     }
 
     // Tự vẽ lại chuẩn khung & cập nhật bộ quẻ khi cuộn tới mục Quẻ hoặc đổi bảng màu/mùa lễ hội
@@ -8616,7 +11055,9 @@
     badgeToggle.type = "button";
     badgeToggle.setAttribute("aria-expanded", "false");
     const badgeLeft = el("div", "milestone-toggle-left");
-    badgeLeft.appendChild(el("span", "milestone-toggle-icon", "🏅"));
+    const badgeIconBox = el("span", "milestone-toggle-icon");
+    badgeIconBox.setAttribute("aria-hidden", "true");
+    badgeLeft.appendChild(badgeIconBox);
     const badgeTextWrap = el("div", "");
     badgeTextWrap.appendChild(
       el("span", "milestone-toggle-title", cfg.title || "Những lần đầu tiên của Haha")
@@ -8711,23 +11152,75 @@
     });
 
     badgesBody.appendChild(grid);
+    const badgeFoot = el("div", "section-collapse-footer");
+    const badgeCollapseBtn = el("button", "section-collapse-btn", "▴ Thu gọn mục này");
+    badgeCollapseBtn.type = "button";
+    badgeCollapseBtn.addEventListener("click", function () {
+      badgesBody.hidden = true;
+      badgeToggle.setAttribute("aria-expanded", "false");
+      hapticTap(6);
+      scrollSectionToTop(badgesSection, badgeToggle, true);
+    });
+    badgeFoot.appendChild(badgeCollapseBtn);
+    badgesBody.appendChild(badgeFoot);
+
+    function scrollSectionToTop(elNode, highlightBtn, isCollapsing) {
+      // Ép trình duyệt cập nhật chiều cao ngay sau khi thu gọn/mở rộng rồi chủ động kéo tiêu đề vào đúng tầm nhìn thoải mái!
+      void elNode.offsetHeight;
+      const runScroll = function () {
+        const r = elNode.getBoundingClientRect();
+        const padTop = isCollapsing ? Math.max(92, Math.round(window.innerHeight * 0.16)) : 64;
+        const targetY = Math.max(0, Math.round(window.scrollY + r.top - padTop));
+        window.scrollTo({ top: targetY, behavior: prefersReducedMotion ? "auto" : "smooth" });
+      };
+      requestAnimationFrame(function () {
+        requestAnimationFrame(runScroll);
+      });
+      if (isCollapsing) {
+        setTimeout(runScroll, 110);
+        if (highlightBtn) {
+          highlightBtn.classList.remove("is-just-collapsed");
+          void highlightBtn.offsetWidth;
+          highlightBtn.classList.add("is-just-collapsed");
+          setTimeout(function () { highlightBtn.classList.remove("is-just-collapsed"); }, 900);
+        }
+      }
+    }
+
     badgeToggle.addEventListener("click", function () {
       const willOpen = badgesBody.hidden;
       badgesBody.hidden = !willOpen;
       badgeToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
       festiveAudio.playSparkle();
+      scrollSectionToTop(badgesSection, badgeToggle, !willOpen);
     });
     badgesSection.appendChild(badgeToggle);
     badgesSection.appendChild(badgesBody);
     accordion.appendChild(badgesSection);
 
-    // 2. Mục gập gọn: Biểu đồ lớn khôn (ẩn mặc định, chạm mới xổ ra)
+    // 2. Mục gập gọn: Biểu đồ lớn khôn (ẩn mặc định, chạm mới xổ ra & tự cuộn gọn lên đầu!)
     const growthSection = el("div", "milestone-accordion-item");
     const growthToggle = el("button", "milestone-toggle-card");
     growthToggle.type = "button";
     growthToggle.setAttribute("aria-expanded", "false");
     const growthLeft = el("div", "milestone-toggle-left");
-    growthLeft.appendChild(el("span", "milestone-toggle-icon", "📈"));
+    const growthIconBox = el("span", "milestone-toggle-icon");
+    growthIconBox.setAttribute("aria-hidden", "true");
+    growthLeft.appendChild(growthIconBox);
+
+    function syncMilestone3DIcons() {
+      const s = resolveSeasonName(activeSeasonMode);
+      const custom = typeof CONFIG !== "undefined" && CONFIG.seasonalAssets && CONFIG.seasonalAssets[s];
+      const pool = (custom && Array.isArray(custom.cornerCharms) && custom.cornerCharms) || [
+        "assets/seasonal/icon-santa-hat.png",
+        "assets/seasonal/icon-xmas-tree.png",
+      ];
+      badgeIconBox.innerHTML = '<img src="' + pool[0] + '" alt="" decoding="async">';
+      growthIconBox.innerHTML = '<img src="' + (pool[1] || pool[0]) + '" alt="" decoding="async">';
+    }
+    syncMilestone3DIcons();
+    window.addEventListener("haha:theme-changed", syncMilestone3DIcons);
+
     const growthTextWrap = el("div", "");
     growthTextWrap.appendChild(
       el("span", "milestone-toggle-title", "Biểu đồ hành trình lớn khôn")
@@ -8747,7 +11240,24 @@
 
     const growthPanel = el("div", "growth-panel");
     const gHead = el("div", "growth-header");
-    gHead.appendChild(el("h3", "growth-title", "✦ Biểu đồ chỉ số phát triển"));
+    const gTitleRow = el("div", "title-gemini-row");
+    gTitleRow.appendChild(el("h3", "growth-title", "✦ Biểu đồ chỉ số phát triển"));
+    let activeGrowthTopic = "weight";
+    const gGeminiBtn = el("button", "inline-gemini-btn");
+    gGeminiBtn.type = "button";
+    gGeminiBtn.title = "Hỏi người bạn trong nhà tư vấn về mục này";
+    gGeminiBtn.setAttribute("aria-label", "Hỏi người bạn trong nhà tư vấn về chỉ số phát triển");
+    gGeminiBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 2C12.7 7.1 16.9 11.3 22 12C16.9 12.7 12.7 16.9 12 22C11.3 16.9 7.1 12.7 2 12C7.1 11.3 11.3 7.1 12 2Z"/></svg><span>Hỏi bạn</span>';
+    gGeminiBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      hapticTap(8);
+      if (typeof window.__openGeminiWithTopic === "function") {
+        window.__openGeminiWithTopic(activeGrowthTopic);
+      }
+    });
+    gTitleRow.appendChild(gGeminiBtn);
+    gHead.appendChild(gTitleRow);
     const records = Array.isArray(cfg.growthRecords) ? cfg.growthRecords : [];
     const rhythmCards = Array.isArray(cfg.rhythmCards) ? cfg.rhythmCards : [];
     let chartInitialized = false;
@@ -8906,7 +11416,7 @@
           valLabel.setAttribute("text-anchor", "middle");
           valLabel.setAttribute("font-size", "11");
           valLabel.setAttribute("font-weight", "700");
-          valLabel.setAttribute("fill", "#1E4635");
+          valLabel.setAttribute("fill", "var(--pine, #1E4635)");
           valLabel.textContent = p.r[key] + (metric === "weight" ? "kg" : "cm");
           svg.appendChild(valLabel);
 
@@ -8914,17 +11424,17 @@
           c.setAttribute("cx", p.x.toFixed(1));
           c.setAttribute("cy", p.y.toFixed(1));
           c.setAttribute("r", isLast ? "8.5" : "6.8");
-          c.setAttribute("fill", isLast ? "#8E2933" : "#1E4635");
+          c.setAttribute("fill", isLast ? "var(--berry, #8E2933)" : "var(--pine, #1E4635)");
           c.setAttribute("stroke", "#FFFDF9");
           c.setAttribute("stroke-width", "2.5");
           c.style.cursor = "pointer";
           c.addEventListener("click", function () {
             circles.forEach(function (ci) {
               ci.setAttribute("r", "6.8");
-              ci.setAttribute("fill", "#1E4635");
+              ci.setAttribute("fill", "var(--pine, #1E4635)");
             });
             c.setAttribute("r", "8.5");
-            c.setAttribute("fill", "#8E2933");
+            c.setAttribute("fill", "var(--berry, #8E2933)");
             showDetail(p.r, valid[0], metric);
             festiveAudio.playSparkle();
           });
@@ -8953,14 +11463,17 @@
       }
 
       weightTab.addEventListener("click", function () {
+        activeGrowthTopic = "weight";
         setActiveTab(weightTab);
         renderChart("weight");
       });
       heightTab.addEventListener("click", function () {
+        activeGrowthTopic = "height";
         setActiveTab(heightTab);
         renderChart("height");
       });
       rhythmTab.addEventListener("click", function () {
+        activeGrowthTopic = "rhythm";
         setActiveTab(rhythmTab);
         svgWrap.hidden = true;
         detailCard.hidden = true;
@@ -8977,6 +11490,18 @@
     }
 
     growthBody.appendChild(growthPanel);
+    const growthFoot = el("div", "section-collapse-footer");
+    const growthCollapseBtn = el("button", "section-collapse-btn", "▴ Thu gọn biểu đồ");
+    growthCollapseBtn.type = "button";
+    growthCollapseBtn.addEventListener("click", function () {
+      growthBody.hidden = true;
+      growthToggle.setAttribute("aria-expanded", "false");
+      hapticTap(6);
+      scrollSectionToTop(growthSection, growthToggle, true);
+    });
+    growthFoot.appendChild(growthCollapseBtn);
+    growthBody.appendChild(growthFoot);
+
     growthToggle.addEventListener("click", function () {
       const willOpen = growthBody.hidden;
       growthBody.hidden = !willOpen;
@@ -8985,11 +11510,24 @@
         initChartFn();
       }
       festiveAudio.playSparkle();
+      scrollSectionToTop(growthSection, growthToggle, !willOpen);
     });
 
     growthSection.appendChild(growthToggle);
     growthSection.appendChild(growthBody);
     accordion.appendChild(growthSection);
+
+    window.__hahaResetHandlers = window.__hahaResetHandlers || [];
+    window.__hahaResetHandlers.push(function () {
+      badgesBody.hidden = true;
+      badgeToggle.setAttribute("aria-expanded", "false");
+      growthBody.hidden = true;
+      growthToggle.setAttribute("aria-expanded", "false");
+      if (chartInitialized && typeof renderChart === "function" && typeof setActiveTab === "function") {
+        setActiveTab(weightTab);
+        renderChart("weight");
+      }
+    });
 
     shell.appendChild(accordion);
     wrap.appendChild(shell);
@@ -9006,7 +11544,10 @@
 
     function checkScroll() {
       const y = window.scrollY || document.documentElement.scrollTop || 0;
-      const shouldShow = y > 220;
+      const closingEl = document.getElementById("closing");
+      const atClosingBottom =
+        Boolean(closingEl && closingEl.getBoundingClientRect().top < window.innerHeight - 60);
+      const shouldShow = y > 220 && !atClosingBottom;
       if (shouldShow !== shown) {
         shown = shouldShow;
         if (shown) {
@@ -9077,12 +11618,14 @@
     cinemaLi.appendChild(cinemaTocBtn);
     list.appendChild(cinemaLi);
 
+    const tocBtnById = {};
     entries.forEach(function (item) {
       const target = document.getElementById(item.id);
       if (!target) return;
       const li = document.createElement("li");
       const btn = el("button", "toc-item-btn");
       btn.type = "button";
+      btn.setAttribute("data-toc-id", item.id);
       btn.appendChild(el("span", "toc-item-icon", item.icon));
       btn.appendChild(el("span", "", item.label));
       btn.addEventListener("click", function () {
@@ -9091,13 +11634,75 @@
         smoothScrollTo(target);
         festiveAudio.playSparkle();
       });
+      tocBtnById[item.id] = btn;
       li.appendChild(btn);
       list.appendChild(li);
     });
 
+    function getSeasonalTocPuzzleMeta(seasonKey) {
+      const map = {
+        winter: { icon: "🧩", label: "Ghép mảnh Giáng Sinh" },
+        newyear: { icon: "🧱", label: "Xếp khối Tetris 1/1" },
+        spring: { icon: "🧧", label: "Lật cặp lì xì Haha" },
+        womensday: { icon: "💐", label: "Lật hoa hồng 8/3" },
+        hungkings: { icon: "🐍", label: "Rắn săn quà 10/3" },
+        liberation: { icon: "🎡", label: "Vòng quay Đại Lễ 30/4" },
+        summer: { icon: "🫧", label: "Bắt bong bóng 1/6" },
+        gratitude: { icon: "🪷", label: "Lật đóa sen bình an" },
+        national: { icon: "🎡", label: "Vòng quay Quốc Khánh 2/9" },
+        autumn: { icon: "🏮", label: "Bắt đèn lồng Trung Thu" },
+        vnwomen: { icon: "🌹", label: "Hái hoa hồng 20/10" },
+        halloween: { icon: "🐍", label: "Rắn săn kẹo bí ngô" },
+        teachersday: { icon: "🧱", label: "Xếp khối Tetris 20/11" },
+        culture: { icon: "🧩", label: "Ghép tranh Di Sản 23/11" },
+      };
+      return map[seasonKey] || map.winter;
+    }
+    window.__getSeasonalTocPuzzleMeta = getSeasonalTocPuzzleMeta;
+
+    function syncTocDynamicLabels() {
+      const s = resolveSeasonName(activeSeasonMode);
+      const pm = getSeasonalTocPuzzleMeta(s);
+      const pBtn = tocBtnById.puzzle;
+      if (pBtn) {
+        const ic = pBtn.querySelector(".toc-item-icon");
+        const lb = pBtn.querySelector("span:last-child");
+        if (ic) ic.textContent = pm.icon;
+        if (lb) lb.textContent = pm.label;
+      }
+      const wBtn = tocBtnById.wishes;
+      if (wBtn) {
+        const lb = wBtn.querySelector("span:last-child");
+        if (lb) lb.textContent = "Quà lễ hội & Lời chúc";
+      }
+    }
+    syncTocDynamicLabels();
+    window.addEventListener("haha:theme-changed", syncTocDynamicLabels);
+
+    let activeTocId = "hero";
+    function highlightToc(id) {
+      if (!id || !tocBtnById[id]) return;
+      activeTocId = id;
+      Object.keys(tocBtnById).forEach(function (k) {
+        tocBtnById[k].classList.toggle("is-current", k === activeTocId);
+      });
+      if (!drawer.hidden && typeof tocBtnById[activeTocId].scrollIntoView === "function") {
+        try {
+          tocBtnById[activeTocId].scrollIntoView({ behavior: "smooth", block: "center" });
+        } catch (e) {}
+      }
+    }
+    window.__setActiveTocSection = highlightToc;
+    highlightToc("hero");
+
     function setOpen(open) {
       drawer.hidden = !open;
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        requestAnimationFrame(function () {
+          highlightToc(activeTocId);
+        });
+      }
     }
 
     toggle.addEventListener("click", function (ev) {
@@ -9378,6 +11983,108 @@
         '<circle cx="72" cy="10" r="4" fill="#C9912E"/><circle cx="180" cy="10" r="5" fill="#1E6B5C" stroke="#F0CB78" stroke-width="1.4"/><circle cx="288" cy="10" r="4" fill="#C9912E"/>' +
         "</svg>",
     },
+    newyear: {
+      name: "Tết Dương Lịch · Chào Năm Mới (1/1) 🎆",
+      shortName: "Tết Dương Lịch 🎆",
+      kicker: "✦ Happy New Year · Chào Năm Mới Rực Rỡ ✦",
+      themeColor: "#1E3A6E",
+      star: "🎆",
+      charms: ["🎆", "✨", "🥂", "⭐"],
+      stampTitle: "Chạm pháo hoa mừng Năm Mới",
+      stampToast: "🎆 Happy New Year! Chúc gia đình Haha năm mới vạn sự như ý! ♥",
+      stampSvg:
+        '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#1E3A6E" stroke="#FFE382" stroke-width="2"/><path d="M24 10 L27 19 L36 20 L29 26 L31 35 L24 30 L17 35 L19 26 L12 20 L21 19 Z" fill="#FFE382"/></svg>',
+      hatSvg:
+        '<svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="36" r="22" fill="#1E3A6E" stroke="#FFE382" stroke-width="2.2"/><path d="M36 16 L40 29 L54 30 L43 38 L46 52 L36 44 L26 52 L29 38 L18 30 L32 29 Z" fill="#FFE382"/></svg>',
+      snowCapSvg: "",
+      roofSvg:
+        '<svg viewBox="0 0 360 22" preserveAspectRatio="none" aria-hidden="true"><path d="M8 10 Q180 2 352 10" stroke="#E5AA2B" stroke-width="2" fill="none"/><circle cx="72" cy="8" r="4" fill="#FFE382"/><circle cx="180" cy="6" r="5" fill="#E5AA2B"/><circle cx="288" cy="8" r="4" fill="#FFE382"/></svg>',
+    },
+    womensday: {
+      name: "Quốc Tế Phụ Nữ (08/03) 💐",
+      shortName: "Quốc Tế Phụ Nữ 8/3 💐",
+      kicker: "✦ Mừng Ngày Quốc Tế Phụ Nữ 8/3 ✦",
+      themeColor: "#9E264C",
+      star: "💐",
+      charms: ["💐", "🌹", "🌷", "💖"],
+      stampTitle: "Chạm hoa hồng gửi yêu thương 8/3",
+      stampToast: "💐 Chúc Bà, Mẹ và các cô dì ngày 8/3 luôn xinh đẹp, rạng rỡ bên bé Haha! ♥",
+      stampSvg:
+        '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#AD2E56" stroke="#F7D48E" stroke-width="2"/><circle cx="24" cy="22" r="8" fill="#F8A8C0"/><circle cx="24" cy="22" r="4" fill="#D43B68"/></svg>',
+      hatSvg:
+        '<svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="34" r="18" fill="#F49CB6" stroke="#9E264C" stroke-width="2"/><circle cx="36" cy="34" r="9" fill="#D43B68"/><ellipse cx="36" cy="54" rx="14" ry="4" fill="#6D9B7E"/></svg>',
+      snowCapSvg: "",
+      roofSvg:
+        '<svg viewBox="0 0 360 22" preserveAspectRatio="none" aria-hidden="true"><path d="M8 12 Q90 3 180 11 T352 10" stroke="#D46684" stroke-width="2" fill="none"/><circle cx="64" cy="9" r="5" fill="#F49CB6"/><circle cx="180" cy="10" r="5.5" fill="#E05A80"/><circle cx="296" cy="9" r="5" fill="#F49CB6"/></svg>',
+    },
+    vnwomen: {
+      name: "Ngày Phụ Nữ Việt Nam (20/10) 🌹",
+      shortName: "Phụ Nữ VN 20/10 🌹",
+      kicker: "✦ Mừng Ngày Phụ Nữ Việt Nam 20/10 ✦",
+      themeColor: "#9E264C",
+      star: "🌹",
+      charms: ["🌹", "💐", "💖", "✨"],
+      stampTitle: "Chạm hoa hồng mừng 20/10",
+      stampToast: "🌹 Chúc Bà và Mẹ ngày Phụ nữ Việt Nam 20/10 ngập tràn yêu thương bên Haha! ♥",
+      stampSvg:
+        '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#9E264C" stroke="#F7D48E" stroke-width="2"/><circle cx="24" cy="22" r="8" fill="#F8A8C0"/><circle cx="24" cy="22" r="4" fill="#D43B68"/></svg>',
+      hatSvg:
+        '<svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="34" r="18" fill="#F49CB6" stroke="#9E264C" stroke-width="2"/><circle cx="36" cy="34" r="9" fill="#D43B68"/><ellipse cx="36" cy="54" rx="14" ry="4" fill="#6D9B7E"/></svg>',
+      snowCapSvg: "",
+      roofSvg:
+        '<svg viewBox="0 0 360 22" preserveAspectRatio="none" aria-hidden="true"><path d="M8 12 Q90 3 180 11 T352 10" stroke="#D46684" stroke-width="2" fill="none"/><circle cx="64" cy="9" r="5" fill="#E05A80"/><circle cx="180" cy="10" r="5.5" fill="#F7D48E"/><circle cx="296" cy="9" r="5" fill="#E05A80"/></svg>',
+    },
+    hungkings: {
+      name: "Giỗ Tổ Hùng Vương (10/3 ÂL) 🏛️",
+      shortName: "Giỗ Tổ 10/3 ÂL 🏛️",
+      kicker: "✦ Giỗ Tổ Hùng Vương · Uống Nước Nhớ Nguồn ✦",
+      themeColor: "#8E241C",
+      star: "🥁",
+      charms: ["🏛️", "🥁", "🪷", "★"],
+      stampTitle: "Chạm biểu tượng Lạc Hồng ngày Giỗ Tổ 10/3 ÂL",
+      stampToast: "🏛️ Dù ai đi ngược về xuôi, nhớ ngày Giỗ Tổ mùng mười tháng ba — chúc cả nhà bình an ♥",
+      stampSvg:
+        '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#8E241C" stroke="#F4CF74" stroke-width="2"/><circle cx="24" cy="24" r="9" fill="none" stroke="#F4CF74" stroke-width="1.3" stroke-dasharray="3 2"/><circle cx="24" cy="24" r="4.5" fill="#F4CF74"/></svg>',
+      hatSvg:
+        '<svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="36" r="24" fill="#8E241C" stroke="#F4CF74" stroke-width="2.4"/><circle cx="36" cy="36" r="13" fill="none" stroke="#F4CF74" stroke-width="1.4" stroke-dasharray="4 3"/><circle cx="36" cy="36" r="6" fill="#F4CF74"/></svg>',
+      snowCapSvg: "",
+      roofSvg:
+        '<svg viewBox="0 0 360 22" preserveAspectRatio="none" aria-hidden="true"><path d="M8 10 L352 10" stroke="#D49A2E" stroke-width="2" stroke-dasharray="6 4"/><circle cx="72" cy="10" r="4.5" fill="#8E241C"/><circle cx="180" cy="10" r="5.5" fill="#F4CF74"/><circle cx="288" cy="10" r="4.5" fill="#8E241C"/></svg>',
+    },
+    halloween: {
+      name: "Lễ Hội Halloween Cổ Tích (31/10) 🎃",
+      shortName: "Halloween 31/10 🎃",
+      kicker: "✦ Halloween Cổ Tích · Phát Kẹo Cho Haha ✦",
+      themeColor: "#522374",
+      star: "🎃",
+      charms: ["🎃", "🍬", "🍭", "⭐"],
+      stampTitle: "Chạm bí ngô cười nhận kẹo Halloween",
+      stampToast: "🎃 Trick or Treat! Haha gửi tới cả nhà nụ cười ngọt hơn cả kẹo Halloween nha! 🍬",
+      stampSvg:
+        '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="26" r="14" fill="#F2882E" stroke="#522374" stroke-width="2"/><rect x="22" y="9" width="4" height="6" rx="1.5" fill="#3D7A4A"/><circle cx="19" cy="24" r="2" fill="#FFF8DC"/><circle cx="29" cy="24" r="2" fill="#FFF8DC"/><path d="M18 30 Q24 35 30 30" stroke="#FFF8DC" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+      hatSvg:
+        '<svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="40" r="20" fill="#F2882E" stroke="#522374" stroke-width="2.2"/><rect x="33" y="14" width="6" height="9" rx="2" fill="#3D7A4A"/><circle cx="29" cy="36" r="3" fill="#FFF8DC"/><circle cx="43" cy="36" r="3" fill="#FFF8DC"/><path d="M27 46 Q36 53 45 46" stroke="#FFF8DC" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
+      snowCapSvg: "",
+      roofSvg:
+        '<svg viewBox="0 0 360 22" preserveAspectRatio="none" aria-hidden="true"><path d="M6 8 Q90 19 180 8 T354 8" stroke="#E36B1E" stroke-width="2" fill="none" stroke-dasharray="5 4"/><circle cx="72" cy="13" r="4.5" fill="#F2882E"/><circle cx="180" cy="9" r="5" fill="#FFDC78"/><circle cx="288" cy="13" r="4.5" fill="#F2882E"/></svg>',
+    },
+    teachersday: {
+      name: "Ngày Nhà Giáo Việt Nam (20/11) 📖",
+      shortName: "Nhà Giáo 20/11 📖",
+      kicker: "✦ Tri Ân Ngày Nhà Giáo Việt Nam 20/11 ✦",
+      themeColor: "#1D4B7A",
+      star: "🌻",
+      charms: ["📖", "🌻", "💐", "✨"],
+      stampTitle: "Chạm hoa hướng dương tri ân ngày 20/11",
+      stampToast: "📖 Chúc mừng Ngày Nhà Giáo Việt Nam 20/11 — gửi ngàn đóa hoa tri ân ấm áp! ♥",
+      stampSvg:
+        '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#1D4B7A" stroke="#FBE086" stroke-width="2"/><circle cx="24" cy="24" r="9" fill="#FBE086"/><circle cx="24" cy="24" r="4.5" fill="#8C5312"/></svg>',
+      hatSvg:
+        '<svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="36" r="22" fill="#1D4B7A" stroke="#FBE086" stroke-width="2.2"/><circle cx="36" cy="36" r="11" fill="#FBE086"/><circle cx="36" cy="36" r="5.5" fill="#8C5312"/></svg>',
+      snowCapSvg: "",
+      roofSvg:
+        '<svg viewBox="0 0 360 22" preserveAspectRatio="none" aria-hidden="true"><path d="M8 11 Q180 4 352 11" stroke="#DF9E2C" stroke-width="2" fill="none"/><circle cx="72" cy="9" r="4.5" fill="#FBE086"/><circle cx="180" cy="7" r="5" fill="#DF9E2C"/><circle cx="288" cy="9" r="4.5" fill="#FBE086"/></svg>',
+    },
   };
 
   // Gắn thêm con dấu thư riêng cho Tết Xuân & Mùa Hè
@@ -9409,12 +12116,17 @@
     const now = new Date();
     const m = now.getMonth() + 1;
     const d = now.getDate();
+    if (m === 1 && d <= 4) return "newyear";
+    if (m === 3 && d >= 5 && d <= 10) return "womensday";
     if ((m === 4 && d >= 26) || (m === 5 && d <= 3)) return "liberation";
     if (m === 7 && d >= 25 && d <= 28) return "gratitude";
     if ((m === 8 && d >= 28) || (m === 9 && d <= 4)) return "national";
-    if (m === 11 && d >= 18 && d <= 25) return "culture";
-    if ((m === 11 && d >= 26) || m === 12 || (m === 1 && d <= 10)) return "winter";
-    if ((m === 1 && d > 10) || m === 2 || m === 3) return "spring";
+    if (m === 10 && d >= 17 && d <= 22) return "vnwomen";
+    if (m === 10 && d >= 28 && d <= 31) return "halloween";
+    if (m === 11 && d >= 17 && d <= 21) return "teachersday";
+    if (m === 11 && d >= 22 && d <= 25) return "culture";
+    if ((m === 11 && d >= 26) || m === 12) return "winter";
+    if ((m === 1 && d > 4) || m === 2 || m === 3) return "spring";
     if (m >= 4 && m <= 7) return "summer";
     return "autumn";
   }
@@ -9718,13 +12430,139 @@
         { tag: "✨ Quẻ Hoàng Kim · Rạng Danh", message: "Mừng Ngày Di Sản Văn Hóa Việt Nam 23/11 — chúc cả nhà một ngày tràn đầy cảm hứng, bình an và niềm vui giản dị!", luck: "Cảm hứng: Dồi dào · Hạnh phúc: Rạng ngời" },
       ],
     },
+    newyear: {
+      kissPrompt: "Bấm nút bên dưới để cùng bé Haha bắn pháo hoa chào đón Năm Mới rực rỡ nhé!",
+      giftTag: "✦ Chào Năm Mới Rực Rỡ ✦",
+      giftMsg: "Happy New Year! Chúc chàng trai nhỏ Haha và cả nhà một năm mới dồi dào sức khỏe, bình an và thật nhiều bước tiến rạng rỡ! 🎆",
+      giftToast: "🎆 Happy New Year! Chúc gia đình Haha năm mới ngập tràn hạnh phúc! ♥",
+      tickerBonus: "Chạm đúp bất kỳ đâu để thả pháo hoa vàng kim chào Năm Mới cùng bé Haha!",
+      fortuneTitle: "Quẻ Khởi Đầu Năm Mới Từ Haha",
+      fortuneSubtitle: "Cào lớp nhũ vàng năm mới để nhận lời chúc may mắn mở màn năm nay từ Haha!",
+      fortuneFoilTitle: "✦ Quẻ Năm Mới 01/01 ✦",
+      foilFont: "'Playfair Display', Georgia, serif",
+      letterParagraphs: [
+        "Mới ngày nào con còn bé xíu trong vòng tay bố mẹ, vậy mà hôm nay con đã cùng cả nhà bước sang một năm mới thật rực rỡ rồi. Năm mới có thêm tiếng cười của con khiến ngôi nhà lúc nào cũng tràn ngập yêu thương.",
+        "Bố mẹ làm trang nhỏ này để lưu lại hành trình khôn lớn của con qua từng mùa lễ, để ông bà và cả nhà mở điện thoại là thấy ngay nụ cười ngọt ngào của Haha.",
+        "Chúc chàng trai nhỏ của bố mẹ năm mới mạnh khỏe, ăn ngoan, ngủ sâu và đạt thật nhiều cột mốc đầu đời đáng yêu nhé!",
+      ],
+      fortuneCards: [
+        { tag: "🎆 Quẻ Khai Niên · Vạn Sự Hanh Thông", message: "Năm mới gõ cửa cùng nụ cười rạng rỡ của Haha — chúc bạn mọi dự định năm nay đều suôn sẻ, rực rỡ và tràn đầy niềm vui!", luck: "Khởi đầu: 100% · Hanh thông: Rực rỡ" },
+        { tag: "✨ Quẻ Hoàng Kim · Tài Lộc Đong Đầy", message: "Chúc ông bà sức khỏe dồi dào, bố mẹ thuận lợi thăng hoa và cả nhà luôn rộn tiếng cười bên thiên thần nhỏ Haha!", luck: "Sức khỏe: Dồi dào · Tài lộc: Sung túc" },
+        { tag: "🥂 Quẻ Sum Vầy · Bình An Trọn Năm", message: "Khởi đầu năm mới thật nhẹ nhàng, an yên và ngọt ngào như ánh mắt trong veo của bé Haha vậy nhé!", luck: "Bình an: Trọn vẹn · Hạnh phúc: Viên mãn" },
+      ],
+    },
+    womensday: {
+      kissPrompt: "Cùng bé Haha gửi bó hoa hồng 8/3 ngọt ngào nhất tới Bà, Mẹ và các cô dì nhé!",
+      giftTag: "✦ Món Quà Hoa Hồng 8/3 ✦",
+      giftMsg: "Mừng Quốc Tế Phụ Nữ 8/3! Haha chúc Mẹ Ngọc, Bà nội, Bà ngoại và các cô dì luôn trẻ trung, xinh đẹp và hạnh phúc mỗi ngày! 💐",
+      giftToast: "💐 Chúc mừng Ngày Quốc Tế Phụ Nữ 8/3! Yêu Bà và Mẹ nhiều lắm ạ! ♥",
+      tickerBonus: "Chạm đúp bất kỳ đâu để tung cơn mưa cánh hoa hồng 8/3 tặng Bà & Mẹ cùng Haha!",
+      fortuneTitle: "Quẻ Hoa Hồng 8/3 Từ Haha",
+      fortuneSubtitle: "Cào nhẹ lớp nhũ hồng để nhận bó hoa chúc mừng 8/3 siêu ngọt từ chàng trai nhỏ Haha!",
+      fortuneFoilTitle: "✦ Quẻ Hoa Hồng 08/03 ✦",
+      foilFont: "'Dancing Script', 'Playfair Display', cursive",
+      letterParagraphs: [
+        "Nhân ngày Quốc Tế Phụ Nữ 8/3, chàng trai nhỏ Haha xin gửi lời cảm ơn ngọt ngào nhất tới Mẹ Ngọc, Bà nội, Bà ngoại — những người phụ nữ tuyệt vời đã luôn yêu thương, bế bồng và chăm chút từng giấc ngủ của con.",
+        "Bố mẹ lưu giữ từng khoảnh khắc đáng yêu của con tại đây như một bó hoa kỷ niệm chẳng bao giờ phai, để mỗi lần mở ra, Bà và Mẹ lại thấy lòng ấm áp và mỉm cười thật tươi.",
+        "Chúc những bông hoa đẹp nhất gia đình mình ngày 8/3 thật rạng rỡ, mạnh khỏe và mãi ngập tràn niềm vui bên Haha!",
+      ],
+      fortuneCards: [
+        { tag: "💐 Quẻ Hồng Phấn · Rạng Rỡ 8/3", message: "Haha chúc người đọc quẻ này luôn tươi tắn, yêu đời và nhận được thật nhiều hoa, quà cùng những cái ôm ấm áp nhất!", luck: "Nhan sắc: Rạng ngời · Yêu thương: Tràn đầy" },
+        { tag: "🌹 Quẻ Ngọt Ngào · Dịu Dàng", message: "Cảm ơn những bàn tay dịu dàng đã chăm lo cho cả nhà — hôm nay hãy cho phép mình nghỉ ngơi và cười thật tươi nhé!", luck: "An nhiên: 100% · Hạnh phúc: Ngọt lịm" },
+        { tag: "💖 Quẻ Triệu Bông Hoa · Đong Đầy", message: "Chúc Mẹ, Bà và tất cả chị em phụ nữ ngày 8/3 thật trọn vẹn, bình an và luôn được nâng niu như đóa hoa đẹp nhất!", luck: "May mắn: Rực rỡ · Tiếng cười: Giòn tan" },
+      ],
+    },
+    vnwomen: {
+      kissPrompt: "Cùng bé Haha gửi đóa hồng nhung 20/10 thật rạng rỡ tới Bà và Mẹ yêu nhé!",
+      giftTag: "✦ Quà Tặng Phụ Nữ Việt Nam 20/10 ✦",
+      giftMsg: "Chúc mừng Ngày Phụ Nữ Việt Nam 20/10! Gửi trọn yêu thương, sức khỏe và ngàn nụ cười của Haha tới Mẹ Ngọc và hai Bà! 🌹",
+      giftToast: "🌹 Chúc mừng ngày 20/10! Chúc Bà và Mẹ mãi rạng rỡ bên bé Haha! ♥",
+      tickerBonus: "Chạm đúp bất kỳ đâu để thả ngàn cánh hoa hồng 20/10 yêu thương cùng bé Haha!",
+      fortuneTitle: "Quẻ Yêu Thương 20/10 Từ Haha",
+      fortuneSubtitle: "Cào lớp nhũ hoa hồng để nhận lời chúc 20/10 ngọt lịm từ bé Haha nhé!",
+      fortuneFoilTitle: "✦ Quẻ Hoa Hồng 20/10 ✦",
+      foilFont: "'Dancing Script', 'Playfair Display', cursive",
+      letterParagraphs: [
+        "Mừng Ngày Phụ Nữ Việt Nam 20/10 thật ấm áp! Cả nhà mình thật may mắn vì luôn có Bà nội, Bà ngoại và Mẹ Ngọc dịu dàng yêu thương, chăm lo từng bữa ăn giấc ngủ cho thiên thần nhỏ Haha.",
+        "Mỗi bức ảnh và thước phim trên trang nhỏ này đều gói trọn tình yêu của gia đình, để dù mai sau con lớn lên, con vẫn nhớ mãi vòng tay êm ái của Bà và Mẹ.",
+        "Chúc những người phụ nữ tuyệt vời của nhà Haha ngày 20/10 luôn mạnh khỏe, trẻ trung, bình an và hạnh phúc viên mãn!",
+      ],
+      fortuneCards: [
+        { tag: "🌹 Quẻ Hồng Nhung · Duyên Dáng 20/10", message: "Chúc mừng Ngày Phụ Nữ Việt Nam 20/10! Chúc bạn luôn rạng rỡ, tự tin, hạnh phúc và gặp thật nhiều điều ngọt ngào!", luck: "Duyên dáng: 100% · Niềm vui: Vô tận" },
+        { tag: "💐 Quẻ Nắng Thu · Bình Yên", message: "Tháng Mười dịu dàng có hoa thơm và có tiếng cười Haha — chúc Bà và Mẹ mãi khỏe mạnh, tươi trẻ bên cả nhà!", luck: "Sức khỏe: Dồi dào · Yêu thương: Trọn vẹn" },
+        { tag: "💖 Quẻ Quà Tặng · Bất Ngờ Xinh", message: "Hôm nay sẽ có một niềm vui nho nhỏ thật đáng yêu gõ cửa — cứ mỉm cười rạng rỡ đón nhận nha!", luck: "May mắn: Đong đầy · Hạnh phúc: Rạng ngời" },
+      ],
+    },
+    hungkings: {
+      kissPrompt: "Bấm nút bên dưới để cùng công dân nhí Haha gửi lời chúc Lạc Hồng ngày Giỗ Tổ 10/3 ÂL!",
+      giftTag: "✦ Giỗ Tổ Hùng Vương 10/3 ÂL ✦",
+      giftMsg: "Dù ai đi ngược về xuôi, nhớ ngày Giỗ Tổ mùng mười tháng ba — chúc gia đình Haha luôn sum vầy, bình an và thịnh vượng! 🏛️",
+      giftToast: "🏛️ Mừng Giỗ Tổ Hùng Vương 10/3 ÂL — gửi bình an tới đại gia đình Haha! ♥",
+      tickerBonus: "Chạm đúp bất kỳ đâu để thắp sáng ánh mặt trời Trống Đồng ngày Giỗ Tổ 10/3 ÂL!",
+      fortuneTitle: "Quẻ Lạc Hồng 10/3 ÂL Từ Haha",
+      fortuneSubtitle: "Cào nhẹ lớp nhũ trống đồng để nhận lời chúc cội nguồn bình an từ Haha!",
+      fortuneFoilTitle: "✦ Quẻ Giỗ Tổ 10/3 ÂL ✦",
+      foilFont: "'Merriweather', Georgia, serif",
+      letterParagraphs: [
+        "Tháng ba về cùng ngày Giỗ Tổ Hùng Vương thiêng liêng — dịp để gia đình mình thêm trân quý tình thân, cội nguồn và vòng tay quây quần bên ông bà, bố mẹ và bé Haha.",
+        "Bố mẹ lập cuốn nhật ký nhỏ này để lưu lại những ngày đầu đời thật đẹp của con, như một mạch nguồn yêu thương nối tiếp qua nhiều thế hệ trong gia đình.",
+        "Cầu chúc đại gia đình mình luôn mạnh khỏe, bình an, chúc công dân nhí Phạm Nhật Duy lớn lên vững vàng, nhân hậu và rạng rỡ!",
+      ],
+      fortuneCards: [
+        { tag: "🥁 Quẻ Lạc Hồng · Cội Nguồn Bền Vững", message: "Uống nước nhớ nguồn — chúc ông bà, bố mẹ và bé Haha luôn khỏe mạnh, bình an và mãi gắn kết sum vầy!", luck: "Sum vầy: 100% · Bình an: Vững bền" },
+        { tag: "🏛️ Quẻ Trống Đồng · Hào Khí", message: "Ánh mặt trời Trống Đồng tỏa sáng — chúc bạn kỳ nghỉ lễ Giỗ Tổ thật vui vẻ, tràn đầy năng lượng và tin vui!", luck: "Năng lượng: Rực rỡ · May mắn: Tràn đầy" },
+        { tag: "🪷 Quẻ Hoa Sen · An Khang", message: "Giữa nhịp sống hối hả, chúc cả nhà có thật nhiều phút giây thảnh thơi, ấm cúng bên tiếng cười trong veo của Haha!", luck: "An khang: Đong đầy · Hạnh phúc: Trọn vẹn" },
+      ],
+    },
+    halloween: {
+      kissPrompt: "Trick or Treat! Bấm nút bên dưới để phát thật nhiều kẹo ngọt cho chú bí ngô Haha nhé!",
+      giftTag: "✦ Đêm Hội Bí Ngô Cổ Tích 31/10 ✦",
+      giftMsg: "Happy Halloween! Chúc chú bí ngô nhỏ đáng yêu nhất quả đất Haha và cả nhà một buổi tối tràn ngập tiếng cười & kẹo ngọt! 🎃",
+      giftToast: "🎃 Happy Halloween! Chú bí ngô Haha chúc cả nhà tối 31/10 siêu vui nha! 🍬",
+      tickerBonus: "Chạm đúp bất kỳ đâu để tung kẹo ngọt & phép màu bí ngô Halloween cùng Haha!",
+      fortuneTitle: "Quẻ Bí Ngô Cổ Tích 31/10",
+      fortuneSubtitle: "Cào lớp nhũ tím phép màu để xem chú bí ngô nhỏ Haha tặng bí mật gì hôm nay nhé!",
+      fortuneFoilTitle: "✦ Quẻ Halloween 31/10 ✦",
+      foilFont: "'Baloo 2', 'Be Vietnam Pro', sans-serif",
+      letterParagraphs: [
+        "Happy Halloween thật dễ thương cùng thiên thần nhỏ Haha! Đêm 31/10 nhà mình chẳng có gì đáng sợ cả — chỉ có ánh đèn bí ngô ấm áp, vài viên kẹo ngọt và tiếng cười khanh khách siêu cưng của con thôi.",
+        "Bố mẹ làm trang nhỏ này để lưu giữ từng biểu cảm tinh nghịch của con qua mọi lễ hội thú vị trong năm, để ông bà và cả nhà cùng ngắm con lớn lên từng ngày.",
+        "Chúc chàng trai nhỏ của bố mẹ mãi hồn nhiên, khỏe mạnh, ăn ngoan ngủ yên và mang phép màu niềm vui tới mọi người xung quanh nhé!",
+      ],
+      fortuneCards: [
+        { tag: "🎃 Quẻ Bí Ngô Cười · Kẹo Ngọt", message: "Trick or Treat! Chú bí ngô nhỏ Haha tặng bạn một túi kẹo vui vẻ — hôm nay làm gì cũng trơn tru và tràn đầy bất ngờ hay!", luck: "Độ cưng: 1000% · Bất ngờ vui: Tràn túi" },
+        { tag: "🍬 Quẻ Phép Màu · Đêm Trăng Tím", message: "Hô biến hết mọi mệt mỏi! Chỉ cần ngắm nụ cười tít mắt của Haha là năng lượng hồi phục 100% ngay lập tức!", luck: "Phép màu: Vô cực · Tiếng cười: Giòn tan" },
+        { tag: "⭐ Quẻ Ngôi Sao Nhỏ · Cổ Tích", message: "Chúc cả nhà đêm Halloween thật ấm áp, vui tươi và ngập tràn kỷ niệm đáng nhớ bên em bé Haha!", luck: "Ấm áp: Tuyệt đối · Hạnh phúc: Lung linh" },
+      ],
+    },
+    teachersday: {
+      kissPrompt: "Cùng bé Haha gửi những đóa hoa tri ân ấm áp nhân Ngày Nhà Giáo Việt Nam 20/11 nhé!",
+      giftTag: "✦ Tri Ân Ngày Nhà Giáo 20/11 ✦",
+      giftMsg: "Mừng Ngày Nhà Giáo Việt Nam 20/11! Chúc các thầy cô cùng ông bà, bố mẹ — những người thầy đầu đời của Haha — luôn mạnh khỏe và hạnh phúc! 📖",
+      giftToast: "📖 Chúc mừng Ngày Nhà Giáo Việt Nam 20/11 thật ấm áp & ý nghĩa! ♥",
+      tickerBonus: "Chạm đúp bất kỳ đâu để thả nắng vàng & hoa tri ân 20/11 cùng bé Haha!",
+      fortuneTitle: "Quẻ Tri Ân 20/11 Từ Haha",
+      fortuneSubtitle: "Cào lớp nhũ xanh lam để nhận bó hoa chúc mừng 20/11 thật ấm áp từ bé Haha!",
+      fortuneFoilTitle: "✦ Quẻ Tri Ân 20/11 ✦",
+      foilFont: "'Playfair Display', Georgia, serif",
+      letterParagraphs: [
+        "Tháng Mười Một dịu nắng về cùng Ngày Nhà Giáo Việt Nam 20/11 — dịp thật đẹp để cả nhà gửi lời tri ân tới những người thầy, người cô đáng kính, và cả ông bà, bố mẹ — những người thầy đầu tiên dạy Haha từng nụ cười, từng tiếng bi bô.",
+        "Bố mẹ lưu lại từng bước trưởng thành đầu đời của con tại đây để sau này con nhìn lại và biết mình đã lớn lên trong biết bao bài học dịu dàng của gia đình.",
+        "Kính chúc các thầy cô, ông bà và cả nhà ngày 20/11 dồi dào sức khỏe, an vui và luôn rạng rỡ bên chàng trai nhỏ Haha!",
+      ],
+      fortuneCards: [
+        { tag: "📖 Quẻ Tri Ân · Bụi Phấn Vàng", message: "Mừng Ngày Nhà Giáo Việt Nam 20/11 — kính chúc các thầy cô và gia đình mình thật nhiều sức khỏe, bình an và niềm vui!", luck: "Kính mến: 100% · Bình an: Dồi dào" },
+        { tag: "🌻 Quẻ Hướng Dương · Tỏa Nắng", message: "Như đóa hướng dương luôn hướng về nắng ấm — chúc Haha lớn lên ham học hỏi, thông minh và giàu lòng biết ơn!", luck: "Tri thức: Rạng ngời · Hạnh phúc: Đong đầy" },
+        { tag: "💐 Quẻ Nắng Thu · Ấm Áp", message: "Một lời cảm ơn chân thành làm sáng bừng cả ngày dài — chúc bạn hôm nay nhận thật nhiều niềm vui ngọt ngào!", luck: "Cảm hứng: Tràn đầy · An nhiên: 100%" },
+      ],
+    },
   };
 
   const SEASON_GIFT_CHAPTER = {
     winter: {
       dot: "🎄",
-      badge: "★ 25.12.2026 · Giáng Sinh",
-      title: "Hộp quà Giáng Sinh đầu tiên",
+      badge: "★ 25.12 · Giáng Sinh",
+      title: "Hộp quà Giáng Sinh",
       caption: "Chương đặc biệt lưu giữ bộ ảnh ngọt ngào mừng mùa Giáng Sinh đầu tiên của bé Haha.",
       btnLabel: "Chạm để mở hộp quà Giáng Sinh ✦",
       blessingTitle: "Món quà Giáng Sinh đầu tiên cho Haha!",
@@ -9733,7 +12571,7 @@
     },
     spring: {
       dot: "🧧",
-      badge: "★ Tết Nguyên Đán · Xuân Bính Ngọ",
+      badge: "★ Mùng 1 Tết · Xuân Mới",
       title: "Hộp quà Lì Xì Khai Xuân",
       caption: "Chương đặc biệt lưu giữ bộ ảnh rộn ràng mừng mùa Xuân đầu tiên của Haha cùng đại gia đình.",
       btnLabel: "Chạm để mở hộp quà Tết của Haha 🧧",
@@ -9743,8 +12581,8 @@
     },
     liberation: {
       dot: "★",
-      badge: "★ 30.04 · 01.05 · Đại Lễ",
-      title: "Hộp quà Đại Lễ 30/4 · 1/5",
+      badge: "★ 30.04 · Đại Lễ Thống Nhất",
+      title: "Hộp quà Đại Lễ 30/4",
       caption: "Chương đặc biệt lưu giữ những khoảnh khắc rạng rỡ của gia đình Haha dịp đại lễ non sông.",
       btnLabel: "Chạm để mở hộp quà Đại Lễ 30/4 ★",
       blessingTitle: "Mừng Đại Lễ 30/4 · 1/5 cùng Haha!",
@@ -9753,7 +12591,7 @@
     },
     summer: {
       dot: "☀️",
-      badge: "★ 01.06 · Quốc Tế Thiếu Nhi",
+      badge: "★ 01.06 · Thiếu Nhi 1/6",
       title: "Hộp quà Thiếu Nhi 1/6",
       caption: "Chương đặc biệt lưu giữ nụ cười tỏa nắng mừng ngày Quốc tế Thiếu nhi của bạn nhỏ Haha.",
       btnLabel: "Chạm để mở hộp quà 1/6 của Haha 🎈",
@@ -9764,7 +12602,7 @@
     gratitude: {
       dot: "🪷",
       badge: "★ 27.07 · Bình An & Tri Ân",
-      title: "Hộp quà Bình An & Yêu Thương",
+      title: "Hộp quà Bình An 27/7",
       caption: "Chương đặc biệt lưu giữ những khung hình ấm áp nhất của Haha trong bình yên hôm nay.",
       btnLabel: "Chạm để mở hộp quà Bình An 🪷",
       blessingTitle: "Gửi trọn bình an tới gia đình Haha",
@@ -9773,8 +12611,8 @@
     },
     national: {
       dot: "★",
-      badge: "★ 02.09 · Quốc Khánh Việt Nam",
-      title: "Hộp quà Tết Độc Lập 2/9",
+      badge: "★ 02.09 · Quốc Khánh",
+      title: "Hộp quà Tết Độc Lập",
       caption: "Chương đặc biệt lưu giữ bộ ảnh đáng yêu của công dân nhí Haha mừng Quốc Khánh 2/9.",
       btnLabel: "Chạm để mở hộp quà Quốc Khánh 2/9 ★",
       blessingTitle: "Mừng Quốc Khánh 2/9 cùng bé Haha!",
@@ -9784,7 +12622,7 @@
     autumn: {
       dot: "🌕",
       badge: "★ Rằm Tháng 8 · Trung Thu",
-      title: "Hộp quà Đêm Hội Trăng Rằm",
+      title: "Hộp quà Đêm Trăng Rằm",
       caption: "Chương đặc biệt lưu giữ bộ ảnh phá cỗ Trung Thu lung linh của chú thỏ nhỏ Haha.",
       btnLabel: "Chạm để mở hộp quà Trung Thu 🏮",
       blessingTitle: "Đêm Hội Trăng Rằm vui vẻ cùng Haha!",
@@ -9793,13 +12631,73 @@
     },
     culture: {
       dot: "🏛️",
-      badge: "★ 23.11 · Di Sản Văn Hóa VN",
+      badge: "★ 23.11 · Di Sản VN",
       title: "Hộp quà Di Sản Ký Ức",
       caption: "Chương đặc biệt lưu giữ kho báu hình ảnh đầu đời — di sản yêu thương của gia đình Haha.",
       btnLabel: "Chạm để mở hộp quà Di Sản 23/11 ✦",
       blessingTitle: "Gìn giữ di sản ký ức đầu đời của Haha!",
       secretTitle: "Món quà Di Sản 23/11:",
       secretMsg: "Mỗi nụ cười của Haha là di sản quý giá nhất bố mẹ gìn giữ cho con suốt mai sau — chúc con lớn lên thật nhân ái và bình an! 🏛️",
+    },
+    newyear: {
+      dot: "🎆",
+      badge: "★ 01.01 · Năm Mới",
+      title: "Hộp quà Chào Năm Mới",
+      caption: "Chương đặc biệt lưu giữ bộ ảnh rạng rỡ mừng năm mới ngập tràn hy vọng của bé Haha.",
+      btnLabel: "Chạm để mở hộp quà Năm Mới 🎆",
+      blessingTitle: "Happy New Year bé Haha yêu!",
+      secretTitle: "Món quà Năm Mới 01/01:",
+      secretMsg: "Chúc chàng trai nhỏ Haha và đại gia đình một năm mới mạnh khỏe, bình an, vạn sự như ý và tràn đầy tiếng cười! 🎆",
+    },
+    womensday: {
+      dot: "💐",
+      badge: "★ 08.03 · Quốc Tế Phụ Nữ",
+      title: "Hộp quà Hoa Hồng 8/3",
+      caption: "Chương đặc biệt lưu giữ những khung hình ngọt ngào nhất dành tặng Mẹ & Bà nhân ngày 8/3.",
+      btnLabel: "Chạm để mở hộp quà 8/3 💐",
+      blessingTitle: "Chúc mừng 8/3 tới Bà & Mẹ yêu!",
+      secretTitle: "Món quà Hoa Hồng 08/03:",
+      secretMsg: "Haha gửi triệu bông hồng và nụ cười tươi nhất tới Mẹ Ngọc, Bà nội, Bà ngoại nhân Ngày Quốc Tế Phụ Nữ 8/3! 🌹",
+    },
+    vnwomen: {
+      dot: "🌹",
+      badge: "★ 20.10 · Phụ Nữ VN",
+      title: "Hộp quà Yêu Thương 20/10",
+      caption: "Chương đặc biệt gói trọn những khoảnh khắc dịu dàng bên Bà & Mẹ mừng ngày 20/10.",
+      btnLabel: "Chạm để mở hộp quà 20/10 🌹",
+      blessingTitle: "Chúc mừng 20/10 tới Bà & Mẹ yêu!",
+      secretTitle: "Món quà Phụ Nữ VN 20/10:",
+      secretMsg: "Chúc những người phụ nữ tuyệt vời của gia đình Haha ngày 20/10 luôn rạng rỡ, mạnh khỏe và ngập tràn hạnh phúc! 💖",
+    },
+    hungkings: {
+      dot: "🥁",
+      badge: "★ 10/3 ÂL · Giỗ Tổ",
+      title: "Hộp quà Lạc Hồng 10/3",
+      caption: "Chương đặc biệt lưu giữ nét đẹp sum vầy gia đình nhân dịp Giỗ Tổ Hùng Vương.",
+      btnLabel: "Chạm để mở hộp quà Giỗ Tổ 🥁",
+      blessingTitle: "Sum vầy ấm áp dịp Giỗ Tổ 10/3 ÂL!",
+      secretTitle: "Món quà Giỗ Tổ 10/3 ÂL:",
+      secretMsg: "Uống nước nhớ nguồn — chúc đại gia đình nhà Haha mãi mạnh khỏe, bình an và tự hào bên con cháu! 🏛️",
+    },
+    halloween: {
+      dot: "🎃",
+      badge: "★ 31.10 · Halloween",
+      title: "Hộp quà Bí Ngô Kẹo Ngọt",
+      caption: "Chương đặc biệt lưu giữ những biểu cảm siêu cưng của chú bí ngô nhỏ Haha đêm 31/10.",
+      btnLabel: "Chạm để mở hộp quà Halloween 🎃",
+      blessingTitle: "Happy Halloween chú bí ngô Haha!",
+      secretTitle: "Món quà Halloween 31/10:",
+      secretMsg: "Trick or Treat! Chúc cả nhà đêm Halloween thật vui tươi, ấm áp và ngập tràn tiếng cười giòn tan bên bé Haha! 🍬",
+    },
+    teachersday: {
+      dot: "📖",
+      badge: "★ 20.11 · Nhà Giáo VN",
+      title: "Hộp quà Tri Ân 20/11",
+      caption: "Chương đặc biệt gửi tặng những người thầy đầu tiên tuyệt vời nhất trong cuộc đời Haha.",
+      btnLabel: "Chạm để mở hộp quà 20/11 📖",
+      blessingTitle: "Tri ân Ngày Nhà Giáo Việt Nam 20/11!",
+      secretTitle: "Món quà Tri Ân 20/11:",
+      secretMsg: "Chúc các thầy cô cùng ông bà, bố mẹ ngày 20/11 dồi dào sức khỏe, bình an và tràn đầy niềm vui bên bé Haha! 🌻",
     },
   };
 
@@ -9862,10 +12760,14 @@
       letterDateEl.textContent = getHolidayDateLine(season);
     }
 
-    // 1. Gợi ý khung Thơm má Haha
+    // 1. Gợi ý khung Thơm má Haha & phụ đề Lời chúc cập nhật theo chủ đề
     const kissText = document.querySelector("#wishes .wishes-cta-text");
     if (kissText && story.kissPrompt) {
       kissText.textContent = story.kissPrompt;
+    }
+    const wishesSub = document.querySelector("#wishes .section-subtitle");
+    if (wishesSub) {
+      wishesSub.textContent = "Những lời nhắn ấm áp cả nhà gửi tặng Haha dịp " + (meta.shortName || "yêu thương") + ".";
     }
 
     // 2. Thẻ lời chúc bên trong Hộp quà 3D
@@ -9926,13 +12828,38 @@
       heroGhibliCtrl.setSeason(season, Boolean(announce));
     }
     snowField.setSeason(activeSeasonMode);
-    if (announce && festiveAudio && typeof festiveAudio.switchToSeasonMusic === "function") {
-      festiveAudio.switchToSeasonMusic(season);
+    if (festiveAudio && typeof festiveAudio.switchToSeasonMusic === "function") {
+      festiveAudio.switchToSeasonMusic(season, !announce);
     }
     try {
       window.dispatchEvent(new CustomEvent("haha:theme-changed"));
     } catch (e) {}
     if (announce) {
+      // 1. Đóng ngay hộp nhạc & mọi bảng đang mở, đưa toàn bộ vị trí các mục về ban đầu & cuộn lên Bìa thư chủ đề mới!
+      ["playlist-modal", "toc-drawer", "weather-drawer", "gemini-modal", "badge-modal", "candle-modal", "hero-cover-sheet", "story-modal", "lightbox"].forEach(function (id) {
+        const node = document.getElementById(id);
+        if (node && !node.hidden) {
+          node.classList.remove("is-open");
+          node.hidden = true;
+        }
+      });
+      document.body.classList.remove("no-scroll");
+      ["toc-toggle", "playlist-toggle", "weather-edge-tab", "gemini-toggle"].forEach(function (id) {
+        const b = document.getElementById(id);
+        if (b) b.setAttribute("aria-expanded", "false");
+      });
+      if (Array.isArray(window.__hahaResetHandlers)) {
+        window.__hahaResetHandlers.forEach(function (fn) {
+          try { fn(); } catch (e) {}
+        });
+      }
+      try {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      } catch (e) {}
+      if (typeof window.__setActiveTocSection === "function") {
+        window.__setActiveTocSection("hero");
+      }
+
       snowField.flurry(2600, isCompactMobile() ? 18 : 30);
       playSeasonalIntroShower(season, true);
       festiveAudio.playSparkle();
@@ -9980,7 +12907,7 @@
       document.documentElement.setAttribute("data-daytime", phase);
       const liveBadge = document.querySelector(".weather-live-badge");
       if (liveBadge) {
-        liveBadge.textContent = "● " + PHASE_LABELS[phase] + " · Lịch Âm Dương";
+        liveBadge.textContent = "● " + PHASE_LABELS[phase] + " · Âm Dương";
       }
     }
 
@@ -9992,67 +12919,124 @@
   }
 
   /* --------------------------------------------------------------------------
-     TỰ LÀM MỜ DỊU CÁC ICON TÍNH NĂNG CÒN ~70% SAU 5 GIÂY LƯỚT XEM TOÀN CẢNH
-     (Chạm / di chuột vào bất kỳ biểu tượng nào là sáng rõ 100% lại ngay lập tức)
+     HỆ THỐNG ẨN/HIỆN 3 NẤC THÔNG MINH CHO CÁC TAB ICON NGOÀI:
+     - Nấc 1 (100%): Khi chạm trực tiếp vào nút icon/tab -> sáng rõ 100%
+     - Nấc 2 (40%):  Sau 5s không bấm icon (hoặc khi chạm/vuốt màn hình ngoài lúc đang ẩn 0%) -> hiện dịu 40%
+     - Nấc 3 (0%):   Đứng yên không chạm màn hình thêm 5s nữa -> mờ dần xuống 0% ngắm toàn cảnh!
      -------------------------------------------------------------------------- */
   function initChromeAutoDim() {
     const CHROME_SELECTOR =
       ".toc-toggle, .gemini-toggle, .chapter-whisper-pill, .weather-edge-tab, .back-to-top-fab, .hint-ticker, .playlist-toggle, .sound-toggle";
-    const IDLE_MS = 5000;
+    const DIM_MS = 5000;
+    const HIDE_MS = 5000;
     let dimTimer = null;
+    let hideTimer = null;
 
-    function armTimer() {
+    function clearAllTimers() {
+      clearTimeout(dimTimer);
+      clearTimeout(hideTimer);
+      dimTimer = null;
+      hideTimer = null;
+    }
+
+    function armHideTimer() {
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(function () {
+        hideTimer = null;
+        if (!document.body.classList.contains("no-scroll") && document.body.classList.contains("is-chrome-dimmed")) {
+          document.body.classList.add("is-chrome-hidden");
+        }
+      }, HIDE_MS);
+    }
+
+    function enterDim40() {
+      clearTimeout(dimTimer);
+      dimTimer = null;
+      if (document.body.classList.contains("no-scroll")) return;
+      document.body.classList.add("is-chrome-dimmed");
+      document.body.classList.remove("is-chrome-hidden");
+      armHideTimer();
+    }
+
+    function armDimTimer() {
       if (dimTimer || document.body.classList.contains("is-chrome-dimmed")) return;
       dimTimer = setTimeout(function () {
         dimTimer = null;
-        if (!document.body.classList.contains("no-scroll")) {
-          document.body.classList.add("is-chrome-dimmed");
-        }
-      }, IDLE_MS);
+        enterDim40();
+      }, DIM_MS);
     }
 
-    function wakeChrome() {
-      clearTimeout(dimTimer);
-      dimTimer = null;
-      document.body.classList.remove("is-chrome-dimmed");
-      armTimer();
+    function wakeChromeFull100() {
+      clearAllTimers();
+      document.body.classList.remove("is-chrome-dimmed", "is-chrome-hidden");
+      armDimTimer();
     }
 
-    // Lướt trang từ 5s trở đi mà không bấm các ô biểu tượng -> tự chìm dịu còn ~70%
-    window.addEventListener(
-      "scroll",
-      function () {
-        armTimer();
-      },
-      { passive: true }
-    );
+    function onScreenActivity() {
+      if (document.body.classList.contains("no-scroll")) return;
+      if (document.body.classList.contains("is-chrome-hidden")) {
+        enterDim40();
+      } else if (document.body.classList.contains("is-chrome-dimmed")) {
+        armHideTimer();
+      } else {
+        armDimTimer();
+      }
+    }
 
-    // Tương tác trực tiếp vào bất kỳ nút tính năng nào -> sáng rõ 100% ngay & đếm lại 5s
-    ["pointerdown", "click", "focusin"].forEach(function (evtName) {
+    window.addEventListener("scroll", onScreenActivity, { passive: true });
+    ["pointerdown", "touchstart", "click", "focusin"].forEach(function (evtName) {
       document.addEventListener(
         evtName,
         function (ev) {
           if (ev.target && typeof ev.target.closest === "function" && ev.target.closest(CHROME_SELECTOR)) {
-            wakeChrome();
+            wakeChromeFull100();
+          } else if (evtName === "pointerdown" || evtName === "touchstart") {
+            onScreenActivity();
           }
         },
         { passive: true }
       );
     });
 
-    // Khởi động bộ đếm 5s ban đầu sau khi màn chào sân tan xong
-    setTimeout(armTimer, 1800);
+    setTimeout(armDimTimer, 1800);
   }
 
   function initSeasonSwitcher() {
     const selectEl = document.getElementById("season-select");
+    const newcomerHint = document.getElementById("playlist-newcomer-hint");
+    const playlistToggleBtn = document.getElementById("playlist-toggle");
+
     applySeasonAtmosphere("auto", false);
-    if (!selectEl) return;
-    selectEl.addEventListener("change", function () {
-      const mode = selectEl.value || "auto";
-      hapticTap(10);
-      applySeasonAtmosphere(mode, true);
-    });
+
+    if (selectEl) {
+      selectEl.addEventListener("change", function () {
+        const mode = selectEl.value || "auto";
+        hapticTap(10);
+        applySeasonAtmosphere(mode, true);
+      });
+    }
+
+    // Hiện gợi ý tinh tế 1 lần cho người mới để dễ nhận ra bộ chủ đề lễ hội đặc sắc!
+    if (newcomerHint && playlistToggleBtn) {
+      let seen = false;
+      try { seen = sessionStorage.getItem("haha_seen_theme_hint") === "1"; } catch (e) {}
+      if (!seen) {
+        setTimeout(function () {
+          if (document.body.classList.contains("no-scroll")) return;
+          newcomerHint.hidden = false;
+          setTimeout(function () { newcomerHint.hidden = true; }, 6500);
+        }, 2800);
+      }
+      newcomerHint.addEventListener("click", function () {
+        newcomerHint.hidden = true;
+        try { sessionStorage.setItem("haha_seen_theme_hint", "1"); } catch (e) {}
+        playlistToggleBtn.click();
+      });
+      playlistToggleBtn.addEventListener("click", function () {
+        newcomerHint.hidden = true;
+        try { sessionStorage.setItem("haha_seen_theme_hint", "1"); } catch (e) {}
+      });
+    }
   }
 
   function initShakeGlobe() {
@@ -10454,10 +13438,12 @@
         "30/4": { icon: "🇻🇳", name: "Giải phóng Miền Nam (30/4)", priority: 90 },
         "1/5": { icon: "🌼", name: "Quốc tế Lao động (1/5)", priority: 85 },
         "1/6": { icon: "🎈", name: "Quốc tế Thiếu nhi (1/6)", priority: 88 },
+        "28/6": { icon: "👨‍👩‍👦", name: "Ngày Gia đình Việt Nam (28/6)", priority: 84 },
         "27/7": { icon: "🕯️", name: "Ngày Thương binh Liệt sĩ (27/7)", priority: 84 },
         "2/9": { icon: "🇻🇳", name: "Quốc Khánh Việt Nam (2/9)", priority: 92 },
-        "20/10": { icon: "💐", name: "Ngày Phụ nữ Việt Nam (20/10)", priority: 85 },
-        "20/11": { icon: "📚", name: "Ngày Nhà giáo Việt Nam (20/11)", priority: 82 },
+        "20/10": { icon: "💐", name: "Ngày Phụ nữ Việt Nam (20/10)", priority: 86 },
+        "31/10": { icon: "🎃", name: "Lễ hội Halloween (31/10)", priority: 80 },
+        "20/11": { icon: "📚", name: "Ngày Nhà giáo Việt Nam (20/11)", priority: 86 },
         "23/11": { icon: "🏛️", name: "Di sản Văn hóa Việt Nam (23/11)", priority: 82 },
         "25/12": { icon: "🎄", name: "Lễ Giáng Sinh · Noel (25/12)", priority: 92 },
       };
@@ -10693,7 +13679,7 @@
           '<span class="wf-day-temp">' + tempStr + "</span>";
 
         btn.addEventListener("click", function () {
-          selectForecastDay(idx, false);
+          selectForecastDay(idx, true);
         });
         stripEl.appendChild(btn);
       });
@@ -10866,14 +13852,29 @@
         });
     }
 
+    function resetWeatherDrawerToTop() {
+      selectedDayIdx = 0;
+      if (forecastDays.length) selectForecastDay(0, false);
+      const scrollBox = drawer.querySelector(".weather-drawer-scroll");
+      const panelBox = drawer.querySelector(".weather-drawer-panel");
+      if (scrollBox) scrollBox.scrollTop = 0;
+      if (panelBox) panelBox.scrollTop = 0;
+      if (stripEl) stripEl.scrollLeft = 0;
+    }
+
     function openDrawer() {
       if (drawerCloseTimer) { clearTimeout(drawerCloseTimer); drawerCloseTimer = null; }
       edgeTab.classList.remove("is-showing-weather");
       drawer.hidden = false;
       edgeTab.setAttribute("aria-expanded", "true");
       document.body.classList.add("no-scroll");
+      resetWeatherDrawerToTop();
       updateClockAndPeek();
-      requestAnimationFrame(function () { drawer.classList.add("is-open"); });
+      requestAnimationFrame(function () {
+        drawer.classList.add("is-open");
+        resetWeatherDrawerToTop();
+      });
+      setTimeout(resetWeatherDrawerToTop, 45);
       festiveAudio.playSparkle();
     }
 
@@ -10882,7 +13883,10 @@
       drawer.classList.remove("is-open");
       edgeTab.setAttribute("aria-expanded", "false");
       document.body.classList.remove("no-scroll");
-      drawerCloseTimer = setTimeout(function () { drawer.hidden = true; }, 320);
+      drawerCloseTimer = setTimeout(function () {
+        resetWeatherDrawerToTop();
+        drawer.hidden = true;
+      }, 320);
     }
 
     edgeTab.addEventListener("click", function () {
@@ -10957,6 +13961,15 @@
     renderForecastStrip();
     selectForecastDay(0, false);
     renderUpcomingEvents();
+
+    // Đăng ký reset bảng Thời tiết về đầu trang & Ngày hôm nay mỗi khi đổi sang chủ đề mới!
+    window.__hahaResetHandlers = window.__hahaResetHandlers || [];
+    window.__hahaResetHandlers.push(function () {
+      const scrollBody = drawer ? drawer.querySelector(".weather-drawer-scroll") : null;
+      if (scrollBody) scrollBody.scrollTop = 0;
+      if (stripEl) stripEl.scrollLeft = 0;
+      selectForecastDay(0, false);
+    });
 
     // Nhịp biến hình tại nút mũi tên viền trái: hiện mũi tên › -> thời tiết & giờ VN siêu gọn -> về lại mũi tên ›
     let edgeRevertTimer = null;
@@ -11138,12 +14151,25 @@
 
     const labelById = {};
     sections.forEach(function (s) { labelById[s.id] = s.label; });
+    function syncWhisperDynamicLabels() {
+      const s = resolveSeasonName(activeSeasonMode);
+      if (typeof window.__getSeasonalTocPuzzleMeta === "function") {
+        const pm = window.__getSeasonalTocPuzzleMeta(s);
+        labelById.puzzle = pm.icon + " " + pm.label;
+      }
+      labelById.wishes = "🎁 Quà lễ hội & Lời chúc";
+    }
+    syncWhisperDynamicLabels();
+    window.addEventListener("haha:theme-changed", syncWhisperDynamicLabels);
     let shown = false;
 
     const io = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
+          if (typeof window.__setActiveTocSection === "function") {
+            window.__setActiveTocSection(entry.target.id);
+          }
           const lbl = labelById[entry.target.id] || "";
           if (!lbl) {
             if (shown) {
@@ -11450,7 +14476,8 @@
   }
 
   /* --------------------------------------------------------------------------
-     TRỢ LÝ ẢO GEMINI NHÀ HAHA (HỎI ĐÁP NHANH VỀ TRANG WEB + KẾT NỐI GEMINI AI)
+     NGƯỜI BẠN AI TRONG NHÀ HAHA (14 NHÂN VẬT THÂN THUỘC BIẾN HÓA THEO 14 DỊP LỄ)
+     (Tiên Tuyết Bông · Bé Bắp cùng tuổi Haha · Học Sinh Minh Thư · Thỏ Ngọc Mochi...)
      -------------------------------------------------------------------------- */
   function initGeminiAssistant() {
     const toggleBtn = document.getElementById("gemini-toggle");
@@ -11460,6 +14487,8 @@
     const settingsBox = document.getElementById("gemini-settings-box");
     const keyInput = document.getElementById("gemini-key-input");
     const keySaveBtn = document.getElementById("gemini-key-save");
+    const avatarEl = document.getElementById("gemini-avatar");
+    const titleEl = document.getElementById("gemini-modal-title");
     const statusPill = document.getElementById("gemini-status-pill");
     const messagesEl = document.getElementById("gemini-messages");
     const suggestionsEl = document.getElementById("gemini-suggestions");
@@ -11467,9 +14496,145 @@
     const inputEl = document.getElementById("gemini-input");
     if (!toggleBtn || !modal || !messagesEl || !formEl || !inputEl) return;
 
+    const SEASON_AI_FRIENDS = {
+      winter: {
+        name: "Tiên Tuyết Bông",
+        shortName: "Tiên Bông",
+        avatar: "🧚",
+        role: "Tiên nhỏ gác cây thông nhà Haha",
+        pronoun: "em / Tiên Bông",
+        greeting:
+          "✨ Chào cả nhà iu! Em là Tiên Tuyết Bông — vị tiên nhỏ gác cây thông Noel của nhà bé {baby} ({days} ngày tuổi) đây ạ! Mùa Giáng Sinh ấm áp rồi, ông bà và bố mẹ cứ hỏi Tiên Bông mọi chuyện về Haha hay bất cứ điều gì ngoài đời sống nhé ♥",
+      },
+      newyear: {
+        name: "Bé Pháo Hoa Tí Hon",
+        shortName: "Tí Hon",
+        avatar: "🎆",
+        role: "Sứ giả năm mới nhà Haha",
+        pronoun: "con / Tí Hon",
+        greeting:
+          "🎆 Chúc mừng năm mới cả nhà! Con là Bé Pháo Hoa Tí Hon — người bạn nhỏ mang lộc khởi đầu bên nhà bé {baby} ({days} ngày tuổi) nè! Ông bà muốn hỏi chuyện gì về Haha hay năm mới cứ nhắn Tí Hon nhé ✨",
+      },
+      spring: {
+        name: "Lân Con Đậu Đỏ",
+        shortName: "Đậu Đỏ",
+        avatar: "🦁",
+        role: "Bạn nhỏ múa lân xông đất nhà Haha",
+        pronoun: "con / Đậu Đỏ",
+        greeting:
+          "🏮 Chúc mừng năm mới an khang ạ! Con là Lân Con Đậu Đỏ — bạn nhỏ hay qua múa lân xông đất chơi cùng bé {baby} ({days} ngày tuổi) đây ạ! Ông bà và bố mẹ cứ hỏi Đậu Đỏ mọi thứ về Haha hay ngày Tết nhé 🧧",
+      },
+      womensday: {
+        name: "Tiên Hoa Hồng Chi",
+        shortName: "Hồng Chi",
+        avatar: "🌹",
+        role: "Người bạn kết hoa 8/3 nhà Haha",
+        pronoun: "em / Hồng Chi",
+        greeting:
+          "💐 Mừng ngày 8/3 rạng rỡ! Em là Tiên Hoa Hồng Chi — người bạn chuyên kết hoa thơm tặng bà, mẹ và trông bé {baby} ({days} ngày tuổi) ạ! Cả nhà cần hỏi gì về bé hay cuộc sống cứ nhắn Hồng Chi nha 🌷",
+      },
+      hungkings: {
+        name: "Cậu Bé Lạc An",
+        shortName: "Lạc An",
+        avatar: "🥁",
+        role: "Bạn nhỏ giữ trống đồng kể chuyện cội nguồn",
+        pronoun: "con / Lạc An",
+        greeting:
+          "🏛️ Con chào ông bà và bố mẹ ạ! Con là Cậu Bé Lạc An — người bạn nhỏ mê kể chuyện cội nguồn Lạc Hồng bên bé {baby} ({days} ngày tuổi) đây ạ! Cả nhà muốn hỏi về Haha, lịch sử hay đời sống cứ gọi Lạc An nhé 🥁",
+      },
+      liberation: {
+        name: "Bồ Câu Bình Minh",
+        shortName: "Bình Minh",
+        avatar: "🕊️",
+        role: "Chú bồ câu hòa bình nhà Haha",
+        pronoun: "em / Bình Minh",
+        greeting:
+          "🇻🇳 Chào đại gia đình ngày Đại Lễ 30/4 – 1/5! Em là Bồ Câu Bình Minh — người bạn tung cánh hòa bình bên bé {baby} ({days} ngày tuổi) đây ạ! Cả nhà cần hỏi gì về trang web, bé Haha hay kiến thức bên ngoài cứ nhắn Bình Minh nha ★",
+      },
+      summer: {
+        name: "Bé Bắp · Bạn Cùng Tuổi Haha",
+        shortName: "Bé Bắp",
+        avatar: "👶",
+        role: "Bạn hàng xóm đáng yêu cùng tuổi Haha",
+        pronoun: "con / Bé Bắp",
+        greeting:
+          "☀️ Hi hi con chào ông bà, cô chú ạ! Con là Bé Bắp — bạn hàng xóm đáng yêu cùng tuổi với bạn {baby} ({days} ngày tuổi) nè! Hai đứa tụi con hay bi bô lắm, cả nhà muốn hỏi gì về bạn Haha hay chuyện gì vui cứ nhắn Bé Bắp nha 🍼",
+      },
+      gratitude: {
+        name: "Bé Sen Trắng An Nhiên",
+        shortName: "An Nhiên",
+        avatar: "🪷",
+        role: "Người bạn giữ nến bình an nhà Haha",
+        pronoun: "con / An Nhiên",
+        greeting:
+          "🪷 Con kính chào ông bà và gia đình! Con là Bé Sen Trắng An Nhiên — người bạn nhỏ dịu dàng giữ bình an cho nhà bé {baby} ({days} ngày tuổi) ạ. Cả nhà cần hỏi thăm hay tìm hiểu điều gì cứ nhắn An Nhiên nhé ♥",
+      },
+      national: {
+        name: "Bé Sao Vàng Minh Khôi",
+        shortName: "Minh Khôi",
+        avatar: "⭐",
+        role: "Bạn nhỏ rước cờ 2/9 cùng Haha",
+        pronoun: "con / Minh Khôi",
+        greeting:
+          "🇻🇳 Chào cả nhà mừng Tết Độc Lập 2/9! Con là Bé Sao Vàng Minh Khôi — người bạn nhỏ rước cờ hoa bên bé {baby} ({days} ngày tuổi) đây ạ! Ông bà và bố mẹ muốn hỏi bất cứ chuyện gì cứ nhắn Minh Khôi nha ★",
+      },
+      autumn: {
+        name: "Thỏ Ngọc Mochi",
+        shortName: "Mochi",
+        avatar: "🐰",
+        role: "Chú thỏ nhỏ rước đèn trên cung trăng",
+        pronoun: "em / Mochi",
+        greeting:
+          "🌕 Trung Thu vui vẻ ạ! Em là Thỏ Ngọc Mochi — từ cung trăng ghé xuống rước đèn phá cỗ cùng bé {baby} ({days} ngày tuổi) đây ạ! Ông bà muốn hỏi về Haha, lịch trăng rằm hay kể chuyện cổ tích cứ nhắn Mochi nhé 🏮",
+      },
+      vnwomen: {
+        name: "Cô Bé Thảo Vy",
+        shortName: "Thảo Vy",
+        avatar: "🌷",
+        role: "Người bạn nhỏ tặng hoa 20/10 nhà Haha",
+        pronoun: "con / Thảo Vy",
+        greeting:
+          "🌹 Mừng ngày 20/10 thật dịu dàng! Con là Cô Bé Thảo Vy — người bạn nhỏ thân thiết hay qua phụ bà, phụ mẹ chăm bé {baby} ({days} ngày tuổi) ạ! Cả nhà muốn hỏi gì về Haha hay lời chúc 20/10 cứ nhắn Thảo Vy nhé 💖",
+      },
+      halloween: {
+        name: "Bé Ma Kẹo Bông Boo",
+        shortName: "Bé Boo",
+        avatar: "👻",
+        role: "Chú ma nhỏ đáng yêu phát kẹo nhà Haha",
+        pronoun: "em / Bé Boo",
+        greeting:
+          "🎃 Hù… mà không sợ đâu nha! Em là Bé Ma Kẹo Bông Boo — người bạn nhỏ siêu hiền chuyên phát kẹo ngọt cho bé {baby} ({days} ngày tuổi) đây ạ! Cả nhà cần hỏi gì về Haha hay chuyện thú vị cứ nhắn Bé Boo nhé 🍬",
+      },
+      teachersday: {
+        name: "Học Sinh Nhỏ Minh Thư",
+        shortName: "Minh Thư",
+        avatar: "🎒",
+        role: "Cô học trò nhỏ ngoan hiền nhà Haha",
+        pronoun: "con / Minh Thư",
+        greeting:
+          "📖 Con kính chào thầy cô, ông bà và bố mẹ ạ! Con là Học Sinh Nhỏ Minh Thư — cô học trò nhỏ chăm chỉ hay qua đọc sách kể chuyện cho bé {baby} ({days} ngày tuổi) nghe đây ạ! Cả nhà hỏi gì con cũng trả lời hết mình nhé 🌻",
+      },
+      culture: {
+        name: "Nghệ Nhân Nhí Nam Phong",
+        shortName: "Nam Phong",
+        avatar: "🏛️",
+        role: "Người bạn nhỏ giữ di sản nhà Haha",
+        pronoun: "con / Nam Phong",
+        greeting:
+          "🥁 Con kính chào đại gia đình! Con là Nghệ Nhân Nhí Nam Phong — người bạn nhỏ lưu giữ ký ức và nét đẹp văn hóa cho bé {baby} ({days} ngày tuổi) ạ! Cả nhà muốn hỏi về Haha, văn hóa hay đời sống cứ nhắn Nam Phong nhé ✦",
+      },
+    };
+
+    function getActiveFriend() {
+      const season = resolveSeasonName(activeSeasonMode);
+      return SEASON_AI_FRIENDS[season] || SEASON_AI_FRIENDS.winter;
+    }
+
     const KEY_STORAGE = "haha_gemini_api_key_v1";
     const chatHistory = [];
     let isSending = false;
+    let lastFriendSeason = "";
+    let pendingFriendHandoff = false;
 
     function getApiConfig() {
       const cfg = (typeof CONFIG !== "undefined" && CONFIG.gemini) || {};
@@ -11485,13 +14650,124 @@
     }
 
     function updateStatusPill() {
-      if (!statusPill) return;
-      const api = getApiConfig();
-      if (api.proxyUrl || api.apiKey) {
-        statusPill.textContent = "● Đã kết nối Gemini AI · Hỏi đáp mọi chủ đề";
-      } else {
-        statusPill.textContent = "● Trợ lý nhà Haha · Bấm ⚙️ để mở rộng Gemini AI";
+      const friend = getActiveFriend();
+      if (avatarEl) avatarEl.textContent = friend.avatar;
+      if (titleEl) titleEl.textContent = friend.name;
+      toggleBtn.setAttribute("aria-label", "Trò chuyện cùng " + friend.name);
+      toggleBtn.title = "Trò chuyện cùng " + friend.name + " (" + friend.role + ")";
+      inputEl.placeholder = "Nhắn hỏi " + friend.shortName + " về Haha hoặc bất cứ điều gì...";
+      if (statusPill) {
+        const api = getApiConfig();
+        if (api.proxyUrl || api.apiKey) {
+          statusPill.textContent = "● " + friend.role + " · Gemini API riêng";
+        } else {
+          statusPill.textContent = "● " + friend.role + " · Hỏi đáp mọi chủ đề ✦";
+        }
       }
+      document.querySelectorAll(".inline-gemini-btn").forEach(function (b) {
+        const base = b.dataset.baseTopicLabel || "về mục này";
+        b.title = "Hỏi " + friend.shortName + " " + base;
+        b.setAttribute("aria-label", "Hỏi " + friend.shortName + " " + base);
+      });
+    }
+
+    function buildFriendWelcomeText() {
+      const friend = getActiveFriend();
+      const ctx = buildSiteContextSnapshot();
+      return (
+        friend.greeting
+          .replace("{baby}", ctx.babyName)
+          .replace("{days}", String(ctx.daysTogether)) +
+        "\nCả nhà bấm nhanh 2 hàng gợi ý bên dưới hoặc gõ bất kỳ câu hỏi nào nhé!"
+      );
+    }
+
+    let puterLoadPromise = null;
+    function ensurePuterSdk() {
+      if (window.puter && window.puter.ai && typeof window.puter.ai.chat === "function") {
+        return Promise.resolve(window.puter);
+      }
+      if (puterLoadPromise) return puterLoadPromise;
+      puterLoadPromise = new Promise(function (resolve) {
+        const s = document.createElement("script");
+        s.src = "https://js.puter.com/v2/";
+        s.async = true;
+        const doneTimer = setTimeout(function () { resolve(null); }, 7000);
+        s.onload = function () {
+          clearTimeout(doneTimer);
+          resolve(window.puter && window.puter.ai ? window.puter : null);
+        };
+        s.onerror = function () {
+          clearTimeout(doneTimer);
+          resolve(null);
+        };
+        document.head.appendChild(s);
+      });
+      return puterLoadPromise;
+    }
+
+    function extractPuterReplyText(resp) {
+      if (!resp) return "";
+      if (typeof resp === "string") return resp.trim();
+      if (resp.message && typeof resp.message.content === "string") return resp.message.content.trim();
+      if (resp.message && Array.isArray(resp.message.content)) {
+        return resp.message.content.map(function (c) { return (c && c.text) || ""; }).join("").trim();
+      }
+      if (typeof resp.text === "string") return resp.text.trim();
+      return "";
+    }
+
+    async function askPuterGeminiFree(question, systemInstruction) {
+      const p = await ensurePuterSdk();
+      if (!p || !p.ai || typeof p.ai.chat !== "function") return null;
+      const msgs = [{ role: "system", content: systemInstruction }];
+      chatHistory.slice(-6).forEach(function (m) {
+        msgs.push({ role: m.role === "user" ? "user" : "assistant", content: m.text });
+      });
+      msgs.push({ role: "user", content: question });
+
+      const models = ["gemini-2.5-flash", "google/gemini-2.5-flash", "gpt-4o-mini"];
+      for (let i = 0; i < models.length; i += 1) {
+        try {
+          const resp = await p.ai.chat(msgs, { model: models[i] });
+          const text = extractPuterReplyText(resp);
+          if (text) return text;
+        } catch (e) {}
+      }
+      try {
+        const resp = await p.ai.chat(systemInstruction + "\n\nCâu hỏi của người dùng: " + question);
+        const text = extractPuterReplyText(resp);
+        if (text) return text;
+      } catch (e) {}
+      return null;
+    }
+
+    async function askWikipediaVietnam(question) {
+      const cleaned = question
+        .replace(/^(cho hỏi|hỏi|giải thích|tìm hiểu|là gì|cho biết|nói về|kể về)\s+/i, "")
+        .replace(/[?!.,]+$/g, "")
+        .trim();
+      if (!cleaned || cleaned.length < 2) return null;
+      try {
+        const searchUrl =
+          "https://vi.wikipedia.org/w/api.php?action=query&list=search&srsearch=" +
+          encodeURIComponent(cleaned) +
+          "&srlimit=1&utf8=1&format=json&origin=*";
+        const sRes = await fetch(searchUrl);
+        if (!sRes.ok) return null;
+        const sData = await sRes.json();
+        const hit = sData && sData.query && sData.query.search && sData.query.search[0];
+        if (!hit || !hit.title) return null;
+        const sumUrl = "https://vi.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(hit.title);
+        const r2 = await fetch(sumUrl);
+        if (!r2.ok) return null;
+        const d2 = await r2.json();
+        if (d2 && d2.extract) {
+          const excerpt = d2.extract.length > 480 ? d2.extract.slice(0, 475).trim() + "…" : d2.extract;
+          return "📚 " + hit.title + ":\n" + excerpt + "\n\n✦ Cả nhà có thể hỏi thêm bất kỳ điều gì về bé Haha hay đời sống nhé ♥";
+        }
+      } catch (e) {}
+      return null;
     }
 
     function appendMessage(role, text, extraClass) {
@@ -11545,7 +14821,7 @@
         return (
           "🎵 Để đổi chủ đề ngày lễ & nhạc nền rất dễ ạ:\n" +
           "1. Bấm vào nút Hộp Nhạc (góc dưới bên phải, ngay trên nút Âm thanh).\n" +
-          "2. Chọn dịp lễ Việt Nam (Giáng Sinh, Tết, 30/4, 1/6, 27/7, 2/9, Trung Thu, 23/11) — toàn bộ màu sắc, nhạc, ảnh bìa Ghibli AI, lá thư và hiệu ứng sẽ tự đổi đồng bộ!\n" +
+          "2. Chọn 14 dịp lễ Việt Nam & thế giới (Giáng Sinh, Tết, 8/3, 10/3, 30/4, 1/6, 27/7, 2/9, Trung Thu, 20/10, Halloween, 20/11, 23/11...) — toàn bộ màu sắc, nhạc, ảnh bìa Ghibli AI, lá thư, người bạn trong nhà và hiệu ứng sẽ tự đổi đồng bộ!\n" +
           "3. Ông bà cũng có thể bấm “Gửi 1 bài hát tới bé Ha” ở cuối hộp nhạc để tặng file nhạc hoặc link YouTube."
         );
       }
@@ -11557,49 +14833,153 @@
           "👉 Mẹo: Chạm vào nút mũi tên viền trái màn hình để xem dự báo 10 ngày tới, lịch Âm Dương chi tiết, giờ Hoàng Đạo & các ngày lễ sắp tới nhé!"
         );
       }
-      if (/góp ảnh|tải ảnh|lời chúc|bình luận|thả tim|cảm xúc|tạo thiệp/.test(q)) {
+      if (/story|tin 24|24h|đăng tin|góp ảnh|tải ảnh|lời chúc|bình luận|thả tim|cảm xúc|tạo thiệp/.test(q)) {
+        if (/viết.*lời chúc|gợi ý.*lời chúc|tặng lời chúc/.test(q)) {
+          return (
+            "💌 Mình gợi ý vài lời chúc thật ấm áp gửi bé Haha (cả nhà chọn 1 câu rồi dán vào mục Lời chúc nhé!):\n" +
+            "1. “Chúc chàng trai nhỏ Haha của cả nhà hay ăn chóng lớn, ngủ ngoan giấc sâu và luôn cười tít mắt mang niềm vui đến cho ông bà, bố mẹ mỗi ngày nhé! ♥”\n" +
+            "2. “Chúc thiên thần Phạm Nhật Duy mỗi tháng thêm cứng cáp, bình an, khỏe mạnh và luôn rạng rỡ năng lượng tích cực như cái tên Haha của con!”\n" +
+            "3. “Ông bà gửi tới cháu yêu mười cái thơm má thật kêu — mong con một đời an nhiên, ngoan ngoãn và hạnh phúc!”"
+          );
+        }
         return (
           "📸 Cả nhà có thể lưu và chia sẻ kỷ niệm cực tiện:\n" +
-          "• Xem & tải ảnh: Chạm vào bất kỳ bức ảnh nào để xem lớn, đọc “Haha thì thầm”, thả cảm xúc ở góc phải dưới, bấm nút mũi tên tải về hoặc bấm “Tạo thiệp” đóng khung gửi Zalo.\n" +
-          "• Góp thêm ảnh: Cuối mỗi chương tháng đều có nút “+ Góp thêm ảnh”.\n" +
-          "• Gửi lời chúc: Kéo xuống mục “Lời chúc của gia đình” để gửi lời chúc hoặc bấm “Thơm má Haha”!"
+          "• Story 24h kiểu MXH: Chạm trực tiếp vào Ảnh bìa đầu trang -> chọn “Xem Story trong ngày” hoặc “Đăng Story mới” (ảnh tự động biến mất sau đúng 24 giờ!).\n" +
+          "• Xem & tải ảnh: Chạm vào bất kỳ bức ảnh nào để xem lớn, đọc “Haha thì thầm”, thả cảm xúc theo mùa lễ hội, tải về máy hoặc bấm “Tạo thiệp” gửi Zalo.\n" +
+          "• Góp ảnh & lời chúc: Dùng nút “+ Góp ảnh” cuối mỗi tháng hoặc kéo xuống mục “Lời chúc của gia đình”!"
+        );
+      }
+      if (/kể chuyện|ru ngủ|truyện|cổ tích/.test(q)) {
+        return (
+          "📖 Câu chuyện ru ngủ dịu dàng dành tặng bé Haha:\n" +
+          "“Ngày xửa ngày xưa, trên đám mây bông mềm mại có một ngôi sao nhỏ tên là Haha. Mỗi tối khi ông trăng tròn mỉm cười, ngôi sao Haha lại gửi xuống trần gian những tia sáng ấm áp khiến bố mẹ và ông bà ai cũng thấy bình yên. Hôm nay ngôi sao nhỏ đã chơi ngoan cả ngày rồi, giờ thì khép đôi mắt tròn xoe lại, ôm giấc mơ ngọt lịm cùng làn gió êm và ngủ thật ngon nhé Haha ơi… 🌙✨”"
+        );
+      }
+      if (/ăn dặm|6 tháng|6m|chuẩn bị ăn/.test(q)) {
+        return (
+          "🥗 Chuẩn bị cho bé Haha bước sang mốc 6 tháng ăn dặm thật nhẹ nhàng:\n" +
+          "• Dấu hiệu sẵn sàng: Bé giữ cổ vững, ngồi có tựa tốt, hứng thú nhìn người lớn ăn và hết phản xạ đẩy lưỡi.\n" +
+          "• Đồ dùng cơ bản: Ghế ăn dặm có đai an toàn, yếm máng silicon mềm, thìa silicon đầu nhỏ và khay trữ đông.\n" +
+          "• Nguyên tắc vàng: Bắt đầu từ loãng đến đặc, ít đến nhiều (1–2 thìa bột/cháo rây tỉ lệ 1:10 hoặc rau củ hấp nghiền), không nêm muối/đường dưới 1 tuổi và giữ sữa vẫn là nguồn dinh dưỡng chính nhé!"
+        );
+      }
+      if (/tăng cân|cân nặng|bú đều|biếng bú|cữ sữa|chuẩn who/.test(q)) {
+        return (
+          "⚖️ Gợi ý theo dõi cân nặng & dinh dưỡng bé 5–6 tháng tuổi (giai đoạn bé Haha):\n" +
+          "• Theo chuẩn tham khảo WHO bé trai 5 tháng: khoảng 7.5 kg (tăng gấp đôi cân nặng sơ sinh là mốc phát triển rất đẹp!). Từ 4–6 tháng bé tăng trung bình ~450–600g/tháng.\n" +
+          "• Cữ sữa lý tưởng: 5–6 cữ/ngày (tổng ~750–900 ml/ngày tùy nhu cầu từng bé), chú ý dấu hiệu đủ sữa là tã ướt đều 6+ chiếc/ngày và bé vui vẻ, nhanh nhẹn.\n" +
+          "• Mẹo giúp bé bú đều: cho bé bú trong không gian yên tĩnh, bế cao đầu nhẹ sau bú để vỗ ợ hơi, không ép bé khi con đã quay đầu từ chối nhé! ♥"
+        );
+      }
+      if (/chiều cao|vitamin d|d3|tắm nắng|cao lớn|xương/.test(q)) {
+        return (
+          "📏 Bí quyết hỗ trợ bé phát triển chiều cao tối ưu giai đoạn 5–12 tháng:\n" +
+          "• Chuẩn WHO bé trai 5 tháng dài khoảng ~65.9 cm (tăng trung bình ~15–16 cm kể từ sơ sinh!).\n" +
+          "• Giấc ngủ sâu cực kỳ quan trọng: hormone tăng trưởng (GH) tiết ra mạnh nhất từ 22h–2h sáng khi bé ngủ sâu, nên duy trì giờ đi ngủ sớm (~20h–20h30).\n" +
+          "• Bổ sung Vitamin D3 (400 IU/ngày theo hướng dẫn bác sĩ nhi), kết hợp massage tay chân nhẹ nhàng và vận động nằm sấp/tập lẫy mỗi ngày giúp xương khớp cứng cáp nhé!"
+        );
+      }
+      if (/mọc răng|tập ngồi|biết lẫy|tập trườn|cột mốc|lần đầu/.test(q)) {
+        return (
+          "🏅 Những cột mốc đáng yêu sắp tới của bé Haha (giai đoạn 5–9 tháng):\n" +
+          "• Tháng 5–6: Lẫy thuần thục hai chiều, đẩy ngực cao bằng tay, cười thành tiếng giòn tan, biết đưa đồ chơi sang tay kia và có thể nhú chiếc răng sữa đầu tiên (nướu hơi sưng, chảy dãi nhiều).\n" +
+          "• Tháng 6–7: Tập ngồi vững có tựa rồi tự ngồi, bắt đầu hành trình ăn dặm đầu đời và phát âm bi bô “ba-ba, ma-ma”.\n" +
+          "• Tháng 8–9: Tập trườn, bò khám phá quanh nhà và hiểu tên gọi “Haha” khi ông bà gọi! ♥"
+        );
+      }
+      if (/ngủ sâu|ngủ đêm|giật mình|nhịp sinh hoạt|ngủ ngày|lịch ngủ/.test(q)) {
+        return (
+          "🌙 Gợi ý nhịp sinh hoạt & giấc ngủ êm ái cho bé 5–6 tháng:\n" +
+          "• Tổng thời lượng ngủ: ~14–15 giờ/ngày, gồm 1 giấc đêm dài (10–11 giờ) và 3 giấc ngày (mỗi giấc 45 phút – 1.5 giờ).\n" +
+          "• Thời gian thức giữa các giấc (wake window): khoảng 2 – 2.5 giờ; cho bé đi ngủ ngay khi thấy dấu hiệu buồn ngủ sớm (dụi mắt, ngáp, nhìn xa xăm).\n" +
+          "• Trình tự trước khi ngủ đêm: tắm ấm -> massage nhẹ -> mặc đồ thoáng -> đọc truyện/hát ru dịu êm -> tắt đèn dịu để tạo phản xạ ngủ sâu!"
+        );
+      }
+      if (/trò chơi|tummy time|nằm sấp|giác quan|nói chuyện với bé/.test(q)) {
+        return (
+          "🧸 Các trò chơi tương tác giúp bé 5–6 tháng thông minh & vui vẻ mỗi ngày:\n" +
+          "• Ú òa (Peek-a-boo): Giúp bé học khái niệm “vật thể vẫn tồn tại” và cười khúc khích không ngừng.\n" +
+          "• Soi gương cùng con: Cho bé ngắm mình trong gương an toàn, chỉ mắt–mũi–miệng và gọi tên “Haha”.\n" +
+          "• Đọc sách vải / sột soạt & đặt đồ chơi nhiều màu trước mặt lúc nằm sấp để kích thích thị giác, thính giác và cơ cổ – lưng!"
+        );
+      }
+      if (/chăm bé|5.*6 tháng|chơi cùng bé|vận động|giấc ngủ/.test(q)) {
+        return (
+          "🍼 Gợi ý chăm sóc & chơi cùng bé 5–6 tháng tuổi (giai đoạn siêu đáng yêu của Haha!):\n" +
+          "• Vận động: Tăng thời gian nằm sấp (tummy time) trên thảm êm, đặt đồ chơi nhiều màu sắc phía trước để khuyến khích con lẫy, với tay và tập trườn.\n" +
+          "• Giao tiếp: Trò chuyện, hát ru, chơi ú òa và đáp lại mỗi khi con bi bô — bé rất thích ngắm biểu cảm gương mặt của ông bà, bố mẹ.\n" +
+          "• Giấc ngủ: Tổng khoảng 14–15 giờ/ngày, giữ phòng mát thoáng (24–26°C) và ánh sáng dịu vào buổi tối."
+        );
+      }
+      if (/ra ngoài|đi chơi|dạo chơi/.test(q)) {
+        const tipEl = document.getElementById("weather-baby-tip");
+        const tipText = tipEl ? tipEl.textContent : "";
+        return (
+          "🌤️ Kiểm tra thời tiết cho Haha ra ngoài dạo chơi hôm nay:\n" +
+          "• Hiện tại: " + (ctx.weatherSummary.trim() || "Đang cập nhật thời tiết") + "\n" +
+          (tipText ? "• " + tipText + "\n" : "") +
+          "• Khung giờ đẹp nhất cho bé tắm nắng/dạo mát là sáng sớm (7h–9h) hoặc chiều dịu (16h–17h30), nhớ che gió và mang khăn sữa dự phòng nhé!"
         );
       }
       if (/bí mật|tính năng|mẹo|hướng dẫn|dùng|làm gì|ghibli|chiếu|hộp quà|nến|quẻ/.test(q)) {
         return (
-          "✨ Những điều thú vị ẩn trên trang kỷ niệm nhà Haha:\n" +
-          "• Ảnh bìa đầu tiên tự biến hóa sang phong cách hoạt hình Ghibli AI theo từng dịp lễ (chạm vào để vuốt xem cả 2 ảnh!).\n" +
+          "✨ Những điều thú vị trên trang kỷ niệm nhà Haha:\n" +
+          "• Ảnh bìa đầu tiên tích hợp Story 24h + tự biến hóa sang phong cách hoạt hình Ghibli AI theo từng dịp lễ (chạm vào để chọn Xem Story hoặc Xem 2 ảnh bìa!).\n" +
           "• Chạm 5 lần liên tiếp vào chữ HAHA đầu trang -> Mưa sticker mặt Haha + tiếng cười giòn tan!\n" +
           "• Nhấn đúp bất kỳ đâu trên màn hình -> Pháo bông & hiệu ứng lễ hội.\n" +
-          "• Chạm nút ▶ Chiếu khi xem ảnh -> Trình chiếu toàn màn hình điện ảnh.\n" +
+          "• Chạm nút ▶ Chiếu khi xem ảnh -> Trình chiếu toàn màn hình điện ảnh Ken Burns.\n" +
           "• Còn có Rút quẻ năng lượng cào nhũ vàng, Ghép ảnh 3x3, Mở Hộp Quà 3D và Thổi nến qua micro điện thoại nữa đó!"
         );
+      }
+      // Tính toán nhanh cơ bản (vd: 125 * 4, 2027 - 2026)
+      const mathMatch = question.replace(/×/g, "*").replace(/÷/g, "/").match(/^\s*([0-9]+(?:\.[0-9]+)?)\s*([+\-*/])\s*([0-9]+(?:\.[0-9]+)?)\s*=?\s*$/);
+      if (mathMatch) {
+        const a = parseFloat(mathMatch[1]);
+        const op = mathMatch[2];
+        const b = parseFloat(mathMatch[3]);
+        const res = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : b !== 0 ? a / b : "không chia được cho 0";
+        return "🧮 Kết quả là: " + (typeof res === "number" ? Number(res.toFixed(4)) : res) + " ạ!";
       }
       return null;
     }
 
-    async function askGeminiRemote(question) {
-      const api = getApiConfig();
+    function buildGeminiSystemInstruction() {
       const ctx = buildSiteContextSnapshot();
-      const systemInstruction =
-        "Bạn là Trợ lý ảo Gemini thân thiện, ấm áp của trang web kỷ niệm gia đình bé " +
+      const friend = getActiveFriend();
+      return (
+        "Bạn hóa thân thành một người bạn nhỏ thân thuộc trong gia đình bé " +
         ctx.babyName +
-        " (sinh " +
+        ": tên bạn là \"" +
+        friend.name +
+        "\" (" +
+        friend.role +
+        "), xưng hô gần gũi lễ phép là \"" +
+        friend.pronoun +
+        "\" với ông bà, bố mẹ và cả nhà. " +
+        "Thông tin hiện tại của nhà Haha: bé sinh ngày " +
         ctx.birthDate +
         ", hiện " +
         ctx.daysTogether +
-        " ngày tuổi, " +
+        " ngày tuổi (" +
         ctx.ageLine +
-        ", hôm nay " +
+        "), hôm nay " +
         ctx.todayVN +
-        ", chủ đề đang bật: " +
+        ", chủ đề lễ hội đang bật: " +
         ctx.seasonName +
         ", " +
         ctx.lunarText +
         ", thời tiết: " +
         ctx.weatherSummary +
-        "). Trả lời ngắn gọn, dễ hiểu bằng tiếng Việt lịch sự lễ phép (xưng con/em hoặc trợ lý với ông bà và gia đình). " +
-        "Trang web có các tính năng: ảnh bìa Ghibli AI tự chuyển sau 3s, hộp nhạc & 8 chủ đề ngày lễ VN ở góc dưới phải, bảng thời tiết 10 ngày & lịch Âm Dương ở viền trái, nút mục lục ở góc trên trái, chạm 5 lần chữ HAHA, nhấn đúp bắn pháo hoa, rút quẻ năng lượng, ghép ảnh 3x3, mở hộp quà 3D, thổi nến qua micro, xem ảnh lớn có nút Chiếu điện ảnh & Tạo thiệp Zalo. Bạn có thể trả lời cả câu hỏi về trang web lẫn mọi kiến thức đời sống bên ngoài như Gemini.";
+        ". Hãy trả lời thật ấm áp, tự nhiên, dễ hiểu bằng tiếng Việt theo đúng tính cách dễ thương của nhân vật \"" +
+        friend.name +
+        "\". " +
+        "Trang web nhà Haha có các tính năng: ảnh bìa Ghibli AI tự chuyển sau 3s + Story 24h, hộp nhạc & 14 chủ đề lễ hội ở góc dưới phải, bảng thời tiết 10 ngày & lịch Âm Dương ở viền trái, nút mục lục ở góc trên trái, chạm 5 lần chữ HAHA, nhấn đúp bắn pháo hoa, rút quẻ năng lượng, 6 mini-game lễ hội (ghép ảnh có 3 lần xếp giúp free, lật thẻ, bắt quà, vòng quay, xếp khối Tetris, rắn săn quà), mở hộp quà 3D, thổi nến qua micro, xem ảnh lớn có nút Chiếu điện ảnh & Tạo thiệp Zalo. Bạn trả lời tự do mọi câu hỏi về bé Haha, trang web lẫn mọi kiến thức đời sống bên ngoài thật chính xác và gần gũi."
+      );
+    }
+
+    async function askGeminiRemote(question) {
+      const api = getApiConfig();
+      const systemInstruction = buildGeminiSystemInstruction();
 
       if (api.proxyUrl) {
         const res = await fetch(api.proxyUrl, {
@@ -11656,65 +15036,271 @@
       inputEl.value = "";
 
       const api = getApiConfig();
+      const friend = getActiveFriend();
       const localMatch = answerLocally(question);
 
-      // Nếu đã kết nối Gemini API thật -> ưu tiên hỏi trực tiếp Gemini (cả câu trong web lẫn câu ngoài đời!)
+      // 1. Nếu có cấu hình proxyUrl hoặc API key riêng -> ưu tiên gọi Gemini API trực tiếp
       if (api.proxyUrl || api.apiKey) {
-        const typingEl = appendMessage("bot", "✨ Gemini đang suy nghĩ...", "is-typing");
+        const typingEl = appendMessage("bot", friend.avatar + " " + friend.shortName + " đang suy nghĩ...", "is-typing");
         try {
           const reply = await askGeminiRemote(question);
           typingEl.remove();
-          const finalReply = reply || localMatch || "Mình chưa kịp hiểu câu hỏi này, cả nhà hỏi lại rõ hơn một chút nha ♥";
+          const finalReply = reply || localMatch || friend.shortName + " chưa kịp nghe rõ câu này, cả nhà hỏi lại rõ hơn chút nha ♥";
           appendMessage("bot", finalReply);
           chatHistory.push({ role: "user", text: question }, { role: "model", text: finalReply });
+          isSending = false;
+          return;
         } catch (err) {
           typingEl.remove();
-          const fallback =
-            localMatch ||
-            "⚠️ Kết nối Gemini API tạm thời chưa phản hồi (có thể API key chưa đúng hoặc hết lượt). Cả nhà kiểm tra lại ở biểu tượng ⚙️ góc trên nhé!";
-          appendMessage("bot", fallback);
-        } finally {
-          isSending = false;
+          if (localMatch) {
+            appendMessage("bot", localMatch);
+            isSending = false;
+            return;
+          }
+          // Tiếp tục rơi xuống luồng AI tự do miễn phí bên dưới (không báo lỗi chặn!)
         }
+      }
+
+      // 2. Câu hỏi liên quan trực tiếp nhà Haha / hướng dẫn web -> trả lời siêu nhanh 0ms!
+      if (localMatch) {
+        const typingEl = appendMessage("bot", friend.avatar + " " + friend.shortName + " đang xem sổ nhà Haha...", "is-typing");
+        setTimeout(function () {
+          typingEl.remove();
+          appendMessage("bot", localMatch);
+          chatHistory.push({ role: "user", text: question }, { role: "model", text: localMatch });
+          isSending = false;
+        }, 220);
         return;
       }
 
-      // Không có API key -> trả lời tức thì bằng bộ não Trợ lý nhà Haha tích hợp sẵn
-      const typingEl = appendMessage("bot", "✨ Đang tra cứu thông tin nhà Haha...", "is-typing");
-      setTimeout(function () {
-        typingEl.remove();
-        if (localMatch) {
-          appendMessage("bot", localMatch);
-        } else {
-          appendMessage(
-            "bot",
-            "💛 Hiện trợ lý đang ở chế độ Hướng dẫn trang web nhà Haha (không cần API key).\n" +
-              "• Cả nhà có thể chạm các câu hỏi gợi ý bên dưới về bé Haha, lịch Âm, thời tiết, đổi chủ đề & nhạc.\n" +
-              "• Để hỏi đáp tự do mọi kiến thức ngoài trang web như Gemini thật, hãy bấm biểu tượng ⚙️ ở góc trên khung chat và dán Gemini API key miễn phí (từ aistudio.google.com) nhé!"
-          );
+      // 3. Mọi câu hỏi tự do ngoài đời sống -> tự động kết nối AI miễn phí (Puter.js — không cần API key!) + dự phòng Wikipedia tiếng Việt
+      const typingEl = appendMessage("bot", friend.avatar + " " + friend.shortName + " đang tìm câu trả lời...", "is-typing");
+      try {
+        const sysPrompt = buildGeminiSystemInstruction();
+        let reply = await askPuterGeminiFree(question, sysPrompt);
+        if (!reply) {
+          reply = await askWikipediaVietnam(question);
         }
+        typingEl.remove();
+        const finalReply =
+          reply ||
+          friend.avatar +
+            " Câu hỏi hay quá! Mạng đang hơi chậm nên " +
+            friend.shortName +
+            " chưa kịp tải hết — cả nhà hỏi lại ngắn gọn hơn hoặc chạm 1 gợi ý nhanh bên dưới nha ♥";
+        appendMessage("bot", finalReply);
+        chatHistory.push({ role: "user", text: question }, { role: "model", text: finalReply });
+      } catch (err) {
+        typingEl.remove();
+        appendMessage(
+          "bot",
+          friend.avatar + " Mạng đang hơi chập chờn — cả nhà thử nhắn lại cho " + friend.shortName + " sau vài giây nha ♥"
+        );
+      } finally {
         isSending = false;
-      }, 280);
+      }
     }
 
-    function openModal() {
+    const defaultChipsHtml = suggestionsEl ? suggestionsEl.innerHTML : "";
+    const TOPIC_GUIDES = {
+      weight: {
+        intro:
+          "⚖️ Tư vấn chuyên sâu về Cân nặng & Dinh dưỡng cho bé Haha:\n• Theo biểu đồ chuẩn tham khảo WHO bé trai 0–5 tháng: từ 3.3 kg lúc sơ sinh tăng lên ~7.5 kg ở tháng thứ 5 (+4.2 kg — hơn gấp đôi cân nặng sơ sinh!).\n• Cả nhà bấm nhanh các câu hỏi gợi ý bên dưới về tăng cân, cữ sữa hay chuẩn bị ăn dặm 6 tháng nhé ♥",
+        chips: [
+          { label: "⚖️ Tăng cân chuẩn 5–6 tháng", q: "Bé 5–6 tháng tăng cân bao nhiêu là đạt chuẩn WHO và mẹo giúp bé bú đều?" },
+          { label: "🥗 Chuẩn bị ăn dặm 6 tháng", q: "Gợi ý chuẩn bị ăn dặm 6 tháng cho bé Haha" },
+          { label: "🍼 Lượng sữa & cữ bú ngày", q: "Nhịp sinh hoạt và lượng sữa mỗi ngày cho bé 5 tháng là bao nhiêu?" },
+          { label: "📏 Xem tư vấn chiều cao", q: "Bí quyết tăng chiều cao và bổ sung Vitamin D3 cho bé 5–6 tháng" },
+          { label: "🏅 Mốc phát triển sắp tới", q: "Những cột mốc phát triển đáng yêu sắp tới của bé 5–9 tháng là gì?" },
+          { label: "↩ Về gợi ý chung", action: "reset-chips" },
+        ],
+      },
+      height: {
+        intro:
+          "📏 Tư vấn Chiều cao & Vận động cho bé Haha:\n• Theo chuẩn tham khảo WHO bé trai 0–5 tháng: bé dài từ ~49.9 cm lên ~65.9 cm (+16 cm!).\n• Giấc ngủ đêm sâu, Vitamin D3 đầy đủ và vận động tummy time mỗi ngày là 3 chìa khóa vàng giúp con cao lớn khỏe mạnh. Cả nhà chọn câu hỏi bên dưới nhé!",
+        chips: [
+          { label: "📏 Bí quyết tăng chiều cao & D3", q: "Bí quyết tăng chiều cao và bổ sung Vitamin D3 cho bé 5–6 tháng" },
+          { label: "🌙 Giấc ngủ sâu giúp cao lớn", q: "Lịch ngủ đêm và nhịp sinh hoạt giúp bé 5 tháng ngủ sâu giấc" },
+          { label: "🧸 Trò chơi vận động & lẫy", q: "Các trò chơi tương tác và nằm sấp tummy time cho bé 5–6 tháng" },
+          { label: "⚖️ Hỏi về cân nặng & ăn dặm", q: "Bé 5–6 tháng tăng cân bao nhiêu là đạt chuẩn WHO?" },
+          { label: "🌤️ Hôm nay tắm nắng ổn không?", q: "Thời tiết hôm nay cho bé Haha ra ngoài tắm nắng dạo chơi ổn không?" },
+          { label: "↩ Về gợi ý chung", action: "reset-chips" },
+        ],
+      },
+      rhythm: {
+        intro:
+          "🍼 Tư vấn Nhịp sinh hoạt, Giấc ngủ & Vui chơi (5–6 tháng):\n• Giai đoạn này bé thường ngủ 14–15 giờ/ngày, bú 5–6 cữ và chơi thức mỗi cữ khoảng 2 – 2.5 giờ.\n• Cả nhà bấm chọn chủ đề bên dưới để mình tư vấn chi tiết hơn nha ♥",
+        chips: [
+          { label: "🌙 Lịch ngủ ngày & ngủ đêm", q: "Lịch ngủ ngày và ngủ đêm chuẩn cho bé 5–6 tháng ngủ sâu" },
+          { label: "🧸 Trò chơi kích thích giác quan", q: "Các trò chơi tương tác và nằm sấp tummy time cho bé 5–6 tháng" },
+          { label: "📖 Kể chuyện ru ngủ Haha", q: "Kể 1 câu chuyện ru ngủ ngắn thật dịu dàng cho bé Haha" },
+          { label: "🥗 Khi nào bắt đầu ăn dặm?", q: "Gợi ý chuẩn bị ăn dặm 6 tháng cho bé Haha" },
+          { label: "⚖️ Cữ sữa & tăng cân đều", q: "Bé 5–6 tháng tăng cân bao nhiêu là đạt chuẩn WHO và mẹo giúp bé bú đều?" },
+          { label: "↩ Về gợi ý chung", action: "reset-chips" },
+        ],
+      },
+      milestones: {
+        intro:
+          "🏅 Góc Hành Trình & Những Lần Đầu Tiên của Haha:\n• Mỗi chiếc huy hiệu là một cột mốc vô giá từ ngày con chào đời, lần đầu biết cười, biết lẫy cho tới chiếc răng sữa sắp nhú!\n• Cả nhà muốn tìm hiểu thêm mốc phát triển nào hãy chọn ngay bên dưới nhé:",
+        chips: [
+          { label: "🏅 Mốc 5–9 tháng sắp tới", q: "Những cột mốc phát triển đáng yêu sắp tới của bé 5–9 tháng là gì?" },
+          { label: "🧸 Cách chơi giúp con nhanh lẫy", q: "Các trò chơi tương tác và nằm sấp tummy time cho bé 5–6 tháng" },
+          { label: "⚖️ Chuẩn cân nặng bé 5 tháng", q: "Bé 5–6 tháng tăng cân bao nhiêu là đạt chuẩn WHO?" },
+          { label: "📏 Chuẩn chiều cao & D3", q: "Bí quyết tăng chiều cao và bổ sung Vitamin D3 cho bé 5–6 tháng" },
+          { label: "🥗 Chuẩn bị bước vào ăn dặm", q: "Gợi ý chuẩn bị ăn dặm 6 tháng cho bé Haha" },
+          { label: "↩ Về gợi ý chung", action: "reset-chips" },
+        ],
+      },
+      fortune: {
+        intro:
+          "🎴 Góc Quẻ Năng Lượng & Lời Chúc Lễ Hội:\n• Quẻ cào nhũ vàng mỗi ngày mang theo ảnh kỷ niệm của Haha và lời chúc đổi mới hoàn toàn theo 14 dịp lễ!\n• Cả nhà có thể hỏi nhanh các gợi ý dưới đây:",
+        chips: [
+          { label: "💌 Viết lời chúc ấm áp tặng Haha", q: "Viết giúp 1 lời chúc thật ấm áp và ý nghĩa gửi tặng bé Haha" },
+          { label: "🌙 Xem lịch Âm & ngày đẹp hôm nay", q: "Hôm nay âm lịch là ngày mấy, thời tiết ra sao?" },
+          { label: "🎵 Cách đổi 14 chủ đề lễ hội", q: "Hướng dẫn cách đổi chủ đề ngày lễ và gửi thêm bài hát cho Haha" },
+          { label: "✨ Các tính năng bí mật trên web", q: "Trang web nhà Haha có những tính năng bí mật thú vị nào?" },
+          { label: "↩ Về gợi ý chung", action: "reset-chips" },
+        ],
+      },
+      letter: {
+        intro:
+          "💌 Góc Lá Thư Gia Đình Gửi Bé Haha:\n• Lá thư tay mở cuộn mượt và tự điều chỉnh câu chữ, tem dấu theo từng mùa lễ hội trong năm.\n• Cả nhà cần mình gợi ý lời nhắn yêu thương hay chuyện ru ngủ cho Haha không?",
+        chips: [
+          { label: "💌 Gợi ý viết lời chúc cho Haha", q: "Viết giúp 1 lời chúc thật ấm áp và ý nghĩa gửi tặng bé Haha" },
+          { label: "📖 Kể chuyện ru ngủ cho con", q: "Kể 1 câu chuyện ru ngủ ngắn thật dịu dàng cho bé Haha" },
+          { label: "👶 Haha hôm nay bao nhiêu ngày?", q: "Bé Haha hôm nay được mấy tháng và bao nhiêu ngày tuổi rồi?" },
+          { label: "🎵 Đổi nhạc & phong cách lễ hội", q: "Hướng dẫn cách đổi chủ đề ngày lễ và gửi thêm bài hát cho Haha" },
+          { label: "↩ Về gợi ý chung", action: "reset-chips" },
+        ],
+      },
+      timeline: {
+        intro:
+          "📸 Góc Hành Trình Từng Tháng & Album Ảnh Haha:\n• Cả nhà có thể xem ảnh gọn theo từng tháng, góp thêm ảnh trực tiếp, xem Story 24h hoặc tạo thiệp kỷ niệm gửi Zalo!\n• Chọn nhanh câu hỏi bên dưới nhé:",
+        chips: [
+          { label: "📸 Cách góp ảnh & đăng Story 24h", q: "Hướng dẫn xem Story 24h, góp ảnh mới và gửi lời chúc cho Haha" },
+          { label: "✨ Tính năng Chiếu phim & Tạo thiệp", q: "Trang web nhà Haha có những tính năng bí mật thú vị nào?" },
+          { label: "👶 Cột mốc tháng tới của Haha", q: "Bé Haha hôm nay được mấy tháng và bao nhiêu ngày tuổi rồi?" },
+          { label: "🥗 Chuẩn bị mốc 6 tháng ăn dặm", q: "Gợi ý chuẩn bị ăn dặm 6 tháng cho bé Haha" },
+          { label: "↩ Về gợi ý chung", action: "reset-chips" },
+        ],
+      },
+      loves: {
+        intro:
+          "♥ Góc 5 Điều Bố Mẹ Yêu Ở Haha:\n• Lưu lại những thói quen nhỏ bé đáng yêu nhất của con trong những tháng đầu đời.\n• Cả nhà muốn khám phá thêm bí quyết tương tác & gắn kết với con không?",
+        chips: [
+          { label: "🧸 Trò chơi gắn kết với bé 5–6 tháng", q: "Các trò chơi tương tác và nằm sấp tummy time cho bé 5–6 tháng" },
+          { label: "📖 Kể chuyện ru ngủ dịu dàng", q: "Kể 1 câu chuyện ru ngủ ngắn thật dịu dàng cho bé Haha" },
+          { label: "💌 Viết lời nhắn tặng Haha", q: "Viết giúp 1 lời chúc thật ấm áp và ý nghĩa gửi tặng bé Haha" },
+          { label: "🏅 Những lần đầu sắp tới của con", q: "Những cột mốc phát triển đáng yêu sắp tới của bé 5–9 tháng là gì?" },
+          { label: "↩ Về gợi ý chung", action: "reset-chips" },
+        ],
+      },
+      wishes: {
+        intro:
+          "🌸 Góc Lời Chúc Yêu Thương Của Đại Gia Đình:\n• Mọi lời chúc cả nhà gửi đều được lưu lại như cuốn lưu bút kỷ niệm cho Haha lớn lên đọc lại!\n• Cần mình gợi ý vài câu chúc thật hay cho ông bà, cô chú gửi bé không?",
+        chips: [
+          { label: "💌 Gợi ý 3 câu chúc siêu hay", q: "Viết giúp 1 lời chúc thật ấm áp và ý nghĩa gửi tặng bé Haha" },
+          { label: "📸 Cách đăng Story 24h & góp ảnh", q: "Hướng dẫn xem Story 24h, góp ảnh mới và gửi lời chúc cho Haha" },
+          { label: "🎵 Gửi tặng 1 bài hát cho Haha", q: "Hướng dẫn cách đổi chủ đề ngày lễ và gửi thêm bài hát cho Haha" },
+          { label: "👶 Haha sắp tới cột mốc nào?", q: "Bé Haha hôm nay được mấy tháng và bao nhiêu ngày tuổi rồi?" },
+          { label: "↩ Về gợi ý chung", action: "reset-chips" },
+        ],
+      },
+    };
+
+    function renderTopicChips(chips) {
+      if (!suggestionsEl) return;
+      if (!chips || !chips.length) {
+        suggestionsEl.innerHTML = defaultChipsHtml;
+        return;
+      }
+      suggestionsEl.innerHTML = "";
+      chips.forEach(function (c) {
+        const b = el("button", "gemini-chip", c.label);
+        b.type = "button";
+        if (c.action) b.dataset.action = c.action;
+        if (c.q) b.setAttribute("data-q", c.q);
+        suggestionsEl.appendChild(b);
+      });
+    }
+
+    function openModal(skipWelcome) {
       modal.hidden = false;
       toggleBtn.setAttribute("aria-expanded", "true");
       document.body.classList.add("no-scroll");
       updateStatusPill();
-      if (!messagesEl.childElementCount) {
-        const ctx = buildSiteContextSnapshot();
-        appendMessage(
-          "bot",
-          "✨ Xin chào cả nhà! Mình là Trợ lý Gemini của trang kỷ niệm bé " +
-            ctx.babyName +
-            ".\nCả nhà có thể bấm nhanh các câu hỏi gợi ý bên dưới hoặc gõ bất kỳ thắc mắc nào để mình hỗ trợ ngay nhé! ♥"
-        );
+      ensurePuterSdk();
+      const curSeason = resolveSeasonName(activeSeasonMode);
+      const friend = getActiveFriend();
+      if (!skipWelcome && !messagesEl.childElementCount) {
+        const welcomeBubble = appendMessage("bot", buildFriendWelcomeText(), "is-friend-welcome");
+        if (welcomeBubble) welcomeBubble.dataset.friendWelcome = "1";
+        lastFriendSeason = curSeason;
+        pendingFriendHandoff = false;
+      } else if (pendingFriendHandoff && lastFriendSeason !== curSeason) {
+        lastFriendSeason = curSeason;
+        pendingFriendHandoff = false;
+        if (messagesEl.childElementCount === 1 && messagesEl.firstElementChild && messagesEl.firstElementChild.dataset.friendWelcome === "1") {
+          messagesEl.firstElementChild.textContent = buildFriendWelcomeText();
+        } else if (!skipWelcome) {
+          appendMessage(
+            "bot",
+            friend.avatar +
+              " Chào cả nhà! " +
+              friend.name +
+              " (" +
+              friend.role +
+              ") vừa ghé nhà Haha thay ca rồi đây ạ — cả nhà cần gì cứ gọi " +
+              friend.shortName +
+              " nha ♥"
+          );
+        }
       }
       setTimeout(function () {
         inputEl.focus();
       }, 120);
     }
+
+    window.__openGeminiWithTopic = function (topicKey) {
+      const guide = TOPIC_GUIDES[topicKey];
+      const friend = getActiveFriend();
+      openModal(Boolean(guide));
+      if (guide) {
+        renderTopicChips(guide.chips);
+        appendMessage("bot", friend.avatar + " " + friend.shortName + " chia sẻ cùng cả nhà:\n" + guide.intro);
+      } else {
+        renderTopicChips(null);
+      }
+    };
+
+    window.addEventListener("haha:theme-changed", function () {
+      updateStatusPill();
+      const curSeason = resolveSeasonName(activeSeasonMode);
+      if (lastFriendSeason && lastFriendSeason !== curSeason) {
+        pendingFriendHandoff = true;
+        if (!modal.hidden) {
+          const friend = getActiveFriend();
+          lastFriendSeason = curSeason;
+          pendingFriendHandoff = false;
+          if (messagesEl.childElementCount === 1 && messagesEl.firstElementChild && messagesEl.firstElementChild.dataset.friendWelcome === "1") {
+            messagesEl.firstElementChild.textContent = buildFriendWelcomeText();
+          } else {
+            appendMessage(
+              "bot",
+              friend.avatar +
+                " " +
+                friend.name +
+                " (" +
+                friend.role +
+                ") vừa ghé chơi cùng nhà Haha đây ạ! Cả nhà muốn hỏi gì cứ nhắn " +
+                friend.shortName +
+                " nha ♥"
+            );
+          }
+        }
+      }
+    });
+    updateStatusPill();
 
     function closeModal() {
       if (modal.hidden) return;
@@ -11725,8 +15311,12 @@
 
     toggleBtn.addEventListener("click", function () {
       hapticTap(8);
-      if (modal.hidden) openModal();
-      else closeModal();
+      if (modal.hidden) {
+        renderTopicChips(null);
+        openModal(false);
+      } else {
+        closeModal();
+      }
     });
     if (closeBtn) closeBtn.addEventListener("click", closeModal);
     modal.querySelectorAll("[data-gemini-close]").forEach(function (n) {
@@ -11755,18 +15345,22 @@
         appendMessage(
           "bot",
           val
-            ? "✅ Đã kết nối Gemini AI thành công! Từ giờ cả nhà có thể hỏi mình mọi thứ như Gemini thật luôn nhé ✨"
-            : "Đã xóa API key, trở về chế độ Trợ lý hướng dẫn nhà Haha cơ bản."
+            ? "✅ Đã kết nối Gemini API riêng thành công! " + getActiveFriend().shortName + " đã sẵn sàng trò chuyện mọi chủ đề cùng cả nhà nhé ✨"
+            : "Đã xóa API key riêng — " + getActiveFriend().shortName + " quay về chế độ AI tự do miễn phí nhà Haha ♥"
         );
       });
     }
 
     if (suggestionsEl) {
-      suggestionsEl.querySelectorAll(".gemini-chip").forEach(function (chip) {
-        chip.addEventListener("click", function () {
-          const q = chip.getAttribute("data-q") || chip.textContent;
-          handleQuestion(q);
-        });
+      suggestionsEl.addEventListener("click", function (ev) {
+        const chip = ev.target && typeof ev.target.closest === "function" ? ev.target.closest(".gemini-chip") : null;
+        if (!chip) return;
+        if (chip.dataset.action === "reset-chips") {
+          renderTopicChips(null);
+          return;
+        }
+        const q = chip.getAttribute("data-q") || chip.textContent;
+        handleQuestion(q);
       });
     }
 
@@ -11783,17 +15377,2279 @@
   }
 
   /* --------------------------------------------------------------------------
-     TẢI TRƯỚC NHẸ NHÀNG ẢNH NỀN CÁC DỊP LỄ LÚC RẢNH (CHUYỂN CHỦ ĐỀ 0ms KHÔNG CHỚP)
+     HỆ THỐNG STORY 24 GIỜ KIỂU MẠNG XÃ HỘI TÍCH HỢP TRÊN ẢNH BÌA ĐẦU TRANG
+     (Tự động xóa sạch sau đúng 24 giờ kể từ lúc đăng · Đồng bộ cả nhà qua cloud!)
+     -------------------------------------------------------------------------- */
+  function initHeroStorySystem() {
+    const sheet = document.getElementById("hero-cover-sheet");
+    const sheetClose = document.getElementById("hero-sheet-close");
+    const viewStoryBtn = document.getElementById("sheet-view-story-btn");
+    const storySubEl = document.getElementById("sheet-story-sub");
+    const viewCoverBtn = document.getElementById("sheet-view-cover-btn");
+    const addStoryBtn = document.getElementById("sheet-add-story-btn");
+    const uploadForm = document.getElementById("story-upload-form");
+    const fileInput = document.getElementById("story-file-input");
+    const fileNameEl = document.getElementById("story-file-name");
+    const authorInput = document.getElementById("story-author-input");
+    const captionInput = document.getElementById("story-caption-input");
+    const uploadCancel = document.getElementById("story-upload-cancel");
+
+    const modal = document.getElementById("story-modal");
+    const frame = document.getElementById("story-frame");
+    const barsEl = document.getElementById("story-progress-bars");
+    const authorLabel = document.getElementById("story-author-label");
+    const timeLabel = document.getElementById("story-time-label");
+    const addQuickBtn = document.getElementById("story-add-quick");
+    const pauseBtn = document.getElementById("story-pause-btn");
+    const deleteBtn = document.getElementById("story-delete-btn");
+    const closeBtn = document.getElementById("story-close-btn");
+    const storyImg = document.getElementById("story-img");
+    const tapLeft = document.getElementById("story-tap-left");
+    const tapRight = document.getElementById("story-tap-right");
+    const captionEl = document.getElementById("story-caption");
+    const reactRow = document.getElementById("story-react-row");
+
+    if (!sheet || !modal) return;
+
+    const STORAGE_KEY = "haha_stories_24h_v1";
+    const SYNC_PREFIX = "__HAHA_STORY__:";
+    const STORY_TTL_MS = 24 * 60 * 60 * 1000; // Tự biến mất sau đúng 24 giờ!
+    const STORY_DURATION_MS = 5500;
+
+    let stories = [];
+    let currentIdx = 0;
+    let isPaused = false;
+    let advanceTimer = null;
+    let pendingDataUrl = "";
+
+    function pruneExpired(list) {
+      const now = Date.now();
+      return (Array.isArray(list) ? list : []).filter(function (st) {
+        return st && st.src && typeof st.createdAt === "number" && now - st.createdAt < STORY_TTL_MS;
+      });
+    }
+
+    function loadStories() {
+      let localList = [];
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        localList = pruneExpired(raw);
+      } catch (e) {}
+      // Hỗ trợ thêm tin định sẵn trong CONFIG.stories (nếu có & chưa quá 24h)
+      const seeded =
+        typeof CONFIG !== "undefined" && Array.isArray(CONFIG.stories)
+          ? CONFIG.stories
+              .map(function (s) {
+                const ts = typeof s.createdAt === "number" ? s.createdAt : Date.parse(s.postedAt || "");
+                if (!s.src || !ts || isNaN(ts)) return null;
+                return {
+                  id: s.id || "seed_" + ts,
+                  src: s.src,
+                  author: s.author || "Bố mẹ Haha",
+                  caption: s.caption || "",
+                  createdAt: ts,
+                  isSeeded: true,
+                };
+              })
+              .filter(Boolean)
+          : [];
+      const merged = pruneExpired(seeded.concat(localList));
+      merged.sort(function (a, b) { return a.createdAt - b.createdAt; });
+      stories = merged;
+      saveLocalStories();
+      updateHeroStoryBadge();
+    }
+
+    function saveLocalStories() {
+      try {
+        const toSave = pruneExpired(stories.filter(function (s) { return !s.isSeeded; }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {}
+    }
+
+    function formatRelativeTime(ts) {
+      const diffMin = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+      const remHrs = Math.max(1, Math.ceil((STORY_TTL_MS - (Date.now() - ts)) / 3600000));
+      const ago =
+        diffMin < 1
+          ? "Vừa xong"
+          : diffMin < 60
+          ? diffMin + " phút trước"
+          : Math.floor(diffMin / 60) + " giờ trước";
+      return ago + " · Tự ẩn sau " + remHrs + "g";
+    }
+
+    function updateHeroStoryBadge() {
+      stories = pruneExpired(stories);
+      const photoBox = document.querySelector("#hero .hero-photo-box");
+      if (photoBox) {
+        photoBox.classList.toggle("has-active-story", stories.length > 0);
+        let badge = photoBox.querySelector(".hero-story-badge");
+        if (stories.length > 0) {
+          if (!badge) {
+            badge = el("span", "hero-story-badge");
+            badge.setAttribute("aria-hidden", "true");
+            photoBox.appendChild(badge);
+          }
+          badge.innerHTML = '<span class="hero-story-dot"></span>Story 24h (' + stories.length + ")";
+        } else if (badge) {
+          badge.remove();
+        }
+      }
+      if (viewStoryBtn && storySubEl) {
+        viewStoryBtn.classList.toggle("has-story", stories.length > 0);
+        if (stories.length > 0) {
+          const newest = stories[stories.length - 1];
+          const remHrs = Math.max(1, Math.ceil((STORY_TTL_MS - (Date.now() - newest.createdAt)) / 3600000));
+          storySubEl.textContent = stories.length + " tin đang hiển thị · còn " + remHrs + " giờ";
+        } else {
+          storySubEl.textContent = "Chưa có tin hôm nay — chạm để đăng tin đầu tiên!";
+        }
+      }
+    }
+
+    function syncStoriesFromCloud() {
+      const apiUrl = typeof CONFIG !== "undefined" && CONFIG.wishes ? String(CONFIG.wishes.commentApiUrl || "").trim() : "";
+      if (!apiUrl || typeof fetch !== "function") return;
+      fetch(apiUrl)
+        .then(function (r) { return r.json(); })
+        .then(function (rows) {
+          if (!Array.isArray(rows)) return;
+          const byId = {};
+          stories.forEach(function (s) { byId[s.id] = s; });
+          let changed = false;
+          rows.forEach(function (row) {
+            if (!row || typeof row.text !== "string" || row.text.indexOf(SYNC_PREFIX) !== 0) return;
+            try {
+              const p = JSON.parse(row.text.slice(SYNC_PREFIX.length));
+              if (!p || !p.id || !p.src || typeof p.createdAt !== "number") return;
+              if (Date.now() - p.createdAt >= STORY_TTL_MS) return;
+              if (!byId[p.id]) {
+                byId[p.id] = {
+                  id: p.id,
+                  src: p.src,
+                  author: p.author || row.author || "Gia đình Haha",
+                  caption: p.caption || "",
+                  createdAt: p.createdAt,
+                };
+                changed = true;
+              }
+            } catch (e) {}
+          });
+          if (changed) {
+            stories = pruneExpired(Object.keys(byId).map(function (k) { return byId[k]; }));
+            stories.sort(function (a, b) { return a.createdAt - b.createdAt; });
+            saveLocalStories();
+            updateHeroStoryBadge();
+          }
+        })
+        .catch(function () {});
+    }
+
+    function openSheet(startInUploadMode) {
+      updateHeroStoryBadge();
+      sheet.hidden = false;
+      document.body.classList.add("no-scroll");
+      if (uploadForm) uploadForm.hidden = !startInUploadMode;
+      if (startInUploadMode && fileInput) {
+        pendingDataUrl = "";
+        if (fileNameEl) fileNameEl.textContent = "Chọn ảnh từ điện thoại / máy tính...";
+      }
+    }
+
+    function closeSheet() {
+      if (sheet.hidden) return;
+      sheet.hidden = true;
+      if (uploadForm) uploadForm.hidden = true;
+      if (modal.hidden) document.body.classList.remove("no-scroll");
+    }
+
+    function compressStoryImage(file, done) {
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const im = new Image();
+        im.onload = function () {
+          try {
+            const maxSide = 760;
+            let w = im.naturalWidth || im.width;
+            let h = im.naturalHeight || im.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+              else { w = Math.round((w * maxSide) / h); h = maxSide; }
+            }
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            c.getContext("2d").drawImage(im, 0, 0, w, h);
+            done(c.toDataURL("image/jpeg", 0.72));
+          } catch (err) {
+            done(ev.target.result);
+          }
+        };
+        im.onerror = function () { done(null); };
+        im.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderStoryReactions() {
+      if (!reactRow) return;
+      const season = resolveSeasonName(activeSeasonMode);
+      const map = {
+        winter: ["❤️", "🎄", "😂", "❄️", "🎅"],
+        spring: ["🧧", "🌸", "😂", "🥰", "🎆"],
+        liberation: ["❤️", "🇻🇳", "⭐", "🥰", "🎉"],
+        national: ["❤️", "🇻🇳", "⭐", "🥰", "🎉"],
+        summer: ["☀️", "😍", "😂", "🫧", "🌻"],
+        gratitude: ["🪷", "❤️", "🕯️", "🥹", "🙏"],
+        autumn: ["🏮", "🌕", "😂", "🐰", "✨"],
+        culture: ["🏛️", "❤️", "🪷", "🥹", "🥁"],
+        newyear: ["🎆", "❤️", "😂", "✨", "🥂"],
+        womensday: ["💐", "🌹", "🥰", "💖", "✨"],
+        vnwomen: ["🌹", "💐", "🥰", "💖", "✨"],
+        hungkings: ["🏛️", "🥁", "❤️", "🪷", "⭐"],
+        halloween: ["🎃", "🍬", "😂", "🥰", "✨"],
+        teachersday: ["📖", "🌻", "❤️", "💐", "✨"],
+      };
+      const emojis = map[season] || map.winter;
+      reactRow.innerHTML = "";
+      emojis.forEach(function (em) {
+        const btn = el("button", "story-react-btn", em);
+        btn.type = "button";
+        btn.setAttribute("aria-label", "Thả cảm xúc " + em);
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          const pos = getEventCoords(ev, btn);
+          spawnSparkleHeartBurst(pos.x, pos.y);
+          festiveAudio.playSparkle();
+          magicToast.show("Đã gửi " + em + " tới Story của Haha! ♥", 1800);
+        });
+        reactRow.appendChild(btn);
+      });
+    }
+
+    function clearAdvance() {
+      if (advanceTimer) {
+        clearTimeout(advanceTimer);
+        advanceTimer = null;
+      }
+    }
+
+    function renderStorySlide(idx) {
+      stories = pruneExpired(stories);
+      if (!stories.length) {
+        closeStoryViewer();
+        openSheet(true);
+        return;
+      }
+      currentIdx = Math.max(0, Math.min(idx, stories.length - 1));
+      const item = stories[currentIdx];
+
+      if (barsEl) {
+        barsEl.innerHTML = "";
+        stories.forEach(function (_, i) {
+          const track = el("div", "story-bar-track" + (i < currentIdx ? " is-done" : i === currentIdx ? " is-active" : ""));
+          track.appendChild(el("div", "story-bar-fill"));
+          barsEl.appendChild(track);
+        });
+      }
+
+      if (storyImg) storyImg.src = item.src;
+      if (authorLabel) authorLabel.textContent = item.author || "Bé Haha";
+      if (timeLabel) timeLabel.textContent = formatRelativeTime(item.createdAt);
+      if (captionEl) {
+        captionEl.textContent = item.caption || "";
+        captionEl.hidden = !item.caption;
+      }
+      if (deleteBtn) deleteBtn.hidden = Boolean(item.isSeeded);
+
+      isPaused = false;
+      if (frame) frame.classList.remove("is-paused");
+      if (pauseBtn) pauseBtn.textContent = "⏸";
+
+      clearAdvance();
+      advanceTimer = setTimeout(function () {
+        if (modal.hidden || isPaused) return;
+        if (currentIdx + 1 < stories.length) {
+          renderStorySlide(currentIdx + 1);
+        } else {
+          closeStoryViewer();
+        }
+      }, STORY_DURATION_MS);
+    }
+
+    function openStoryViewer(startIdx) {
+      stories = pruneExpired(stories);
+      updateHeroStoryBadge();
+      if (!stories.length) {
+        openSheet(true);
+        magicToast.show("Hôm nay chưa có Story nào — hãy chọn ảnh đăng tin 24h đầu tiên cho Haha nhé! ✨", 3000);
+        return;
+      }
+      closeSheet();
+      renderStoryReactions();
+      modal.hidden = false;
+      document.body.classList.add("no-scroll");
+      renderStorySlide(startIdx || 0);
+    }
+
+    function closeStoryViewer() {
+      clearAdvance();
+      if (modal.hidden) return;
+      modal.hidden = true;
+      document.body.classList.remove("no-scroll");
+      if (storyImg) storyImg.removeAttribute("src");
+    }
+
+    window.__openHeroCoverSheet = function () { openSheet(false); };
+
+    if (sheetClose) sheetClose.addEventListener("click", closeSheet);
+    sheet.querySelectorAll("[data-sheet-close]").forEach(function (n) { n.addEventListener("click", closeSheet); });
+    if (viewCoverBtn) {
+      viewCoverBtn.addEventListener("click", function () {
+        closeSheet();
+        if (typeof window.__openHeroCoverLightbox === "function") {
+          window.__openHeroCoverLightbox();
+        }
+      });
+    }
+    if (viewStoryBtn) {
+      viewStoryBtn.addEventListener("click", function () {
+        openStoryViewer(0);
+      });
+    }
+    if (addStoryBtn) {
+      addStoryBtn.addEventListener("click", function () {
+        if (uploadForm) uploadForm.hidden = false;
+      });
+    }
+    if (uploadCancel) {
+      uploadCancel.addEventListener("click", function () {
+        if (uploadForm) uploadForm.hidden = true;
+      });
+    }
+    if (fileInput) {
+      fileInput.addEventListener("change", function () {
+        const f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        if (fileNameEl) fileNameEl.textContent = "Đang xử lý: " + f.name + "...";
+        compressStoryImage(f, function (dataUrl) {
+          pendingDataUrl = dataUrl || "";
+          if (fileNameEl) fileNameEl.textContent = pendingDataUrl ? "✓ Đã chọn: " + f.name : "Không đọc được ảnh này";
+        });
+      });
+    }
+    if (uploadForm) {
+      uploadForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (!pendingDataUrl) {
+          magicToast.show("Vui lòng chọn 1 tấm ảnh cho Story nhé!", 2200);
+          return;
+        }
+        const st = {
+          id: "st_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          src: pendingDataUrl,
+          author: (authorInput && authorInput.value.trim()) || "Gia đình Haha",
+          caption: (captionInput && captionInput.value.trim()) || "",
+          createdAt: Date.now(),
+        };
+        stories.push(st);
+        saveLocalStories();
+        updateHeroStoryBadge();
+
+        // Đồng bộ nhẹ lên cloud nếu độ dài phù hợp Google Sheets (<= 42,000 ký tự)
+        const apiUrl = typeof CONFIG !== "undefined" && CONFIG.wishes ? String(CONFIG.wishes.commentApiUrl || "").trim() : "";
+        const serialized = SYNC_PREFIX + JSON.stringify(st);
+        if (apiUrl && typeof fetch === "function" && serialized.length <= 42000) {
+          try {
+            fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ author: st.author, text: serialized, time: new Date().toISOString() }),
+            }).catch(function () {});
+          } catch (e) {}
+        }
+
+        pendingDataUrl = "";
+        if (fileInput) fileInput.value = "";
+        if (captionInput) captionInput.value = "";
+        if (fileNameEl) fileNameEl.textContent = "Chọn ảnh từ điện thoại / máy tính...";
+        festiveAudio.playSparkle();
+        magicToast.show("✨ Đã đăng Story mới của Haha (tự ẩn sau 24 giờ)! ♥", 2800);
+        openStoryViewer(stories.length - 1);
+      });
+    }
+
+    if (closeBtn) closeBtn.addEventListener("click", closeStoryViewer);
+    modal.querySelectorAll("[data-story-close]").forEach(function (n) { n.addEventListener("click", closeStoryViewer); });
+    if (addQuickBtn) {
+      addQuickBtn.addEventListener("click", function () {
+        closeStoryViewer();
+        openSheet(true);
+      });
+    }
+    if (pauseBtn) {
+      pauseBtn.addEventListener("click", function () {
+        isPaused = !isPaused;
+        if (frame) frame.classList.toggle("is-paused", isPaused);
+        pauseBtn.textContent = isPaused ? "▶" : "⏸";
+        if (isPaused) {
+          clearAdvance();
+        } else {
+          renderStorySlide(currentIdx);
+        }
+      });
+    }
+    if (deleteBtn) {
+      deleteBtn.addEventListener("click", function () {
+        const cur = stories[currentIdx];
+        if (!cur || cur.isSeeded) return;
+        stories.splice(currentIdx, 1);
+        saveLocalStories();
+        updateHeroStoryBadge();
+        magicToast.show("Đã xóa Story này.", 2000);
+        if (stories.length) renderStorySlide(Math.min(currentIdx, stories.length - 1));
+        else closeStoryViewer();
+      });
+    }
+    if (tapLeft) {
+      tapLeft.addEventListener("click", function () {
+        renderStorySlide(Math.max(0, currentIdx - 1));
+      });
+    }
+    if (tapRight) {
+      tapRight.addEventListener("click", function () {
+        if (currentIdx + 1 < stories.length) renderStorySlide(currentIdx + 1);
+        else closeStoryViewer();
+      });
+    }
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") {
+        if (!modal.hidden) closeStoryViewer();
+        else if (!sheet.hidden) closeSheet();
+      } else if (!modal.hidden && ev.key === "ArrowRight") {
+        if (currentIdx + 1 < stories.length) renderStorySlide(currentIdx + 1);
+        else closeStoryViewer();
+      } else if (!modal.hidden && ev.key === "ArrowLeft") {
+        renderStorySlide(Math.max(0, currentIdx - 1));
+      }
+    });
+    window.addEventListener("haha:theme-changed", renderStoryReactions);
+
+    // Tự kiểm tra hết hạn 24h mỗi 5 phút
+    loadStories();
+    syncStoriesFromCloud();
+    setInterval(updateHeroStoryBadge, 5 * 60 * 1000);
+  }
+
+  /* --------------------------------------------------------------------------
+     GẮN CHIP "✦ AI" SIÊU GỌN NGAY GÓC TRÊN PHẢI .section-header (0px TỐN DIỆN TÍCH!)
+     (Giữ nguyên tiêu đề căn giữa, giữ "Haha thương yêu!" 1 dòng, 0 hàng trống thừa!)
+     -------------------------------------------------------------------------- */
+  function attachInlineGeminiButtons() {
+    function makeGeminiPill(topic, baseLabel, extraClass) {
+      const btn = el("button", "inline-gemini-btn" + (extraClass ? " " + extraClass : ""));
+      btn.type = "button";
+      btn.dataset.baseTopicLabel = baseLabel;
+      btn.title = "Hỏi người bạn trong nhà " + baseLabel;
+      btn.setAttribute("aria-label", "Hỏi người bạn trong nhà " + baseLabel);
+      btn.innerHTML =
+        '<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 2C12.7 7.1 16.9 11.3 22 12C16.9 12.7 12.7 16.9 12 22C11.3 16.9 7.1 12.7 2 12C7.1 11.3 11.3 7.1 12 2Z"/></svg><span>Hỏi</span>';
+      btn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        hapticTap(8);
+        if (typeof window.__openGeminiWithTopic === "function") {
+          window.__openGeminiWithTopic(topic);
+        }
+      });
+      return btn;
+    }
+
+    // 1. Gắn tinh tế ở góc dưới trái chữ ký Lá thư -> giữ "Haha thương yêu!" 100% 1 dòng thoáng rộng!
+    const letterSig = document.querySelector("#letter .letter-signature");
+    if (letterSig && !letterSig.querySelector(":scope > .letter-ai-chip")) {
+      letterSig.appendChild(makeGeminiPill("letter", "về Lá thư & lời nhắn gửi Haha", "letter-ai-chip"));
+    }
+
+    // 2. Gắn gọn ngay góc trên phải của từng .section-header (ngang hàng hoa văn ✦ ✦ ✦, 0px thừa!)
+    const headerTargets = [
+      { sel: "#daily-fortune .section-header", topic: "fortune", label: "về Quẻ năng lượng & ngày lễ" },
+      { sel: "#milestones .section-header", topic: "milestones", label: "về Hành trình & Lần đầu tiên của Haha" },
+      { sel: "#timeline .section-header", topic: "timeline", label: "về Album từng tháng & Story 24h" },
+      { sel: "#five-loves .section-header", topic: "loves", label: "về 5 điều bố mẹ yêu & cách chơi cùng bé" },
+      { sel: "#wishes .section-header", topic: "wishes", label: "gợi ý viết lời chúc hay gửi Haha" },
+    ];
+    headerTargets.forEach(function (t) {
+      const hdr = document.querySelector(t.sel);
+      if (!hdr || hdr.querySelector(":scope > .section-ai-chip")) return;
+      hdr.appendChild(makeGeminiPill(t.topic, t.label, "section-ai-chip"));
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     PHÂN BIỆT THÔNG MINH MÀN HÌNH TAI THỎ / DYNAMIC ISLAND vs IPHONE X & DESKTOP
+     - iPhone X (375×812) và máy không tai thỏ: giữ nguyên top mặc định (0px shift)
+     - Máy có Dynamic Island / tai thỏ cao (safe-area-inset-top >= 47px) hoặc chế độ PWA/WebView
+       có tai thỏ che thanh trên: tự dịch đồng bộ nút Mục lục + Viên thuốc + nút Gemini xuống vừa vặn!
+     -------------------------------------------------------------------------- */
+  function initSmartNotchShift() {
+    function measureAndApply() {
+      let safeTop = 0;
+      try {
+        const probe = document.createElement("div");
+        probe.style.cssText =
+          "position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);";
+        document.body.appendChild(probe);
+        safeTop = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+        probe.remove();
+      } catch (e) {}
+
+      const sw = Math.min(window.screen.width || 0, window.screen.height || 0);
+      const sh = Math.max(window.screen.width || 0, window.screen.height || 0);
+      const isClassicIphoneX = sw === 375 && sh === 812;
+      const isStandalone =
+        Boolean(window.navigator && window.navigator.standalone) ||
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+
+      let shiftPx = 0;
+      if (!isClassicIphoneX) {
+        if (safeTop >= 47) {
+          // iPhone 14 Pro / 15 / 16 Pro (Dynamic Island ~54–59px) hoặc Android tai thỏ cao
+          shiftPx = Math.min(44, Math.round(safeTop - 10));
+        } else if (safeTop >= 22 && isStandalone) {
+          // Các máy có tai thỏ / đục lỗ khi mở ở chế độ toàn màn hình (PWA)
+          shiftPx = Math.min(34, Math.round(safeTop - 6));
+        }
+      }
+      document.documentElement.style.setProperty("--notch-top-shift", shiftPx + "px");
+    }
+
+    measureAndApply();
+    window.addEventListener("orientationchange", function () { setTimeout(measureAndApply, 220); }, { passive: true });
+    window.addEventListener("resize", function () { setTimeout(measureAndApply, 220); }, { passive: true });
+  }
+
+  /* --------------------------------------------------------------------------
+     TỰ ĐỘNG CHẠY NGANG ĐI-LẠI (PING-PONG) CHO MỌI DÒNG CHỮ DÀI BỊ CẮT "..."
+     (Áp dụng toàn trang & mọi chủ đề — KHÔNG tự reset animation đang chạy!)
+     -------------------------------------------------------------------------- */
+  function initAutoPingPongText() {
+    if (prefersReducedMotion) return;
+    const TARGETS =
+      ".hero-photo-caption, .polaroid-caption, .video-caption, .playlist-now-playing, .playlist-item-title, .playlist-item-artist, .playlist-item-sub, .playlist-file-name, .playlist-event-label, .whisper-text, .story-author-label, .weather-upcoming-name, .puzzle-hint-line, .chapter-title-main, .section-title";
+
+    const observers = [];
+    let isScanning = false;
+
+    function scan() {
+      if (isScanning) return;
+      isScanning = true;
+      try {
+        document.querySelectorAll(TARGETS).forEach(function (node) {
+          if (!node || !node.offsetWidth) return;
+          const ws = getComputedStyle(node).whiteSpace;
+          if (ws !== "nowrap") return;
+          const inner = node.querySelector(":scope > .pingpong-inner");
+          if (!inner && node.children.length > 0) return;
+          const rawText = inner ? inner.textContent : node.textContent;
+          if (!rawText || !rawText.trim()) return;
+
+          const curW = String(node.clientWidth);
+          // Nếu đang chạy ping-pong với ĐÚNG nội dung & độ rộng hiện tại -> giữ nguyên animation mượt mà, KHÔNG reset về 0%!
+          if (inner && node.dataset.ppText === rawText && node.dataset.ppW === curW) {
+            return;
+          }
+
+          if (inner) {
+            node.textContent = rawText;
+            node.classList.remove("is-pingpong-host");
+          }
+          delete node.dataset.ppText;
+          delete node.dataset.ppW;
+
+          const overflow = node.scrollWidth - node.clientWidth;
+          if (overflow > 1) {
+            const span = document.createElement("span");
+            span.className = "pingpong-inner";
+            span.textContent = rawText;
+            span.style.setProperty("--pp-shift", "-" + Math.ceil(overflow + 12) + "px");
+            const dur = Math.max(4.4, Math.min(13, 2.8 + overflow / 26));
+            span.style.setProperty("--pp-dur", dur.toFixed(1) + "s");
+            node.textContent = "";
+            node.appendChild(span);
+            node.classList.add("is-pingpong-host");
+            node.dataset.ppText = rawText;
+            node.dataset.ppW = curW;
+          }
+        });
+      } finally {
+        // Xóa sạch hàng đợi record do chính scan() vừa tạo ra để MutationObserver KHÔNG bao giờ tự lặp!
+        observers.forEach(function (o) {
+          try { o.takeRecords(); } catch (e) {}
+        });
+        isScanning = false;
+      }
+    }
+
+    let scanTimer = null;
+    function scheduleScan(delay) {
+      clearTimeout(scanTimer);
+      scanTimer = setTimeout(scan, delay || 140);
+    }
+    window.__refreshPingPongText = scheduleScan;
+
+    window.addEventListener("resize", function () { scheduleScan(240); }, { passive: true });
+    window.addEventListener("orientationchange", function () { scheduleScan(360); }, { passive: true });
+    window.addEventListener("haha:theme-changed", function () { scheduleScan(220); });
+    document.addEventListener(
+      "click",
+      function (ev) {
+        if (
+          ev.target &&
+          typeof ev.target.closest === "function" &&
+          ev.target.closest("#playlist-toggle, #weather-edge-tab, .timeline-tab-btn, .timeline-step-btn")
+        ) {
+          scheduleScan(240);
+        }
+      },
+      { passive: true }
+    );
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        scheduleScan(120);
+      });
+    }
+
+    if ("MutationObserver" in window) {
+      ["playlist-modal", "chapter-whisper-pill"].forEach(function (id) {
+        const elWatch = document.getElementById(id);
+        if (!elWatch) return;
+        const mo = new MutationObserver(function () {
+          if (!isScanning) scheduleScan(180);
+        });
+        mo.observe(elWatch, { childList: true, subtree: true, characterData: true });
+        observers.push(mo);
+      });
+    }
+
+    scheduleScan(350);
+    setTimeout(scan, 1550);
+    setTimeout(scan, 2900);
+  }
+
+  /* --------------------------------------------------------------------------
+     HỆ THỐNG SINH VẬT & BẤT NGỜ TƯƠNG TÁC NGẪU NHIÊN THEO 14 DỊP LỄ (42+ HIỆU ỨNG)
+     - Mỗi dịp lễ có >= 3 bất ngờ riêng (dùng 8 linh vật 3D Nano Banana + bong bóng/hoa/lá/máy bay...)
+     - Có dấu hiệu ló đầu báo trước ở mép tiêu đề hoặc viền màn hình, tốc độ lúc thong thả lúc nhanh
+     - Chỉ xuất hiện trên Trang chính, Mục lục, Thời tiết & Hộp nhạc; tự ẩn ngay khi xem ảnh hoặc phát video!
+     -------------------------------------------------------------------------- */
+  function initSeasonalCritters() {
+    const layer = document.getElementById("critter-layer");
+    if (!layer || prefersReducedMotion) return;
+
+    let sfxCtx = null;
+    function getSfxCtx() {
+      try {
+        if (!sfxCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          sfxCtx = new AC();
+        }
+        if (sfxCtx.state === "suspended") sfxCtx.resume().catch(function () {});
+        return sfxCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playCritterSfx(kind) {
+      if (isMediaViewerBusy()) return;
+      const ac = getSfxCtx();
+      if (!ac) return;
+      const now = ac.currentTime;
+      try {
+        if (kind === "bee-angry") {
+          const osc = ac.createOscillator();
+          const lfo = ac.createOscillator();
+          const lfoG = ac.createGain();
+          const g = ac.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(185, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.42);
+          lfo.frequency.setValueAtTime(36, now);
+          lfoG.gain.setValueAtTime(28, now);
+          lfo.connect(lfoG);
+          lfoG.connect(osc.frequency);
+          g.gain.setValueAtTime(0.055, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          lfo.start(now);
+          osc.stop(now + 0.48);
+          lfo.stop(now + 0.48);
+        } else if (kind === "bubble-pop") {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.07);
+          g.gain.setValueAtTime(0.09, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (kind === "cicada") {
+          // Tiếng ve sầu ngân "è è èèè" rất vui tai!
+          [0, 0.14, 0.28].forEach(function (off, i) {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(2100 + i * 240, now + off);
+            osc.frequency.linearRampToValueAtTime(1750 + i * 180, now + off + 0.11);
+            g.gain.setValueAtTime(0.045, now + off);
+            g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.12);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(now + off);
+            osc.stop(now + off + 0.13);
+          });
+        } else if (kind === "drum") {
+          [0, 0.14].forEach(function (off, idx) {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(idx === 0 ? 155 : 210, now + off);
+            osc.frequency.exponentialRampToValueAtTime(58, now + off + 0.13);
+            g.gain.setValueAtTime(0.11, now + off);
+            g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.15);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(now + off);
+            osc.stop(now + off + 0.16);
+          });
+        } else {
+          // Chuỗi chuông nhỏ lấp lánh nhẹ nhàng
+          [660, 880, 1175].forEach(function (f, i) {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, now + i * 0.055);
+            g.gain.setValueAtTime(0.045, now + i * 0.055);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.22);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(now + i * 0.055);
+            osc.stop(now + i * 0.055 + 0.24);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function isMediaViewerBusy() {
+      if (document.hidden || window.__hahaGamePlaying) return true;
+      const blockers = ["lightbox", "story-modal", "cinema-modal", "gift-cinema", "snow-intro", "mystery-modal"];
+      for (let i = 0; i < blockers.length; i += 1) {
+        const node = document.getElementById(blockers[i]);
+        if (node && !node.hidden) return true;
+      }
+      const vids = document.querySelectorAll("video");
+      for (let i = 0; i < vids.length; i += 1) {
+        if (!vids[i].paused && !vids[i].ended && vids[i].readyState > 1) return true;
+      }
+      return false;
+    }
+
+    // Hệ thống Hộp thoại Bí Mật Nhỏ (?) — bật ngẫu nhiên 1 bức ảnh trong Album hoặc 1 sự thật thú vị về Haha!
+    const mysteryModal = document.getElementById("mystery-modal");
+    const mysteryKicker = document.getElementById("mystery-modal-kicker");
+    const mysteryMedia = document.getElementById("mystery-modal-media");
+    const mysteryImg = document.getElementById("mystery-modal-img");
+    const mysteryTitle = document.getElementById("mystery-modal-title");
+    const mysteryBody = document.getElementById("mystery-modal-body");
+    const mysteryQuote = document.getElementById("mystery-modal-quote");
+    const mysteryOpenLbBtn = document.getElementById("mystery-open-lightbox");
+    const mysteryNextBtn = document.getElementById("mystery-next-btn");
+    const mysteryCloseBtn = document.getElementById("mystery-modal-close");
+    let currentMysteryPhoto = null;
+    let lastMysteryKey = "";
+
+    function collectAlbumPhotosForMystery() {
+      const list = [];
+      if (typeof CONFIG !== "undefined" && Array.isArray(CONFIG.months)) {
+        CONFIG.months.forEach(function (m) {
+          if (!m || !Array.isArray(m.photos)) return;
+          m.photos.forEach(function (p) {
+            const file = typeof p === "string" ? p : p && p.file;
+            if (!file) return;
+            list.push({
+              src: (m.folder || "") + String(file).trim(),
+              caption: (p && p.caption) || m.title || "Khoảnh khắc đáng yêu của Haha",
+              speech: (p && p.speech) || "",
+              badge: m.badge || "Album Haha",
+            });
+          });
+        });
+      }
+      return list;
+    }
+
+    function buildHahaRandomFacts() {
+      const baby = (typeof CONFIG !== "undefined" && CONFIG.baby) || {};
+      const live = computeLiveMilestone(baby.birthDate || "11/07/2026");
+      const days = live ? live.daysTogether : 153;
+      const weeks = Math.floor(days / 7);
+      const season = resolveSeasonName(activeSeasonMode);
+      const sMeta = SEASON_META[season] || SEASON_META.winter;
+      return [
+        {
+          id: "days-live",
+          title: "Haha đã bên cả nhà " + days + " ngày rồi!",
+          body: "Tính từ ngày 11/07/2026 tới hôm nay, thiên thần nhỏ Phạm Nhật Duy đã đồng hành cùng ông bà và bố mẹ tròn " + days + " ngày (" + weeks + " tuần đầy ắp tiếng cười!).",
+          quote: "“Mỗi ngày bên con là một trang nhật ký ngọt ngào nhất!” ♥",
+        },
+        {
+          id: "name-meaning",
+          title: "Ý nghĩa tên Phạm Nhật Duy & biệt danh Haha",
+          body: "“Nhật Duy” gợi ánh mặt trời ấm áp, sáng trong và vững chãi; còn tên ở nhà “Haha” là mong ước mỗi ngày của con đều rộn ràng tiếng cười giòn tan lan tỏa niềm vui tới cả nhà!",
+          quote: "“Chỉ cần gọi Haha là thấy vui liền luôn ạ!” ✨",
+        },
+        {
+          id: "skill-spray",
+          title: "Tuyệt chiêu “Lẫy & Phun Mưa” tháng thứ 4",
+          body: "Haha có tài lẻ cực tinh nghịch: vừa biết lẫy khéo léo, vừa khoái chí phồng má phun mưa mỗi khi hóng chuyện làm ông bà, bố mẹ cười nghiêng ngả!",
+          quote: "“Con đang tập nói chuyện siêu tốc đấy ông bà ơi!” 💦",
+        },
+        {
+          id: "sleep-arms",
+          title: "Dáng ngủ dang tay chữ V siêu cưng",
+          body: "Bí mật nhỏ là mỗi lúc ngủ say nhất, chàng trai nhỏ của bố mẹ rất hay giơ hai tay dang rộng thật thoải mái — dấu hiệu của một em bé luôn cảm thấy cực kỳ an toàn và bình yên!",
+          quote: "“Con ngủ ngon để lớn thật nhanh nha cả nhà!” 🌙",
+        },
+        {
+          id: "curious-eyes",
+          title: "Đôi mắt tròn xoe hóng chuyện cả thế giới",
+          body: "Từ tháng thứ 3, hễ nghe giọng ông bà hay bố mẹ trò chuyện là đôi mắt sáng long lanh của Haha lại dõi theo chăm chú và bi bô đáp lời siêu đáng yêu.",
+          quote: "“Chuyện gì vui cho Haha hóng ké với nào!” 👀",
+        },
+        {
+          id: "next-milestone",
+          title: "Cột mốc sắp tới: " + (live ? live.nextTargetTitle : "Haha tròn 6 tháng"),
+          body: "Giai đoạn sắp tới Haha sẽ bắt đầu tập ngồi vững, chuẩn bị bước vào hành trình ăn dặm đầu đời và háo hức chờ chiếc răng sữa xinh xắn đầu tiên nhú lên!",
+          quote: "“Cả nhà cùng đón chờ hành trình mới của con nhé!” 🏅",
+        },
+        {
+          id: "secret-tip",
+          title: "Mẹo bí mật ẩn trên trang nhà Haha ✨",
+          body: "Bạn thử chạm 5 lần liên tiếp vào chữ HAHA ở đầu trang, hoặc nhấn đúp bất kỳ chỗ trống nào trên màn hình, hoặc mở ảnh bìa đầu trang xem Story 24h & ảnh Ghibli AI xem sao nhé!",
+          quote: "“Trang web nhỏ này chứa đầy phép màu tặng ông bà đó ạ!” 🎁",
+        },
+        {
+          id: "holiday-wish",
+          title: "Lời nhắn " + (sMeta.shortName || "Lễ hội") + " từ bé Haha",
+          body: "Nhân dịp " + (sMeta.name || "lễ hội yêu thương") + ", chàng trai nhỏ Haha gửi tới ông bà, bố mẹ và cả nhà ngàn nụ cười tươi rói, thật nhiều sức khỏe và bình an!",
+          quote: "“Chạm vào nút Đổi chủ đề ở góc dưới phải để khám phá đủ 14 dịp lễ nhé!” ✦",
+        },
+      ];
+    }
+
+    function openMysterySurprise(forcePhotoOrFact) {
+      if (!mysteryModal) return;
+      const photos = collectAlbumPhotosForMystery();
+      const facts = buildHahaRandomFacts();
+      const showPhoto =
+        forcePhotoOrFact === "photo"
+          ? photos.length > 0
+          : forcePhotoOrFact === "fact"
+          ? false
+          : photos.length > 0 && Math.random() < 0.52;
+
+      const season = resolveSeasonName(activeSeasonMode);
+      const sMeta = SEASON_META[season] || SEASON_META.winter;
+
+      if (showPhoto && photos.length) {
+        let pick = photos[Math.floor(Math.random() * photos.length)];
+        if (photos.length > 1 && pick.src === lastMysteryKey) {
+          pick = photos[(photos.indexOf(pick) + 1) % photos.length];
+        }
+        lastMysteryKey = pick.src;
+        currentMysteryPhoto = pick;
+        if (mysteryKicker) mysteryKicker.textContent = "✦ Ảnh bất ngờ · " + pick.badge + " ✦";
+        if (mysteryImg) mysteryImg.src = pick.src;
+        if (mysteryMedia) mysteryMedia.hidden = false;
+        if (mysteryTitle) mysteryTitle.textContent = pick.caption;
+        if (mysteryBody) {
+          mysteryBody.textContent =
+            "Một khung hình ngẫu nhiên được Quả cầu Bí ẩn mang tới cho bạn trong dịp " + (sMeta.name || "đặc biệt hôm nay") + " ♥";
+        }
+        const quoteText = pick.speech || "“Ông bà bấm Xem ảnh lớn để đọc trọn tâm sự mỏng của con nhé!” ✨";
+        if (mysteryQuote) {
+          mysteryQuote.textContent = quoteText;
+          mysteryQuote.hidden = false;
+        }
+        if (mysteryOpenLbBtn) mysteryOpenLbBtn.hidden = false;
+      } else {
+        let fact = facts[Math.floor(Math.random() * facts.length)];
+        if (facts.length > 1 && fact.id === lastMysteryKey) {
+          fact = facts[(facts.indexOf(fact) + 1) % facts.length];
+        }
+        lastMysteryKey = fact.id;
+        currentMysteryPhoto = photos.length ? photos[Math.floor(Math.random() * photos.length)] : null;
+        if (mysteryKicker) mysteryKicker.textContent = "✦ Bí mật Haha · " + (sMeta.shortName || "Lễ hội") + " ✦";
+        if (currentMysteryPhoto && mysteryImg && mysteryMedia) {
+          mysteryImg.src = currentMysteryPhoto.src;
+          mysteryMedia.hidden = false;
+        } else if (mysteryMedia) {
+          mysteryMedia.hidden = true;
+        }
+        if (mysteryTitle) mysteryTitle.textContent = fact.title;
+        if (mysteryBody) mysteryBody.textContent = fact.body;
+        if (mysteryQuote) {
+          mysteryQuote.textContent = fact.quote || "";
+          mysteryQuote.hidden = !fact.quote;
+        }
+        // Bất kỳ thẻ bí mật nào có ảnh hiển thị đều cho phép bấm "Xem ảnh lớn" (và chạm thẳng vào ảnh)!
+        if (mysteryOpenLbBtn) mysteryOpenLbBtn.hidden = !currentMysteryPhoto;
+      }
+
+      mysteryModal.hidden = false;
+      document.body.classList.add("no-scroll");
+      festiveAudio.playSparkle();
+    }
+
+    function openCurrentMysteryInLightbox() {
+      if (!currentMysteryPhoto) return;
+      const pic = currentMysteryPhoto;
+      const allPics = collectAlbumPhotosForMystery();
+      const idx = allPics.findIndex(function (p) { return p.src === pic.src; });
+      closeMysteryModal();
+      if (typeof lightbox !== "undefined" && typeof lightbox.open === "function") {
+        if (idx >= 0 && allPics.length) {
+          lightbox.open(allPics, idx);
+        } else {
+          lightbox.open([{ src: pic.src, caption: pic.caption, speech: pic.speech || "" }], 0);
+        }
+      }
+    }
+
+    function closeMysteryModal() {
+      if (!mysteryModal || mysteryModal.hidden) return;
+      mysteryModal.hidden = true;
+      document.body.classList.remove("no-scroll");
+    }
+
+    if (mysteryCloseBtn) mysteryCloseBtn.addEventListener("click", closeMysteryModal);
+    if (mysteryModal) {
+      mysteryModal.querySelectorAll("[data-mystery-close]").forEach(function (elBg) {
+        elBg.addEventListener("click", closeMysteryModal);
+      });
+    }
+    if (mysteryNextBtn) {
+      mysteryNextBtn.addEventListener("click", function () {
+        hapticTap(8);
+        openMysterySurprise();
+      });
+    }
+    if (mysteryOpenLbBtn) {
+      mysteryOpenLbBtn.addEventListener("click", openCurrentMysteryInLightbox);
+    }
+    if (mysteryMedia) {
+      mysteryMedia.title = "Chạm để xem ảnh lớn";
+      mysteryMedia.addEventListener("click", function () {
+        if (!currentMysteryPhoto) return;
+        hapticTap(8);
+        openCurrentMysteryInLightbox();
+      });
+    }
+
+    const CRITTERS_BY_SEASON = {
+      winter: [
+        { type: "img", src: "assets/seasonal/critter-reindeer.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Mũi đỏ lấp lánh! 🔔", sfx: "chime", particles: ["❄", "✦", "🔔", "✨"] },
+        { type: "bubble", motion: "float-up", react: "bubble-pop", label: "Bông tuyết tí tách! ❄", sfx: "bubble-pop", particles: ["❄", "❅", "✧", "✦"] },
+        { type: "emoji", glyph: "🎄", motion: "drift-diag", react: "bloom-cascade", label: "Ngôi sao Noel! ⭐", sfx: "chime", particles: ["⭐", "❄", "✨", "🎁"] },
+      ],
+      newyear: [
+        { type: "emoji", glyph: "🎆", motion: "float-up", react: "bloom-cascade", label: "Chúc Mừng Năm Mới! 🎆", sfx: "drum", particles: ["✨", "⭐", "🎆", "💛"] },
+        { type: "emoji", glyph: "🌟", motion: "header-peek-roam", react: "loop-spin", label: "Lộc Sao Hoàng Kim! ✦", sfx: "chime", particles: ["✦", "⭐", "✨", "🎉"] },
+        { type: "bubble", motion: "float-up", react: "bubble-pop", label: "Bong bóng giao thừa! 🥂", sfx: "bubble-pop", particles: ["✨", "🎉", "⭐", "💛"] },
+      ],
+      spring: [
+        { type: "img", src: "assets/seasonal/critter-lion.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Tùng cheng! Múa lân! 🥁", sfx: "drum", particles: ["🧧", "✨", "🌸", "💛"] },
+        { type: "emoji", glyph: "🧧", motion: "drift-diag", react: "bloom-cascade", label: "Lì xì may mắn! 🧧", sfx: "chime", particles: ["🪙", "✨", "🧧", "💛"] },
+        { type: "emoji", glyph: "🌸", motion: "drift-slow", react: "bloom-cascade", label: "Hoa đào bung nở! 🌸", sfx: "chime", particles: ["🌸", "🌼", "✨", "🩷"] },
+      ],
+      womensday: [
+        { type: "img", src: "assets/seasonal/critter-butterfly.png", motion: "header-peek-roam", react: "jingle-dash", label: "Cánh bướm xuân 8/3! 🦋", sfx: "chime", particles: ["🌸", "💖", "✨", "🌷"] },
+        { type: "emoji", glyph: "🌹", motion: "drift-slow", react: "bloom-cascade", label: "Bông hồng tặng Bà & Mẹ! 🌹", sfx: "chime", particles: ["🌹", "🌸", "💖", "✨"] },
+        { type: "bubble", motion: "float-up", react: "bubble-pop", label: "Tim hồng lấp lánh! 💖", sfx: "bubble-pop", particles: ["💖", "🌸", "✨", "💕"] },
+      ],
+      hungkings: [
+        { type: "img", src: "assets/seasonal/critter-dove.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Cánh chim Lạc Việt! 🕊️", sfx: "chime", particles: ["★", "✨", "🪷", "💛"] },
+        { type: "emoji", glyph: "🍃", motion: "drift-diag", react: "leaf-reveal", revealType: "emoji", revealGlyph: "🪷", label: "Sen vàng cội nguồn! 🪷", sfx: "chime", particles: ["🍃", "🪷", "✨", "💛"] },
+        { type: "emoji", glyph: "🥁", motion: "header-peek-roam", react: "jingle-dash", label: "Nhịp trống Hùng Vương! 🥁", sfx: "drum", particles: ["★", "✨", "💛", "✦"] },
+      ],
+      liberation: [
+        { type: "img", src: "assets/seasonal/critter-dove.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Bồ câu hòa bình! 🕊️", sfx: "chime", particles: ["★", "🇻🇳", "✨", "💛"] },
+        { type: "bubble", motion: "float-up", react: "bubble-pop", label: "Sao vàng rạng rỡ! ★", sfx: "bubble-pop", particles: ["★", "✨", "🎉", "💛"] },
+        { type: "emoji", glyph: "✈️", motion: "header-peek-roam", react: "loop-spin", label: "Bay cao bầu trời 30/4! ✦", sfx: "chime", particles: ["★", "✨", "🎉", "❤️"] },
+      ],
+      summer: [
+        { type: "img", src: "assets/seasonal/critter-bee.png", motion: "header-peek-roam", react: "angry-zip", label: "💢 Bzzz! Giận rồi bay nha!", sfx: "bee-angry", particles: ["💢", "✨", "💛", "🌼"] },
+        { type: "bubble", motion: "float-up", react: "bubble-pop", label: "Tí tách! Vỡ bong bóng! 🫧", sfx: "bubble-pop", particles: ["💧", "✨", "🫧", "⭐"] },
+        { type: "emoji", glyph: "🍃", motion: "drift-diag", react: "leaf-reveal", revealType: "img", revealSrc: "assets/seasonal/critter-cicada.png", label: "Ve sầu è è bay ra nè! ☀️", sfx: "cicada", particles: ["🍃", "🌿", "✨", "☀️"] },
+      ],
+      gratitude: [
+        { type: "emoji", glyph: "🪷", motion: "drift-slow", react: "bloom-cascade", label: "Đóa sen bình an! 🪷", sfx: "chime", particles: ["🪷", "🌸", "✨", "💛"] },
+        { type: "emoji", glyph: "🌿", motion: "drift-diag", react: "leaf-reveal", revealType: "emoji", revealGlyph: "✨", label: "Đom đóm tri ân ấm áp! ✨", sfx: "chime", particles: ["🌿", "✨", "💛", "🕯️"] },
+        { type: "emoji", glyph: "🕯️", motion: "float-up", react: "bloom-cascade", label: "Ánh nến bình yên 🕯️", sfx: "chime", particles: ["✨", "💛", "🪷", "⭐"] },
+      ],
+      national: [
+        { type: "img", src: "assets/seasonal/critter-dove.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Tự hào Quốc Khánh 2/9! 🕊️", sfx: "chime", particles: ["★", "🇻🇳", "✨", "💛"] },
+        { type: "emoji", glyph: "✈️", motion: "header-peek-roam", react: "loop-spin", label: "Vẽ sao trên trời thu! ★", sfx: "chime", particles: ["★", "✨", "❤️", "💛"] },
+        { type: "bubble", motion: "float-up", react: "bubble-pop", label: "Bóng bay ngày Độc Lập! 🎈", sfx: "bubble-pop", particles: ["★", "✨", "🎈", "💛"] },
+      ],
+      autumn: [
+        { type: "img", src: "assets/seasonal/critter-bunny.png", motion: "header-peek-roam", react: "jingle-dash", label: "Thỏ Ngọc rước đèn nè! 🌕", sfx: "chime", particles: ["🌕", "✨", "🏮", "⭐"] },
+        { type: "emoji", glyph: "🏮", motion: "float-up", react: "bloom-cascade", label: "Đèn ông sao lung linh! 🏮", sfx: "chime", particles: ["⭐", "✨", "🏮", "💛"] },
+        { type: "emoji", glyph: "🍁", motion: "drift-diag", react: "leaf-reveal", revealType: "emoji", revealGlyph: "✨", label: "Đom đóm đêm trăng rằm! ✨", sfx: "chime", particles: ["🍁", "✨", "🌕", "💛"] },
+      ],
+      vnwomen: [
+        { type: "img", src: "assets/seasonal/critter-butterfly.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Bướm xuân tặng Mẹ 20/10! 🦋", sfx: "chime", particles: ["🌹", "💖", "✨", "🌸"] },
+        { type: "emoji", glyph: "🌷", motion: "drift-slow", react: "bloom-cascade", label: "Cánh hoa ngát hương 20/10! 🌷", sfx: "chime", particles: ["🌷", "🌸", "💖", "✨"] },
+        { type: "emoji", glyph: "🎁", motion: "float-up", react: "bloom-cascade", label: "Quà ngọt cho Bà & Mẹ! 💖", sfx: "chime", particles: ["💖", "🌹", "✨", "🎀"] },
+      ],
+      halloween: [
+        { type: "img", src: "assets/seasonal/critter-ghost.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Hihi! Cho kẹo nè! 🍬", sfx: "chime", particles: ["🍬", "🍭", "✨", "🎃"] },
+        { type: "emoji", glyph: "🎃", motion: "header-peek-roam", react: "loop-spin", label: "Trick or Treat! 🎃", sfx: "drum", particles: ["🍬", "🎃", "⭐", "✨"] },
+        { type: "emoji", glyph: "🍂", motion: "drift-diag", react: "leaf-reveal", revealType: "img", revealSrc: "assets/seasonal/critter-ghost.png", label: "Ú òa! Bé ma siêu cưng! 👻", sfx: "chime", particles: ["🍂", "🍬", "✨", "⭐"] },
+      ],
+      teachersday: [
+        { type: "emoji", glyph: "🌻", motion: "drift-slow", react: "bloom-cascade", label: "Hoa hướng dương tri ân! 🌻", sfx: "chime", particles: ["🌻", "🌼", "💛", "✨"] },
+        { type: "emoji", glyph: "✈️", motion: "edge-peek-roam", react: "loop-spin", label: "Máy bay giấy tuổi thơ! ✈️", sfx: "chime", particles: ["⭐", "✨", "📖", "💙"] },
+        { type: "emoji", glyph: "📖", motion: "header-peek-roam", react: "bloom-cascade", label: "Ngàn lời chúc 20/11! 📖", sfx: "chime", particles: ["💛", "🌻", "✨", "❤️"] },
+      ],
+      culture: [
+        { type: "img", src: "assets/seasonal/critter-dove.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Chim Lạc bay cao! 🏛️", sfx: "chime", particles: ["✨", "💛", "🪷", "★"] },
+        { type: "emoji", glyph: "🪷", motion: "drift-slow", react: "bloom-cascade", label: "Cánh sen di sản Việt! 🪷", sfx: "chime", particles: ["🪷", "🌸", "✨", "💛"] },
+        { type: "emoji", glyph: "🥁", motion: "header-peek-roam", react: "jingle-dash", label: "Âm vang Trống Đồng! 🥁", sfx: "drum", particles: ["✦", "💛", "✨", "★"] },
+      ],
+    };
+
+    const activeActors = new Set();
+    const activeKeys = new Set();
+    let nextTimer = null;
+    let totalSpawnCounter = 0;
+
+    function pickDesiredPoolSize() {
+      // Tối thiểu 1 linh vật bay, khoảng 38% có 2 hình bay cùng lúc, hiếm gặp (~10%) xuất hiện tới 3 hình!
+      const r = Math.random();
+      if (r < 0.52) return 1;
+      if (r < 0.9) return 2;
+      return 3;
+    }
+    let desiredPoolSize = 1;
+
+    // Màu sắc, hào quang & dấu ấn riêng biệt cho Quả cầu Bí ẩn (?) theo từng trong 14 dịp lễ!
+    const MYSTERY_ORB_THEMES = {
+      winter: { charm: "❄️", filter: "hue-rotate(-14deg) saturate(1.12) drop-shadow(0 8px 18px rgba(132, 214, 255, 0.65))", aura: "rgba(164, 226, 255, 0.52)", badgeBg: "#EEF8FF", ring: "#9BD6FF" },
+      newyear: { charm: "🎆", filter: "hue-rotate(12deg) saturate(1.25) drop-shadow(0 8px 18px rgba(255, 206, 86, 0.68))", aura: "rgba(255, 218, 108, 0.52)", badgeBg: "#FFF8E4", ring: "#F7C948" },
+      spring: { charm: "🧧", filter: "hue-rotate(-28deg) saturate(1.38) drop-shadow(0 8px 18px rgba(244, 96, 88, 0.62))", aura: "rgba(255, 194, 92, 0.54)", badgeBg: "#FFF1EC", ring: "#F45B5B" },
+      womensday: { charm: "🌹", filter: "hue-rotate(-48deg) saturate(1.28) drop-shadow(0 8px 18px rgba(246, 128, 168, 0.64))", aura: "rgba(255, 168, 204, 0.54)", badgeBg: "#FFF0F5", ring: "#F484A8" },
+      hungkings: { charm: "🥁", filter: "hue-rotate(-18deg) saturate(1.22) drop-shadow(0 8px 18px rgba(224, 156, 52, 0.66))", aura: "rgba(238, 184, 72, 0.52)", badgeBg: "#FBF3E2", ring: "#D49A2A" },
+      liberation: { charm: "★", filter: "hue-rotate(-34deg) saturate(1.42) drop-shadow(0 8px 18px rgba(236, 58, 52, 0.64))", aura: "rgba(255, 216, 78, 0.56)", badgeBg: "#DA251D", ring: "#FFDE00" },
+      summer: { charm: "☀️", filter: "hue-rotate(148deg) saturate(1.24) brightness(1.04) drop-shadow(0 8px 18px rgba(72, 204, 242, 0.66))", aura: "rgba(92, 218, 250, 0.54)", badgeBg: "#EBF9FF", ring: "#45C4EC" },
+      gratitude: { charm: "🪷", filter: "hue-rotate(-62deg) saturate(1.12) drop-shadow(0 8px 18px rgba(228, 154, 186, 0.58))", aura: "rgba(244, 198, 178, 0.48)", badgeBg: "#FDF2F6", ring: "#DF96B4" },
+      national: { charm: "★", filter: "hue-rotate(-32deg) saturate(1.45) drop-shadow(0 8px 18px rgba(232, 48, 42, 0.66))", aura: "rgba(255, 218, 82, 0.58)", badgeBg: "#DA251D", ring: "#FFDE00" },
+      autumn: { charm: "🌕", filter: "hue-rotate(-108deg) saturate(1.26) drop-shadow(0 8px 18px rgba(176, 122, 238, 0.66))", aura: "rgba(255, 218, 114, 0.54)", badgeBg: "#F4EBFF", ring: "#C495F2" },
+      vnwomen: { charm: "🌷", filter: "hue-rotate(-42deg) saturate(1.3) drop-shadow(0 8px 18px rgba(246, 134, 154, 0.64))", aura: "rgba(255, 184, 198, 0.52)", badgeBg: "#FFF1F4", ring: "#F48CA2" },
+      halloween: { charm: "🎃", filter: "hue-rotate(232deg) saturate(1.32) drop-shadow(0 8px 18px rgba(168, 92, 236, 0.68))", aura: "rgba(244, 136, 48, 0.54)", badgeBg: "#2E1544", ring: "#F48830" },
+      teachersday: { charm: "🌻", filter: "hue-rotate(172deg) saturate(1.18) drop-shadow(0 8px 18px rgba(68, 146, 224, 0.64))", aura: "rgba(250, 212, 98, 0.52)", badgeBg: "#EAF4FF", ring: "#DF9E2C" },
+      culture: { charm: "🏛️", filter: "hue-rotate(-10deg) saturate(1.18) drop-shadow(0 8px 18px rgba(212, 152, 54, 0.64))", aura: "rgba(240, 196, 98, 0.5)", badgeBg: "#FAF2E0", ring: "#D49A2A" },
+    };
+
+    function clearActiveCritter() {
+      clearTimeout(nextTimer);
+      nextTimer = null;
+      Array.from(activeActors).forEach(function (fn) {
+        try { fn(true); } catch (e) {}
+      });
+      activeActors.clear();
+      activeKeys.clear();
+      layer.innerHTML = "";
+    }
+
+    function spawnBadgeText(x, y, text) {
+      const b = document.createElement("div");
+      b.className = "critter-badge-pop";
+      b.textContent = text;
+      const clampedX = Math.max(88, Math.min(window.innerWidth - 88, x));
+      const clampedY = Math.max(54, Math.min(window.innerHeight - 64, y - 18));
+      b.style.left = clampedX + "px";
+      b.style.top = clampedY + "px";
+      layer.appendChild(b);
+      setTimeout(function () { if (b.parentNode) b.remove(); }, 1300);
+    }
+
+    function spawnCritterParticles(x, y, glyphs, cascadeDown) {
+      const count = cascadeDown ? 10 : 7;
+      for (let i = 0; i < count; i += 1) {
+        const p = document.createElement("span");
+        p.className = "critter-particle";
+        p.textContent = glyphs[i % glyphs.length];
+        p.style.left = x + "px";
+        p.style.top = y + "px";
+        p.style.opacity = "1";
+        layer.appendChild(p);
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const spread = cascadeDown ? 58 + Math.random() * 68 : 42 + Math.random() * 54;
+        const dx = Math.cos(angle) * spread;
+        const dy = cascadeDown
+          ? Math.sin(angle) * 34 + 130 + Math.random() * 140
+          : Math.sin(angle) * spread - 18;
+        const rot = (Math.random() - 0.5) * 340;
+        const dur = cascadeDown ? 1650 + Math.random() * 700 : 760 + Math.random() * 300;
+        requestAnimationFrame(function () {
+          p.style.transition =
+            "transform " + (dur / 1000).toFixed(2) + "s cubic-bezier(0.22, 0.9, 0.32, 1), opacity " + (dur / 1000).toFixed(2) + "s ease-in";
+          p.style.transform =
+            "translate3d(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px, 0) rotate(" + rot.toFixed(0) + "deg) scale(" + (cascadeDown ? 0.85 : 0.45) + ")";
+          p.style.opacity = "0";
+        });
+        setTimeout(function () { if (p.parentNode) p.remove(); }, dur + 80);
+      }
+    }
+
+    function pickHeaderAnchorY() {
+      const vh = window.innerHeight;
+      const headers = document.querySelectorAll(".section-header, .hero-card, .closing-card");
+      const visible = [];
+      for (let i = 0; i < headers.length; i += 1) {
+        const r = headers[i].getBoundingClientRect();
+        if (r.top > 80 && r.top < vh - 140) visible.push(r.top);
+      }
+      if (visible.length) {
+        return visible[Math.floor(Math.random() * visible.length)];
+      }
+      return 110 + Math.random() * Math.max(120, vh - 260);
+    }
+
+    function scheduleNext(customDelay) {
+      clearTimeout(nextTimer);
+      if (activeActors.size >= desiredPoolSize) return;
+      const delay = typeof customDelay === "number"
+        ? customDelay
+        : activeActors.size === 0
+        ? 3800 + Math.random() * 2600
+        : 2400 + Math.random() * 3400;
+      nextTimer = setTimeout(spawnOneCritter, delay);
+    }
+
+    function spawnOneCritter() {
+      if (isMediaViewerBusy()) {
+        scheduleNext(4500);
+        return;
+      }
+      if (activeActors.size >= desiredPoolSize) return;
+
+      const season = resolveSeasonName(activeSeasonMode);
+      const list = CRITTERS_BY_SEASON[season] || CRITTERS_BY_SEASON.winter;
+      if (!list.length) return;
+      totalSpawnCounter += 1;
+
+      // Luôn chọn sinh vật/biểu tượng KHÁC với những con đang bay trên màn hình; định kỳ thả Quả cầu Bí ẩn 3D (?) to & bay chậm quý phái!
+      let cfg = null;
+      let actorKey = "";
+      const wantMystery = !activeKeys.has("mystery") && (totalSpawnCounter % 3 === 2 || (activeActors.size >= 1 && Math.random() < 0.24));
+      if (wantMystery) {
+        actorKey = "mystery";
+        cfg = {
+          type: "mystery",
+          src: "assets/seasonal/mystery-orb-3d.png",
+          motion: "edge-peek-roam",
+          react: "mystery-open",
+          label: "✦ Mở bí mật về Haha!",
+          sfx: "chime",
+          particles: ["✦", "✨", "?", "💛"],
+        };
+      } else {
+        const candidates = [];
+        for (let i = 0; i < list.length; i += 1) {
+          const k = season + ":" + i;
+          if (!activeKeys.has(k)) candidates.push({ idx: i, key: k });
+        }
+        const pickPool = candidates.length ? candidates : [{ idx: Math.floor(Math.random() * list.length), key: season + ":fallback" }];
+        const chosen = pickPool[Math.floor(Math.random() * pickPool.length)];
+        actorKey = chosen.key;
+        cfg = list[chosen.idx];
+      }
+      activeKeys.add(actorKey);
+
+      const isMysteryOrb = cfg.type === "mystery";
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const actor = document.createElement("button");
+      actor.type = "button";
+      actor.className = "critter-actor" + (isMysteryOrb ? " is-mystery" : "");
+      actor.setAttribute(
+        "aria-label",
+        isMysteryOrb
+          ? "Quả cầu Bí ẩn về bé Haha — chạm để khám phá ảnh hoặc sự thật ngẫu nhiên!"
+          : "Bất ngờ nhỏ của lễ hội — chạm thử xem!"
+      );
+
+      if (isMysteryOrb) {
+        const orbStyle = MYSTERY_ORB_THEMES[season] || MYSTERY_ORB_THEMES.winter;
+        actor.style.setProperty("--orb-filter", orbStyle.filter);
+        actor.style.setProperty("--orb-aura", orbStyle.aura);
+        actor.style.setProperty("--orb-badge-bg", orbStyle.badgeBg);
+        actor.style.setProperty("--orb-badge-ring", orbStyle.ring);
+        const im = document.createElement("img");
+        im.className = "critter-sprite-img";
+        im.src = cfg.src;
+        im.alt = "";
+        im.decoding = "async";
+        im.onerror = function () {
+          actor.innerHTML = "";
+          actor.appendChild(el("span", "critter-mystery-orb"));
+        };
+        actor.appendChild(im);
+        const charm = el("span", "mystery-orb-charm", orbStyle.charm);
+        if (season === "liberation" || season === "national") {
+          charm.style.color = "#FFDE00";
+          charm.style.fontWeight = "800";
+        }
+        actor.appendChild(charm);
+      } else if (cfg.type === "img") {
+        const im = document.createElement("img");
+        im.className = "critter-sprite-img";
+        im.src = cfg.src;
+        im.alt = "";
+        im.decoding = "async";
+        actor.appendChild(im);
+      } else if (cfg.type === "bubble") {
+        actor.appendChild(el("span", "critter-soap-bubble"));
+      } else {
+        actor.appendChild(el("span", "critter-emoji-glyph", cfg.glyph || "✦"));
+      }
+
+      layer.appendChild(actor);
+
+      let fromLeft = Math.random() < 0.5;
+      // Quả cầu Bí ẩn (?) bay nặng nề & chậm rãi quý phái (0.45x) như 1 món quà đặc biệt!
+      const speedMult = isMysteryOrb ? 0.45 : (Math.random() < 0.32 ? 1.24 : 1.0);
+      const actorW = isMysteryOrb ? 64 : 44;
+      let x = fromLeft ? -actorW : vw + actorW;
+      let y = 110 + Math.random() * Math.max(120, vh - 260);
+      let vx = 0;
+      let vy = 0;
+      let curveAy = 0;
+      let rot = 0;
+      let scale = 1;
+      let phase = Math.random() * Math.PI * 2;
+      let alive = true;
+      let hit = false;
+      let rafId = null;
+      let returnTimer = null;
+      let startTs = performance.now();
+      let passStartTs = startTs;
+      let isFlyingCritter = cfg.motion === "edge-peek-roam" || cfg.motion === "header-peek-roam";
+      let peekMode = isFlyingCritter;
+      const peekDuration = peekMode ? (isMysteryOrb ? 6200 : 5200) : 0;
+      let peekEdgeX = fromLeft ? 4 : vw - actorW - 4;
+      let peekHideX = fromLeft ? -(actorW + 4) : vw + 8;
+      let anchorY = cfg.motion === "header-peek-roam" ? pickHeaderAnchorY() : y;
+      // Bay lặp lại nhiều lần (3–5 lượt với linh vật bay, 2–4 lượt với bóng/hoa/lá) để gây tò mò cho tới khi được chạm!
+      let remainingReturns = isFlyingCritter
+        ? 3 + Math.floor(Math.random() * 3)
+        : 2 + Math.floor(Math.random() * 3);
+
+      function configureNonFlyingPass() {
+        const curVw = window.innerWidth;
+        const curVh = window.innerHeight;
+        fromLeft = Math.random() < 0.5;
+        if (cfg.motion === "float-up") {
+          x = 34 + Math.random() * Math.max(100, curVw - 86);
+          y = curVh + 36;
+          vx = (Math.random() - 0.5) * 0.6;
+          vy = -(0.85 + Math.random() * 0.55) * speedMult;
+        } else if (cfg.motion === "drift-diag") {
+          x = fromLeft ? 20 + Math.random() * (curVw * 0.45) : curVw * 0.5 + Math.random() * (curVw * 0.42);
+          y = -36;
+          vx = (fromLeft ? 0.65 : -0.65) * speedMult;
+          vy = (0.85 + Math.random() * 0.45) * speedMult;
+        } else {
+          x = 34 + Math.random() * Math.max(100, curVw - 86);
+          y = -36;
+          vx = (Math.random() - 0.5) * 0.42;
+          vy = (0.62 + Math.random() * 0.34) * speedMult;
+        }
+        peekMode = false;
+      }
+
+      function configureFlightVector(launchFromPeek) {
+        const curVw = window.innerWidth;
+        const curVh = window.innerHeight;
+        const spd = (1.15 + Math.random() * 0.6) * speedMult;
+
+        if (launchFromPeek) {
+          // Vừa ló xong thì bay chéo lên hoặc chéo xuống uốn lượn chứ tuyệt đối không bay ngang thẳng đuột!
+          const goUp = anchorY > curVh * 0.44 ? true : Math.random() < 0.45;
+          vx = (fromLeft ? 1 : -1) * (spd * (0.85 + Math.random() * 0.35));
+          vy = (goUp ? -1 : 1) * (spd * (0.78 + Math.random() * 0.42));
+          curveAy = (goUp ? -0.0055 : -0.009) * (isMysteryOrb ? 0.35 : 1);
+          return;
+        }
+
+        // Lượt bay quay lại sau vài giây: chọn ngẫu nhiên 1 trong 4 quỹ đạo bay chéo / bay lên / uốn cung!
+        const route = Math.floor(Math.random() * 4);
+        fromLeft = Math.random() < 0.5;
+        if (route === 0) {
+          x = fromLeft ? -actorW : curVw + actorW;
+          y = curVh * (0.58 + Math.random() * 0.28);
+          vx = (fromLeft ? 1 : -1) * (spd * (0.95 + Math.random() * 0.3));
+          vy = -(spd * (0.82 + Math.random() * 0.45));
+          curveAy = -0.004 * (isMysteryOrb ? 0.35 : 1);
+        } else if (route === 1) {
+          x = fromLeft ? -actorW : curVw + actorW;
+          y = curVh * (0.12 + Math.random() * 0.28);
+          vx = (fromLeft ? 1 : -1) * (spd * (0.95 + Math.random() * 0.32));
+          vy = spd * (0.72 + Math.random() * 0.42);
+          curveAy = -0.0085 * (isMysteryOrb ? 0.35 : 1);
+        } else if (route === 2) {
+          x = curVw * (0.18 + Math.random() * 0.64);
+          y = curVh + actorW;
+          vx = (fromLeft ? 1 : -1) * (spd * (0.45 + Math.random() * 0.4));
+          vy = -(spd * (1.05 + Math.random() * 0.45));
+          curveAy = 0;
+        } else {
+          peekEdgeX = fromLeft ? 4 : curVw - actorW - 4;
+          peekHideX = fromLeft ? -(actorW + 4) : curVw + 8;
+          anchorY = pickHeaderAnchorY();
+          x = peekHideX;
+          y = anchorY;
+          peekMode = true;
+          configureFlightVector(true);
+          return;
+        }
+        peekMode = false;
+      }
+
+      if (cfg.motion === "float-up") {
+        x = 34 + Math.random() * Math.max(100, vw - 86);
+        y = vh + 36;
+        vx = (Math.random() - 0.5) * 0.55;
+        vy = -(0.85 + Math.random() * 0.55) * speedMult;
+      } else if (cfg.motion === "drift-diag") {
+        x = fromLeft ? 20 + Math.random() * (vw * 0.45) : vw * 0.5 + Math.random() * (vw * 0.42);
+        y = -36;
+        vx = (fromLeft ? 0.65 : -0.65) * speedMult;
+        vy = (0.85 + Math.random() * 0.45) * speedMult;
+      } else if (cfg.motion === "drift-slow") {
+        x = 34 + Math.random() * Math.max(100, vw - 86);
+        y = -36;
+        vx = (Math.random() - 0.5) * 0.38;
+        vy = (0.62 + Math.random() * 0.34) * speedMult;
+      } else {
+        y = anchorY;
+        x = peekHideX;
+        configureFlightVector(true);
+      }
+
+      const maxPassMs = isMysteryOrb ? 26000 : cfg.motion === "drift-slow" ? 16000 : 15500;
+      let curPeekDur = peekDuration;
+
+      function finishActor(silent) {
+        if (!alive) return;
+        alive = false;
+        cancelAnimationFrame(rafId);
+        if (returnTimer) {
+          clearTimeout(returnTimer);
+          returnTimer = null;
+        }
+        if (actor.parentNode) actor.remove();
+        activeActors.delete(finishActor);
+        activeKeys.delete(actorKey);
+        if (!silent) {
+          desiredPoolSize = pickDesiredPoolSize();
+          scheduleNext();
+        }
+      }
+      activeActors.add(finishActor);
+
+      // Nếu chưa đủ số lượng mục tiêu (2 con, hoặc hiếm gặp 3 con) -> tự gọi thêm bạn đồng hành sau 2.2–4.2 giây!
+      if (activeActors.size < desiredPoolSize) {
+        scheduleNext(2200 + Math.random() * 2000);
+      }
+
+      function scheduleReturnPass() {
+        remainingReturns -= 1;
+        actor.style.opacity = "0";
+        actor.style.pointerEvents = "none";
+        const waitMs = 1900 + Math.random() * 1400; // Ra khỏi màn hình 1.9–3.3 giây rồi bay ngược vào lại gây tò mò!
+        returnTimer = setTimeout(function () {
+          returnTimer = null;
+          if (!alive || hit || isMediaViewerBusy()) {
+            finishActor();
+            return;
+          }
+          passStartTs = performance.now();
+          curPeekDur = 3600;
+          if (isFlyingCritter) {
+            configureFlightVector(false);
+          } else {
+            configureNonFlyingPass();
+          }
+          actor.style.opacity = "1";
+          actor.style.pointerEvents = "auto";
+          rafId = requestAnimationFrame(tick);
+        }, waitMs);
+      }
+
+      function tick(ts) {
+        if (!alive) return;
+        if (isMediaViewerBusy()) {
+          finishActor();
+          return;
+        }
+        const elapsed = ts - passStartTs;
+        phase += isMysteryOrb ? 0.036 : 0.062;
+
+        if (!hit) {
+          if (elapsed > maxPassMs) {
+            if (remainingReturns > 0) {
+              scheduleReturnPass();
+            } else {
+              finishActor();
+            }
+            return;
+          }
+          if (peekMode && elapsed < curPeekDur) {
+            // Ló ra chậm rãi -> CHỮNG LẠI vài giây nhìn nghiêng qua lại tò mò -> thụt nhẹ vào -> rồi mới vút bay ra!
+            const p = elapsed / curPeekDur;
+            let k = 0;
+            let lookRot = 0;
+            let breath = 1;
+            if (p < 0.16) {
+              // 1. Từ từ ló đầu ra khỏi mép
+              const u = p / 0.16;
+              k = 1 - Math.pow(1 - u, 3);
+              lookRot = (fromLeft ? 8 : -8) * k;
+            } else if (p < 0.66) {
+              // 2. Chững lại nhìn ngó xung quanh 2–3 giây (nghiêng đầu trái/phải siêu cưng!)
+              k = 1;
+              const q = (p - 0.16) / 0.5;
+              lookRot = Math.sin(q * Math.PI * 2.5) * 14;
+              breath = 1 + Math.sin(q * Math.PI * 3) * 0.045;
+            } else if (p < 0.82) {
+              // 3. Thụt nhẹ vào ẩn mình chút xíu
+              const u = (p - 0.66) / 0.16;
+              k = 1 - u * 0.92;
+              lookRot = (fromLeft ? -6 : 6) * u;
+            } else {
+              // 4. Ló ra nhanh lấy đà chuẩn bị bay chéo vút vào màn hình!
+              const u = (p - 0.82) / 0.18;
+              k = 0.08 + u * 0.92;
+              lookRot = (fromLeft ? 12 : -12) * u;
+            }
+            x = peekHideX + (peekEdgeX - peekHideX) * k;
+            y = anchorY + Math.sin(phase * 0.9) * 2.5;
+            rot = lookRot;
+            scale = breath;
+          } else {
+            scale = 1;
+            if (isFlyingCritter) {
+              vy += curveAy;
+              vy = Math.max(isMysteryOrb ? -1.1 : -2.6, Math.min(isMysteryOrb ? 1.1 : 2.4, vy));
+              x += vx + Math.cos(phase * 0.85) * (isMysteryOrb ? 0.25 : 0.55);
+              y += vy + Math.sin(phase * (isMysteryOrb ? 0.75 : 1.3)) * (isMysteryOrb ? 0.72 : 1.15);
+              const tilt = Math.max(-24, Math.min(24, vy * (isMysteryOrb ? 5 : 8.5)));
+              rot = isMysteryOrb ? Math.sin(phase * 0.8) * 6 : (vx >= 0 ? tilt : -tilt) + Math.sin(phase * 1.8) * 7;
+            } else if (cfg.motion === "float-up") {
+              x += vx + Math.sin(phase) * 0.85;
+              y += vy;
+              rot = Math.sin(phase * 0.9) * 8;
+            } else {
+              x += vx + Math.sin(phase * 0.95) * 0.82;
+              y += vy;
+              rot = Math.sin(phase) * 20;
+            }
+            const curVw = window.innerWidth;
+            const curVh = window.innerHeight;
+            if (x < -75 || x > curVw + 75 || y < -85 || y > curVh + 85) {
+              if (remainingReturns > 0) {
+                scheduleReturnPass();
+              } else {
+                finishActor();
+              }
+              return;
+            }
+          }
+          const flipX = vx < 0 && cfg.type === "img" ? -1 : 1;
+          actor.style.transform =
+            "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) rotate(" + rot.toFixed(1) + "deg) scale(" + (flipX * scale).toFixed(3) + ", " + scale.toFixed(3) + ")";
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      actor.addEventListener("pointerdown", function (ev) {
+        if (hit || !alive) return;
+        ev.stopPropagation();
+        hit = true;
+        actor.classList.add("is-hit");
+        hapticTap(12);
+        playCritterSfx(cfg.sfx || "chime");
+        const cx = x + 22;
+        const cy = y + 22;
+        spawnBadgeText(cx, cy, cfg.label || "✦ Bất ngờ nhỏ!");
+
+        if (cfg.react === "mystery-open") {
+          spawnCritterParticles(cx, cy, cfg.particles || ["✦", "✨", "💛"], false);
+          actor.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease";
+          actor.style.transform = "translate3d(" + x.toFixed(1) + "px, " + (y - 14).toFixed(1) + "px, 0) scale(1.65)";
+          actor.style.opacity = "0";
+          setTimeout(function () {
+            finishActor();
+            openMysterySurprise();
+          }, 340);
+        } else if (cfg.react === "angry-zip") {
+          spawnCritterParticles(cx, cy, cfg.particles || ["💢", "✨"], false);
+          // Rung giận dỗi rõ ràng rồi bay chéo đi với tốc độ vừa mắt để người xem kịp ngắm!
+          let shakeCount = 0;
+          const shakeInt = setInterval(function () {
+            shakeCount += 1;
+            const ox = (shakeCount % 2 === 0 ? 5 : -5);
+            actor.style.transform =
+              "translate3d(" + (x + ox).toFixed(1) + "px, " + (y - 4).toFixed(1) + "px, 0) scale(1.22)";
+            if (shakeCount >= 8) {
+              clearInterval(shakeInt);
+              const exitX = x < vw / 2 ? vw + 120 : -120;
+              const exitY = Math.max(20, y - 140);
+              actor.style.transition = "transform 1.18s cubic-bezier(0.32, 0.08, 0.78, 0.45), opacity 1.18s ease";
+              actor.style.transform = "translate3d(" + exitX + "px, " + exitY + "px, 0) rotate(24deg) scale(0.88)";
+              actor.style.opacity = "0";
+              setTimeout(finishActor, 1240);
+            }
+          }, 52);
+        } else if (cfg.react === "bubble-pop") {
+          spawnCritterParticles(cx, cy, cfg.particles || ["💧", "✨"], false);
+          actor.style.transition = "transform 0.24s ease-out, opacity 0.24s ease-out";
+          actor.style.transform = "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) scale(1.5)";
+          actor.style.opacity = "0";
+          setTimeout(finishActor, 280);
+        } else if (cfg.react === "leaf-reveal") {
+          // Lá rụng xuống nhẹ nhàng, lộ chú ve sầu (hoặc đom đóm/bé ma) nhún cánh rồi mới thong thả bay chéo đi!
+          spawnCritterParticles(cx, cy, cfg.particles || ["🍃", "✨"], true);
+          actor.style.transition = "transform 0.95s ease-in, opacity 0.95s ease-in";
+          actor.style.transform = "translate3d(" + (x + 28).toFixed(1) + "px, " + (y + 145).toFixed(1) + "px, 0) rotate(140deg) scale(0.6)";
+          actor.style.opacity = "0";
+
+          const rev = document.createElement("div");
+          rev.className = "critter-actor is-hit";
+          if (cfg.revealType === "img" && cfg.revealSrc) {
+            const im = document.createElement("img");
+            im.className = "critter-sprite-img";
+            im.src = cfg.revealSrc;
+            im.alt = "";
+            rev.appendChild(im);
+          } else {
+            rev.appendChild(el("span", "critter-emoji-glyph", cfg.revealGlyph || "✨"));
+          }
+          rev.style.transform = "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) scale(0.4)";
+          layer.appendChild(rev);
+          requestAnimationFrame(function () {
+            rev.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)";
+            rev.style.transform = "translate3d(" + x.toFixed(1) + "px, " + (y - 18).toFixed(1) + "px, 0) scale(1.22)";
+          });
+          setTimeout(function () {
+            const exitX = x < vw / 2 ? vw + 110 : -110;
+            const exitY = Math.max(10, y - 160);
+            rev.style.transition = "transform 1.48s cubic-bezier(0.28, 0.08, 0.72, 0.42), opacity 1.48s ease";
+            rev.style.transform = "translate3d(" + exitX + "px, " + exitY + "px, 0) rotate(-18deg) scale(0.88)";
+            rev.style.opacity = "0";
+          }, 640);
+          setTimeout(function () {
+            if (rev.parentNode) rev.remove();
+            finishActor();
+          }, 2180);
+        } else if (cfg.react === "bloom-cascade") {
+          // Hoa nở bung rạng rỡ rồi tỏa 10 cánh hoa rơi chậm xuống hết màn hình!
+          spawnCritterParticles(cx, cy, cfg.particles || ["🌸", "✨"], true);
+          actor.style.transition = "transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.68s ease";
+          actor.style.transform = "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) scale(1.68) rotate(24deg)";
+          actor.style.opacity = "0";
+          setTimeout(finishActor, 720);
+        } else if (cfg.react === "loop-spin") {
+          spawnCritterParticles(cx, cy, cfg.particles || ["⭐", "✨"], false);
+          const exitX = x < vw / 2 ? vw + 110 : -110;
+          actor.style.transition = "transform 1.45s cubic-bezier(0.24, 0.72, 0.42, 1), opacity 1.45s ease";
+          actor.style.transform = "translate3d(" + exitX + "px, " + Math.max(24, y - 130) + "px, 0) rotate(540deg) scale(0.82)";
+          actor.style.opacity = "0";
+          setTimeout(finishActor, 1520);
+        } else {
+          // jingle-dash: bật nhảy vui vẻ rồi thong thả lướt chéo ra ngoài để kịp ngắm!
+          spawnCritterParticles(cx, cy, cfg.particles || ["✨", "⭐"], false);
+          actor.style.transition = "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+          actor.style.transform = "translate3d(" + x.toFixed(1) + "px, " + (y - 22).toFixed(1) + "px, 0) scale(1.22)";
+          setTimeout(function () {
+            const exitX = x < vw / 2 ? vw + 110 : -110;
+            actor.style.transition = "transform 1.38s cubic-bezier(0.24, 0.72, 0.38, 1), opacity 1.38s ease";
+            actor.style.transform = "translate3d(" + exitX + "px, " + Math.max(24, y - 125) + "px, 0) rotate(18deg) scale(0.95)";
+            actor.style.opacity = "0";
+          }, 260);
+          setTimeout(finishActor, 1680);
+        }
+      });
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    // Canh chừng liên tục: hễ người dùng mở ảnh chi tiết (Lightbox/Story/Cinema/Mystery) hay phát video -> lập tức ẩn & tạm dừng toàn bộ!
+    setInterval(function () {
+      const busy = isMediaViewerBusy();
+      layer.classList.toggle("is-paused", busy);
+      if (busy && activeActors.size > 0) {
+        clearActiveCritter();
+      } else if (!busy && activeActors.size < desiredPoolSize && !nextTimer) {
+        scheduleNext(1800);
+      }
+    }, 550);
+
+    // Khi đổi chủ đề lễ hội -> xóa ngay sinh vật chủ đề cũ & ra mắt đồng thời 2–3 sinh vật của chủ đề mới!
+    window.addEventListener("haha:theme-changed", function () {
+      clearActiveCritter();
+      desiredPoolSize = pickDesiredPoolSize();
+      scheduleNext(4500 + Math.random() * 2000);
+    });
+
+    // Bắt đầu nhẹ nhàng sau khi mở trang 5.5 giây với 2 bạn bay đồng hành (thỉnh thoảng 3!)
+    desiredPoolSize = pickDesiredPoolSize();
+    scheduleNext(5500);
+  }
+
+  /* --------------------------------------------------------------------------
+     HIỆU ỨNG SPOTLIGHT TỎA SÁNG GÂY CHÚ Ý KHI LƯỚT TỚI LÁ THƯ, QUẺ & HỘP QUÀ
+     - Áp dụng đồng bộ cho cả 14 dịp lễ với bảng màu ánh sáng & hình 3D Nano Banana riêng biệt!
+     - Lá thư: nâng nhẹ, tỏa hào quang & vệt sáng, xung quanh tối dịu thoáng qua
+     - Quẻ năng lượng: tương tự lá thư + rung rung lắc nhẹ kích thích cào quẻ
+     - Hộp quà bí mật: bản đặc biệt ấn tượng nhất (tối dịu sâu hơn, 2 vòng hào quang, 14 hình 3D bay lượn + chuông lấp lánh!)
+     -------------------------------------------------------------------------- */
+  function initScrollSpotlights() {
+    if (prefersReducedMotion || !("IntersectionObserver" in window)) return;
+    const dimmer = document.getElementById("spotlight-dimmer");
+    const fxLayer = document.getElementById("spotlight-fx-layer");
+    if (!dimmer || !fxLayer) return;
+
+    const SPOTLIGHT_THEMES = {
+      winter: {
+        glow: "rgba(255, 226, 134, 0.72)",
+        ring: "radial-gradient(circle, rgba(255, 240, 178, 0.52) 0%, rgba(164, 220, 255, 0.24) 48%, transparent 72%)",
+        streak: "linear-gradient(90deg, transparent, rgba(255, 244, 198, 0.92), transparent)",
+        sprites: ["assets/seasonal/fx-golden-starburst-3d.png", "assets/seasonal/critter-reindeer.png", "assets/seasonal/icon-xmas-tree.png"],
+        glyphs: ["❄", "✦", "❅", "⭐"],
+      },
+      newyear: {
+        glow: "rgba(255, 214, 92, 0.78)",
+        ring: "radial-gradient(circle, rgba(255, 224, 114, 0.56) 0%, rgba(255, 118, 92, 0.24) 50%, transparent 72%)",
+        streak: "linear-gradient(90deg, transparent, rgba(255, 230, 128, 0.95), transparent)",
+        sprites: ["assets/seasonal/fx-golden-starburst-3d.png", "assets/seasonal/icon-tet-lantern.png"],
+        glyphs: ["🎆", "✨", "⭐", "🥂"],
+      },
+      spring: {
+        glow: "rgba(255, 196, 98, 0.76)",
+        ring: "radial-gradient(circle, rgba(255, 214, 108, 0.55) 0%, rgba(244, 108, 124, 0.28) 50%, transparent 72%)",
+        streak: "linear-gradient(90deg, transparent, rgba(255, 216, 118, 0.94), transparent)",
+        sprites: ["assets/seasonal/fx-rose-petals-3d.png", "assets/seasonal/icon-tet-lixi.png", "assets/seasonal/critter-lion.png"],
+        glyphs: ["🌸", "🌼", "🧧", "✨"],
+      },
+      womensday: {
+        glow: "rgba(246, 138, 172, 0.74)",
+        ring: "radial-gradient(circle, rgba(255, 186, 208, 0.56) 0%, rgba(248, 214, 150, 0.26) 50%, transparent 72%)",
+        streak: "linear-gradient(90deg, transparent, rgba(255, 198, 220, 0.94), transparent)",
+        sprites: ["assets/seasonal/fx-rose-petals-3d.png", "assets/seasonal/critter-butterfly.png"],
+        glyphs: ["🌹", "🌸", "💖", "🌷"],
+      },
+      hungkings: {
+        glow: "rgba(242, 196, 86, 0.76)",
+        ring: "radial-gradient(circle, rgba(248, 208, 102, 0.54) 0%, rgba(196, 52, 42, 0.24) 50%, transparent 72%)",
+        streak: "linear-gradient(90deg, transparent, rgba(248, 212, 118, 0.95), transparent)",
+        sprites: ["assets/seasonal/icon-dongson-drum.png", "assets/seasonal/fx-red-flag-3d.png", "assets/seasonal/critter-dove.png"],
+        glyphs: ["★", "🪷", "✦", "🥁"],
+      },
+      liberation: {
+        glow: "rgba(255, 214, 72, 0.8)",
+        ring: "radial-gradient(circle, rgba(255, 220, 88, 0.56) 0%, rgba(218, 37, 29, 0.28) 50%, transparent 72%)",
+        streak: "linear-gradient(90deg, transparent, rgba(255, 226, 98, 0.96), transparent)",
+        sprites: ["assets/seasonal/fx-red-flag-3d.png", "assets/seasonal/critter-dove.png", "assets/seasonal/fx-golden-starburst-3d.png"],
+        glyphs: ["★", "🍂", "✨", "🎉"],
+      },
+      summer: {
+        glow: "rgba(96, 210, 246, 0.76)",
+        ring: "radial-gradient(circle, rgba(255, 232, 128, 0.5) 0%, rgba(72, 202, 242, 0.3) 50%, transparent 72%)",
+        streak: "linear-gradient(90deg, transparent, rgba(168, 240, 255, 0.95), transparent)",
+        sprites: ["assets/seasonal/fx-summer-breeze-leaf-3d.png", "assets/seasonal/critter-bee.png", "assets/seasonal/icon-summer-sun.png"],
+        glyphs: ["🍃", "🌼", "🫧", "☀️"],
+      },
+      gratitude: {
+        glow: "rgba(240, 198, 134, 0.72)",
+        ring: "radial-gradient(circle, rgba(255, 216, 168, 0.52) 0%, rgba(218, 148, 178, 0.24) 50%, transparent 72%)",
+        streak: "linear-gradient(90deg, transparent, rgba(255, 228, 182, 0.92), transparent)",
+        sprites: ["assets/seasonal/icon-lotus-pink.png", "assets/seasonal/fx-golden-starburst-3d.png"],
+        glyphs: ["🪷", "🕯️", "✨", "🌸"],
+      },
+      national: {
+        glow: "rgba(255, 212, 68, 0.82)",
+        ring: "radial-gradient(circle, rgba(255, 222, 84, 0.56) 0%, rgba(218, 37, 29, 0.3) 50%, transparent 72%)",
+        streak: "linear-gradient(90deg, transparent, rgba(255, 228, 102, 0.96), transparent)",
+        sprites: ["assets/seasonal/fx-red-flag-3d.png", "assets/seasonal/critter-dove.png", "assets/seasonal/fx-golden-starburst-3d.png"],
+        glyphs: ["★", "🍁", "✨", "🎆"],
+      },
+      autumn: {
+        glow: "rgba(255, 214, 108, 0.78)",
+        ring: "radial-gradient(circle, rgba(255, 224, 126, 0.56) 0%, rgba(162, 108, 228, 0.28) 50%, transparent 72%)",
+        streak: "linear-gradient(90deg, transparent, rgba(255, 232, 142, 0.95), transparent)",
+        sprites: ["assets/seasonal/icon-midautumn-moon.png", "assets/seasonal/critter-bunny.png", "assets/seasonal/fx-golden-starburst-3d.png"],
+        glyphs: ["🏮", "🌕", "⭐", "✨"],
+      },
+      vnwomen: {
+        glow: "rgba(248, 146, 176, 0.76)",
+        ring: "radial-gradient(circle, rgba(255, 192, 214, 0.56) 0%, rgba(252, 206, 166, 0.28) 50%, transparent 72%)",
+        streak: "linear-gradient(90deg, transparent, rgba(255, 206, 224, 0.94), transparent)",
+        sprites: ["assets/seasonal/fx-rose-petals-3d.png", "assets/seasonal/critter-butterfly.png"],
+        glyphs: ["🌷", "🌹", "💖", "🌸"],
+      },
+      halloween: {
+        glow: "rgba(248, 144, 52, 0.78)",
+        ring: "radial-gradient(circle, rgba(255, 172, 74, 0.52) 0%, rgba(146, 86, 224, 0.32) 50%, transparent 72%)",
+        streak: "linear-gradient(90deg, transparent, rgba(255, 216, 118, 0.95), transparent)",
+        sprites: ["assets/seasonal/critter-ghost.png", "assets/seasonal/fx-golden-starburst-3d.png"],
+        glyphs: ["🎃", "🍬", "✨", "⭐"],
+      },
+      teachersday: {
+        glow: "rgba(246, 198, 76, 0.78)",
+        ring: "radial-gradient(circle, rgba(255, 224, 116, 0.54) 0%, rgba(76, 148, 226, 0.28) 50%, transparent 72%)",
+        streak: "linear-gradient(90deg, transparent, rgba(255, 232, 146, 0.95), transparent)",
+        sprites: ["assets/seasonal/fx-golden-starburst-3d.png", "assets/seasonal/icon-summer-sun.png"],
+        glyphs: ["🌻", "📖", "✨", "⭐"],
+      },
+      culture: {
+        glow: "rgba(236, 186, 78, 0.76)",
+        ring: "radial-gradient(circle, rgba(246, 206, 108, 0.54) 0%, rgba(168, 92, 42, 0.26) 50%, transparent 72%)",
+        streak: "linear-gradient(90deg, transparent, rgba(248, 216, 132, 0.94), transparent)",
+        sprites: ["assets/seasonal/icon-dongson-drum.png", "assets/seasonal/icon-lotus-pink.png", "assets/seasonal/fx-golden-starburst-3d.png"],
+        glyphs: ["🥁", "🪷", "✦", "✨"],
+      },
+    };
+
+    const seenSpotlights = new Set(); // Ghi nhớ theo "season:key" trong phiên hiện tại -> mỗi chủ đề sáng 1 lần đầu, quay lại không lặp, F5 mới lặp lại!
+    const maskCutout = document.getElementById("spot-mask-cutout");
+    const dimFillRect = document.getElementById("spot-dim-fill");
+    let busy = false;
+    let activeTargetEl = null;
+    let activeTimers = [];
+    let spotTrackRaf = null;
+
+    function clearTimers() {
+      activeTimers.forEach(clearTimeout);
+      activeTimers = [];
+      if (spotTrackRaf) {
+        cancelAnimationFrame(spotTrackRaf);
+        spotTrackRaf = null;
+      }
+    }
+
+    function cancelActiveSpotlight() {
+      clearTimers();
+      busy = false;
+      activeTargetEl = null;
+      dimmer.classList.remove("is-active", "is-epic");
+      fxLayer.innerHTML = "";
+      document.querySelectorAll(".is-spotlight-active").forEach(function (n) { n.classList.remove("is-spotlight-active"); });
+      document.querySelectorAll(".has-spotlight-child").forEach(function (n) { n.classList.remove("has-spotlight-child"); });
+    }
+
+    function syncDimmerHole(targetEl, isEpic) {
+      const r = targetEl.getBoundingClientRect();
+      const pad = 2;
+      const rad = parseFloat(getComputedStyle(targetEl).borderRadius) || 22;
+      if (maskCutout) {
+        // Không kẹp y >= 0 để tuyệt đối không bao giờ treo khung sáng ở đầu màn hình khi cuộn qua!
+        maskCutout.setAttribute("x", (r.left - pad).toFixed(1));
+        maskCutout.setAttribute("y", (r.top - pad).toFixed(1));
+        maskCutout.setAttribute("width", Math.max(0, r.width + pad * 2).toFixed(1));
+        maskCutout.setAttribute("height", Math.max(0, r.height + pad * 2).toFixed(1));
+        maskCutout.setAttribute("rx", rad.toFixed(1));
+        maskCutout.setAttribute("ry", rad.toFixed(1));
+      }
+      if (dimFillRect) {
+        dimFillRect.setAttribute("fill", isEpic ? "rgba(6, 10, 18, 0.62)" : "rgba(8, 12, 20, 0.52)");
+      }
+      return { rect: r, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+    }
+
+    function spawnSpotlightBurst(targetEl, kind) {
+      const rect0 = targetEl.getBoundingClientRect();
+      const vh0 = window.innerHeight || 720;
+      if (rect0.width < 40 || rect0.height < 40 || rect0.bottom < vh0 * 0.24 || rect0.top > vh0 * 0.84) return;
+      const season = resolveSeasonName(activeSeasonMode);
+      const st = SPOTLIGHT_THEMES[season] || SPOTLIGHT_THEMES.winter;
+      const isEpic = kind === "gift";
+      const durMs = isEpic ? 2850 : 2500;
+      const geo = syncDimmerHole(targetEl, isEpic);
+      const rect = geo.rect;
+      const cx = geo.cx;
+      const cy = geo.cy;
+
+      busy = true;
+      activeTargetEl = targetEl;
+      targetEl.style.setProperty("--spot-glow", st.glow);
+      dimmer.style.setProperty("--spot-halo", st.glow.replace(/0\.[0-9]+\)$/, "0.22)"));
+      const secParent = targetEl.closest(".section");
+      const specialParent = targetEl.closest(".chapter-special");
+      if (secParent) secParent.classList.add("has-spotlight-child");
+      if (specialParent) specialParent.classList.add("has-spotlight-child");
+      targetEl.classList.add("is-spotlight-active");
+
+      dimmer.classList.toggle("is-epic", isEpic);
+      dimmer.classList.add("is-active");
+
+      // Theo dõi liên tục mỗi khung hình: nếu khách lướt nhanh qua khỏi vùng hiển thị của mục -> TẮT NGAY khung sáng tức thì!
+      const trackEnd = performance.now() + durMs;
+      function trackHole(now) {
+        if (!busy || now > trackEnd) {
+          spotTrackRaf = null;
+          return;
+        }
+        const rLive = targetEl.getBoundingClientRect();
+        const vhLive = window.innerHeight || 720;
+        if (
+          document.body.classList.contains("no-scroll") ||
+          rLive.bottom < vhLive * 0.24 ||
+          rLive.top > vhLive * 0.86
+        ) {
+          cancelActiveSpotlight();
+          return;
+        }
+        syncDimmerHole(targetEl, isEpic);
+        spotTrackRaf = requestAnimationFrame(trackHole);
+      }
+      spotTrackRaf = requestAnimationFrame(trackHole);
+
+      if (isEpic && typeof festiveAudio !== "undefined" && typeof festiveAudio.playSparkle === "function") {
+        festiveAudio.playSparkle();
+      }
+
+      // 1. Vầng hào quang sáng tỏa mở rộng quanh lá thư / quẻ / hộp quà
+      const ringCount = isEpic ? 2 : 1;
+      for (let rIdx = 0; rIdx < ringCount; rIdx += 1) {
+        activeTimers.push(
+          setTimeout(function () {
+            const ring = document.createElement("div");
+            ring.className = "spotlight-aura-ring";
+            const diam = Math.min(window.innerWidth * 0.96, Math.max(rect.width, rect.height) * (isEpic ? 1.42 : 1.24));
+            ring.style.width = diam + "px";
+            ring.style.height = diam + "px";
+            ring.style.left = cx + "px";
+            ring.style.top = cy + "px";
+            ring.style.background = st.ring;
+            fxLayer.appendChild(ring);
+            setTimeout(function () { if (ring.parentNode) ring.remove(); }, 2000);
+          }, rIdx * 360)
+        );
+      }
+
+      // 2. Các vệt sáng / luồng gió lướt ngang quanh mục theo đúng màu dịp lễ
+      const streakCount = isEpic ? 8 : 5;
+      for (let i = 0; i < streakCount; i += 1) {
+        const streak = document.createElement("div");
+        streak.className = "spotlight-streak";
+        const w = 70 + Math.random() * 85;
+        const angle = -24 + Math.random() * 48;
+        const startX = cx - rect.width * 0.65 + Math.random() * rect.width * 0.4;
+        const startY = cy + (Math.random() - 0.5) * rect.height * 0.85;
+        streak.style.width = w + "px";
+        streak.style.left = startX + "px";
+        streak.style.top = startY + "px";
+        streak.style.background = st.streak;
+        streak.style.transform = "rotate(" + angle.toFixed(1) + "deg) translate3d(-40px, 0, 0)";
+        fxLayer.appendChild(streak);
+        const delay = i * 110;
+        activeTimers.push(
+          setTimeout(function () {
+            streak.style.transition = "transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.15s ease";
+            streak.style.opacity = "0.9";
+            streak.style.transform = "rotate(" + angle.toFixed(1) + "deg) translate3d(" + (rect.width * 0.95).toFixed(0) + "px, 0, 0)";
+            setTimeout(function () { streak.style.opacity = "0"; }, 750);
+          }, delay)
+        );
+        activeTimers.push(setTimeout(function () { if (streak.parentNode) streak.remove(); }, delay + 1350));
+      }
+
+      // 3. Vòng xoáy hình 3D Nano Banana + biểu tượng lễ hội bay tỏa xung quanh!
+      const spriteCount = isEpic ? 14 : 9;
+      for (let i = 0; i < spriteCount; i += 1) {
+        const node = document.createElement("div");
+        node.className = "spotlight-sprite";
+        const use3dImg = st.sprites.length && (i % 2 === 0 || isEpic && i % 3 !== 2);
+        if (use3dImg) {
+          const im = document.createElement("img");
+          im.src = st.sprites[i % st.sprites.length];
+          im.alt = "";
+          im.decoding = "async";
+          node.appendChild(im);
+          const sz = isEpic ? 30 + (i % 3) * 6 : 26 + (i % 3) * 5;
+          node.style.width = sz + "px";
+          node.style.height = sz + "px";
+        } else {
+          node.appendChild(el("span", "spot-glyph", st.glyphs[i % st.glyphs.length]));
+        }
+
+        const baseAngle = (Math.PI * 2 * i) / spriteCount + (Math.random() - 0.5) * 0.28;
+        const rx0 = Math.cos(baseAngle) * (rect.width * 0.24);
+        const ry0 = Math.sin(baseAngle) * (rect.height * 0.24);
+        const radiusOut = Math.min(window.innerWidth * 0.44, Math.max(rect.width, rect.height) * (isEpic ? 0.72 : 0.62)) + Math.random() * 28;
+        const dx = Math.cos(baseAngle) * radiusOut;
+        const dy = Math.sin(baseAngle) * radiusOut - (isEpic ? 28 : 16);
+        const rotEnd = (Math.random() - 0.5) * 200;
+
+        node.style.left = (cx + rx0 - 16) + "px";
+        node.style.top = (cy + ry0 - 16) + "px";
+        node.style.opacity = "0";
+        node.style.transform = "translate3d(0, 0, 0) scale(0.35)";
+        fxLayer.appendChild(node);
+
+        const stagger = i * (isEpic ? 55 : 65);
+        activeTimers.push(
+          setTimeout(function () {
+            node.style.transition =
+              "transform " + (isEpic ? "1.95s" : "1.65s") + " cubic-bezier(0.18, 0.84, 0.32, 1), opacity " + (isEpic ? "1.95s" : "1.65s") + " ease";
+            node.style.opacity = "1";
+            node.style.transform =
+              "translate3d(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px, 0) rotate(" + rotEnd.toFixed(0) + "deg) scale(1.08)";
+            setTimeout(function () {
+              node.style.opacity = "0";
+            }, isEpic ? 1280 : 1020);
+          }, stagger)
+        );
+        activeTimers.push(setTimeout(function () { if (node.parentNode) node.remove(); }, stagger + 2100));
+      }
+
+      // 3b. Lớp VFX lễ hội bổ trợ toàn khung (luồng gió uốn lượn + lá/cánh hoa/cờ/tuyết/đèn bay khắp màn hình, tự tan sạch khi hết sáng!)
+      (function spawnFullScreenFestivalVfx() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const vfxColorMap = {
+          winter: "rgba(198, 236, 255, 0.65)",
+          newyear: "rgba(255, 224, 114, 0.7)",
+          spring: "rgba(255, 198, 148, 0.66)",
+          womensday: "rgba(255, 178, 206, 0.66)",
+          hungkings: "rgba(246, 206, 102, 0.66)",
+          liberation: "rgba(255, 220, 88, 0.72)",
+          summer: "rgba(136, 232, 255, 0.76)",
+          gratitude: "rgba(255, 218, 172, 0.62)",
+          national: "rgba(255, 222, 86, 0.72)",
+          autumn: "rgba(255, 226, 138, 0.66)",
+          vnwomen: "rgba(255, 188, 208, 0.66)",
+          halloween: "rgba(196, 136, 255, 0.66)",
+          teachersday: "rgba(255, 224, 122, 0.68)",
+          culture: "rgba(244, 206, 112, 0.66)",
+        };
+        const windColor = vfxColorMap[season] || vfxColorMap.winter;
+        const isUpwardVfx = season === "gratitude" || season === "autumn" || season === "newyear";
+        const windCount = isEpic ? 6 : 4;
+
+        // Luồng gió / dải ánh sáng cong uốn lượn bay xuyên qua khung cảnh tối dịu
+        const svgNS = "http://www.w3.org/2000/svg";
+        for (let wIdx = 0; wIdx < windCount; wIdx += 1) {
+          const wSvg = document.createElementNS(svgNS, "svg");
+          wSvg.setAttribute("class", "spotlight-wind-svg");
+          wSvg.setAttribute("viewBox", "0 0 240 60");
+          const wLen = Math.min(vw * 0.78, 220 + Math.random() * 140);
+          wSvg.style.width = wLen.toFixed(0) + "px";
+          wSvg.style.height = "54px";
+          const yPos = 60 + ((vh - 140) * (wIdx + 0.5)) / windCount + (Math.random() - 0.5) * 44;
+          const fromL = wIdx % 2 === 0;
+          wSvg.style.left = (fromL ? -wLen * 0.6 : vw - wLen * 0.4) + "px";
+          wSvg.style.top = yPos.toFixed(0) + "px";
+
+          const path = document.createElementNS(svgNS, "path");
+          path.setAttribute("d", "M 6 38 Q 70 6, 132 32 T 232 20");
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", windColor);
+          path.setAttribute("stroke-width", isEpic ? "3" : "2.3");
+          path.setAttribute("stroke-linecap", "round");
+          path.setAttribute("stroke-dasharray", "12 6 88 10");
+          wSvg.appendChild(path);
+          fxLayer.appendChild(wSvg);
+
+          const startShift = fromL ? -40 : 40;
+          const endShift = fromL ? vw + wLen * 0.55 : -(vw + wLen * 0.55);
+          const tiltDeg = isUpwardVfx ? (fromL ? -14 : 14) : (fromL ? -6 : 6);
+          wSvg.style.transform = "translate3d(" + startShift + "px, 0, 0) rotate(" + tiltDeg + "deg)";
+
+          const dly = wIdx * 140;
+          activeTimers.push(
+            setTimeout(function () {
+              wSvg.style.transition = "transform 1.85s cubic-bezier(0.22, 0.85, 0.36, 1), opacity 1.85s ease";
+              wSvg.style.opacity = "0.86";
+              wSvg.style.transform = "translate3d(" + endShift.toFixed(0) + "px, " + (isUpwardVfx ? -70 : 18) + "px, 0) rotate(" + tiltDeg + "deg)";
+              setTimeout(function () { wSvg.style.opacity = "0"; }, 1180);
+            }, dly)
+          );
+          activeTimers.push(setTimeout(function () { if (wSvg.parentNode) wSvg.remove(); }, dly + 2050));
+        }
+
+        // Hạt nguyên liệu đặc trưng từng lễ hội bay khắp màn hình (lá hè, cờ đỏ, cánh hoa, hoa tuyết, đèn lồng...)
+        const vfxCount = isEpic ? 18 : 13;
+        for (let k = 0; k < vfxCount; k += 1) {
+          const item = document.createElement("div");
+          item.className = "spotlight-ambient-vfx";
+          const useImg = st.sprites.length && k % 3 === 0;
+          if (useImg) {
+            const im = document.createElement("img");
+            im.src = st.sprites[k % st.sprites.length];
+            im.alt = "";
+            im.decoding = "async";
+            const sz = 22 + (k % 3) * 6;
+            item.style.width = sz + "px";
+            item.style.height = sz + "px";
+            item.appendChild(im);
+          } else {
+            const sp = el("span", "", st.glyphs[k % st.glyphs.length]);
+            sp.style.fontSize = (15 + (k % 3) * 4) + "px";
+            item.appendChild(sp);
+          }
+
+          let sx, sy, ex, ey;
+          if (isUpwardVfx) {
+            sx = 18 + Math.random() * Math.max(80, vw - 36);
+            sy = vh * (0.55 + Math.random() * 0.45);
+            ex = sx + (Math.random() - 0.5) * 140;
+            ey = sy - (160 + Math.random() * 240);
+          } else {
+            const leftStart = k % 2 === 0;
+            sx = leftStart ? -24 + Math.random() * (vw * 0.45) : vw * 0.55 + Math.random() * (vw * 0.48);
+            sy = 30 + Math.random() * Math.max(120, vh - 120);
+            ex = sx + (leftStart ? 1 : -1) * (150 + Math.random() * 220);
+            ey = sy + (Math.random() - 0.35) * 180;
+          }
+          const rotEnd = (Math.random() - 0.5) * 320;
+          item.style.left = sx.toFixed(0) + "px";
+          item.style.top = sy.toFixed(0) + "px";
+          item.style.opacity = "0";
+          item.style.transform = "translate3d(0, 0, 0) scale(0.5)";
+          fxLayer.appendChild(item);
+
+          const stg = k * 75;
+          activeTimers.push(
+            setTimeout(function () {
+              item.style.transition = "transform 1.9s cubic-bezier(0.2, 0.82, 0.32, 1), opacity 1.9s ease";
+              item.style.opacity = "0.95";
+              item.style.transform =
+                "translate3d(" + (ex - sx).toFixed(0) + "px, " + (ey - sy).toFixed(0) + "px, 0) rotate(" + rotEnd.toFixed(0) + "deg) scale(1.06)";
+              setTimeout(function () { item.style.opacity = "0"; }, 1220);
+            }, stg)
+          );
+          activeTimers.push(setTimeout(function () { if (item.parentNode) item.remove(); }, stg + 2100));
+        }
+      })();
+
+      // 4. Trả toàn bộ màn hình & thẻ về trạng thái sáng bình thường mượt mà (xóa sạch VFX bổ trợ!)
+      activeTimers.push(
+        setTimeout(function () {
+          dimmer.classList.remove("is-active", "is-epic");
+        }, durMs - 650)
+      );
+      activeTimers.push(
+        setTimeout(function () {
+          targetEl.classList.remove("is-spotlight-active");
+          if (secParent) secParent.classList.remove("has-spotlight-child");
+          if (specialParent) specialParent.classList.remove("has-spotlight-child");
+          fxLayer.innerHTML = "";
+          busy = false;
+        }, durMs + 60)
+      );
+    }
+
+    const targets = [
+      {
+        key: "letter",
+        getEl: function () { return document.querySelector("#letter .letter-envelope"); },
+        isReady: function (node) { return Boolean(node && !node.hidden); },
+      },
+      {
+        key: "fortune",
+        getEl: function () { return document.querySelector("#daily-fortune .fortune-stage"); },
+        isReady: function (node) {
+          if (!node) return false;
+          const cv = node.querySelector(".fortune-scratch-canvas");
+          return !cv || !cv.classList.contains("is-cleared");
+        },
+      },
+      {
+        key: "gift",
+        getEl: function () { return document.querySelector(".chapter-special .gift-box-wrap"); },
+        isReady: function (node) { return Boolean(node && !node.classList.contains("is-opened")); },
+      },
+    ];
+
+    function checkSpotlightsNow() {
+      if (busy || window.__hahaGamePlaying || document.body.classList.contains("no-scroll")) return;
+      const snowIntro = document.getElementById("snow-intro");
+      if (snowIntro && !snowIntro.hidden) return;
+      const vh = window.innerHeight || 720;
+      const curSeason = resolveSeasonName(activeSeasonMode);
+      for (let i = 0; i < targets.length; i += 1) {
+        const t = targets[i];
+        const seenKey = curSeason + ":" + t.key;
+        if (seenSpotlights.has(seenKey)) continue;
+        const node = t.getEl();
+        if (!node || !t.isReady(node)) continue;
+        const r = node.getBoundingClientRect();
+        if (r.height < 40) continue;
+        const visTop = Math.max(0, r.top);
+        const visBot = Math.min(vh, r.bottom);
+        const visRatio = Math.max(0, visBot - visTop) / r.height;
+        if (visRatio >= 0.5 && r.top < vh * 0.72 && r.bottom > vh * 0.28) {
+          seenSpotlights.add(seenKey);
+          spawnSpotlightBurst(node, t.key);
+          break;
+        }
+      }
+    }
+
+    const io = new IntersectionObserver(
+      function () {
+        checkSpotlightsNow();
+      },
+      { threshold: [0.35, 0.55, 0.75] }
+    );
+
+    targets.forEach(function (t) {
+      const elNode = t.getEl();
+      if (elNode) {
+        elNode.dataset.spotlightKey = t.key;
+        io.observe(elNode);
+      }
+    });
+
+    let spotScrollRaf = false;
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (spotScrollRaf) return;
+        spotScrollRaf = true;
+        requestAnimationFrame(function () {
+          spotScrollRaf = false;
+          checkSpotlightsNow();
+        });
+      },
+      { passive: true }
+    );
+
+    // Khi chuyển sang chủ đề khác -> chỉ dọn hiệu ứng đang chạy (KHÔNG xóa seenSpotlights!)
+    // -> Chủ đề MỚI lần đầu vào vẫn tỏa sáng rực rỡ theo sắc màu chủ đề đó; quay lại chủ đề cũ không lặp nữa; F5 mới lặp lại!
+    window.__hahaResetHandlers = window.__hahaResetHandlers || [];
+    window.__hahaResetHandlers.push(function () {
+      cancelActiveSpotlight();
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     HIỆU ỨNG CHIỀU SÂU TIÊU ĐỀ MỤC KHI CUỘN QUA GIỮA MÀN HÌNH
+     - Cuộn xuống tới giữa màn hình -> tiêu đề hạ nhẹ xuống (+26px) & lùi nhẹ ra sau nội dung
+     - Cuộn ngược lên trả về giữa màn hình -> tiêu đề tự nổi trở lại vị trí ban đầu mượt mà!
+     -------------------------------------------------------------------------- */
+  function initSectionHeaderDepth() {
+    if (prefersReducedMotion) return;
+    const headers = Array.from(document.querySelectorAll(".section > .container > .section-header"));
+    if (!headers.length) return;
+    let rafPending = false;
+
+    function updateDepth() {
+      rafPending = false;
+      const vh = window.innerHeight || 720;
+      // Hạ chiều sâu sớm (từ 62% chiều cao) NHƯNG giữ sắc nét 100% ở vùng đọc giữa màn hình (tới tận 80% chiều cao = r.top >= vh * 0.20)!
+      // Chỉ khi tiêu đề trôi lên vùng cao nhất >= 80% màn hình (r.top < vh * 0.20) mới làm dịu mờ nhẹ để không rối mép trên!
+      const midTrigger = vh * 0.62;
+      const depthSpan = Math.max(150, vh * 0.38);
+      const blurTrigger = vh * 0.20;
+      const blurSpan = Math.max(82, vh * 0.17);
+      for (let i = 0; i < headers.length; i += 1) {
+        const h = headers[i];
+        const r = h.getBoundingClientRect();
+        if (r.bottom < -120 || r.top > vh + 120) continue;
+        if (r.top < midTrigger) {
+          const p = Math.max(0, Math.min(1, (midTrigger - r.top) / depthSpan));
+          const dy = (p * 28).toFixed(1);
+          const sc = (1 - p * 0.048).toFixed(4);
+          h.style.transform = "translate3d(0, " + dy + "px, 0) scale(" + sc + ")";
+          if (r.top < blurTrigger) {
+            const bp = Math.max(0, Math.min(1, (blurTrigger - r.top) / blurSpan));
+            h.style.opacity = (1 - bp * 0.42).toFixed(3);
+            h.style.filter = "blur(" + (bp * 1.35).toFixed(2) + "px)";
+          } else {
+            if (h.style.opacity) h.style.opacity = "";
+            if (h.style.filter) h.style.filter = "";
+          }
+        } else if (h.style.transform || h.style.opacity || h.style.filter) {
+          h.style.transform = "";
+          h.style.opacity = "";
+          h.style.filter = "";
+        }
+      }
+    }
+
+    function onScroll() {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(updateDepth);
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    window.__hahaResetHandlers = window.__hahaResetHandlers || [];
+    window.__hahaResetHandlers.push(function () {
+      headers.forEach(function (h) {
+        h.style.transform = "";
+        h.style.opacity = "";
+        h.style.filter = "";
+      });
+    });
+    updateDepth();
+  }
+
+  /* --------------------------------------------------------------------------
+     TỐI ƯU BỘ NHỚ RAM ĐIỆN THOẠI: CHỈ TẢI TRƯỚC TÀI NGUYÊN CỦA CHỦ ĐỀ ĐANG MỞ + 5 ICON 3D
+     (Không nạp tràn 13 ảnh nền chủ đề khác vào RAM iPhone X -> giảm ~1.8 MB bộ nhớ ảnh giải mã!)
      -------------------------------------------------------------------------- */
   function preloadFestivalBackdropsOnIdle() {
+    const activeSeason = resolveSeasonName(activeSeasonMode);
+    const critterBySeason = {
+      winter: "assets/seasonal/critter-reindeer.png",
+      spring: "assets/seasonal/critter-lion.png",
+      womensday: "assets/seasonal/critter-butterfly.png",
+      vnwomen: "assets/seasonal/critter-butterfly.png",
+      hungkings: "assets/seasonal/critter-dove.png",
+      liberation: "assets/seasonal/critter-dove.png",
+      national: "assets/seasonal/critter-dove.png",
+      culture: "assets/seasonal/critter-dove.png",
+      summer: "assets/seasonal/critter-bee.png",
+      autumn: "assets/seasonal/critter-bunny.png",
+      halloween: "assets/seasonal/critter-ghost.png",
+    };
     const urls = [
-      "assets/photos/bg-spring-tet.jpg",
-      "assets/photos/bg-vietnam-fest.jpg",
-      "assets/photos/bg-summer-sun.jpg",
-      "assets/photos/bg-gratitude-lotus.jpg",
-      "assets/photos/bg-autumn-moon.jpg",
-      "assets/photos/bg-heritage-vn.jpg",
+      "assets/seasonal/love-icon-smile.png",
+      "assets/seasonal/love-icon-eye.png",
+      "assets/seasonal/love-icon-chat.png",
+      "assets/seasonal/love-icon-moon.png",
+      "assets/seasonal/love-icon-heart.png",
+      "assets/seasonal/mystery-orb-3d.png",
     ];
+    if (critterBySeason[activeSeason]) urls.push(critterBySeason[activeSeason]);
+    if (activeSeason === "summer") urls.push("assets/seasonal/critter-cicada.png");
+
     const run = function () {
       urls.forEach(function (u) {
         const im = new Image();
@@ -11845,10 +17701,17 @@
     initCandleModal();
     initMemoryCinema();
     initChapterWhisperPill();
+    initHeroStorySystem();
+    attachInlineGeminiButtons();
     initGeminiAssistant();
+    initSmartNotchShift();
     initChromeAutoDim();
+    initAutoPingPongText();
     initShakeGlobe();
     initGlobalDoubleClickMagic();
+    initSeasonalCritters();
+    initScrollSpotlights();
+    initSectionHeaderDepth();
     preloadFestivalBackdropsOnIdle();
     photoReactions.syncFromCloud();
   }
