@@ -11562,18 +11562,17 @@ body.no-scroll .viewport-edge-fade {
   z-index: 840;
   pointer-events: none;
   opacity: 0;
-  background: transparent;
-  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  background: rgba(8, 12, 20, 0.5);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.spotlight-dimmer.is-epic {
+  background: rgba(6, 10, 18, 0.58);
 }
 
 .spotlight-dimmer.is-active {
   opacity: 1;
-}
-
-.spotlight-dimmer-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
 }
 
 /* Dòng hòm thư góp ý mảnh nhỏ tinh tế ở chân trang */
@@ -11637,16 +11636,27 @@ body.no-scroll .viewport-edge-fade {
   z-index: 838;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.36s ease;
+  background: rgba(8, 12, 20, 0.44);
+  transition: opacity 0.34s ease;
+  will-change: opacity;
 }
 
 .game-focus-dimmer.is-active {
   opacity: 1;
 }
 
+.has-game-focus-child {
+  z-index: auto !important;
+  contain: none !important;
+  content-visibility: visible !important;
+  overflow: visible !important;
+  transform: none !important;
+}
+
 .puzzle-shell.is-game-focused {
-  box-shadow: 0 0 0 2px var(--gold-bright), 0 18px 46px rgba(0, 0, 0, 0.28);
-  transition: box-shadow 0.35s ease;
+  position: relative;
+  z-index: 850 !important;
+  box-shadow: 0 0 0 2px var(--gold-bright), 0 18px 44px rgba(0, 0, 0, 0.3);
 }
 
 /* Hiệu ứng chiều sâu Parallax cho các Tiêu đề mục: khi cuộn gần tới giữa màn sẽ hạ nhẹ xuống & nằm sau nội dung, cuộn lên lại trả về nguyên vị trí! */
@@ -11665,119 +11675,73 @@ body.no-scroll .viewport-edge-fade {
 .spotlight-fx-layer {
   position: fixed;
   inset: 0;
-  z-index: 848;
+  z-index: 844;
   pointer-events: none;
   overflow: hidden;
 }
 
-.section.has-spotlight-child,
-.chapter-special.has-spotlight-child {
-  position: relative;
+.has-spotlight-child {
+  z-index: auto !important;
   overflow: visible !important;
   contain: none !important;
+  content-visibility: visible !important;
+  transform: none !important;
+  filter: none !important;
 }
 
 .letter-envelope.is-spotlight-active,
 .fortune-stage.is-spotlight-active,
 .gift-box-wrap.is-spotlight-active {
   position: relative;
-  z-index: 12 !important;
-  will-change: transform, box-shadow, filter;
+  z-index: 850 !important;
+  will-change: transform;
+  box-shadow:
+    0 0 0 2.5px rgba(255, 246, 200, 0.92),
+    0 20px 44px rgba(0, 0, 0, 0.28),
+    0 0 38px 10px var(--spot-glow, rgba(255, 226, 130, 0.72));
 }
 
 .letter-envelope.is-spotlight-active {
-  animation: spotlightLetterLift 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: spotlightLetterLift 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .fortune-stage.is-spotlight-active {
-  animation: spotlightFortuneShake 2.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: spotlightFortuneShake 2.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .gift-box-wrap.is-spotlight-active {
-  animation: spotlightGiftEpic 2.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  box-shadow:
+    0 0 0 3px rgba(255, 248, 206, 0.96),
+    0 24px 54px rgba(0, 0, 0, 0.34),
+    0 0 48px 14px var(--spot-glow, rgba(255, 224, 118, 0.85));
+  animation: spotlightGiftEpic 2.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Thuần GPU transform 60fps: không animate box-shadow hay filter -> lướt siêu mượt trên iPhone X! */
 @keyframes spotlightLetterLift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: brightness(1);
-    box-shadow: 0 20px 46px rgba(43, 31, 26, 0.14);
-  }
-  20% {
-    transform: translate3d(0, -10px, 0) scale(1.036);
-    filter: brightness(1.09) saturate(1.08);
-    box-shadow:
-      0 0 0 3px rgba(255, 246, 200, 0.94),
-      0 22px 54px rgba(0, 0, 0, 0.28),
-      0 0 52px 14px var(--spot-glow, rgba(255, 226, 130, 0.82));
-  }
-  74% {
-    transform: translate3d(0, -8px, 0) scale(1.03);
-    filter: brightness(1.07) saturate(1.06);
-    box-shadow:
-      0 0 0 2.5px rgba(255, 244, 194, 0.82),
-      0 20px 48px rgba(0, 0, 0, 0.24),
-      0 0 40px 10px var(--spot-glow, rgba(255, 226, 130, 0.66));
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: brightness(1);
-    box-shadow: 0 20px 46px rgba(43, 31, 26, 0.14);
-  }
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  20% { transform: translate3d(0, -10px, 0) scale(1.032); }
+  74% { transform: translate3d(0, -8px, 0) scale(1.026); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
 }
 
 @keyframes spotlightFortuneShake {
-  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); filter: brightness(1); }
-  16% {
-    transform: translate3d(0, -9px, 0) scale(1.032) rotate(-2.4deg);
-    filter: brightness(1.1) saturate(1.08);
-    box-shadow:
-      0 0 0 3px rgba(255, 246, 200, 0.94),
-      0 20px 48px rgba(0, 0, 0, 0.26),
-      0 0 46px 12px var(--spot-glow, rgba(255, 224, 120, 0.8));
-  }
-  26% { transform: translate3d(0, -10px, 0) scale(1.036) rotate(2.5deg); }
-  36% { transform: translate3d(0, -9px, 0) scale(1.032) rotate(-2.1deg); }
-  46% { transform: translate3d(0, -10px, 0) scale(1.035) rotate(1.9deg); }
-  62% {
-    transform: translate3d(0, -7px, 0) scale(1.025) rotate(-0.6deg);
-    filter: brightness(1.07);
-    box-shadow:
-      0 0 0 2px rgba(255, 244, 194, 0.78),
-      0 18px 42px rgba(0, 0, 0, 0.22),
-      0 0 36px 8px var(--spot-glow, rgba(255, 224, 120, 0.62));
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-    filter: brightness(1);
-    box-shadow: 0 10px 24px rgba(43, 31, 26, 0.1);
-  }
+  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  16% { transform: translate3d(0, -8px, 0) scale(1.028) rotate(-2.2deg); }
+  26% { transform: translate3d(0, -9px, 0) scale(1.032) rotate(2.3deg); }
+  36% { transform: translate3d(0, -8px, 0) scale(1.028) rotate(-1.9deg); }
+  46% { transform: translate3d(0, -9px, 0) scale(1.03) rotate(1.6deg); }
+  64% { transform: translate3d(0, -6px, 0) scale(1.02) rotate(0deg); }
+  100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
 }
 
 @keyframes spotlightGiftEpic {
-  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); filter: brightness(1); }
-  18% {
-    transform: translate3d(0, -14px, 0) scale(1.055) rotate(-2.6deg);
-    filter: brightness(1.12) saturate(1.12);
-    box-shadow:
-      0 0 0 3.5px rgba(255, 248, 206, 0.96),
-      0 28px 66px rgba(0, 0, 0, 0.36),
-      0 0 64px 18px var(--spot-glow, rgba(255, 224, 118, 0.9));
-  }
-  32% { transform: translate3d(0, -16px, 0) scale(1.064) rotate(2.8deg); }
-  46% { transform: translate3d(0, -13px, 0) scale(1.056) rotate(-1.9deg); }
-  68% {
-    transform: translate3d(0, -13px, 0) scale(1.05) rotate(1deg);
-    filter: brightness(1.09) saturate(1.08);
-    box-shadow:
-      0 0 0 2.5px rgba(255, 246, 200, 0.86),
-      0 24px 58px rgba(0, 0, 0, 0.3),
-      0 0 50px 12px var(--spot-glow, rgba(255, 224, 118, 0.78));
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-    filter: brightness(1);
-  }
+  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  18% { transform: translate3d(0, -13px, 0) scale(1.048) rotate(-2.4deg); }
+  32% { transform: translate3d(0, -15px, 0) scale(1.055) rotate(2.5deg); }
+  46% { transform: translate3d(0, -12px, 0) scale(1.046) rotate(-1.6deg); }
+  68% { transform: translate3d(0, -11px, 0) scale(1.04) rotate(0.6deg); }
+  100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
 }
 
 /* Nút xem ảnh mẫu ngay trên bàn xếp hình 3x3 */

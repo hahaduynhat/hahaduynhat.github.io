@@ -5926,14 +5926,25 @@
       const aiPill = el("span", "hero-ai-pill", "📷 Ảnh gốc");
       aiPill.setAttribute("aria-hidden", "true");
 
+      let aiImgReady = false;
+      aiImg.addEventListener("load", function () {
+        if (aiImg.naturalWidth > 0) aiImgReady = true;
+      });
+      aiImg.addEventListener("error", function () {
+        aiImgReady = false;
+        if (isShowingAi) updateAiVisual(false);
+      });
+
       if (curGhibliSrc) {
         aiImg.src = curGhibliSrc;
+        if (aiImg.complete && aiImg.naturalWidth > 0) aiImgReady = true;
         photoBox.appendChild(aiImg);
         photoBox.appendChild(aiPill);
       }
 
       function updateAiVisual(showAi) {
-        isShowingAi = Boolean(showAi && curGhibliSrc);
+        const canShow = Boolean(showAi && curGhibliSrc && (aiImgReady || (aiImg.complete && aiImg.naturalWidth > 0)));
+        isShowingAi = canShow;
         photoBox.classList.toggle("is-showing-ai", isShowingAi);
         const sMeta = SEASON_META[curGhibliSeason] || SEASON_META.winter;
         aiPill.textContent = isShowingAi
@@ -5950,6 +5961,11 @@
             return;
           }
           if (!isShowingAi) {
+            if (!aiImgReady && !(aiImg.complete && aiImg.naturalWidth > 0)) {
+              // Ảnh Ghibli đang tải trên mạng 4G -> chờ tải xong rồi mới chuyển mượt, tuyệt đối không hiện khung trống!
+              scheduleNextMorph(900);
+              return;
+            }
             // 3s ảnh gốc -> chuyển mượt sang Ghibli AI & giữ 10s
             updateAiVisual(true);
             scheduleNextMorph(10000);
@@ -5968,8 +5984,10 @@
           if (!nextSrc) return;
           curGhibliSrc = nextSrc;
           if (aiImg.getAttribute("src") !== nextSrc) {
+            aiImgReady = false;
             aiImg.src = nextSrc;
           }
+          if (aiImg.complete && aiImg.naturalWidth > 0) aiImgReady = true;
           clearTimeout(morphTimer);
           if (immediatePreview && !prefersReducedMotion) {
             // Khi vừa đổi chủ đề -> cho xem nhanh ảnh gốc 1.2s rồi biến hóa mượt sang Ghibli chủ đề mới!
@@ -8641,62 +8659,51 @@
         : '<strong class="puzzle-moves-num">' + moves + '</strong><span class="puzzle-moves-unit">bước</span>';
     }
 
-    // Chế độ tập trung chơi Mini-game (áp dụng cho cả 6 trò chơi trên 14 chủ đề):
-    // Ngay từ thao tác chơi đầu tiên -> tối dịu xung quanh hộp chơi + tạm dừng linh vật bay qua!
-    // Tự sáng bình thường & thả linh vật lại khi chơi xong, thua ván, đổi chủ đề hoặc cuộn ra khỏi vùng chơi!
+    // Chế độ tập trung chơi Mini-game (thuần GPU 60fps — 0% SVG mask, 0% vòng lặp rAF khi chơi!):
+    // Nâng khung hộp chơi lên trên lớp tối tĩnh -> siêu mượt tuyệt đối trên mọi dòng điện thoại!
     const gameFocusDimmer = document.getElementById("game-focus-dimmer");
-    const gameFocusCutout = document.getElementById("game-focus-cutout");
     let gameFocusActive = false;
-    let gameFocusRaf = null;
+    let gameFocusScrollRaf = false;
 
-    function syncGameFocusCutout() {
-      if (!gameFocusCutout) return;
+    function checkGameFocusBounds() {
+      gameFocusScrollRaf = false;
+      if (!gameFocusActive) return;
       const r = shell.getBoundingClientRect();
       const vh = window.innerHeight || 720;
-      // Nếu người chơi cuộn ra khỏi vùng hộp game (hoặc mở modal) -> tự thoát chế độ tập trung ngay!
       if (document.body.classList.contains("no-scroll") || r.bottom < vh * 0.22 || r.top > vh * 0.84) {
         exitGameFocus();
-        return;
       }
-      const pad = 4;
-      const rad = parseFloat(getComputedStyle(shell).borderRadius) || 22;
-      gameFocusCutout.setAttribute("x", (r.left - pad).toFixed(1));
-      gameFocusCutout.setAttribute("y", (r.top - pad).toFixed(1));
-      gameFocusCutout.setAttribute("width", Math.max(0, r.width + pad * 2).toFixed(1));
-      gameFocusCutout.setAttribute("height", Math.max(0, r.height + pad * 2).toFixed(1));
-      gameFocusCutout.setAttribute("rx", rad.toFixed(1));
-      gameFocusCutout.setAttribute("ry", rad.toFixed(1));
+    }
+
+    function onGameFocusScroll() {
+      if (!gameFocusActive || gameFocusScrollRaf) return;
+      gameFocusScrollRaf = true;
+      requestAnimationFrame(checkGameFocusBounds);
     }
 
     function enterGameFocus() {
       window.__hahaGamePlaying = true;
       if (gameFocusActive) return;
       gameFocusActive = true;
+      let anc = shell.parentElement;
+      while (anc && anc !== document.body) {
+        anc.classList.add("has-game-focus-child");
+        anc = anc.parentElement;
+      }
       shell.classList.add("is-game-focused");
-      if (gameFocusDimmer) {
-        syncGameFocusCutout();
-        gameFocusDimmer.classList.add("is-active");
-      }
-      function loop() {
-        if (!gameFocusActive) {
-          gameFocusRaf = null;
-          return;
-        }
-        syncGameFocusCutout();
-        if (gameFocusActive) gameFocusRaf = requestAnimationFrame(loop);
-      }
-      gameFocusRaf = requestAnimationFrame(loop);
+      if (gameFocusDimmer) gameFocusDimmer.classList.add("is-active");
+      window.addEventListener("scroll", onGameFocusScroll, { passive: true });
     }
 
     function exitGameFocus() {
       window.__hahaGamePlaying = false;
       if (!gameFocusActive) return;
       gameFocusActive = false;
-      if (gameFocusRaf) {
-        cancelAnimationFrame(gameFocusRaf);
-        gameFocusRaf = null;
-      }
+      window.removeEventListener("scroll", onGameFocusScroll);
       shell.classList.remove("is-game-focused");
+      document.querySelectorAll(".has-game-focus-child").forEach(function (n) {
+        n.classList.remove("has-game-focus-child");
+      });
       if (gameFocusDimmer) gameFocusDimmer.classList.remove("is-active");
     }
 
@@ -17143,20 +17150,13 @@
     };
 
     const seenSpotlights = new Set(); // Ghi nhớ theo "season:key" trong phiên hiện tại -> mỗi chủ đề sáng 1 lần đầu, quay lại không lặp, F5 mới lặp lại!
-    const maskCutout = document.getElementById("spot-mask-cutout");
-    const dimFillRect = document.getElementById("spot-dim-fill");
     let busy = false;
     let activeTargetEl = null;
     let activeTimers = [];
-    let spotTrackRaf = null;
 
     function clearTimers() {
       activeTimers.forEach(clearTimeout);
       activeTimers = [];
-      if (spotTrackRaf) {
-        cancelAnimationFrame(spotTrackRaf);
-        spotTrackRaf = null;
-      }
     }
 
     function cancelActiveSpotlight() {
@@ -17169,105 +17169,64 @@
       document.querySelectorAll(".has-spotlight-child").forEach(function (n) { n.classList.remove("has-spotlight-child"); });
     }
 
-    function syncDimmerHole(targetEl, isEpic) {
-      const r = targetEl.getBoundingClientRect();
-      const pad = 2;
-      const rad = parseFloat(getComputedStyle(targetEl).borderRadius) || 22;
-      if (maskCutout) {
-        // Không kẹp y >= 0 để tuyệt đối không bao giờ treo khung sáng ở đầu màn hình khi cuộn qua!
-        maskCutout.setAttribute("x", (r.left - pad).toFixed(1));
-        maskCutout.setAttribute("y", (r.top - pad).toFixed(1));
-        maskCutout.setAttribute("width", Math.max(0, r.width + pad * 2).toFixed(1));
-        maskCutout.setAttribute("height", Math.max(0, r.height + pad * 2).toFixed(1));
-        maskCutout.setAttribute("rx", rad.toFixed(1));
-        maskCutout.setAttribute("ry", rad.toFixed(1));
-      }
-      if (dimFillRect) {
-        dimFillRect.setAttribute("fill", isEpic ? "rgba(6, 10, 18, 0.62)" : "rgba(8, 12, 20, 0.52)");
-      }
-      return { rect: r, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
-    }
-
     function spawnSpotlightBurst(targetEl, kind) {
-      const rect0 = targetEl.getBoundingClientRect();
+      const rect = targetEl.getBoundingClientRect();
       const vh0 = window.innerHeight || 720;
-      if (rect0.width < 40 || rect0.height < 40 || rect0.bottom < vh0 * 0.24 || rect0.top > vh0 * 0.84) return;
+      if (rect.width < 40 || rect.height < 40 || rect.bottom < vh0 * 0.24 || rect.top > vh0 * 0.84) return;
       const season = resolveSeasonName(activeSeasonMode);
       const st = SPOTLIGHT_THEMES[season] || SPOTLIGHT_THEMES.winter;
       const isEpic = kind === "gift";
-      const durMs = isEpic ? 2850 : 2500;
-      const geo = syncDimmerHole(targetEl, isEpic);
-      const rect = geo.rect;
-      const cx = geo.cx;
-      const cy = geo.cy;
+      const isMob = isCompactMobile();
+      const durMs = isEpic ? 2700 : 2400;
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
 
       busy = true;
       activeTargetEl = targetEl;
       targetEl.style.setProperty("--spot-glow", st.glow);
-      dimmer.style.setProperty("--spot-halo", st.glow.replace(/0\.[0-9]+\)$/, "0.22)"));
-      const secParent = targetEl.closest(".section");
-      const specialParent = targetEl.closest(".chapter-special");
-      if (secParent) secParent.classList.add("has-spotlight-child");
-      if (specialParent) specialParent.classList.add("has-spotlight-child");
-      targetEl.classList.add("is-spotlight-active");
 
+      // Nâng ĐÚNG khung thẻ (Lá thư / Quẻ / Hộp quà) lên trên lớp tối tĩnh -> 0% SVG mask, 0% rAF tracking -> 60fps tuyệt đối!
+      let anc = targetEl.parentElement;
+      while (anc && anc !== document.body) {
+        anc.classList.add("has-spotlight-child");
+        anc = anc.parentElement;
+      }
+      targetEl.classList.add("is-spotlight-active");
       dimmer.classList.toggle("is-epic", isEpic);
       dimmer.classList.add("is-active");
-
-      // Theo dõi liên tục mỗi khung hình: nếu khách lướt nhanh qua khỏi vùng hiển thị của mục -> TẮT NGAY khung sáng tức thì!
-      const trackEnd = performance.now() + durMs;
-      function trackHole(now) {
-        if (!busy || now > trackEnd) {
-          spotTrackRaf = null;
-          return;
-        }
-        const rLive = targetEl.getBoundingClientRect();
-        const vhLive = window.innerHeight || 720;
-        if (
-          document.body.classList.contains("no-scroll") ||
-          rLive.bottom < vhLive * 0.24 ||
-          rLive.top > vhLive * 0.86
-        ) {
-          cancelActiveSpotlight();
-          return;
-        }
-        syncDimmerHole(targetEl, isEpic);
-        spotTrackRaf = requestAnimationFrame(trackHole);
-      }
-      spotTrackRaf = requestAnimationFrame(trackHole);
 
       if (isEpic && typeof festiveAudio !== "undefined" && typeof festiveAudio.playSparkle === "function") {
         festiveAudio.playSparkle();
       }
 
       // 1. Vầng hào quang sáng tỏa mở rộng quanh lá thư / quẻ / hộp quà
-      const ringCount = isEpic ? 2 : 1;
+      const ringCount = isEpic && !isMob ? 2 : 1;
       for (let rIdx = 0; rIdx < ringCount; rIdx += 1) {
         activeTimers.push(
           setTimeout(function () {
             const ring = document.createElement("div");
             ring.className = "spotlight-aura-ring";
-            const diam = Math.min(window.innerWidth * 0.96, Math.max(rect.width, rect.height) * (isEpic ? 1.42 : 1.24));
+            const diam = Math.min(window.innerWidth * 0.94, Math.max(rect.width, rect.height) * (isEpic ? 1.38 : 1.22));
             ring.style.width = diam + "px";
             ring.style.height = diam + "px";
             ring.style.left = cx + "px";
             ring.style.top = cy + "px";
             ring.style.background = st.ring;
             fxLayer.appendChild(ring);
-            setTimeout(function () { if (ring.parentNode) ring.remove(); }, 2000);
+            setTimeout(function () { if (ring.parentNode) ring.remove(); }, 1950);
           }, rIdx * 360)
         );
       }
 
       // 2. Các vệt sáng / luồng gió lướt ngang quanh mục theo đúng màu dịp lễ
-      const streakCount = isEpic ? 8 : 5;
+      const streakCount = isMob ? (isEpic ? 4 : 3) : (isEpic ? 7 : 5);
       for (let i = 0; i < streakCount; i += 1) {
         const streak = document.createElement("div");
         streak.className = "spotlight-streak";
-        const w = 70 + Math.random() * 85;
-        const angle = -24 + Math.random() * 48;
-        const startX = cx - rect.width * 0.65 + Math.random() * rect.width * 0.4;
-        const startY = cy + (Math.random() - 0.5) * rect.height * 0.85;
+        const w = 70 + Math.random() * 80;
+        const angle = -22 + Math.random() * 44;
+        const startX = cx - rect.width * 0.62 + Math.random() * rect.width * 0.36;
+        const startY = cy + (Math.random() - 0.5) * rect.height * 0.8;
         streak.style.width = w + "px";
         streak.style.left = startX + "px";
         streak.style.top = startY + "px";
@@ -17277,17 +17236,17 @@
         const delay = i * 110;
         activeTimers.push(
           setTimeout(function () {
-            streak.style.transition = "transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.15s ease";
-            streak.style.opacity = "0.9";
-            streak.style.transform = "rotate(" + angle.toFixed(1) + "deg) translate3d(" + (rect.width * 0.95).toFixed(0) + "px, 0, 0)";
-            setTimeout(function () { streak.style.opacity = "0"; }, 750);
+            streak.style.transition = "transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.1s ease";
+            streak.style.opacity = "0.88";
+            streak.style.transform = "rotate(" + angle.toFixed(1) + "deg) translate3d(" + (rect.width * 0.92).toFixed(0) + "px, 0, 0)";
+            setTimeout(function () { streak.style.opacity = "0"; }, 720);
           }, delay)
         );
-        activeTimers.push(setTimeout(function () { if (streak.parentNode) streak.remove(); }, delay + 1350));
+        activeTimers.push(setTimeout(function () { if (streak.parentNode) streak.remove(); }, delay + 1300));
       }
 
       // 3. Vòng xoáy hình 3D Nano Banana + biểu tượng lễ hội bay tỏa xung quanh!
-      const spriteCount = isEpic ? 14 : 9;
+      const spriteCount = isMob ? (isEpic ? 8 : 6) : (isEpic ? 12 : 8);
       for (let i = 0; i < spriteCount; i += 1) {
         const node = document.createElement("div");
         node.className = "spotlight-sprite";
@@ -17357,7 +17316,7 @@
         };
         const windColor = vfxColorMap[season] || vfxColorMap.winter;
         const isUpwardVfx = season === "gratitude" || season === "autumn" || season === "newyear";
-        const windCount = isEpic ? 6 : 4;
+        const windCount = isMob ? (isEpic ? 3 : 2) : (isEpic ? 5 : 4);
 
         // Luồng gió / dải ánh sáng cong uốn lượn bay xuyên qua khung cảnh tối dịu
         const svgNS = "http://www.w3.org/2000/svg";
@@ -17401,7 +17360,7 @@
         }
 
         // Hạt nguyên liệu đặc trưng từng lễ hội bay khắp màn hình (lá hè, cờ đỏ, cánh hoa, hoa tuyết, đèn lồng...)
-        const vfxCount = isEpic ? 18 : 13;
+        const vfxCount = isMob ? (isEpic ? 9 : 6) : (isEpic ? 16 : 11);
         for (let k = 0; k < vfxCount; k += 1) {
           const item = document.createElement("div");
           item.className = "spotlight-ambient-vfx";
@@ -17459,16 +17418,12 @@
       activeTimers.push(
         setTimeout(function () {
           dimmer.classList.remove("is-active", "is-epic");
-        }, durMs - 650)
+        }, durMs - 550)
       );
       activeTimers.push(
         setTimeout(function () {
-          targetEl.classList.remove("is-spotlight-active");
-          if (secParent) secParent.classList.remove("has-spotlight-child");
-          if (specialParent) specialParent.classList.remove("has-spotlight-child");
-          fxLayer.innerHTML = "";
-          busy = false;
-        }, durMs + 60)
+          cancelActiveSpotlight();
+        }, durMs + 50)
       );
     }
 
@@ -17495,10 +17450,17 @@
     ];
 
     function checkSpotlightsNow() {
+      const vh = window.innerHeight || 720;
+      if (busy && activeTargetEl) {
+        const rLive = activeTargetEl.getBoundingClientRect();
+        if (document.body.classList.contains("no-scroll") || rLive.bottom < vh * 0.22 || rLive.top > vh * 0.86) {
+          cancelActiveSpotlight();
+        }
+        return;
+      }
       if (busy || window.__hahaGamePlaying || document.body.classList.contains("no-scroll")) return;
       const snowIntro = document.getElementById("snow-intro");
       if (snowIntro && !snowIntro.hidden) return;
-      const vh = window.innerHeight || 720;
       const curSeason = resolveSeasonName(activeSeasonMode);
       for (let i = 0; i < targets.length; i += 1) {
         const t = targets[i];
@@ -17587,8 +17549,13 @@
           h.style.transform = "translate3d(0, " + dy + "px, 0) scale(" + sc + ")";
           if (r.top < blurTrigger) {
             const bp = Math.max(0, Math.min(1, (blurTrigger - r.top) / blurSpan));
-            h.style.opacity = (1 - bp * 0.42).toFixed(3);
-            h.style.filter = "blur(" + (bp * 1.35).toFixed(2) + "px)";
+            h.style.opacity = (1 - bp * 0.44).toFixed(3);
+            // Trên điện thoại giữ 0% live filter: blur() khi cuộn -> khóa cứng 60fps siêu mượt; desktop thêm blur nhẹ tinh tế!
+            if (!isCompactMobile()) {
+              h.style.filter = "blur(" + (bp * 1.25).toFixed(2) + "px)";
+            } else if (h.style.filter) {
+              h.style.filter = "";
+            }
           } else {
             if (h.style.opacity) h.style.opacity = "";
             if (h.style.filter) h.style.filter = "";

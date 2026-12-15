@@ -31,7 +31,7 @@
 
   <link rel="preload" as="image" href="assets/photos/cover.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/photos/bg-christmas-soft.jpg">
-  <link rel="stylesheet" href="style.css?v=20261215o">
+  <link rel="stylesheet" href="style.css?v=20261215p">
 </head>
 <body>
   <!-- Ánh sáng môi trường tự chuyển hóa theo Giờ Việt Nam (Bình minh · Ban ngày · Hoàng hôn · Đêm sao) -->
@@ -41,32 +41,12 @@
   <div class="viewport-edge-fade viewport-edge-fade-top" aria-hidden="true"></div>
   <div class="viewport-edge-fade viewport-edge-fade-bottom" aria-hidden="true"></div>
 
-  <!-- Lớp tối dịu thoáng qua khoét đúng khung bo tròn Lá thư / Quẻ / Hộp quà để sáng trọn khung & tối phía sau -->
-  <div id="spotlight-dimmer" class="spotlight-dimmer" aria-hidden="true">
-    <svg class="spotlight-dimmer-svg" width="100%" height="100%" preserveAspectRatio="none">
-      <defs>
-        <mask id="spot-rect-mask">
-          <rect x="0" y="0" width="100%" height="100%" fill="white"/>
-          <rect id="spot-mask-cutout" x="0" y="0" width="0" height="0" rx="24" ry="24" fill="black"/>
-        </mask>
-      </defs>
-      <rect id="spot-dim-fill" x="0" y="0" width="100%" height="100%" fill="rgba(8, 12, 20, 0.54)" mask="url(#spot-rect-mask)"/>
-    </svg>
-  </div>
+  <!-- Lớp tối dịu thoáng qua (thuần GPU 60fps, 0% SVG mask): làm nổi bật trọn khung Lá thư / Quẻ / Hộp quà -->
+  <div id="spotlight-dimmer" class="spotlight-dimmer" aria-hidden="true"></div>
   <div id="spotlight-fx-layer" class="spotlight-fx-layer" aria-hidden="true"></div>
 
-  <!-- Lớp tối dịu nhẹ xung quanh hộp Mini-game khi khách bắt đầu chơi (giúp tập trung tối đa, tự sáng lại khi chơi xong hoặc lướt đi) -->
-  <div id="game-focus-dimmer" class="game-focus-dimmer" aria-hidden="true">
-    <svg class="spotlight-dimmer-svg" width="100%" height="100%" preserveAspectRatio="none">
-      <defs>
-        <mask id="game-focus-mask">
-          <rect x="0" y="0" width="100%" height="100%" fill="white"/>
-          <rect id="game-focus-cutout" x="0" y="0" width="0" height="0" rx="22" ry="22" fill="black"/>
-        </mask>
-      </defs>
-      <rect x="0" y="0" width="100%" height="100%" fill="rgba(8, 12, 20, 0.44)" mask="url(#game-focus-mask)"/>
-    </svg>
-  </div>
+  <!-- Lớp tối dịu nhẹ xung quanh hộp Mini-game khi khách bắt đầu chơi (thuần GPU 60fps, tự sáng lại khi xong hoặc lướt đi) -->
+  <div id="game-focus-dimmer" class="game-focus-dimmer" aria-hidden="true"></div>
 
   <!-- Màn chào sân: Video tuyết Giáng Sinh (chỉ chạy đúng dịp Noel) hoặc Mưa lễ hội 60fps tương ứng từng dịp -->
   <div id="snow-intro" class="snow-intro" aria-hidden="true">
@@ -718,7 +698,7 @@
   <!-- Lớp sinh vật & bất ngờ tương tác ngẫu nhiên theo 14 dịp lễ (chỉ hiện ở trang chính / mục lục / thời tiết / nhạc, tự ẩn khi xem ảnh hoặc video) -->
   <div id="critter-layer" class="critter-layer" aria-hidden="true"></div>
 
-  <script src="content.js?v=20261215o" defer></script>
-  <script src="app.js?v=20261215o" defer></script>
+  <script src="content.js?v=20261215p" defer></script>
+  <script src="app.js?v=20261215p" defer></script>
 </body>
 </html>
