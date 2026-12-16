@@ -3027,8 +3027,9 @@
       const rgb = p.rgb;
       const color = "rgba(" + rgb[0] + ", " + rgb[1] + ", " + rgb[2] + ", " + alpha.toFixed(2) + ")";
 
-      // Lớp gần (z > 0.78) vẽ thêm quầng sáng nhẹ GPU-friendly thay cho shadowBlur
+      // Lớp gần (z > 0.78) vẽ thêm quầng sáng nhẹ GPU-friendly trên desktop (bỏ trên mobile để giữ 60fps siêu nhẹ)
       if (
+        width >= 768 &&
         p.z > 0.78 &&
         p.shape !== "bokeh" &&
         p.shape !== "firefly" &&
@@ -4615,9 +4616,13 @@
     });
     if (window.ResizeObserver && document.body) {
       try {
+        let roTimer = null;
         new ResizeObserver(function () {
-          recalcBounds();
-          update();
+          clearTimeout(roTimer);
+          roTimer = setTimeout(function () {
+            recalcBounds();
+            update();
+          }, 180);
         }).observe(document.body);
       } catch (e) {}
     }
@@ -5800,7 +5805,9 @@
     logoImg.src = "assets/photos/haha-logo.png";
     logoImg.alt = baby.nickname || "Haha";
     logoImg.className = "hero-name-logo";
+    logoImg.loading = "eager";
     logoImg.decoding = "async";
+    logoImg.setAttribute("fetchpriority", "high");
     logoWrap.appendChild(logoImg);
     nameHeading.appendChild(logoWrap);
 
@@ -14820,12 +14827,12 @@
       const p = await ensurePuterSdk();
       if (!p || !p.ai || typeof p.ai.chat !== "function") return null;
       const msgs = [{ role: "system", content: systemInstruction }];
-      chatHistory.slice(-6).forEach(function (m) {
+      chatHistory.slice(-8).forEach(function (m) {
         msgs.push({ role: m.role === "user" ? "user" : "assistant", content: m.text });
       });
       msgs.push({ role: "user", content: question });
 
-      const models = ["gemini-2.5-flash", "google/gemini-2.5-flash", "gpt-4o-mini"];
+      const models = ["google/gemini-2.5-flash", "gemini-2.5-flash", "gpt-4o-mini"];
       for (let i = 0; i < models.length; i += 1) {
         try {
           const resp = await p.ai.chat(msgs, { model: models[i] });
@@ -15046,16 +15053,16 @@
       const ctx = buildSiteContextSnapshot();
       const friend = getActiveFriend();
       return (
-        "Bạn hóa thân thành một người bạn nhỏ thân thuộc trong gia đình bé " +
+        "Bạn là một trợ lý AI thông minh, toàn năng như Google Gemini, đang hóa thân thành một người bạn thân thuộc trong gia đình bé " +
         ctx.babyName +
         ": tên bạn là \"" +
         friend.name +
         "\" (" +
         friend.role +
-        "), xưng hô gần gũi lễ phép là \"" +
+        "). QUY TẮC BẮT BUỘC: Luôn trả lời bằng tiếng Việt tự nhiên, chính xác, hữu ích và LUÔN xưng hô đúng chủ ngữ \"" +
         friend.pronoun +
-        "\" với ông bà, bố mẹ và cả nhà. " +
-        "Thông tin hiện tại của nhà Haha: bé sinh ngày " +
+        "\" với ông bà, bố mẹ và cả nhà trong MỌI câu trả lời (kể cả khi trả lời câu hỏi kiến thức ngoài đời). " +
+        "Thông tin thời gian thực của nhà Haha (dùng khi câu hỏi liên quan đến bé Haha hoặc trang web): bé sinh ngày " +
         ctx.birthDate +
         ", hiện " +
         ctx.daysTogether +
@@ -15069,10 +15076,11 @@
         ctx.lunarText +
         ", thời tiết: " +
         ctx.weatherSummary +
-        ". Hãy trả lời thật ấm áp, tự nhiên, dễ hiểu bằng tiếng Việt theo đúng tính cách dễ thương của nhân vật \"" +
+        ". " +
+        "Trang web nhà Haha có các tính năng: ảnh bìa Ghibli AI tự chuyển sau 3s + Story 24h, hộp nhạc & 14 chủ đề lễ hội ở góc dưới phải, bảng thời tiết 10 ngày & lịch Âm Dương ở viền trái, nút mục lục ở góc trên trái, chạm 5 lần chữ HAHA, nhấn đúp bắn pháo hoa, rút quẻ năng lượng, 6 mini-game lễ hội (ghép ảnh có 3 lần xếp giúp free, lật thẻ, bắt quà, vòng quay, xếp khối Tetris, rắn săn quà), mở hộp quà 3D, thổi nến qua micro, xem ảnh lớn có nút Chiếu điện ảnh & Tạo thiệp Zalo. " +
+        "Hãy trả lời tự do, chính xác và đầy đủ MỌI câu hỏi thuộc mọi lĩnh vực (khoa học, lịch sử, toán học, đời sống, chăm sóc bé, viết văn/thơ, tư vấn...) với sự ấm áp đúng tính cách của \"" +
         friend.name +
-        "\". " +
-        "Trang web nhà Haha có các tính năng: ảnh bìa Ghibli AI tự chuyển sau 3s + Story 24h, hộp nhạc & 14 chủ đề lễ hội ở góc dưới phải, bảng thời tiết 10 ngày & lịch Âm Dương ở viền trái, nút mục lục ở góc trên trái, chạm 5 lần chữ HAHA, nhấn đúp bắn pháo hoa, rút quẻ năng lượng, 6 mini-game lễ hội (ghép ảnh có 3 lần xếp giúp free, lật thẻ, bắt quà, vòng quay, xếp khối Tetris, rắn săn quà), mở hộp quà 3D, thổi nến qua micro, xem ảnh lớn có nút Chiếu điện ảnh & Tạo thiệp Zalo. Bạn trả lời tự do mọi câu hỏi về bé Haha, trang web lẫn mọi kiến thức đời sống bên ngoài thật chính xác và gần gũi."
+        "\"."
       );
     }
 
@@ -15137,64 +15145,50 @@
       const api = getApiConfig();
       const friend = getActiveFriend();
       const localMatch = answerLocally(question);
+      const typingEl = appendMessage("bot", friend.avatar + " " + friend.shortName + " đang suy nghĩ...", "is-typing");
 
-      // 1. Nếu có cấu hình proxyUrl hoặc API key riêng -> ưu tiên gọi Gemini API trực tiếp
-      if (api.proxyUrl || api.apiKey) {
-        const typingEl = appendMessage("bot", friend.avatar + " " + friend.shortName + " đang suy nghĩ...", "is-typing");
-        try {
-          const reply = await askGeminiRemote(question);
-          typingEl.remove();
-          const finalReply = reply || localMatch || friend.shortName + " chưa kịp nghe rõ câu này, cả nhà hỏi lại rõ hơn chút nha ♥";
-          appendMessage("bot", finalReply);
-          chatHistory.push({ role: "user", text: question }, { role: "model", text: finalReply });
-          isSending = false;
-          return;
-        } catch (err) {
-          typingEl.remove();
-          if (localMatch) {
-            appendMessage("bot", localMatch);
-            isSending = false;
-            return;
-          }
-          // Tiếp tục rơi xuống luồng AI tự do miễn phí bên dưới (không báo lỗi chặn!)
-        }
-      }
-
-      // 2. Câu hỏi liên quan trực tiếp nhà Haha / hướng dẫn web -> trả lời siêu nhanh 0ms!
-      if (localMatch) {
-        const typingEl = appendMessage("bot", friend.avatar + " " + friend.shortName + " đang xem sổ nhà Haha...", "is-typing");
-        setTimeout(function () {
-          typingEl.remove();
-          appendMessage("bot", localMatch);
-          chatHistory.push({ role: "user", text: question }, { role: "model", text: localMatch });
-          isSending = false;
-        }, 220);
-        return;
-      }
-
-      // 3. Mọi câu hỏi tự do ngoài đời sống -> tự động kết nối AI miễn phí (Puter.js — không cần API key!) + dự phòng Wikipedia tiếng Việt
-      const typingEl = appendMessage("bot", friend.avatar + " " + friend.shortName + " đang tìm câu trả lời...", "is-typing");
       try {
         const sysPrompt = buildGeminiSystemInstruction();
-        let reply = await askPuterGeminiFree(question, sysPrompt);
-        if (!reply) {
-          reply = await askWikipediaVietnam(question);
+        let reply = null;
+
+        // 1. Nếu có cấu hình proxyUrl hoặc API key riêng -> ưu tiên gọi Google Gemini API trực tiếp
+        if (api.proxyUrl || api.apiKey) {
+          try {
+            reply = await askGeminiRemote(question);
+          } catch (e) {}
         }
+
+        // 2. Luồng AI thật toàn năng miễn phí (Puter.js Gemini 2.5 Flash — giữ đúng vai vế & chủ ngữ chủ đề!)
+        if (!reply) {
+          reply = await askPuterGeminiFree(question, sysPrompt);
+        }
+
+        // 4. Dự phòng offline (chỉ dùng khi mất mạng hoặc toàn bộ cổng AI tạm bận — vẫn gắn đúng chủ ngữ nhân vật!)
+        if (!reply && localMatch) {
+          reply = friend.avatar + " " + friend.pronoun.charAt(0).toUpperCase() + friend.pronoun.slice(1) + " chia sẻ cùng cả nhà nè:\n" + localMatch;
+        }
+        if (!reply) {
+          const wiki = await askWikipediaVietnam(question);
+          if (wiki) {
+            reply = friend.avatar + " " + friend.pronoun.charAt(0).toUpperCase() + friend.pronoun.slice(1) + " tra nhanh giúp cả nhà nhé:\n" + wiki;
+          }
+        }
+
         typingEl.remove();
         const finalReply =
           reply ||
           friend.avatar +
-            " Câu hỏi hay quá! Mạng đang hơi chậm nên " +
-            friend.shortName +
-            " chưa kịp tải hết — cả nhà hỏi lại ngắn gọn hơn hoặc chạm 1 gợi ý nhanh bên dưới nha ♥";
+            " Mạng đang hơi chậm nên " +
+            friend.pronoun +
+            " chưa kết nối được trọn vẹn — cả nhà thử nhắn lại sau vài giây nhé ♥";
         appendMessage("bot", finalReply);
         chatHistory.push({ role: "user", text: question }, { role: "model", text: finalReply });
       } catch (err) {
         typingEl.remove();
-        appendMessage(
-          "bot",
-          friend.avatar + " Mạng đang hơi chập chờn — cả nhà thử nhắn lại cho " + friend.shortName + " sau vài giây nha ♥"
-        );
+        const fallback = localMatch
+          ? friend.avatar + " " + friend.pronoun.charAt(0).toUpperCase() + friend.pronoun.slice(1) + " gửi nhanh thông tin nè:\n" + localMatch
+          : friend.avatar + " Mạng đang hơi chập chờn — cả nhà thử nhắn lại cho " + friend.pronoun + " sau vài giây nha ♥";
+        appendMessage("bot", fallback);
       } finally {
         isSending = false;
       }
@@ -16005,20 +15999,19 @@
 
       const sw = Math.min(window.screen.width || 0, window.screen.height || 0);
       const sh = Math.max(window.screen.width || 0, window.screen.height || 0);
-      const isClassicIphoneX = sw === 375 && sh === 812;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isTallNotchPhone = sh >= 780 && sw <= 460;
       const isStandalone =
         Boolean(window.navigator && window.navigator.standalone) ||
         (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
 
       let shiftPx = 0;
-      if (!isClassicIphoneX) {
-        if (safeTop >= 47) {
-          // iPhone 14 Pro / 15 / 16 Pro (Dynamic Island ~54–59px) hoặc Android tai thỏ cao
-          shiftPx = Math.min(44, Math.round(safeTop - 10));
-        } else if (safeTop >= 22 && isStandalone) {
-          // Các máy có tai thỏ / đục lỗ khi mở ở chế độ toàn màn hình (PWA)
-          shiftPx = Math.min(34, Math.round(safeTop - 6));
-        }
+      if (safeTop > 0) {
+        // Mọi máy có tai thỏ / Dynamic Island trả safe-area-inset-top > 0 (cả iPhone X, 12–16 Pro, Android đục lỗ) -> dịch xuống an toàn!
+        shiftPx = Math.min(62, Math.round(safeTop + 4));
+      } else if (isTallNotchPhone && (isStandalone || isIOS)) {
+        // Dự phòng cho Safari/PWA iOS khi env(safe-area-inset-top) chưa kịp trả về lúc khởi tạo
+        shiftPx = isStandalone ? 46 : 18;
       }
       document.documentElement.style.setProperty("--notch-top-shift", shiftPx + "px");
     }

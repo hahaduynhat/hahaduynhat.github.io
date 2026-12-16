@@ -1459,38 +1459,17 @@ body.sound-is-playing .hint-ticker {
   width: clamp(195px, 56vw, 276px);
   height: auto;
   display: block;
-  filter: var(--logo-filter, none) drop-shadow(0 6px 14px rgba(30, 70, 53, 0.22));
-  transition: filter 0.7s ease;
+  filter: var(--logo-filter, none);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transition: opacity 0.35s ease;
 }
 
-/* Hiệu ứng light-leak ánh sáng trượt tinh tế nằm gọn bên trong nét chữ HAHA (thích ứng Ban ngày / Ban đêm) */
+/* Tắt hoàn toàn -webkit-mask-image & mix-blend-mode trên logo PNG để tránh lỗi WebKit/iOS Safari làm biến mất chữ HAHA */
 .hero-name-logo-wrap::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    112deg,
-    transparent 0%,
-    transparent 34%,
-    var(--logo-leak-a, rgba(255, 252, 238, 0.85)) 47%,
-    var(--logo-leak-b, rgba(246, 217, 138, 0.68)) 53%,
-    transparent 66%,
-    transparent 100%
-  );
-  background-size: 260% 100%;
-  background-position: 145% 0;
-  -webkit-mask-image: url("assets/photos/haha-logo.png");
-  mask-image: url("assets/photos/haha-logo.png");
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  mix-blend-mode: screen;
-  opacity: 0;
-  animation: hahaLightLeak 5.8s ease-in-out infinite;
+  content: none;
+  display: none;
 }
 
 @keyframes hahaGentleSway {
@@ -6165,7 +6144,7 @@ html[data-theme="candy-mint"] .section-wishes {
 /* 1. Nút Mục lục nhảy nhanh 1 chạm (góc trên bên trái) — nhỏ gọn đồng bộ kích thước với các nút tròn khác */
 .toc-toggle {
   position: fixed;
-  top: calc(12px + var(--notch-top-shift, 0px));
+  top: calc(12px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
   left: 14px;
   z-index: 925;
   width: 40px;
@@ -6199,7 +6178,7 @@ html[data-theme="candy-mint"] .section-wishes {
 
 .toc-drawer {
   position: fixed;
-  top: calc(66px + var(--notch-top-shift, 0px));
+  top: calc(66px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
   left: 14px;
   z-index: 940;
   width: min(260px, calc(100vw - 28px));
@@ -6903,21 +6882,21 @@ html[data-theme="candy-mint"] .section-wishes {
 
 @media (max-width: 520px) {
   .toc-toggle {
-    top: calc(10px + var(--notch-top-shift, 0px));
+    top: calc(10px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
     left: 12px;
     width: 38px;
     height: 38px;
   }
 
   .gemini-toggle {
-    top: calc(56px + var(--notch-top-shift, 0px));
+    top: calc(56px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
     left: 12px;
     width: 38px;
     height: 38px;
   }
 
   .chapter-whisper-pill {
-    top: calc(14px + var(--notch-top-shift, 0px));
+    top: calc(14px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
     left: 56px;
     height: 30px;
     padding: 0 10px;
@@ -8608,7 +8587,7 @@ button,
 
 .chapter-whisper-pill {
   position: fixed;
-  top: calc(16px + var(--notch-top-shift, 0px));
+  top: calc(16px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
   left: 62px;
   height: 32px;
   transform: translate3d(-12px, 0, 0);
@@ -9838,7 +9817,7 @@ body.is-chrome-dimmed .sound-toggle:focus-visible {
    ========================================================================== */
 .gemini-toggle {
   position: fixed;
-  top: calc(60px + var(--notch-top-shift, 0px));
+  top: calc(60px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
   left: 14px;
   z-index: 925;
   width: 40px;
@@ -9868,7 +9847,7 @@ body.is-chrome-dimmed .sound-toggle:focus-visible {
 
 @media (max-width: 520px) {
   .gemini-toggle {
-    top: calc(56px + var(--notch-top-shift, 0px));
+    top: calc(56px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
     left: 12px;
     width: 38px;
     height: 38px;
@@ -12134,7 +12113,7 @@ body.no-scroll .viewport-edge-fade {
 .hero-cta,
 .fortune-reveal-btn,
 .wishes-kiss-btn {
-  animation: specialCtaGlow 3.2s ease-in-out infinite;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2), 0 0 12px 1px rgba(255, 226, 132, 0.26);
 }
 
 @keyframes specialLightLeak {
