@@ -6287,6 +6287,11 @@ html[data-theme="candy-mint"] .section-wishes {
   right: 12px;
   width: 36px;
   height: 36px;
+  padding: 0;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
   border: 1.5px solid rgba(198, 155, 75, 0.5);
   background: #FFFFFF;
@@ -6360,6 +6365,11 @@ html[data-theme="candy-mint"] .section-wishes {
 .toc-close {
   width: 28px;
   height: 28px;
+  padding: 0;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
   border: 1px solid rgba(198, 155, 75, 0.48);
   background: #FFFFFF;
@@ -7533,6 +7543,11 @@ html[data-theme="candy-mint"] .section-wishes {
 .weather-close {
   width: 30px;
   height: 30px;
+  padding: 0;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
   border: 1px solid rgba(198, 155, 75, 0.5);
   background: #FFFFFF;
@@ -8368,6 +8383,11 @@ html[data-theme="candy-mint"] .section-wishes {
   right: 12px;
   width: 36px;
   height: 36px;
+  padding: 0;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
   border: 1px solid rgba(223, 186, 112, 0.55);
   background: rgba(255, 253, 249, 0.14);
@@ -10206,6 +10226,11 @@ body.is-chrome-dimmed .sound-toggle:focus-visible {
 .hero-sheet-close {
   width: 30px;
   height: 30px;
+  padding: 0;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
   border: 1px solid var(--border-soft);
   background: var(--gold-soft);
@@ -11869,10 +11894,15 @@ body.no-scroll .viewport-edge-fade {
 
 .mystery-modal-close {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 16px;
+  right: 16px;
   width: 32px;
   height: 32px;
+  padding: 0;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
   border: 1.5px solid var(--gold-line);
   background: rgba(255, 253, 248, 0.95);
@@ -11880,11 +11910,12 @@ body.no-scroll .viewport-edge-fade {
   font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
+  z-index: 3;
 }
 
 .mystery-modal-kicker {
   display: inline-block;
-  max-width: calc(100% - 46px);
+  max-width: calc(100% - 64px);
   padding: 4px 12px;
   border-radius: 999px;
   background: var(--gold-soft);
@@ -12471,6 +12502,11 @@ html[data-season] .logo-snow-cap {
   right: 12px;
   width: 32px;
   height: 32px;
+  padding: 0;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
   border: 1px solid rgba(198, 155, 75, 0.42);
   background: var(--gold-soft);
