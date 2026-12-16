@@ -234,9 +234,9 @@ a:focus-visible {
   contain: layout style;
 }
 
-.section:not(#hero) {
+.section:not(#hero):not(#letter):not(#daily-fortune):not(#timeline) {
   content-visibility: auto;
-  contain-intrinsic-size: auto 420px;
+  contain-intrinsic-size: auto 620px;
 }
 
 /* Phân cấp rõ ràng: Tiêu đề gọn ôm chữ + bóng đổ 3D nổi khối mềm */
@@ -11651,6 +11651,15 @@ body.no-scroll .viewport-edge-fade {
   content-visibility: visible !important;
   overflow: visible !important;
   transform: none !important;
+  perspective: none !important;
+  opacity: 1 !important;
+  isolation: auto !important;
+  will-change: auto !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  clip-path: none !important;
+  mix-blend-mode: normal !important;
 }
 
 .puzzle-shell.is-game-focused {
@@ -11686,7 +11695,15 @@ body.no-scroll .viewport-edge-fade {
   contain: none !important;
   content-visibility: visible !important;
   transform: none !important;
+  perspective: none !important;
+  opacity: 1 !important;
+  isolation: auto !important;
+  will-change: auto !important;
   filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  clip-path: none !important;
+  mix-blend-mode: normal !important;
 }
 
 .letter-envelope.is-spotlight-active,
@@ -12376,6 +12393,218 @@ html[data-season] .logo-snow-cap {
   transition: opacity 0.4s ease;
 }
 
+/* Nút cài App PWA Bé Haha trong Mục lục & Kết trang + Hộp hướng dẫn thân thiện cho ông bà */
+.toc-pwa-wrap {
+  padding: 10px 14px 12px;
+  border-top: 1px dashed rgba(198, 155, 75, 0.36);
+}
+
+.toc-pwa-wrap[hidden] {
+  display: none !important;
+}
+
+.toc-pwa-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold-bright);
+  background: linear-gradient(135deg, var(--pine) 0%, var(--pine-deep) 100%);
+  color: #FFFDF8;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.toc-pwa-btn:hover {
+  transform: translateY(-1px);
+}
+
+.closing-pwa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 12px auto 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 223, 169, 0.56);
+  background: rgba(255, 253, 248, 0.12);
+  color: #FFFDF8;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.closing-pwa-btn[hidden] {
+  display: none !important;
+}
+
+.closing-pwa-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 253, 248, 0.22);
+}
+
+.pwa-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.pwa-modal[hidden] {
+  display: none !important;
+}
+
+.pwa-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 16, 20, 0.72);
+}
+
+.pwa-modal-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 390px;
+  padding: 20px 18px 18px;
+  border-radius: 22px;
+  background: var(--bg-paper, #FFFDF8);
+  border: 2px solid var(--gold-bright);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34);
+  color: var(--text-main);
+  animation: gentleFadeUp 0.28s ease both;
+}
+
+.pwa-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(198, 155, 75, 0.42);
+  background: var(--gold-soft);
+  color: var(--pine-deep);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pwa-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 30px;
+  margin-bottom: 14px;
+}
+
+.pwa-app-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 2px solid var(--gold-bright);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+  flex-shrink: 0;
+}
+
+.pwa-modal-title {
+  margin: 0 0 3px;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--pine);
+}
+
+.pwa-modal-sub {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.pwa-install-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.pwa-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--pine-soft);
+  border: 1px solid rgba(198, 155, 75, 0.32);
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--text-main);
+}
+
+.pwa-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pine);
+  color: #FFFDF8;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.pwa-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pwa-btn-primary,
+.pwa-btn-secondary {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pwa-btn-primary {
+  border: 1.5px solid var(--gold-bright);
+  background: linear-gradient(135deg, var(--pine) 0%, var(--pine-deep) 100%);
+  color: #FFFDF8;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+}
+
+.pwa-btn-primary[hidden] {
+  display: none !important;
+}
+
+.pwa-btn-secondary {
+  border: 1.5px solid rgba(198, 155, 75, 0.5);
+  background: #FFFDF9;
+  color: var(--pine);
+}
+
 /* ==========================================================================
    TỐI ƯU HIỆU NĂNG TỐI ĐA CHO ĐIỆN THOẠI (0% LIVE BLUR KHI CUỘN & MỞ MODAL)
    ========================================================================== */
@@ -12392,8 +12621,25 @@ html[data-season] .logo-snow-cap {
     opacity: 0.48;
   }
 
+  .loves-coverflow-stage .love-card,
+  .loves-coverflow-stage .love-card.is-prev,
+  .loves-coverflow-stage .love-card.is-next {
+    filter: none;
+    will-change: auto;
+  }
+
+  .hero-name-logo {
+    filter: var(--logo-filter, none);
+  }
+
   .hero-bulb,
-  .letter-magic-beam {
+  .letter-magic-beam,
+  .spotlight-ambient-vfx,
+  .spotlight-sprite,
+  .fx-holiday-float,
+  .critter-actor:not(.is-mystery),
+  .fx-particle,
+  .fx-sparkle-heart {
     filter: none;
   }
 

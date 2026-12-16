@@ -31,7 +31,7 @@
 
   <link rel="preload" as="image" href="assets/photos/cover.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/photos/bg-christmas-soft.jpg">
-  <link rel="stylesheet" href="style.css?v=20261215p">
+  <link rel="stylesheet" href="style.css?v=20261215r">
 </head>
 <body>
   <!-- Ánh sáng môi trường tự chuyển hóa theo Giờ Việt Nam (Bình minh · Ban ngày · Hoàng hôn · Đêm sao) -->
@@ -458,7 +458,30 @@
       <button type="button" id="toc-close" class="toc-close" aria-label="Đóng mục lục">✕</button>
     </div>
     <ul id="toc-list" class="toc-list"></ul>
+    <div id="toc-pwa-wrap" class="toc-pwa-wrap">
+      <button type="button" id="toc-pwa-install-btn" class="toc-pwa-btn">📲 Cài App Bé Haha về máy</button>
+    </div>
   </nav>
+
+  <!-- Hộp thoại hướng dẫn cài App PWA Bé Haha (tự động nhận diện iPhone Safari / Android Chrome / trình duyệt Zalo) -->
+  <div id="pwa-install-modal" class="pwa-modal" role="dialog" aria-modal="true" aria-labelledby="pwa-modal-title" hidden>
+    <div class="pwa-modal-backdrop" data-pwa-close></div>
+    <div class="pwa-modal-card">
+      <button type="button" id="pwa-modal-close" class="pwa-modal-close" aria-label="Đóng">✕</button>
+      <div class="pwa-modal-head">
+        <img class="pwa-app-icon" src="assets/photos/app-icon-192.png" alt="Biểu tượng App Bé Haha" width="56" height="56">
+        <div class="pwa-modal-meta">
+          <h3 id="pwa-modal-title" class="pwa-modal-title">Cài App Bé Haha ♥</h3>
+          <p class="pwa-modal-sub">Mở toàn màn hình mượt như App thật · Tự cập nhật ảnh mới · 0 MB nặng máy</p>
+        </div>
+      </div>
+      <div id="pwa-install-steps" class="pwa-install-steps"></div>
+      <div class="pwa-modal-actions">
+        <button type="button" id="pwa-native-install-btn" class="pwa-btn-primary" hidden>📲 Cài đặt ngay (1 chạm)</button>
+        <button type="button" id="pwa-copy-link-btn" class="pwa-btn-secondary">🔗 Sao chép link mở Safari / Chrome</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Nút mũi tên đôi lướt nhanh lên đầu trang (đối diện nút chọn bài hát, cùng kích thước 50x50px) -->
   <button type="button" id="back-to-top-fab" class="back-to-top-fab" aria-label="Lướt nhanh lên đầu trang" title="Lên đầu trang" hidden>
@@ -698,7 +721,7 @@
   <!-- Lớp sinh vật & bất ngờ tương tác ngẫu nhiên theo 14 dịp lễ (chỉ hiện ở trang chính / mục lục / thời tiết / nhạc, tự ẩn khi xem ảnh hoặc video) -->
   <div id="critter-layer" class="critter-layer" aria-hidden="true"></div>
 
-  <script src="content.js?v=20261215p" defer></script>
-  <script src="app.js?v=20261215p" defer></script>
+  <script src="content.js?v=20261215r" defer></script>
+  <script src="app.js?v=20261215r" defer></script>
 </body>
 </html>

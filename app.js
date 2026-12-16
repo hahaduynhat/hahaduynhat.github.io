@@ -3093,9 +3093,11 @@
         function () {
           if (width >= 768) return;
           isMobileScrolling = true;
+          window.__hahaMobileScrolling = true;
           clearTimeout(scrollCoolTimer);
           scrollCoolTimer = setTimeout(function () {
             isMobileScrolling = false;
+            window.__hahaMobileScrolling = false;
           }, 150);
         },
         { passive: true }
@@ -3110,8 +3112,13 @@
         rafId = requestAnimationFrame(draw);
         return;
       }
-      // Trên điện thoại: bình thường ~36fps, lúc đang vuốt cuộn nhanh tự hạ ~20fps để cuộn dính tay 60fps tuyệt đối!
-      const minInterval = width < 768 ? (isMobileScrolling ? 48 : 27) : 0;
+      // Trên điện thoại: bình thường ~30fps; lúc đang vuốt cuộn nhanh NHƯỜNG 100% GPU cho cảm ứng cuộn 60fps!
+      if (width < 768 && isMobileScrolling) {
+        lastDrawTs = ts || performance.now();
+        rafId = requestAnimationFrame(draw);
+        return;
+      }
+      const minInterval = width < 768 ? 33 : 0;
       if (minInterval && ts && ts - lastDrawTs < minInterval) {
         rafId = requestAnimationFrame(draw);
         return;
@@ -3133,12 +3140,13 @@
         f.x += (wind * f.windFactor + Math.sin(f.phase) * swayAmp * f.swayFactor) * stepScale;
 
         if (f.y > height + 22) {
-          flakes[i] = makeFlake(false, false);
+          f.y = -20;
+          f.x = Math.random() * width;
           continue;
         }
         if (f.y < -28 && f.speedY < 0) {
-          flakes[i] = makeFlake(false, false);
-          flakes[i].y = height + 16;
+          f.y = height + 16;
+          f.x = Math.random() * width;
           continue;
         }
         if (f.x < -22) f.x = width + 18;
@@ -5922,28 +5930,20 @@
       let isShowingAi = false;
       let morphTimer = null;
       let heroVisible = true;
+      let aiLoadSeq = 0;
 
-      const aiPill = el("span", "hero-ai-pill", "📷 Ảnh gốc");
+      const aiPill = el("span", "hero-ai-pill", "📷 Ảnh gốc · chạm xem 2 ảnh");
       aiPill.setAttribute("aria-hidden", "true");
 
       let aiImgReady = false;
-      aiImg.addEventListener("load", function () {
-        if (aiImg.naturalWidth > 0) aiImgReady = true;
-      });
-      aiImg.addEventListener("error", function () {
-        aiImgReady = false;
-        if (isShowingAi) updateAiVisual(false);
-      });
-
-      if (curGhibliSrc) {
-        aiImg.src = curGhibliSrc;
-        if (aiImg.complete && aiImg.naturalWidth > 0) aiImgReady = true;
-        photoBox.appendChild(aiImg);
-        photoBox.appendChild(aiPill);
-      }
+      const decodedCache = new Set();
 
       function updateAiVisual(showAi) {
-        const canShow = Boolean(showAi && curGhibliSrc && (aiImgReady || (aiImg.complete && aiImg.naturalWidth > 0)));
+        const canShow = Boolean(
+          showAi &&
+            curGhibliSrc &&
+            (aiImgReady || decodedCache.has(curGhibliSrc) || (aiImg.complete && aiImg.naturalWidth > 0))
+        );
         isShowingAi = canShow;
         photoBox.classList.toggle("is-showing-ai", isShowingAi);
         const sMeta = SEASON_META[curGhibliSeason] || SEASON_META.winter;
@@ -5961,9 +5961,8 @@
             return;
           }
           if (!isShowingAi) {
-            if (!aiImgReady && !(aiImg.complete && aiImg.naturalWidth > 0)) {
-              // Ảnh Ghibli đang tải trên mạng 4G -> chờ tải xong rồi mới chuyển mượt, tuyệt đối không hiện khung trống!
-              scheduleNextMorph(900);
+            if (!aiImgReady && !decodedCache.has(curGhibliSrc) && !(aiImg.complete && aiImg.naturalWidth > 0)) {
+              scheduleNextMorph(650);
               return;
             }
             // 3s ảnh gốc -> chuyển mượt sang Ghibli AI & giữ 10s
@@ -5977,25 +5976,76 @@
         }, delayMs);
       }
 
+      function preloadAndAttachAiCover(nextSrc, attempt, immediatePreview) {
+        if (!nextSrc) return;
+        const seq = ++aiLoadSeq;
+        if (decodedCache.has(nextSrc)) {
+          if (aiImg.getAttribute("src") !== nextSrc) aiImg.src = nextSrc;
+          aiImgReady = true;
+          return;
+        }
+        aiImgReady = false;
+        const loader = new Image();
+        loader.decoding = "async";
+        loader.onload = function () {
+          if (seq !== aiLoadSeq || !loader.naturalWidth) return;
+          const finishReady = function () {
+            if (seq !== aiLoadSeq) return;
+            decodedCache.add(nextSrc);
+            if (aiImg.getAttribute("src") !== nextSrc) aiImg.src = nextSrc;
+            aiImgReady = true;
+            if (immediatePreview && heroVisible && !document.hidden && !isShowingAi) {
+              clearTimeout(morphTimer);
+              scheduleNextMorph(550);
+            }
+          };
+          if (typeof loader.decode === "function") {
+            loader.decode().then(finishReady, finishReady);
+          } else {
+            finishReady();
+          }
+        };
+        loader.onerror = function () {
+          if (seq !== aiLoadSeq) return;
+          if (attempt < 1) {
+            setTimeout(function () {
+              if (seq === aiLoadSeq) preloadAndAttachAiCover(nextSrc, attempt + 1, immediatePreview);
+            }, 900);
+          } else {
+            aiImgReady = false;
+            if (isShowingAi) updateAiVisual(false);
+          }
+        };
+        loader.src = attempt > 0 ? nextSrc + (nextSrc.indexOf("?") >= 0 ? "&" : "?") + "retry=" + attempt : nextSrc;
+      }
+
+      if (curGhibliSrc) {
+        aiImg.src = curGhibliSrc;
+        if (aiImg.complete && aiImg.naturalWidth > 0) {
+          aiImgReady = true;
+          decodedCache.add(curGhibliSrc);
+        } else {
+          preloadAndAttachAiCover(curGhibliSrc, 0, false);
+        }
+        photoBox.appendChild(aiImg);
+        photoBox.appendChild(aiPill);
+      }
+
       heroGhibliCtrl = {
         setSeason: function (seasonKey, immediatePreview) {
           curGhibliSeason = seasonKey || "winter";
           const nextSrc = ghibliMap[curGhibliSeason] || ghibliMap.winter || "";
           if (!nextSrc) return;
           curGhibliSrc = nextSrc;
-          if (aiImg.getAttribute("src") !== nextSrc) {
-            aiImgReady = false;
-            aiImg.src = nextSrc;
-          }
-          if (aiImg.complete && aiImg.naturalWidth > 0) aiImgReady = true;
           clearTimeout(morphTimer);
-          if (immediatePreview && !prefersReducedMotion) {
-            // Khi vừa đổi chủ đề -> cho xem nhanh ảnh gốc 1.2s rồi biến hóa mượt sang Ghibli chủ đề mới!
-            updateAiVisual(false);
-            scheduleNextMorph(1200);
+          updateAiVisual(false);
+          if (decodedCache.has(nextSrc)) {
+            if (aiImg.getAttribute("src") !== nextSrc) aiImg.src = nextSrc;
+            aiImgReady = true;
+            scheduleNextMorph(immediatePreview && !prefersReducedMotion ? 1200 : 3000);
           } else {
-            updateAiVisual(false);
-            scheduleNextMorph(3000);
+            preloadAndAttachAiCover(nextSrc, 0, Boolean(immediatePreview));
+            scheduleNextMorph(immediatePreview && !prefersReducedMotion ? 1200 : 3000);
           }
         },
       };
@@ -6908,6 +6958,9 @@
 
       prevMonthBtn.disabled = activeRegularIdx <= 0;
       nextMonthBtn.disabled = activeRegularIdx >= regularArticles.length - 1;
+      if (typeof window.__hahaCheckSpotlightsNow === "function") {
+        setTimeout(window.__hahaCheckSpotlightsNow, 180);
+      }
     }
 
     prevMonthBtn.addEventListener("click", function () {
@@ -10061,6 +10114,12 @@
 
       function updateCountdown() {
         if (document.hidden) return;
+        const closingSec = document.getElementById("closing");
+        if (closingSec) {
+          const cr = closingSec.getBoundingClientRect();
+          const vh = window.innerHeight || 720;
+          if (cr.top > vh * 1.4 || cr.bottom < -vh * 0.4) return;
+        }
         let diff = activeTargetMs - Date.now();
         if (diff <= 0 && typeof CONFIG !== "undefined" && CONFIG.baby) {
           // Tự động bước sang mốc tháng tiếp theo ngay khi đồng hồ chạm 00:00 ngày 11
@@ -10114,6 +10173,11 @@
       });
     });
     card.appendChild(topBtn);
+
+    const pwaCloseBtn = el("button", "closing-pwa-btn", "📲 Cài App Bé Haha về điện thoại");
+    pwaCloseBtn.type = "button";
+    pwaCloseBtn.id = "closing-pwa-install-btn";
+    card.appendChild(pwaCloseBtn);
 
     const feedbackMail = el("p", "closing-feedback-mail");
     feedbackMail.innerHTML =
@@ -11571,6 +11635,16 @@
       }
     }
 
+    let fabRaf = false;
+    function scheduleFabCheck() {
+      if (fabRaf) return;
+      fabRaf = true;
+      requestAnimationFrame(function () {
+        fabRaf = false;
+        checkScroll();
+      });
+    }
+
     btn.addEventListener("click", function (ev) {
       const pos = getEventCoords(ev, btn);
       spawnSnowBurst(pos.x, pos.y, 12);
@@ -11581,7 +11655,7 @@
       });
     });
 
-    window.addEventListener("scroll", checkScroll, { passive: true });
+    window.addEventListener("scroll", scheduleFabCheck, { passive: true });
     checkScroll();
   }
 
@@ -12871,6 +12945,9 @@
       playSeasonalIntroShower(season, true);
       festiveAudio.playSparkle();
       magicToast.show("Đã chuyển sang chủ đề: " + meta.name, 2800);
+      if (typeof window.__hahaCheckSpotlightsNow === "function") {
+        setTimeout(window.__hahaCheckSpotlightsNow, 760);
+      }
     }
   }
 
@@ -16820,6 +16897,10 @@
           finishActor();
           return;
         }
+        if (window.__hahaMobileScrolling) {
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
         const elapsed = ts - passStartTs;
         phase += isMysteryOrb ? 0.036 : 0.062;
 
@@ -17169,10 +17250,12 @@
       document.querySelectorAll(".has-spotlight-child").forEach(function (n) { n.classList.remove("has-spotlight-child"); });
     }
 
-    function spawnSpotlightBurst(targetEl, kind) {
+    function spawnSpotlightBurst(targetEl, kind, seenKey) {
+      if (document.body.classList.contains("no-scroll") || window.__hahaGamePlaying) return false;
       const rect = targetEl.getBoundingClientRect();
       const vh0 = window.innerHeight || 720;
-      if (rect.width < 40 || rect.height < 40 || rect.bottom < vh0 * 0.24 || rect.top > vh0 * 0.84) return;
+      if (rect.width < 40 || rect.height < 40 || rect.bottom < vh0 * 0.18 || rect.top > vh0 * 0.86) return false;
+      if (seenKey) seenSpotlights.add(seenKey);
       const season = resolveSeasonName(activeSeasonMode);
       const st = SPOTLIGHT_THEMES[season] || SPOTLIGHT_THEMES.winter;
       const isEpic = kind === "gift";
@@ -17185,15 +17268,23 @@
       activeTargetEl = targetEl;
       targetEl.style.setProperty("--spot-glow", st.glow);
 
-      // Nâng ĐÚNG khung thẻ (Lá thư / Quẻ / Hộp quà) lên trên lớp tối tĩnh -> 0% SVG mask, 0% rAF tracking -> 60fps tuyệt đối!
+      // Nâng ĐÚNG khung thẻ (Lá thư / Quẻ / Hộp quà) lên trên lớp tối tĩnh -> ép .reveal.is-visible & triệt tiêu mọi Stacking Context tổ tiên -> 0% bị tối đen!
+      if (targetEl.classList.contains("reveal") && !targetEl.classList.contains("is-visible")) {
+        targetEl.classList.add("is-visible");
+      }
       let anc = targetEl.parentElement;
       while (anc && anc !== document.body) {
+        if (anc.classList.contains("reveal") && !anc.classList.contains("is-visible")) {
+          anc.classList.add("is-visible");
+        }
         anc.classList.add("has-spotlight-child");
         anc = anc.parentElement;
       }
       targetEl.classList.add("is-spotlight-active");
       dimmer.classList.toggle("is-epic", isEpic);
       dimmer.classList.add("is-active");
+
+      const fxFrag = document.createDocumentFragment();
 
       if (isEpic && typeof festiveAudio !== "undefined" && typeof festiveAudio.playSparkle === "function") {
         festiveAudio.playSparkle();
@@ -17212,7 +17303,7 @@
             ring.style.left = cx + "px";
             ring.style.top = cy + "px";
             ring.style.background = st.ring;
-            fxLayer.appendChild(ring);
+            fxFrag.appendChild(ring);
             setTimeout(function () { if (ring.parentNode) ring.remove(); }, 1950);
           }, rIdx * 360)
         );
@@ -17232,7 +17323,7 @@
         streak.style.top = startY + "px";
         streak.style.background = st.streak;
         streak.style.transform = "rotate(" + angle.toFixed(1) + "deg) translate3d(-40px, 0, 0)";
-        fxLayer.appendChild(streak);
+        fxFrag.appendChild(streak);
         const delay = i * 110;
         activeTimers.push(
           setTimeout(function () {
@@ -17276,7 +17367,7 @@
         node.style.top = (cy + ry0 - 16) + "px";
         node.style.opacity = "0";
         node.style.transform = "translate3d(0, 0, 0) scale(0.35)";
-        fxLayer.appendChild(node);
+        fxFrag.appendChild(node);
 
         const stagger = i * (isEpic ? 55 : 65);
         activeTimers.push(
@@ -17340,7 +17431,7 @@
           path.setAttribute("stroke-linecap", "round");
           path.setAttribute("stroke-dasharray", "12 6 88 10");
           wSvg.appendChild(path);
-          fxLayer.appendChild(wSvg);
+          fxFrag.appendChild(wSvg);
 
           const startShift = fromL ? -40 : 40;
           const endShift = fromL ? vw + wLen * 0.55 : -(vw + wLen * 0.55);
@@ -17398,7 +17489,7 @@
           item.style.top = sy.toFixed(0) + "px";
           item.style.opacity = "0";
           item.style.transform = "translate3d(0, 0, 0) scale(0.5)";
-          fxLayer.appendChild(item);
+          fxFrag.appendChild(item);
 
           const stg = k * 75;
           activeTimers.push(
@@ -17414,6 +17505,8 @@
         }
       })();
 
+      fxLayer.appendChild(fxFrag);
+
       // 4. Trả toàn bộ màn hình & thẻ về trạng thái sáng bình thường mượt mà (xóa sạch VFX bổ trợ!)
       activeTimers.push(
         setTimeout(function () {
@@ -17425,6 +17518,7 @@
           cancelActiveSpotlight();
         }, durMs + 50)
       );
+      return true;
     }
 
     const targets = [
@@ -17473,10 +17567,10 @@
         const visTop = Math.max(0, r.top);
         const visBot = Math.min(vh, r.bottom);
         const visRatio = Math.max(0, visBot - visTop) / r.height;
-        if (visRatio >= 0.5 && r.top < vh * 0.72 && r.bottom > vh * 0.28) {
-          seenSpotlights.add(seenKey);
-          spawnSpotlightBurst(node, t.key);
-          break;
+        if (visRatio >= 0.42 && r.top < vh * 0.78 && r.bottom > vh * 0.20) {
+          if (spawnSpotlightBurst(node, t.key, seenKey)) {
+            break;
+          }
         }
       }
     }
@@ -17510,6 +17604,8 @@
       { passive: true }
     );
 
+    window.__hahaCheckSpotlightsNow = checkSpotlightsNow;
+
     // Khi chuyển sang chủ đề khác -> chỉ dọn hiệu ứng đang chạy (KHÔNG xóa seenSpotlights!)
     // -> Chủ đề MỚI lần đầu vào vẫn tỏa sáng rực rỡ theo sắc màu chủ đề đó; quay lại chủ đề cũ không lặp nữa; F5 mới lặp lại!
     window.__hahaResetHandlers = window.__hahaResetHandlers || [];
@@ -17532,15 +17628,22 @@
     function updateDepth() {
       rafPending = false;
       const vh = window.innerHeight || 720;
+      const isMob = isCompactMobile();
       // Hạ chiều sâu sớm (từ 62% chiều cao) NHƯNG giữ sắc nét 100% ở vùng đọc giữa màn hình (tới tận 80% chiều cao = r.top >= vh * 0.20)!
-      // Chỉ khi tiêu đề trôi lên vùng cao nhất >= 80% màn hình (r.top < vh * 0.20) mới làm dịu mờ nhẹ để không rối mép trên!
+      // Tách 2 pha READ toàn bộ -> WRITE toàn bộ để triệt tiêu 100% Forced Synchronous Reflow (60fps)!
       const midTrigger = vh * 0.62;
       const depthSpan = Math.max(150, vh * 0.38);
       const blurTrigger = vh * 0.20;
       const blurSpan = Math.max(82, vh * 0.17);
+
+      const rects = new Array(headers.length);
+      for (let i = 0; i < headers.length; i += 1) {
+        rects[i] = headers[i].getBoundingClientRect();
+      }
+
       for (let i = 0; i < headers.length; i += 1) {
         const h = headers[i];
-        const r = h.getBoundingClientRect();
+        const r = rects[i];
         if (r.bottom < -120 || r.top > vh + 120) continue;
         if (r.top < midTrigger) {
           const p = Math.max(0, Math.min(1, (midTrigger - r.top) / depthSpan));
@@ -17550,8 +17653,7 @@
           if (r.top < blurTrigger) {
             const bp = Math.max(0, Math.min(1, (blurTrigger - r.top) / blurSpan));
             h.style.opacity = (1 - bp * 0.44).toFixed(3);
-            // Trên điện thoại giữ 0% live filter: blur() khi cuộn -> khóa cứng 60fps siêu mượt; desktop thêm blur nhẹ tinh tế!
-            if (!isCompactMobile()) {
+            if (!isMob) {
               h.style.filter = "blur(" + (bp * 1.25).toFixed(2) + "px)";
             } else if (h.style.filter) {
               h.style.filter = "";
@@ -17632,6 +17734,154 @@
   }
 
   /* --------------------------------------------------------------------------
+     HỆ THỐNG CÀI APP PWA BÉ HAHA (iOS SAFARI · ANDROID CHROME · ZALO IN-APP)
+     - Đăng ký sw.js tăng tốc mở app & hỗ trợ xem mượt khi mạng yếu
+     - Tự động ẩn toàn bộ nút cài đặt khi đã mở từ icon App ngoài màn hình chính!
+     -------------------------------------------------------------------------- */
+  function initPwaSystem() {
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+
+    const isStandalone =
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+
+    const tocPwaWrap = document.getElementById("toc-pwa-wrap");
+    const tocPwaBtn = document.getElementById("toc-pwa-install-btn");
+    const closingPwaBtn = document.getElementById("closing-pwa-install-btn");
+    const modal = document.getElementById("pwa-install-modal");
+    const closeBtn = document.getElementById("pwa-modal-close");
+    const stepsEl = document.getElementById("pwa-install-steps");
+    const nativeBtn = document.getElementById("pwa-native-install-btn");
+    const copyBtn = document.getElementById("pwa-copy-link-btn");
+
+    function setInstallButtonsHidden(hide) {
+      if (tocPwaWrap) tocPwaWrap.hidden = hide;
+      if (closingPwaBtn) closingPwaBtn.hidden = hide;
+    }
+
+    if (isStandalone) {
+      setInstallButtonsHidden(true);
+      return;
+    }
+
+    let deferredPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", function (ev) {
+      ev.preventDefault();
+      deferredPrompt = ev;
+      if (nativeBtn) nativeBtn.hidden = false;
+    });
+
+    window.addEventListener("appinstalled", function () {
+      deferredPrompt = null;
+      setInstallButtonsHidden(true);
+      closePwaModal();
+      magicToast.show("🎉 Đã cài App Bé Haha ♥ lên màn hình chính thành công!", 3800);
+    });
+
+    function buildStepsHtml() {
+      const ua = navigator.userAgent || "";
+      const isInApp = /Zalo|FBAN|FBAV|Instagram|Line|MicroMessenger|Twitter/i.test(ua);
+      const isIos = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+
+      if (isInApp) {
+        return (
+          '<div class="pwa-step-item"><span class="pwa-step-num">1</span><span>Bạn đang mở link trong <strong>Zalo / Facebook</strong>. Hãy chạm dấu <strong>⋯</strong> ở góc trên phải rồi chọn <strong>“Mở bằng Safari”</strong> (iPhone) hoặc <strong>“Mở bằng Chrome”</strong> (Android).</span></div>' +
+          '<div class="pwa-step-item"><span class="pwa-step-num">2</span><span>Sau khi mở sang Safari / Chrome, chạm lại nút <strong>📲 Cài App Bé Haha</strong> để thêm biểu tượng ra màn hình chính nhé!</span></div>'
+        );
+      }
+      if (isIos) {
+        return (
+          '<div class="pwa-step-item"><span class="pwa-step-num">1</span><span>Chạm vào biểu tượng <strong>Chia sẻ (⬆️ trong ô vuông)</strong> ở thanh dưới cùng trình duyệt Safari.</span></div>' +
+          '<div class="pwa-step-item"><span class="pwa-step-num">2</span><span>Kéo nhẹ xuống chọn <strong>“Thêm vào MH chính”</strong> (Add to Home Screen) → bấm <strong>Thêm</strong> là có ngay icon Bé Haha ngoài màn hình!</span></div>'
+        );
+      }
+      if (isAndroid) {
+        return (
+          '<div class="pwa-step-item"><span class="pwa-step-num">1</span><span>Bấm nút <strong>“📲 Cài đặt ngay (1 chạm)”</strong> bên dưới — hoặc chạm dấu <strong>⋮</strong> góc trên phải Chrome.</span></div>' +
+          '<div class="pwa-step-item"><span class="pwa-step-num">2</span><span>Chọn <strong>“Cài đặt ứng dụng”</strong> (Install app) → <strong>Cài đặt</strong> để đưa App Bé Haha ra màn hình chính nhé!</span></div>'
+        );
+      }
+      return (
+        '<div class="pwa-step-item"><span class="pwa-step-num">1</span><span>Trên máy tính, bấm nút <strong>“📲 Cài đặt ngay”</strong> bên dưới hoặc biểu tượng <strong>⊕</strong> ở góc phải thanh địa chỉ Chrome / Edge.</span></div>' +
+        '<div class="pwa-step-item"><span class="pwa-step-num">2</span><span>Xác nhận <strong>Cài đặt</strong> để mở Nhật ký Bé Haha thành cửa sổ ứng dụng riêng cực gọn mượt!</span></div>'
+      );
+    }
+
+    function openPwaModal() {
+      if (!modal) return;
+      // Nếu đang mở Mục lục thì đóng lại cho gọn mắt
+      const tocDrawer = document.getElementById("toc-drawer");
+      if (tocDrawer && !tocDrawer.hidden) {
+        const tocClose = document.getElementById("toc-close");
+        if (tocClose) tocClose.click();
+      }
+      if (stepsEl) stepsEl.innerHTML = buildStepsHtml();
+      if (nativeBtn) nativeBtn.hidden = !deferredPrompt;
+      modal.hidden = false;
+      document.body.classList.add("no-scroll");
+    }
+
+    function closePwaModal() {
+      if (!modal || modal.hidden) return;
+      modal.hidden = true;
+      document.body.classList.remove("no-scroll");
+    }
+
+    async function triggerInstallOrGuide() {
+      hapticTap(8);
+      if (deferredPrompt) {
+        try {
+          deferredPrompt.prompt();
+          const res = await deferredPrompt.userChoice;
+          if (res && res.outcome === "accepted") {
+            deferredPrompt = null;
+            return;
+          }
+        } catch (e) {}
+      }
+      openPwaModal();
+    }
+
+    if (tocPwaBtn) tocPwaBtn.addEventListener("click", triggerInstallOrGuide);
+    if (closingPwaBtn) closingPwaBtn.addEventListener("click", triggerInstallOrGuide);
+    if (nativeBtn) {
+      nativeBtn.addEventListener("click", function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+      });
+    }
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        const url = window.location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            magicToast.show("Đã sao chép link hahaduynhat.github.io! Dán vào Safari / Chrome nhé ♥", 3200);
+          }).catch(function () {
+            magicToast.show("Link: https://hahaduynhat.github.io/", 3200);
+          });
+        } else {
+          magicToast.show("Link: https://hahaduynhat.github.io/", 3200);
+        }
+      });
+    }
+    if (closeBtn) closeBtn.addEventListener("click", closePwaModal);
+    if (modal) {
+      modal.querySelectorAll("[data-pwa-close]").forEach(function (elBg) {
+        elBg.addEventListener("click", closePwaModal);
+      });
+    }
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && modal && !modal.hidden) closePwaModal();
+    });
+  }
+
+  /* --------------------------------------------------------------------------
      Khởi chạy trang
      -------------------------------------------------------------------------- */
   function init() {
@@ -17679,6 +17929,7 @@
     initSeasonalCritters();
     initScrollSpotlights();
     initSectionHeaderDepth();
+    initPwaSystem();
     preloadFestivalBackdropsOnIdle();
     photoReactions.syncFromCloud();
   }

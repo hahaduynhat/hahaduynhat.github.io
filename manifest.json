@@ -1,9 +1,12 @@
 {
+  "id": "./",
   "name": "Nhật ký lớn khôn của Haha",
   "short_name": "Bé Haha ♥",
   "description": "Trang kỷ niệm bé Phạm Nhật Duy (Haha) dành riêng cho gia đình.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#FAF5EC",
   "theme_color": "#1E4635",
