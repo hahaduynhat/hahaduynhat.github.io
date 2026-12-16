@@ -3084,25 +3084,6 @@
     }
 
     let lastDrawTs = 0;
-    let isMobileScrolling = false;
-    let scrollCoolTimer = null;
-
-    if (typeof window !== "undefined") {
-      window.addEventListener(
-        "scroll",
-        function () {
-          if (width >= 768) return;
-          isMobileScrolling = true;
-          window.__hahaMobileScrolling = true;
-          clearTimeout(scrollCoolTimer);
-          scrollCoolTimer = setTimeout(function () {
-            isMobileScrolling = false;
-            window.__hahaMobileScrolling = false;
-          }, 150);
-        },
-        { passive: true }
-      );
-    }
 
     function draw(ts) {
       if (!ctx) return;
@@ -3112,18 +3093,13 @@
         rafId = requestAnimationFrame(draw);
         return;
       }
-      // Trên điện thoại: bình thường ~30fps; lúc đang vuốt cuộn nhanh NHƯỜNG 100% GPU cho cảm ứng cuộn 60fps!
-      if (width < 768 && isMobileScrolling) {
-        lastDrawTs = ts || performance.now();
-        rafId = requestAnimationFrame(draw);
-        return;
-      }
+      // Giữ tuyết/hoa/lá rơi mượt liên tục 30fps trên mobile kể cả lúc đang vuốt hoặc giữ tay trên màn hình!
       const minInterval = width < 768 ? 33 : 0;
       if (minInterval && ts && ts - lastDrawTs < minInterval) {
         rafId = requestAnimationFrame(draw);
         return;
       }
-      const stepScale = minInterval && lastDrawTs && ts ? Math.min(2.2, (ts - lastDrawTs) / 16.67) : 1;
+      const stepScale = minInterval && lastDrawTs && ts ? Math.min(2.0, (ts - lastDrawTs) / 16.67) : 1;
       lastDrawTs = ts || performance.now();
 
       ctx.clearRect(0, 0, width, height);
@@ -10230,7 +10206,7 @@
           }
         });
       },
-      { threshold: 0.16, rootMargin: "0px 0px -24px 0px" }
+      { threshold: 0.02, rootMargin: "120px 0px 80px 0px" }
     );
 
     elements.forEach(function (node) {
@@ -10975,7 +10951,7 @@
 
       ctx.fillStyle = pal.sub;
       ctx.font = "600 " + subSize + "px 'Be Vietnam Pro', sans-serif";
-      ctx.fillText("Chà ngón tay cào nhẹ lớp nhũ", w / 2, h / 2 + 12, safeTextW);
+      ctx.fillText("↔ Chà ngang nhẹ để cào quẻ", w / 2, h / 2 + 12, safeTextW);
       ctx.font = "italic 500 " + (subSize - 1) + "px 'Be Vietnam Pro', sans-serif";
       ctx.fillText("(hoặc bấm Mở nhanh ở bên dưới)", w / 2, h / 2 + 34, safeTextW);
       ctx.restore();
@@ -11052,23 +11028,62 @@
       ctx.arc(x, y, 28, 0, Math.PI * 2);
       ctx.fill();
       strokeCounter += 1;
-      if (strokeCounter % 8 === 0) checkClearedRatio();
+      if (strokeCounter % 14 === 0) checkClearedRatio();
     }
 
+    // Phân biệt cử chỉ vuốt cuộn dọc vs chà ngang cào quẻ trên cảm ứng -> tuyệt đối không cào nhầm khi đang lướt trang!
+    let gestureMode = "idle"; // "idle" | "pending" | "scratch" | "scroll"
+    let startClientX = 0;
+    let startClientY = 0;
+    let activePointerId = null;
+
     scratchCanvas.addEventListener("pointerdown", function (e) {
-      scratching = true;
-      scratchAt(e.clientX, e.clientY);
+      if (isCleared) return;
+      if (e.pointerType === "mouse") {
+        scratching = true;
+        gestureMode = "scratch";
+        activePointerId = e.pointerId;
+        scratchAt(e.clientX, e.clientY);
+        return;
+      }
+      gestureMode = "pending";
+      scratching = false;
+      activePointerId = e.pointerId;
+      startClientX = e.clientX;
+      startClientY = e.clientY;
     });
     scratchCanvas.addEventListener("pointermove", function (e) {
-      if (!scratching) return;
+      if (isCleared || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+      if (gestureMode === "pending") {
+        const dx = Math.abs(e.clientX - startClientX);
+        const dy = Math.abs(e.clientY - startClientY);
+        if (dx * dx + dy * dy < 100) return; // Vùng đệm 10px chống chạm nhầm
+        if (dy > dx * 1.05) {
+          // Vuốt dọc -> nhả hoàn toàn cho trình duyệt cuộn trang!
+          gestureMode = "scroll";
+          scratching = false;
+          return;
+        }
+        // Chà ngang -> bắt đầu cào mượt!
+        gestureMode = "scratch";
+        scratching = true;
+        scratchAt(startClientX, startClientY);
+        scratchAt(e.clientX, e.clientY);
+        return;
+      }
+      if (!scratching || gestureMode !== "scratch") return;
       scratchAt(e.clientX, e.clientY);
     });
-    window.addEventListener("pointerup", function () {
-      if (scratching) {
-        scratching = false;
-        if (!isCleared) checkClearedRatio();
-      }
-    });
+    function endScratchGesture(e) {
+      if (activePointerId !== null && e && typeof e.pointerId === "number" && e.pointerId !== activePointerId) return;
+      const wasScratching = scratching;
+      scratching = false;
+      gestureMode = "idle";
+      activePointerId = null;
+      if (wasScratching && !isCleared) checkClearedRatio();
+    }
+    window.addEventListener("pointerup", endScratchGesture);
+    window.addEventListener("pointercancel", endScratchGesture);
 
     quickRevealBtn.addEventListener("click", function (e) {
       const pos = getEventCoords(e, quickRevealBtn);
@@ -16848,6 +16863,7 @@
         if (!alive) return;
         alive = false;
         cancelAnimationFrame(rafId);
+        window.removeEventListener("resize", onActorResize);
         if (returnTimer) {
           clearTimeout(returnTimer);
           returnTimer = null;
@@ -16891,18 +16907,25 @@
         }, waitMs);
       }
 
+      let lastTickTs = 0;
+      let cachedBoundsW = window.innerWidth;
+      let cachedBoundsH = window.innerHeight;
+      function onActorResize() {
+        cachedBoundsW = window.innerWidth;
+        cachedBoundsH = window.innerHeight;
+      }
+      window.addEventListener("resize", onActorResize, { passive: true });
+
       function tick(ts) {
         if (!alive) return;
         if (isMediaViewerBusy()) {
           finishActor();
           return;
         }
-        if (window.__hahaMobileScrolling) {
-          rafId = requestAnimationFrame(tick);
-          return;
-        }
+        const dtScale = lastTickTs ? Math.min(1.85, Math.max(0.5, (ts - lastTickTs) / 16.67)) : 1;
+        lastTickTs = ts;
         const elapsed = ts - passStartTs;
-        phase += isMysteryOrb ? 0.036 : 0.062;
+        phase += (isMysteryOrb ? 0.036 : 0.062) * dtScale;
 
         if (!hit) {
           if (elapsed > maxPassMs) {
@@ -16963,8 +16986,8 @@
               y += vy;
               rot = Math.sin(phase) * 20;
             }
-            const curVw = window.innerWidth;
-            const curVh = window.innerHeight;
+            const curVw = cachedBoundsW;
+            const curVh = cachedBoundsH;
             if (x < -75 || x > curVw + 75 || y < -85 || y > curVh + 85) {
               if (remainingReturns > 0) {
                 scheduleReturnPass();
@@ -17290,23 +17313,26 @@
         festiveAudio.playSparkle();
       }
 
-      // 1. Vầng hào quang sáng tỏa mở rộng quanh lá thư / quẻ / hộp quà
+      // 1. Vầng hào quang sáng tỏa mở rộng quanh lá thư / quẻ / hộp quà (vòng đầu bung ngay ở 0ms — 0% delay!)
       const ringCount = isEpic && !isMob ? 2 : 1;
       for (let rIdx = 0; rIdx < ringCount; rIdx += 1) {
-        activeTimers.push(
-          setTimeout(function () {
-            const ring = document.createElement("div");
-            ring.className = "spotlight-aura-ring";
-            const diam = Math.min(window.innerWidth * 0.94, Math.max(rect.width, rect.height) * (isEpic ? 1.38 : 1.22));
-            ring.style.width = diam + "px";
-            ring.style.height = diam + "px";
-            ring.style.left = cx + "px";
-            ring.style.top = cy + "px";
-            ring.style.background = st.ring;
-            fxFrag.appendChild(ring);
-            setTimeout(function () { if (ring.parentNode) ring.remove(); }, 1950);
-          }, rIdx * 360)
-        );
+        const spawnRing = function () {
+          const ring = document.createElement("div");
+          ring.className = "spotlight-aura-ring";
+          const diam = Math.min(window.innerWidth * 0.94, Math.max(rect.width, rect.height) * (isEpic ? 1.38 : 1.22));
+          ring.style.width = diam + "px";
+          ring.style.height = diam + "px";
+          ring.style.left = cx + "px";
+          ring.style.top = cy + "px";
+          ring.style.background = st.ring;
+          (rIdx === 0 ? fxFrag : fxLayer).appendChild(ring);
+          setTimeout(function () { if (ring.parentNode) ring.remove(); }, 1950);
+        };
+        if (rIdx === 0) {
+          spawnRing();
+        } else {
+          activeTimers.push(setTimeout(spawnRing, rIdx * 240));
+        }
       }
 
       // 2. Các vệt sáng / luồng gió lướt ngang quanh mục theo đúng màu dịp lễ
@@ -17324,7 +17350,7 @@
         streak.style.background = st.streak;
         streak.style.transform = "rotate(" + angle.toFixed(1) + "deg) translate3d(-40px, 0, 0)";
         fxFrag.appendChild(streak);
-        const delay = i * 110;
+        const delay = i * 35;
         activeTimers.push(
           setTimeout(function () {
             streak.style.transition = "transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.1s ease";
@@ -17369,7 +17395,7 @@
         node.style.transform = "translate3d(0, 0, 0) scale(0.35)";
         fxFrag.appendChild(node);
 
-        const stagger = i * (isEpic ? 55 : 65);
+        const stagger = i * (isEpic ? 26 : 30);
         activeTimers.push(
           setTimeout(function () {
             node.style.transition =
@@ -17438,7 +17464,7 @@
           const tiltDeg = isUpwardVfx ? (fromL ? -14 : 14) : (fromL ? -6 : 6);
           wSvg.style.transform = "translate3d(" + startShift + "px, 0, 0) rotate(" + tiltDeg + "deg)";
 
-          const dly = wIdx * 140;
+          const dly = wIdx * 55;
           activeTimers.push(
             setTimeout(function () {
               wSvg.style.transition = "transform 1.85s cubic-bezier(0.22, 0.85, 0.36, 1), opacity 1.85s ease";
@@ -17491,7 +17517,7 @@
           item.style.transform = "translate3d(0, 0, 0) scale(0.5)";
           fxFrag.appendChild(item);
 
-          const stg = k * 75;
+          const stg = k * 32;
           activeTimers.push(
             setTimeout(function () {
               item.style.transition = "transform 1.9s cubic-bezier(0.2, 0.82, 0.32, 1), opacity 1.9s ease";
@@ -17567,7 +17593,7 @@
         const visTop = Math.max(0, r.top);
         const visBot = Math.min(vh, r.bottom);
         const visRatio = Math.max(0, visBot - visTop) / r.height;
-        if (visRatio >= 0.42 && r.top < vh * 0.78 && r.bottom > vh * 0.20) {
+        if (visRatio >= 0.30 && r.top < vh * 0.85 && r.bottom > vh * 0.15) {
           if (spawnSpotlightBurst(node, t.key, seenKey)) {
             break;
           }
@@ -17579,7 +17605,7 @@
       function () {
         checkSpotlightsNow();
       },
-      { threshold: [0.35, 0.55, 0.75] }
+      { threshold: [0.15, 0.3, 0.5] }
     );
 
     targets.forEach(function (t) {

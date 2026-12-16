@@ -234,10 +234,7 @@ a:focus-visible {
   contain: layout style;
 }
 
-.section:not(#hero):not(#letter):not(#daily-fortune):not(#timeline) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 620px;
-}
+/* Giữ hiển thị tức thì cho mọi section, chỉ dùng contain để tối ưu layout mà không gây trễ pop-in */
 
 /* Phân cấp rõ ràng: Tiêu đề gọn ôm chữ + bóng đổ 3D nổi khối mềm */
 .section-header {
@@ -1320,9 +1317,9 @@ body.sound-is-playing .hint-ticker {
 
 .reveal {
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(10px);
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal.is-visible {
@@ -6633,7 +6630,7 @@ html[data-theme="candy-mint"] .section-wishes {
   height: 100%;
   z-index: 3;
   cursor: pointer;
-  touch-action: none;
+  touch-action: pan-y;
   transition: opacity 0.45s ease;
 }
 
@@ -8560,8 +8557,7 @@ button,
 }
 
 .section {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 650px;
+  contain: layout style;
 }
 
 /* Cụm nút hành động chính trên Bìa thư (Nghe tiếng cười + Xem Phim Kỷ Niệm — đồng đều kích thước 1:1) */
@@ -11563,7 +11559,7 @@ body.no-scroll .viewport-edge-fade {
   pointer-events: none;
   opacity: 0;
   background: rgba(8, 12, 20, 0.5);
-  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity;
 }
 
@@ -11573,6 +11569,7 @@ body.no-scroll .viewport-edge-fade {
 
 .spotlight-dimmer.is-active {
   opacity: 1;
+  transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Dòng hòm thư góp ý mảnh nhỏ tinh tế ở chân trang */
@@ -12668,17 +12665,7 @@ html[data-season] .logo-snow-cap {
     filter: blur(12px) saturate(1.14) brightness(0.76);
   }
 
-  /* Bỏ qua việc vẽ các phần nằm xa ngoài khung nhìn cho tới khi cuộn tới -> lướt siêu nhẹ 60fps */
-  #videos,
-  #five-loves,
-  #puzzle,
-  #wishes,
-  #closing {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 560px;
-  }
-
-  /* Cô lập vùng vẽ từng thẻ để trình duyệt chỉ vẽ đúng phần đang lướt tới */
+  /* Cô lập vùng vẽ từng thẻ để trình duyệt chỉ vẽ đúng phần đang lướt tới (không dùng content-visibility gây delay hiện nội dung) */
   .chapter,
   .love-card,
   .wish-card,
