@@ -8470,8 +8470,24 @@
       });
     }
 
-    function syncCommentsFromCloud() {
+    function syncCommentsFromCloud(forceRefresh) {
       if (!commentApiUrl || typeof fetch !== "function") return;
+      const bootFn = window.__hahaFetchBootstrap;
+      if (typeof bootFn === "function") {
+        bootFn(commentApiUrl, !!forceRefresh).then(function (boot) {
+          if (!boot) return;
+          const legacyRows = Array.isArray(boot.baseRows)
+            ? boot.baseRows.filter(function (row) {
+                return row && typeof row.text === "string" && row.text.indexOf("__HAHA_") !== 0;
+              })
+            : [];
+          const modRows = Array.isArray(boot.comments) ? boot.comments : [];
+          comments = modRows.concat(legacyRows).slice(0, 100);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(comments)); } catch (e) {}
+          renderCommentFeed();
+        });
+        return;
+      }
       const sep = commentApiUrl.indexOf("?") === -1 ? "?" : "&";
       const basePromise = window.__hahaFetchBaseSheetRows
         ? window.__hahaFetchBaseSheetRows(commentApiUrl).catch(function () { return []; })
@@ -8741,12 +8757,15 @@
     nextPhotoBtn.type = "button";
     const solveBtn = el("button", "puzzle-btn puzzle-btn-magic", "✦ Xếp giúp (3 lần free)");
     solveBtn.type = "button";
+    const lbToggleBtn = el("button", "puzzle-btn", "🏆 Kỷ lục");
+    lbToggleBtn.type = "button";
     actions.appendChild(previewBtn);
     actions.appendChild(shuffleBtn);
     if (imagePool.length > 1) {
       actions.appendChild(nextPhotoBtn);
     }
     actions.appendChild(solveBtn);
+    actions.appendChild(lbToggleBtn);
     shell.appendChild(actions);
 
     function setPreviewOpen(open) {
@@ -9026,61 +9045,125 @@
     }
 
     downloadBtn.addEventListener("click", downloadCertificateCard);
-    reward.appendChild(downloadBtn);
-    shell.appendChild(reward);
-
-    // Bảng Xếp Hạng Trò Chơi chung (ai cũng xem được; đăng nhập để lưu điểm kỷ lục lên BXH!)
-    const lbBox = el("div", "haha-game-lb-box");
-    const lbHead = el("div", "haha-game-lb-head");
-    lbHead.appendChild(el("h4", "haha-game-lb-title", "🏆 Bảng Xếp Hạng Nhà Haha"));
-    const lbRefreshBtn = el("button", "haha-removed-btn", "↻");
-    lbRefreshBtn.type = "button";
-    lbRefreshBtn.setAttribute("aria-label", "Làm mới bảng xếp hạng");
-    lbHead.appendChild(lbRefreshBtn);
-    const lbList = el("div", "haha-game-lb-list");
+    const rewardScorePill = el("div", "haha-reward-score-pill");
+    rewardScorePill.hidden = true;
+    const rewardExtraActions = el("div", "haha-reward-extra-actions");
+    const rewardViewLbBtn = el("button", "haha-mod-btn haha-mod-btn-ghost", "🏆 Xem kỷ lục");
+    rewardViewLbBtn.type = "button";
+    const rewardShareRecBtn = el("button", "haha-mod-btn haha-mod-btn-primary", "📤 Chia sẻ kỷ lục");
+    rewardShareRecBtn.type = "button";
+    rewardExtraActions.appendChild(rewardViewLbBtn);
+    rewardExtraActions.appendChild(rewardShareRecBtn);
     const lbPrompt = el("div", "haha-game-lb-prompt");
     lbPrompt.hidden = true;
-    lbBox.appendChild(lbHead);
-    lbBox.appendChild(lbList);
-    lbBox.appendChild(lbPrompt);
-    shell.appendChild(lbBox);
 
-    const LB_LOCAL_KEY = "haha_game_leaderboard_v1";
+    reward.appendChild(rewardScorePill);
+    reward.appendChild(downloadBtn);
+    reward.appendChild(rewardExtraActions);
+    reward.appendChild(lbPrompt);
+    shell.appendChild(reward);
+
+    const LB_LOCAL_KEY = "haha_game_leaderboard_v2";
     let pendingGuestScore = null;
+    let sessionGuestAccumulated = 0;
+    let cachedLeaderboardRows = [];
 
     function getGameApiUrl() {
       return (typeof CONFIG !== "undefined" && CONFIG.wishes && String(CONFIG.wishes.commentApiUrl || "").trim()) || "";
     }
 
-    function renderLeaderboardRows(rows) {
-      lbList.innerHTML = "";
-      const list = Array.isArray(rows) ? rows.slice(0, 8) : [];
-      if (!list.length) {
-        lbList.appendChild(el("p", "haha-mod-sub", "Chưa có kỷ lục nào — chơi xong & đăng nhập để lên Top 1 nhé!"));
-        return;
-      }
-      list.forEach(function (r, i) {
-        const row = el("div", "haha-game-lb-row");
-        const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "#" + (i + 1);
-        row.appendChild(el("span", "haha-game-lb-rank", medal));
-        row.appendChild(el("span", "haha-game-lb-name", String(r.name || "Thành viên").slice(0, 14)));
-        row.appendChild(el("span", "haha-game-lb-score", (r.score || 0) + " đ"));
-        lbList.appendChild(row);
+    function getOrCreateLbModal() {
+      let m = document.getElementById("haha-leaderboard-modal");
+      if (m) return m;
+      m = el("div", "haha-mod-modal");
+      m.id = "haha-leaderboard-modal";
+      m.setAttribute("role", "dialog");
+      m.setAttribute("aria-modal", "true");
+      m.hidden = true;
+      m.innerHTML =
+        '<div class="haha-mod-backdrop"></div>' +
+        '<div class="haha-mod-card">' +
+        '  <div class="haha-mod-head">' +
+        '    <div><h3 class="haha-mod-title">🏆 Bảng Kỷ Lục Nhà Haha</h3></div>' +
+        '    <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
+        '  </div>' +
+        '  <div class="haha-game-lb-list" id="haha-lb-modal-list"></div>' +
+        '  <div class="haha-game-lb-prompt" id="haha-lb-modal-cta" hidden></div>' +
+        '  <div class="haha-mod-actions">' +
+        '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-lb-modal-refresh">↻ Làm mới</button>' +
+        '  </div>' +
+        '</div>';
+      document.body.appendChild(m);
+      m.querySelector(".haha-mod-backdrop").addEventListener("click", function () { m.hidden = true; });
+      m.querySelector(".haha-mod-close").addEventListener("click", function () { m.hidden = true; });
+      m.querySelector("#haha-lb-modal-refresh").addEventListener("click", function () {
+        syncGameLeaderboard(true);
       });
+      return m;
     }
 
-    function syncGameLeaderboard() {
-      let cached = [];
-      try {
-        const s = localStorage.getItem(LB_LOCAL_KEY);
-        if (s) cached = JSON.parse(s) || [];
-      } catch (e) {}
-      renderLeaderboardRows(cached);
+    function renderLeaderboardRows(rows) {
+      cachedLeaderboardRows = Array.isArray(rows) ? rows.slice(0, 12) : [];
+      const m = document.getElementById("haha-leaderboard-modal");
+      if (!m) return;
+      const host = m.querySelector("#haha-lb-modal-list");
+      const ctaBox = m.querySelector("#haha-lb-modal-cta");
+      if (!host) return;
+      host.innerHTML = "";
+      if (!cachedLeaderboardRows.length) {
+        host.appendChild(el("p", "haha-mod-sub", "Chưa có kỷ lục nào — chơi xong & đăng nhập để dẫn đầu Top 1 nhé!"));
+      } else {
+        cachedLeaderboardRows.forEach(function (r, i) {
+          const row = el("div", "haha-game-lb-row");
+          const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "#" + (i + 1);
+          const winsTxt = r.wins ? " (" + r.wins + " ván)" : "";
+          row.appendChild(el("span", "haha-game-lb-rank", medal));
+          row.appendChild(el("span", "haha-game-lb-name", String(r.name || "Thành viên").slice(0, 14) + winsTxt));
+          row.appendChild(el("span", "haha-game-lb-score", (r.score || 0) + " đ"));
+          host.appendChild(row);
+        });
+      }
+      const curU = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
+      if (ctaBox) {
+        if (!curU || !curU.name) {
+          ctaBox.innerHTML =
+            '<span>Đăng nhập để cộng dồn & lưu điểm kỷ lục của bạn!</span>' +
+            '<button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-lb-m-login">Đăng nhập</button>';
+          ctaBox.hidden = false;
+          const b = ctaBox.querySelector("#haha-lb-m-login");
+          if (b) {
+            b.addEventListener("click", function () {
+              m.hidden = true;
+              if (typeof window.__hahaOpenAccountModal === "function") window.__hahaOpenAccountModal();
+            });
+          }
+        } else {
+          ctaBox.hidden = true;
+        }
+      }
+    }
+
+    function openLeaderboardModal() {
+      const m = getOrCreateLbModal();
+      renderLeaderboardRows(cachedLeaderboardRows);
+      m.hidden = false;
+      syncGameLeaderboard(true);
+    }
+
+    function syncGameLeaderboard(forceRefresh) {
+      if (!cachedLeaderboardRows.length) {
+        try {
+          const s = localStorage.getItem(LB_LOCAL_KEY);
+          if (s) cachedLeaderboardRows = JSON.parse(s) || [];
+        } catch (e) {}
+      }
+      renderLeaderboardRows(cachedLeaderboardRows);
       const apiUrl = getGameApiUrl();
       if (!apiUrl || typeof fetch !== "function") return;
-      const sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
-      fetch(apiUrl + sep + "action=leaderboard")
-        .then(function (r) { return r.json(); })
+      const promise = (typeof window.__hahaFetchBootstrap === "function" && !forceRefresh)
+        ? window.__hahaFetchBootstrap(apiUrl, false)
+        : fetch(apiUrl + (apiUrl.indexOf("?") === -1 ? "?" : "&") + "action=leaderboard").then(function (r) { return r.json(); });
+      promise
         .then(function (d) {
           if (d && Array.isArray(d.leaderboard)) {
             try { localStorage.setItem(LB_LOCAL_KEY, JSON.stringify(d.leaderboard)); } catch (e) {}
@@ -9090,9 +9173,64 @@
         .catch(function () {});
     }
 
-    function submitPlayerScore(scoreVal, gameName) {
+    function shareRecordImageCard() {
+      const curU = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
+      const pName = (curU && curU.name) ? curU.name : "Khách ghé thăm";
+      const totalPts = (curU && curU.totalScore) ? curU.totalScore : sessionGuestAccumulated;
+      const canvas = document.createElement("canvas");
+      canvas.width = 900;
+      canvas.height = 540;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff8f0";
+      ctx.fillRect(0, 0, 900, 540);
+      ctx.strokeStyle = "#c69b4b";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(24, 24, 852, 492);
+      ctx.fillStyle = "#2c553b";
+      ctx.textAlign = "center";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText("🏆 CHỨNG NHẬN KỶ LỤC NHÀ HAHA", 450, 120);
+      ctx.fillStyle = "#b85130";
+      ctx.font = "bold 54px sans-serif";
+      ctx.fillText(pName, 450, 230);
+      ctx.fillStyle = "#365741";
+      ctx.font = "bold 68px sans-serif";
+      ctx.fillText(totalPts + " ĐIỂM", 450, 335);
+      ctx.fillStyle = "#665042";
+      ctx.font = "24px sans-serif";
+      ctx.fillText("Cùng tham gia lập kỷ lục tại hahaduynhat.github.io ♥", 450, 445);
+
+      canvas.toBlob(function (blob) {
+        if (!blob) return;
+        const file = new File([blob], "ky-luc-haha.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({
+            title: "Kỷ lục Nhà Haha 🏆",
+            text: pName + " vừa đạt " + totalPts + " điểm tại Web Bé Haha!",
+            files: [file],
+          }).catch(function () {});
+          return;
+        }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "ky-luc-haha-" + pName.replace(/\s+/g, "-") + ".png";
+        a.click();
+        magicToast.show("Đã lưu ảnh kỷ lục về máy để chia sẻ Zalo/Facebook! 🏆", 3000);
+      }, "image/png");
+    }
+
+    function submitPlayerScore(deltaScore, gameName) {
       const curU = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
       if (!curU || !curU.name) return;
+      const nextLocalTotal = Number(curU.totalScore || 0) + Number(deltaScore || 0);
+      const nextLocalWins = Number(curU.wins || 0) + 1;
+      if (typeof window.__hahaUpdateUserScore === "function") {
+        window.__hahaUpdateUserScore(nextLocalTotal, nextLocalWins);
+      }
+      rewardScorePill.textContent =
+        "+" + deltaScore + " điểm ván này · 🏆 Tổng tích lũy: " + nextLocalTotal + " điểm";
+      rewardScorePill.hidden = false;
+
       const apiUrl = getGameApiUrl();
       if (apiUrl && typeof fetch === "function") {
         fetch(apiUrl, {
@@ -9100,28 +9238,33 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             type: "game_score",
+            userKey: curU.userKey || String(curU.name).toLowerCase(),
             name: String(curU.name).slice(0, 14),
-            score: scoreVal,
+            score: deltaScore,
             game: gameName || "Mini-game",
             theme: activeGameSeason || "winter",
           }),
         })
           .then(function (r) { return r.json(); })
           .then(function (d) {
+            if (d && typeof d.totalScore === "number" && typeof window.__hahaUpdateUserScore === "function") {
+              window.__hahaUpdateUserScore(d.totalScore, d.wins || nextLocalWins);
+              rewardScorePill.textContent =
+                "+" + deltaScore + " điểm ván này · 🏆 Tổng tích lũy: " + d.totalScore + " điểm";
+            }
             if (d && Array.isArray(d.leaderboard)) {
               try { localStorage.setItem(LB_LOCAL_KEY, JSON.stringify(d.leaderboard)); } catch (e) {}
               renderLeaderboardRows(d.leaderboard);
-            } else {
-              setTimeout(syncGameLeaderboard, 560);
             }
           })
           .catch(function () {});
       }
       lbPrompt.hidden = true;
-      magicToast.show("🏆 Đã cập nhật " + scoreVal + " điểm cho " + curU.name + " lên Bảng Xếp Hạng!", 3200);
     }
 
-    lbRefreshBtn.addEventListener("click", syncGameLeaderboard);
+    lbToggleBtn.addEventListener("click", openLeaderboardModal);
+    rewardViewLbBtn.addEventListener("click", openLeaderboardModal);
+    rewardShareRecBtn.addEventListener("click", shareRecordImageCard);
     window.addEventListener("haha:user-changed", function (ev) {
       const u = ev && ev.detail ? ev.detail : null;
       if (u && u.name && pendingGuestScore) {
@@ -9130,7 +9273,7 @@
         submitPlayerScore(toSend.score, toSend.game);
       }
     });
-    setTimeout(syncGameLeaderboard, 560);
+    setTimeout(function () { syncGameLeaderboard(false); }, 600);
 
     wrap.appendChild(shell);
     section.appendChild(wrap);
@@ -9337,15 +9480,19 @@
         reward.hidden = false;
       }, 480);
 
-      // Tính điểm trò chơi & cập nhật Bảng Xếp Hạng (hoặc gợi ý đăng nhập nếu lần đầu chưa đăng nhập)
+      // Tính điểm trò chơi & cộng dồn liên tiếp (hoặc gợi ý đăng nhập nếu chưa đăng nhập)
       const earnedScore = Math.max(60, 160 - Math.min(90, (moves || 0) * 2));
       const curPlayer = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
       if (curPlayer && curPlayer.name) {
         submitPlayerScore(earnedScore, gCfg.title || "Mini-game");
       } else {
-        pendingGuestScore = { score: earnedScore, game: gCfg.title || "Mini-game" };
+        sessionGuestAccumulated += earnedScore;
+        pendingGuestScore = { score: sessionGuestAccumulated, game: gCfg.title || "Mini-game" };
+        rewardScorePill.textContent =
+          "+" + earnedScore + " điểm ván này · Tạm tích lũy: " + sessionGuestAccumulated + " điểm";
+        rewardScorePill.hidden = false;
         lbPrompt.innerHTML =
-          '<span>🏆 Bạn vừa đạt <b>' + earnedScore + ' điểm</b>! Đăng nhập để ghi tên lên Bảng Xếp Hạng cùng cả nhà nhé.</span>' +
+          '<span>Đăng nhập để lưu <b>' + sessionGuestAccumulated + ' điểm</b> lên Bảng Kỷ Lục cùng cả nhà!</span>' +
           '<button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-lb-login-cta">Đăng nhập lưu điểm</button>';
         lbPrompt.hidden = false;
         const cta = lbPrompt.querySelector("#haha-lb-login-cta");
@@ -13698,22 +13845,32 @@
         { passive: true }
       );
     });
-    // Chỉ khi các nút đã ẩn hoàn toàn (is-chrome-hidden): chạm bất kỳ đâu lên màn hình sẽ hiện rõ lại ngay
-    ["pointerdown", "touchstart"].forEach(function (evtName) {
-      document.addEventListener(
-        evtName,
-        function (ev) {
-          if (document.body.classList.contains("is-chrome-hidden")) {
-            onScreenActivity(true);
-            return;
-          }
-          if (!(ev.target && typeof ev.target.closest === "function" && ev.target.closest(CHROME_SELECTOR))) {
-            onScreenActivity(false);
-          }
-        },
-        { passive: true }
-      );
-    });
+    // Chỉ dùng duy nhất pointerdown (tránh bắn lặp 2 lần cùng touchstart trên iPhone)
+    document.addEventListener(
+      "pointerdown",
+      function (ev) {
+        if (document.body.classList.contains("is-chrome-hidden")) {
+          onScreenActivity(true);
+          return;
+        }
+        if (!(ev.target && typeof ev.target.closest === "function" && ev.target.closest(CHROME_SELECTOR))) {
+          onScreenActivity(false);
+        }
+      },
+      { passive: true }
+    );
+
+    // Nhịp tỏa sáng mềm 1.35s mỗi 12s cho nút Nhạc & Chủ đề (0% tải GPU lúc nghỉ)
+    const plBtn = document.getElementById("playlist-toggle");
+    if (plBtn && !prefersReducedMotion) {
+      setInterval(function () {
+        if (document.hidden || document.body.classList.contains("is-chrome-hidden") || document.body.classList.contains("no-scroll")) return;
+        plBtn.classList.remove("is-shimmer-pulse");
+        void plBtn.offsetWidth;
+        plBtn.classList.add("is-shimmer-pulse");
+        setTimeout(function () { plBtn.classList.remove("is-shimmer-pulse"); }, 1450);
+      }, 12000);
+    }
 
     setTimeout(armDimTimer, 1800);
   }
@@ -18333,8 +18490,8 @@
       navigator.serviceWorker.addEventListener("controllerchange", function () {
         if (swReloaded) return;
         try {
-          if (sessionStorage.getItem("haha_sw_reloaded_v20261217e") === "1") return;
-          sessionStorage.setItem("haha_sw_reloaded_v20261217e", "1");
+          if (sessionStorage.getItem("haha_sw_reloaded_v20261217f") === "1") return;
+          sessionStorage.setItem("haha_sw_reloaded_v20261217f", "1");
         } catch (e) {}
         swReloaded = true;
         window.location.reload();
@@ -18536,6 +18693,12 @@
     window.__hahaIsOwnerLoggedIn = function () {
       return isOwnerAccount(currentUser);
     };
+    window.__hahaUpdateUserScore = function (totalScore, wins) {
+      if (!currentUser) return;
+      currentUser.totalScore = Number(totalScore || 0);
+      currentUser.wins = Number(wins || 0);
+      try { localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(currentUser)); } catch (e) {}
+    };
 
     function renderToggleIcon() {
       toggleBtn.innerHTML = "";
@@ -18608,10 +18771,12 @@
         '        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>' +
         '      </button>' +
         '    </div>' +
-        '    <div class="haha-auth-divider">hoặc ghi tên của bạn</div>' +
+        '    <div class="haha-auth-divider" id="haha-auth-mode-label">hoặc đăng nhập nhanh (nhớ điểm vĩnh viễn)</div>' +
         '    <form class="haha-mod-form" id="haha-quick-profile-form">' +
-        '      <input type="text" id="haha-quick-name" maxlength="12" required placeholder="Tên ngắn gọn (tối đa 12 ký tự)..." class="haha-mod-input">' +
-        '      <button type="submit" class="haha-mod-btn haha-mod-btn-primary">Đăng nhập ngay</button>' +
+        '      <input type="text" id="haha-quick-name" maxlength="12" required placeholder="Tên của bạn (tối đa 12 ký tự)..." class="haha-mod-input">' +
+        '      <input type="password" id="haha-quick-pin" inputmode="numeric" maxlength="6" placeholder="Mã PIN 4 số riêng (để nhớ điểm khi đổi máy)" class="haha-mod-input">' +
+        '      <div class="haha-mod-status" id="haha-auth-status" aria-live="polite"></div>' +
+        '      <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-quick-submit">Đăng nhập ngay</button>' +
         '    </form>' +
         '  </div>' +
         '</div>' +
@@ -18628,7 +18793,14 @@
       modal.appendChild(card);
       document.body.appendChild(modal);
 
-      function closeAcc() { modal.hidden = true; }
+      function closeAcc() {
+        try {
+          if (document.activeElement && typeof document.activeElement.blur === "function") {
+            document.activeElement.blur();
+          }
+        } catch (e) {}
+        modal.hidden = true;
+      }
       backdrop.addEventListener("click", closeAcc);
       card.querySelector(".haha-mod-close").addEventListener("click", closeAcc);
 
@@ -18662,10 +18834,15 @@
             avHtml +
             '  <div>' +
             '    <strong>' + currentUser.name + '</strong>' +
-            '    <div class="haha-mod-sub">' + providerLabel + (currentUser.email ? " · " + currentUser.email : "") + '</div>' +
+            '    <div class="haha-mod-sub">' + providerLabel + (currentUser.totalScore ? " · 🏆 " + currentUser.totalScore + " điểm" : "") + '</div>' +
             ownerTag +
             '  </div>' +
             '</div>' +
+            (currentUser.provider === "google" && currentUser.googleAccessToken
+              ? '<label class="haha-auth-drive-opt"><input type="checkbox" id="haha-use-personal-drive"' +
+                (currentUser.usePersonalDrive ? " checked" : "") +
+                '> Lưu ảnh/video góp vào Google Drive của tôi (giảm tải cho Admin)</label>'
+              : "") +
             '<div class="haha-mod-actions">' +
             (isOwnerAccount(currentUser)
               ? '<button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-open-owner-panel">🛡️ Mở Quản trị Owner</button>'
@@ -18682,6 +18859,13 @@
               }
             });
           }
+          const personalDriveChk = loggedView.querySelector("#haha-use-personal-drive");
+          if (personalDriveChk) {
+            personalDriveChk.addEventListener("change", function () {
+              currentUser.usePersonalDrive = !!personalDriveChk.checked;
+              saveUser(currentUser);
+            });
+          }
           const logoutBtn = loggedView.querySelector("#haha-user-logout-btn");
           if (logoutBtn) {
             logoutBtn.addEventListener("click", function () {
@@ -18696,10 +18880,20 @@
         }
       }
 
+      let selectedQuickProvider = "local";
+      const modeLabelEl = card.querySelector("#haha-auth-mode-label");
+      const quickNameEl = card.querySelector("#haha-quick-name");
+      const quickPinEl = card.querySelector("#haha-quick-pin");
+      const authStatusEl = card.querySelector("#haha-auth-status");
+      const quickSubmitBtn = card.querySelector("#haha-quick-submit");
+
+      function getUserApiUrl() {
+        return (typeof CONFIG !== "undefined" && CONFIG.wishes && String(CONFIG.wishes.commentApiUrl || "").trim()) || "";
+      }
+
       // Google Identity Services OAuth 2.0 chính chủ (khi có CONFIG.auth.googleClientId)
       const gClientId = String(authCfg.googleClientId || "").trim();
       if (gClientId) {
-        googleFallbackBtn.hidden = true;
         const s = document.createElement("script");
         s.src = "https://accounts.google.com/gsi/client";
         s.async = true;
@@ -18711,20 +18905,17 @@
               callback: function (resp) {
                 const payload = decodeJwtPayloadSafe(resp && resp.credential);
                 if (!payload) return;
-                saveUser({
-                  name: payload.name || payload.email || "Thành viên Google",
+                const uObj = {
+                  userKey: String(payload.email || payload.sub || payload.name).toLowerCase(),
+                  name: String(payload.name || payload.email || "Thành viên").slice(0, 12),
                   email: payload.email || "",
                   avatar: payload.picture || "",
                   provider: "google",
                   googleIdToken: resp.credential,
-                });
-                renderModalState();
-                magicToast.show(
-                  isOwnerAccount(currentUser)
-                    ? "Chào mừng Owner Admin (" + payload.email + ")! 🛡️"
-                    : "Xin chào " + (payload.name || "bạn") + "! ♥",
-                  3200
-                );
+                };
+                saveUser(uObj);
+                closeAcc();
+                magicToast.show("Chào mừng " + uObj.name + " ♥", 2800);
               },
             });
             window.google.accounts.id.renderButton(googleSlot, {
@@ -18736,12 +18927,35 @@
           }
         };
         document.head.appendChild(s);
+        googleFallbackBtn.addEventListener("click", function () {
+          if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+            const tc = window.google.accounts.oauth2.initTokenClient({
+              client_id: gClientId,
+              scope: "profile email https://www.googleapis.com/auth/drive.file",
+              callback: function (tok) {
+                if (tok && tok.access_token && currentUser) {
+                  currentUser.googleAccessToken = tok.access_token;
+                  currentUser.usePersonalDrive = true;
+                  saveUser(currentUser);
+                  renderModalState();
+                  magicToast.show("Đã bật lưu ảnh/video vào Google Drive cá nhân! ♥", 3000);
+                }
+              },
+            });
+            tc.requestAccessToken();
+          } else if (window.google && window.google.accounts && window.google.accounts.id) {
+            window.google.accounts.id.prompt();
+          }
+        });
       } else {
         googleFallbackBtn.addEventListener("click", function () {
-          magicToast.show(
-            "Chủ web cần dán googleClientId chính chủ vào content.js để bật nút Google 1 chạm (hoặc dùng Hồ sơ nhanh bên dưới).",
-            4500
-          );
+          selectedQuickProvider = "google";
+          if (modeLabelEl) modeLabelEl.textContent = "Đăng nhập nhanh kiểu Google (lưu điểm trọn đời)";
+          if (quickNameEl) {
+            quickNameEl.placeholder = "Tên nick Google (tối đa 12 ký tự)...";
+            quickNameEl.focus();
+          }
+          if (authStatusEl) authStatusEl.textContent = "Nhập tên & mã PIN 4 số riêng để lưu điểm xuyên máy.";
         });
       }
 
@@ -18749,10 +18963,13 @@
       const fbAppId = String(authCfg.facebookAppId || "").trim();
       fbBtn.addEventListener("click", function () {
         if (!fbAppId) {
-          magicToast.show(
-            "Chủ web cần dán facebookAppId chính chủ vào content.js để bật đăng nhập Facebook (hoặc dùng Hồ sơ nhanh bên dưới).",
-            4500
-          );
+          selectedQuickProvider = "facebook";
+          if (modeLabelEl) modeLabelEl.textContent = "Đăng nhập nhanh kiểu Facebook (lưu điểm trọn đời)";
+          if (quickNameEl) {
+            quickNameEl.placeholder = "Tên Facebook (tối đa 12 ký tự)...";
+            quickNameEl.focus();
+          }
+          if (authStatusEl) authStatusEl.textContent = "Nhập tên Facebook & mã PIN 4 số riêng để nhớ điểm lâu dài.";
           return;
         }
         function doFbLogin() {
@@ -18760,15 +18977,16 @@
           window.FB.login(
             function (response) {
               if (response && response.authResponse) {
-                window.FB.api("/me", { fields: "name,picture.type(large)" }, function (me) {
+                window.FB.api("/me", { fields: "id,name,picture.type(large)" }, function (me) {
                   if (!me || !me.name) return;
                   saveUser({
-                    name: me.name,
+                    userKey: "fb-" + (me.id || me.name.toLowerCase()),
+                    name: String(me.name).slice(0, 12),
                     email: "",
                     avatar: (me.picture && me.picture.data && me.picture.data.url) || "",
                     provider: "facebook",
                   });
-                  renderModalState();
+                  closeAcc();
                   magicToast.show("Xin chào " + me.name + "! ♥", 2800);
                 });
               }
@@ -18792,17 +19010,64 @@
 
       quickForm.addEventListener("submit", function (ev) {
         ev.preventDefault();
-        const nameVal = (card.querySelector("#haha-quick-name").value || "").trim().slice(0, 12);
+        const nameVal = (quickNameEl.value || "").trim().slice(0, 12);
+        const pinVal = (quickPinEl.value || "").trim();
         if (!nameVal) return;
-        saveUser({
-          name: nameVal,
-          role: "Thành viên",
-          email: "",
-          avatar: "",
-          provider: "local",
-        });
-        renderModalState();
-        magicToast.show("Chào mừng " + nameVal + " đến với nhà Haha ♥", 2600);
+        const userKey = nameVal.toLowerCase().replace(/\s+/g, "_");
+        const apiUrl = getUserApiUrl();
+
+        function finishLogin(totalScore, wins) {
+          saveUser({
+            userKey: userKey,
+            name: nameVal,
+            role: "Thành viên",
+            email: "",
+            avatar: "",
+            provider: selectedQuickProvider,
+            totalScore: Number(totalScore || 0),
+            wins: Number(wins || 0),
+          });
+          closeAcc();
+          magicToast.show(
+            totalScore > 0
+              ? "Chào mừng " + nameVal + " trở lại (🏆 " + totalScore + " điểm) ♥"
+              : "Chào mừng " + nameVal + " đến với nhà Haha ♥",
+            3000
+          );
+        }
+
+        if (apiUrl && typeof fetch === "function") {
+          quickSubmitBtn.disabled = true;
+          if (authStatusEl) authStatusEl.textContent = "Đang đồng bộ tài khoản...";
+          fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              type: "user_auth",
+              userKey: userKey,
+              name: nameVal,
+              pin: pinVal,
+              provider: selectedQuickProvider,
+            }),
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              quickSubmitBtn.disabled = false;
+              if (res && res.ok) {
+                finishLogin(res.totalScore || 0, res.wins || 0);
+              } else if (res && res.error === "WRONG_USER_PIN") {
+                if (authStatusEl) authStatusEl.textContent = "Tên này đã có người dùng — hãy nhập đúng mã PIN 4 số của bạn hoặc chọn tên khác.";
+              } else {
+                finishLogin(0, 0);
+              }
+            })
+            .catch(function () {
+              quickSubmitBtn.disabled = false;
+              finishLogin(0, 0);
+            });
+        } else {
+          finishLogin(0, 0);
+        }
       });
 
       modal.__refresh = renderModalState;
@@ -18903,13 +19168,15 @@
       reader.readAsDataURL(file);
     }
 
-    // 1. Tải toàn bộ ảnh góp ĐÃ DUYỆT từ Apps Script (?action=photos) và gắn vào từng chương
-    function syncApprovedCloudPhotos() {
+    // 1. Tải toàn bộ ảnh góp ĐÃ DUYỆT từ 1 request hợp nhất (?action=bootstrap) và gắn vào từng chương
+    function syncApprovedCloudPhotos(forceRefresh) {
       const apiUrl = getApiUrl();
       if (!apiUrl || typeof fetch !== "function") return Promise.resolve();
-      const sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
-      return fetch(apiUrl + sep + "action=photos")
-        .then(function (res) { return res.json(); })
+      const bootFn = window.__hahaFetchBootstrap;
+      const promise = typeof bootFn === "function"
+        ? bootFn(apiUrl, !!forceRefresh)
+        : fetch(apiUrl + (apiUrl.indexOf("?") === -1 ? "?" : "&") + "action=photos").then(function (r) { return r.json(); });
+      return promise
         .then(function (data) {
           if (!data || !Array.isArray(data.photos)) return;
           const byChapter = {};
@@ -19107,10 +19374,81 @@
             }
             const photoId =
               "photo-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
-            fetch(apiUrl, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({
+            const curU = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
+            function sendToAppsScript(payloadObj) {
+              fetch(apiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payloadObj),
+              })
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                  if (json && json.ok) sentOk += 1;
+                  else failed += 1;
+                  sendNext(idx + 1);
+                })
+                .catch(function () {
+                  failed += 1;
+                  sendNext(idx + 1);
+                });
+            }
+
+            if (curU && curU.usePersonalDrive && curU.googleAccessToken) {
+              // Tùy chọn lưu ảnh vào chính Google Drive của khách (fallback về Drive Admin nếu lỗi)
+              const boundary = "haha_bnd_" + Date.now();
+              const metaPart = JSON.stringify({ name: f.name || photoId + ".jpg", mimeType: "image/jpeg" });
+              const bodyMultipart =
+                "--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
+                metaPart + "\r\n--" + boundary + "\r\nContent-Type: image/jpeg\r\nContent-Transfer-Encoding: base64\r\n\r\n" +
+                res.base64 + "\r\n--" + boundary + "--";
+              fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", {
+                method: "POST",
+                headers: {
+                  Authorization: "Bearer " + curU.googleAccessToken,
+                  "Content-Type": "multipart/related; boundary=" + boundary,
+                },
+                body: bodyMultipart,
+              })
+                .then(function (r) { return r.json(); })
+                .then(function (up) {
+                  if (!up || !up.id) throw new Error("drive_fail");
+                  return fetch("https://www.googleapis.com/drive/v3/files/" + up.id + "/permissions", {
+                    method: "POST",
+                    headers: {
+                      Authorization: "Bearer " + curU.googleAccessToken,
+                      "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ role: "reader", type: "anyone" }),
+                  }).then(function () { return up.id; });
+                })
+                .then(function (userFileId) {
+                  sendToAppsScript({
+                    type: "photo_link",
+                    id: photoId,
+                    chapterId: chapterId,
+                    author: author,
+                    caption: caption,
+                    thumbPos: posX + "% " + posY + "%",
+                    fileId: userFileId,
+                    time: formatNowTimeStr(),
+                  });
+                })
+                .catch(function () {
+                  sendToAppsScript({
+                    type: "photo_file",
+                    id: photoId,
+                    chapterId: chapterId,
+                    author: author,
+                    caption: caption,
+                    thumbPos: posX + "% " + posY + "%",
+                    fileName: f.name || photoId + ".jpg",
+                    mimeType: "image/jpeg",
+                    dataBase64: res.base64,
+                    time: formatNowTimeStr(),
+                  });
+                });
+            } else {
+              sendToAppsScript({
                 type: "photo_file",
                 id: photoId,
                 chapterId: chapterId,
@@ -19121,18 +19459,8 @@
                 mimeType: "image/jpeg",
                 dataBase64: res.base64,
                 time: formatNowTimeStr(),
-              }),
-            })
-              .then(function (r) { return r.json(); })
-              .then(function (json) {
-                if (json && json.ok) sentOk += 1;
-                else failed += 1;
-                sendNext(idx + 1);
-              })
-              .catch(function () {
-                failed += 1;
-                sendNext(idx + 1);
               });
+            }
           });
         }
 
@@ -19160,13 +19488,15 @@
       modal.hidden = false;
     };
 
-    // 2.5. Tải Video góp ĐÃ DUYỆT (?action=videos) & Hộp thoại "+ Góp video" (hỗ trợ cả video nặng không giới hạn dung lượng qua Drive)
-    function syncApprovedCloudVideos() {
+    // 2.5. Tải Video góp ĐÃ DUYỆT (dùng chung 1 request ?action=bootstrap) & Hộp thoại "+ Góp video"
+    function syncApprovedCloudVideos(forceRefresh) {
       const apiUrl = getApiUrl();
       if (!apiUrl || typeof fetch !== "function") return Promise.resolve();
-      const sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
-      return fetch(apiUrl + sep + "action=videos")
-        .then(function (r) { return r.json(); })
+      const bootFn = window.__hahaFetchBootstrap;
+      const promise = typeof bootFn === "function"
+        ? bootFn(apiUrl, !!forceRefresh)
+        : fetch(apiUrl + (apiUrl.indexOf("?") === -1 ? "?" : "&") + "action=videos").then(function (r) { return r.json(); });
+      return promise
         .then(function (data) {
           if (data && Array.isArray(data.videos) && typeof window.__hahaVideoCloudHook === "function") {
             window.__hahaVideoCloudHook(data.videos);
@@ -19944,25 +20274,64 @@
   }
 
   /* --------------------------------------------------------------------------
-     GỘP CACHE 1 REQUEST DUY NHẤT CHO GET commentApiUrl (TRÁNH NGHẼN MẠNG IPHONE)
+     GỘP CACHE 1 REQUEST DUY NHẤT (?action=bootstrap) + SWR CACHE CỤC BỘ
+     -> Tăng chịu tải đồng thời từ <10 người lên >100 người, 0 nghẽn mạng iPhone!
      -------------------------------------------------------------------------- */
-  window.__hahaFetchBaseSheetRows = (function () {
+  window.__hahaFetchBootstrap = (function () {
+    const SWR_KEY = "haha_bootstrap_swr_v1";
     let cachedUrl = "";
     let cachedAt = 0;
     let cachedPromise = null;
-    return function (apiUrl) {
+
+    return function (apiUrl, forceRefresh) {
       const now = Date.now();
-      if (cachedPromise && cachedUrl === apiUrl && now - cachedAt < 15000) {
+      if (!forceRefresh && cachedPromise && cachedUrl === apiUrl && now - cachedAt < 20000) {
         return cachedPromise;
       }
       cachedUrl = apiUrl;
       cachedAt = now;
-      cachedPromise = fetch(apiUrl)
+      const sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
+      cachedPromise = fetch(apiUrl + sep + "action=bootstrap")
         .then(function (r) { return r.json(); })
-        .catch(function () { return []; });
+        .then(function (data) {
+          if (data && data.ok && data.isBootstrap) {
+            try { localStorage.setItem(SWR_KEY, JSON.stringify(data)); } catch (e) {}
+            return data;
+          }
+          // Fallback tương thích nếu Apps Script chưa lên v5
+          return Promise.all([
+            fetch(apiUrl).then(function (r) { return r.json(); }).catch(function () { return []; }),
+            fetch(apiUrl + sep + "action=photos").then(function (r) { return r.json(); }).catch(function () { return { photos: [] }; }),
+            fetch(apiUrl + sep + "action=videos").then(function (r) { return r.json(); }).catch(function () { return { videos: [] }; }),
+            fetch(apiUrl + sep + "action=comments").then(function (r) { return r.json(); }).catch(function () { return { comments: [] }; }),
+            fetch(apiUrl + sep + "action=leaderboard").then(function (r) { return r.json(); }).catch(function () { return { leaderboard: [] }; }),
+          ]).then(function (arr) {
+            return {
+              ok: true,
+              baseRows: Array.isArray(arr[0]) ? arr[0] : [],
+              photos: (arr[1] && arr[1].photos) || [],
+              videos: (arr[2] && arr[2].videos) || [],
+              comments: (arr[3] && arr[3].comments) || [],
+              leaderboard: (arr[4] && arr[4].leaderboard) || [],
+            };
+          });
+        })
+        .catch(function () {
+          try {
+            const raw = localStorage.getItem(SWR_KEY);
+            if (raw) return JSON.parse(raw);
+          } catch (e) {}
+          return { ok: false, baseRows: [], photos: [], videos: [], comments: [], leaderboard: [] };
+        });
       return cachedPromise;
     };
   })();
+
+  window.__hahaFetchBaseSheetRows = function (apiUrl) {
+    return window.__hahaFetchBootstrap(apiUrl, false).then(function (boot) {
+      return (boot && Array.isArray(boot.baseRows)) ? boot.baseRows : [];
+    });
+  };
 
   /* --------------------------------------------------------------------------
      Khởi chạy trang

@@ -5205,7 +5205,7 @@ body.sound-is-playing .playlist-toggle {
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), 0 0 0 3px rgba(223, 186, 112, 0.22);
 }
 
-/* Tỏa sáng mềm định kỳ 60fps thuần GPU cho nút Nhạc & Chủ đề để khơi gợi người xem khám phá 14 chủ đề */
+/* Tỏa sáng mềm 1 nhịp ngắn (1.3s mỗi 12s qua class .is-shimmer-pulse) -> 0% tải GPU lúc nghỉ trên iPhone */
 .playlist-toggle::after {
   content: "";
   position: absolute;
@@ -5215,26 +5215,29 @@ body.sound-is-playing .playlist-toggle {
   opacity: 0;
   transform: scale(0.92);
   pointer-events: none;
-  animation: playlistSoftShimmer 9.5s ease-in-out infinite;
 }
 
-@keyframes playlistSoftShimmer {
-  0%, 74%, 100% {
+.playlist-toggle.is-shimmer-pulse::after {
+  animation: playlistSoftPulseOnce 1.35s ease-out 1;
+}
+
+@keyframes playlistSoftPulseOnce {
+  0% {
     opacity: 0;
     transform: scale(0.92);
   }
-  82% {
+  38% {
     opacity: 0.78;
     transform: scale(1.14);
   }
-  92% {
+  100% {
     opacity: 0;
     transform: scale(1.32);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .playlist-toggle::after {
+  .playlist-toggle.is-shimmer-pulse::after {
     animation: none;
     display: none;
   }
@@ -12924,7 +12927,7 @@ html[data-season] .logo-snow-cap {
   border: 1px solid rgba(66, 48, 36, 0.22);
   background: #ffffff;
   color: #423024;
-  font-size: 0.95rem;
+  font-size: 16px;
   font-family: inherit;
   box-sizing: border-box;
 }
@@ -13545,18 +13548,43 @@ summary,
   line-height: 1.45;
 }
 
-/* Trò chơi đồng bộ màu theo chủ đề + Bảng Xếp Hạng chung */
+/* Trò chơi đồng bộ màu theo chủ đề (thuần CSS nhẹ, không color-mix/box-shadow nặng trên mobile) */
 .puzzle-tile {
-  border-color: color-mix(in srgb, var(--gold-bright, #c69b4b) 70%, #ffffff) !important;
+  border-color: var(--gold-bright, #c69b4b);
 }
 .mg-memory-card,
 .mg-arcade-stage {
-  border-color: color-mix(in srgb, var(--gold-bright, #c69b4b) 65%, var(--pine, #4e7c5d)) !important;
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--pine, #1e4635) 22%, transparent);
+  border-color: var(--gold-bright, #c69b4b);
 }
 .mg-arcade-start-btn {
-  background: linear-gradient(135deg, var(--pine, #4e7c5d), var(--berry, #b94a48)) !important;
-  border-color: var(--gold-bright, #f4cf74) !important;
+  background: var(--pine, #4e7c5d);
+  border-color: var(--gold-bright, #f4cf74);
+}
+.haha-reward-score-pill {
+  display: inline-block;
+  margin: 6px 0 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(78, 124, 93, 0.14);
+  border: 1px solid rgba(78, 124, 93, 0.35);
+  color: #2f543c;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.haha-reward-extra-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.haha-auth-drive-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: #4a372a;
+  padding: 6px 2px;
 }
 .haha-game-lb-box {
   margin-top: 14px;
