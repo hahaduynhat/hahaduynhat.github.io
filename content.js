@@ -304,7 +304,7 @@ const CONFIG = {
     ctaSoonText: "Gửi lời chúc cho Haha · Sắp mở",
     // Dán link Web App Google Apps Script vào đây để đồng bộ bình luận giữa mọi điện thoại
     // (Xem hướng dẫn 2 phút trong file HUONG-DAN-DONG-BO-BINH-LUAN.md)
-    commentApiUrl: "https://script.google.com/macros/s/AKfycbwBJzt2wykprmB8RkVpu6bNY3Eg1Jw5WUCb3abhshdLe-buh473OOCWKK2cRkXNYPVELw/exec",
+    commentApiUrl: "https://script.google.com/macros/s/AKfycbzsJggyQw9sox2fOvDnGvRhttYqduBqrxU-DFt2YgwCaAARFmM3CnJqEDPR46G7Z4Ju3g/exec",
     // Điền số điện thoại Zalo thật (ví dụ: "0912345678"), hoặc để trống "" nếu chưa mở
     zaloPhone: "033****191",
   },

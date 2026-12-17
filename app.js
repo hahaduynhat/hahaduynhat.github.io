@@ -6653,16 +6653,22 @@
         })
         .filter(Boolean);
 
-      // Đọc thêm ảnh gia đình đã góp cho chương này (đổi key v2 để dọn sạch ảnh test cũ)
+      // Đọc thêm ảnh gia đình đã góp cục bộ (fallback khi chạy offline chưa có commentApiUrl)
+      const chapterIdKey = String(chapter.id || ("month-" + chapterIndex));
       const chapterStorageKey = "haha_5m_photos_v2_" + (chapter.id || chapterIndex);
       let contributedPhotos = [];
+      let approvedCloudPhotos = [];
       try {
         localStorage.removeItem("haha_5m_photos_" + (chapter.id || chapterIndex));
         const saved = localStorage.getItem(chapterStorageKey);
         if (saved) contributedPhotos = JSON.parse(saved) || [];
       } catch (e) {}
 
-      let allPhotos = basePhotos.concat(contributedPhotos);
+      function computeAllPhotos() {
+        return basePhotos.concat(approvedCloudPhotos, contributedPhotos);
+      }
+
+      let allPhotos = computeAllPhotos();
       if (allPhotos.length > 0 && allPhotos[0].src) {
         attachBabyBlurBackdrop(article, allPhotos[0].src);
       }
@@ -6775,7 +6781,7 @@
               const userIdx = contributedPhotos.indexOf(photo);
               if (userIdx !== -1) {
                 contributedPhotos.splice(userIdx, 1);
-                allPhotos = basePhotos.concat(contributedPhotos);
+                allPhotos = computeAllPhotos();
                 try {
                   localStorage.setItem(
                     chapterStorageKey,
@@ -6864,8 +6870,47 @@
       contributeBtn.type = "button";
       contributeBtn.setAttribute("aria-label", "Góp thêm ảnh vào mục này");
       contributeBtn.addEventListener("click", function () {
+        const hasCloudApi =
+          typeof CONFIG !== "undefined" &&
+          CONFIG.wishes &&
+          String(CONFIG.wishes.commentApiUrl || "").trim();
+        if (hasCloudApi && typeof window.__hahaOpenContributeModal === "function") {
+          window.__hahaOpenContributeModal({
+            id: chapterIdKey,
+            badge: chapter.badge || chapter.title || chapterIdKey,
+            title: chapter.title || chapter.badge || chapterIdKey,
+          });
+          return;
+        }
         fileInput.click();
       });
+
+      // Đăng ký hook nhận ảnh góp ĐÃ DUYỆT từ cloud (Apps Script ?action=photos)
+      window.__hahaChapterPhotoHooks = window.__hahaChapterPhotoHooks || {};
+      window.__hahaChapterPhotoHooks[chapterIdKey] = function (cloudList) {
+        if (!Array.isArray(cloudList)) return;
+        const seen = {};
+        approvedCloudPhotos = cloudList
+          .filter(function (p) {
+            if (!p || !p.url) return false;
+            const pid = String(p.id || p.url);
+            if (seen[pid]) return false;
+            seen[pid] = true;
+            return true;
+          })
+          .map(function (p) {
+            const senderTxt = p.author ? " · Gửi bởi " + p.author : "";
+            return {
+              id: String(p.id || ""),
+              src: String(p.url),
+              caption: (p.caption || "Ảnh gia đình góp ♥") + senderTxt,
+              speech: "“Cảm ơn " + (p.author || "cả nhà") + " đã góp ảnh kỷ niệm cho Haha nha!” ♥",
+              isApprovedCloud: true,
+            };
+          });
+        allPhotos = computeAllPhotos();
+        renderChapterPhotos(false);
+      };
 
       function compressUploadedImage(file, done) {
         const reader = new FileReader();
@@ -6920,7 +6965,7 @@
                 isUserContributed: true,
               };
               contributedPhotos.push(newItem);
-              allPhotos = basePhotos.concat(contributedPhotos);
+              allPhotos = computeAllPhotos();
               added += 1;
             }
             if (processed === files.length && added > 0) {
@@ -8126,12 +8171,7 @@
             comments = data
               .filter(function (row) {
                 if (!row || typeof row.text !== "string") return false;
-                return (
-                  row.text.indexOf("__HAHA_SONG__:") !== 0 &&
-                  row.text.indexOf("__HAHA_CAPSULE__:") !== 0 &&
-                  row.text.indexOf("__HAHA_REACT__:") !== 0 &&
-                  row.text.indexOf("__HAHA_STORY__:") !== 0
-                );
+                return row.text.indexOf("__HAHA_") !== 0;
               })
               .slice(0, 80);
             try {
@@ -17936,6 +17976,634 @@
   }
 
   /* --------------------------------------------------------------------------
+     ĐỒNG BỘ GÓP ẢNH (CÓ DUYỆT + BÁO GMAIL) & BẢNG DUYỆT ADMIN KHÓA CỨNG
+     Quy tắc bất biến:
+       - Không lưu ADMIN_PIN trong code frontend; xác thực hoàn toàn phía Apps Script.
+       - Ảnh góp mới vào trạng thái "pending" (chưa hiện công khai), tự báo Gmail.
+       - Admin trên web CHỈ được xem/sửa/duyệt/từ chối mục đang "pending".
+       - Khi đã "approved" -> KHÓA CỨNG, không có nút xóa hay sửa từ web.
+     -------------------------------------------------------------------------- */
+  function initCloudPhotoAndAdminSystem() {
+    function getApiUrl() {
+      if (typeof CONFIG === "undefined" || !CONFIG.wishes) return "";
+      return String(CONFIG.wishes.commentApiUrl || "").trim();
+    }
+
+    function getChapterOptions() {
+      const list = (typeof CONFIG !== "undefined" && Array.isArray(CONFIG.months)) ? CONFIG.months : [];
+      return list.map(function (m, idx) {
+        const cid = String(m.id || ("month-" + idx));
+        const label = (m.badge ? m.badge + " — " : "") + (m.title || cid);
+        return { id: cid, label: label };
+      });
+    }
+
+    function formatNowTimeStr() {
+      const now = new Date();
+      return (
+        String(now.getHours()).padStart(2, "0") +
+        ":" +
+        String(now.getMinutes()).padStart(2, "0") +
+        " · " +
+        String(now.getDate()).padStart(2, "0") +
+        "/" +
+        String(now.getMonth() + 1).padStart(2, "0") +
+        "/" +
+        now.getFullYear()
+      );
+    }
+
+    function compressPhotoForCloud(file, done) {
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          try {
+            const maxSide = 840;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+            const base64 = dataUrl.indexOf(",") !== -1 ? dataUrl.split(",")[1] : "";
+            done({ base64: base64, dataUrl: dataUrl });
+          } catch (err) {
+            done(null);
+          }
+        };
+        img.onerror = function () { done(null); };
+        img.src = ev.target.result;
+      };
+      reader.onerror = function () { done(null); };
+      reader.readAsDataURL(file);
+    }
+
+    // 1. Tải toàn bộ ảnh góp ĐÃ DUYỆT từ Apps Script (?action=photos) và gắn vào từng chương
+    function syncApprovedCloudPhotos() {
+      const apiUrl = getApiUrl();
+      if (!apiUrl || typeof fetch !== "function") return Promise.resolve();
+      const sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
+      return fetch(apiUrl + sep + "action=photos")
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.photos)) return;
+          const byChapter = {};
+          data.photos.forEach(function (p) {
+            const cid = String(p.chapterId || "month-0");
+            if (!byChapter[cid]) byChapter[cid] = [];
+            byChapter[cid].push(p);
+          });
+          const hooks = window.__hahaChapterPhotoHooks || {};
+          Object.keys(hooks).forEach(function (cid) {
+            try {
+              hooks[cid](byChapter[cid] || []);
+            } catch (e) {}
+          });
+        })
+        .catch(function () {});
+    }
+
+    // 2. Hộp thoại "+ Góp ảnh" gửi lên hàng đợi CHỜ DUYỆT (tự báo Gmail cho bố mẹ)
+    let contribModal = null;
+    let activeChapterInfo = { id: "month-0", badge: "Tháng 1" };
+    let isUploadingPhoto = false;
+
+    function ensureContributeModal() {
+      if (contribModal) return contribModal;
+      const modal = el("div", "haha-mod-modal");
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-label", "Góp ảnh kỷ niệm cho Haha");
+      modal.hidden = true;
+
+      const backdrop = el("div", "haha-mod-backdrop");
+      const card = el("div", "haha-mod-card");
+      card.innerHTML =
+        '<div class="haha-mod-head">' +
+        '  <div>' +
+        '    <h3 class="haha-mod-title">📷 Góp ảnh kỷ niệm cho Haha</h3>' +
+        '    <p class="haha-mod-sub" id="haha-contrib-chapter-label"></p>' +
+        '  </div>' +
+        '  <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
+        '</div>' +
+        '<p class="haha-mod-notice">Ảnh bạn gửi sẽ được thông báo qua Gmail để bố mẹ duyệt trước. Sau khi duyệt, ảnh sẽ hiện công khai trên tất cả điện thoại của cả nhà ♥</p>' +
+        '<form class="haha-mod-form" id="haha-contrib-form">' +
+        '  <label class="haha-mod-label">Chọn ảnh (tối đa 3 ảnh/lần)' +
+        '    <input type="file" id="haha-contrib-files" accept="image/*" multiple required class="haha-mod-file">' +
+        '  </label>' +
+        '  <label class="haha-mod-label">Tên người gửi' +
+        '    <input type="text" id="haha-contrib-author" maxlength="50" placeholder="Ví dụ: Bà ngoại, Cô Lan, Bố Thái..." class="haha-mod-input">' +
+        '  </label>' +
+        '  <label class="haha-mod-label">Chú thích ngắn (tùy chọn)' +
+        '    <input type="text" id="haha-contrib-caption" maxlength="160" placeholder="Ví dụ: Haha cười tít mắt sáng nay..." class="haha-mod-input">' +
+        '  </label>' +
+        '  <div class="haha-mod-status" id="haha-contrib-status" aria-live="polite"></div>' +
+        '  <div class="haha-mod-actions">' +
+        '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" data-contrib-close>Hủy</button>' +
+        '    <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-contrib-submit">Gửi ảnh chờ duyệt ♥</button>' +
+        '  </div>' +
+        '</form>';
+
+      modal.appendChild(backdrop);
+      modal.appendChild(card);
+      document.body.appendChild(modal);
+
+      function closeModal() {
+        if (isUploadingPhoto) return;
+        modal.hidden = true;
+      }
+      backdrop.addEventListener("click", closeModal);
+      card.querySelector(".haha-mod-close").addEventListener("click", closeModal);
+      card.querySelector("[data-contrib-close]").addEventListener("click", closeModal);
+
+      const form = card.querySelector("#haha-contrib-form");
+      const filesInput = card.querySelector("#haha-contrib-files");
+      const authorInput = card.querySelector("#haha-contrib-author");
+      const captionInput = card.querySelector("#haha-contrib-caption");
+      const statusEl = card.querySelector("#haha-contrib-status");
+      const submitBtn = card.querySelector("#haha-contrib-submit");
+
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (isUploadingPhoto) return;
+        const apiUrl = getApiUrl();
+        if (!apiUrl) {
+          statusEl.textContent = "Chưa cấu hình đường dẫn đồng bộ ảnh.";
+          return;
+        }
+        const selected = Array.prototype.slice.call(filesInput.files || []).slice(0, 3);
+        if (!selected.length) {
+          statusEl.textContent = "Bạn hãy chọn ít nhất 1 tấm ảnh nhé.";
+          return;
+        }
+
+        const author = authorInput.value.trim() || "Người thân của Haha";
+        const caption = captionInput.value.trim() || "Ảnh gia đình vừa góp ♥";
+        const chapterId = activeChapterInfo.id || "month-0";
+
+        isUploadingPhoto = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Đang gửi ảnh...";
+        statusEl.textContent = "Đang nén và gửi " + selected.length + " ảnh tới bố mẹ duyệt...";
+
+        let sentOk = 0;
+        let failed = 0;
+
+        function sendNext(idx) {
+          if (idx >= selected.length) {
+            isUploadingPhoto = false;
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Gửi ảnh chờ duyệt ♥";
+            if (sentOk > 0) {
+              form.reset();
+              modal.hidden = true;
+              magicToast.show(
+                "Đã gửi " + sentOk + " ảnh chờ bố mẹ duyệt (đã báo Gmail)! ♥",
+                4200
+              );
+              festiveAudio.playSparkle();
+            } else {
+              statusEl.textContent =
+                "Chưa gửi được ảnh (kiểm tra mạng hoặc thử ảnh nhẹ hơn nhé).";
+            }
+            return;
+          }
+
+          const f = selected[idx];
+          compressPhotoForCloud(f, function (res) {
+            if (!res || !res.base64 || res.base64.length > 2100000) {
+              failed += 1;
+              sendNext(idx + 1);
+              return;
+            }
+            const photoId =
+              "photo-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
+            fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                type: "photo_file",
+                id: photoId,
+                chapterId: chapterId,
+                author: author,
+                caption: caption,
+                fileName: f.name || photoId + ".jpg",
+                mimeType: "image/jpeg",
+                dataBase64: res.base64,
+                time: formatNowTimeStr(),
+              }),
+            })
+              .then(function (r) { return r.json(); })
+              .then(function (json) {
+                if (json && json.ok) sentOk += 1;
+                else failed += 1;
+                sendNext(idx + 1);
+              })
+              .catch(function () {
+                failed += 1;
+                sendNext(idx + 1);
+              });
+          });
+        }
+
+        sendNext(0);
+      });
+
+      contribModal = modal;
+      return modal;
+    }
+
+    window.__hahaOpenContributeModal = function (chapterInfo) {
+      activeChapterInfo = chapterInfo || { id: "month-0", badge: "Mục kỷ niệm" };
+      const modal = ensureContributeModal();
+      const label = modal.querySelector("#haha-contrib-chapter-label");
+      const statusEl = modal.querySelector("#haha-contrib-status");
+      if (label) {
+        label.textContent = "Mục đang chọn: " + (activeChapterInfo.badge || activeChapterInfo.id);
+      }
+      if (statusEl) statusEl.textContent = "";
+      modal.hidden = false;
+    };
+
+    // 3. Bảng Duyệt Admin ẩn (?admin=1 hoặc chạm 7 lần con dấu lá thư)
+    //    CHỈ chỉnh sửa & duyệt mục "pending"; đã duyệt là KHÓA CỨNG (không có nút xóa/sửa)
+    const ADMIN_SESSION_KEY = "haha_admin_pin_session_v1";
+    let adminModal = null;
+
+    function getSessionPin() {
+      try {
+        return sessionStorage.getItem(ADMIN_SESSION_KEY) || "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function setSessionPin(pin) {
+      try {
+        if (pin) sessionStorage.setItem(ADMIN_SESSION_KEY, pin);
+        else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch (e) {}
+    }
+
+    function postAdmin(payload) {
+      const apiUrl = getApiUrl();
+      if (!apiUrl) return Promise.resolve({ ok: false, error: "NO_API_URL" });
+      return fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+      })
+        .then(function (r) { return r.json(); })
+        .catch(function () { return { ok: false, error: "NETWORK_ERROR" }; });
+    }
+
+    function ensureAdminModal() {
+      if (adminModal) return adminModal;
+      const modal = el("div", "haha-mod-modal");
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-label", "Bảng duyệt Admin an toàn");
+      modal.hidden = true;
+
+      const backdrop = el("div", "haha-mod-backdrop");
+      const card = el("div", "haha-mod-card haha-mod-card-wide");
+      card.innerHTML =
+        '<div class="haha-mod-head">' +
+        '  <div>' +
+        '    <h3 class="haha-mod-title">🛡️ Bảng Duyệt Admin (Khóa cứng sau duyệt)</h3>' +
+        '    <p class="haha-mod-sub">Chỉ chỉnh sửa &amp; duyệt ảnh đang chờ. Ảnh đã duyệt sẽ khóa cứng trên web.</p>' +
+        '  </div>' +
+        '  <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
+        '</div>' +
+        '<div id="haha-admin-auth-view">' +
+        '  <p class="haha-mod-notice">Nhập mã Admin PIN (được cài trên Google Apps Script). Mục đã xuất bản hoặc nội dung gốc của web được bảo vệ tuyệt đối — không thể xóa hay sửa từ trang này.</p>' +
+        '  <form class="haha-mod-form" id="haha-admin-login-form">' +
+        '    <label class="haha-mod-label">Mã Admin PIN' +
+        '      <input type="password" id="haha-admin-pin-input" autocomplete="off" required placeholder="Nhập mã bí mật..." class="haha-mod-input">' +
+        '    </label>' +
+        '    <label class="haha-mod-label">Tên người duyệt (tùy chọn)' +
+        '      <input type="text" id="haha-admin-reviewer-input" maxlength="40" placeholder="Ví dụ: Bố Thái / Mẹ Ngọc" class="haha-mod-input">' +
+        '    </label>' +
+        '    <div class="haha-mod-status" id="haha-admin-login-status" aria-live="polite"></div>' +
+        '    <div class="haha-mod-actions">' +
+        '      <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-admin-login-btn">Mở hàng đợi chờ duyệt</button>' +
+        '    </div>' +
+        '  </form>' +
+        '</div>' +
+        '<div id="haha-admin-queue-view" hidden>' +
+        '  <div class="haha-admin-toolbar">' +
+        '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-admin-refresh-btn">↻ Tải lại</button>' +
+        '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-admin-add-btn">+ Bổ sung ảnh</button>' +
+        '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-admin-logout-btn">Đăng xuất</button>' +
+        '  </div>' +
+        '  <div class="haha-mod-status" id="haha-admin-queue-status" aria-live="polite"></div>' +
+        '  <div class="haha-admin-list" id="haha-admin-list"></div>' +
+        '</div>';
+
+      modal.appendChild(backdrop);
+      modal.appendChild(card);
+      document.body.appendChild(modal);
+
+      const authView = card.querySelector("#haha-admin-auth-view");
+      const queueView = card.querySelector("#haha-admin-queue-view");
+      const loginForm = card.querySelector("#haha-admin-login-form");
+      const pinInput = card.querySelector("#haha-admin-pin-input");
+      const reviewerInput = card.querySelector("#haha-admin-reviewer-input");
+      const loginStatus = card.querySelector("#haha-admin-login-status");
+      const loginBtn = card.querySelector("#haha-admin-login-btn");
+      const queueStatus = card.querySelector("#haha-admin-queue-status");
+      const listEl = card.querySelector("#haha-admin-list");
+
+      function closeAdmin() { modal.hidden = true; }
+      backdrop.addEventListener("click", closeAdmin);
+      card.querySelector(".haha-mod-close").addEventListener("click", closeAdmin);
+
+      function showAuth(msg) {
+        authView.hidden = false;
+        queueView.hidden = true;
+        loginStatus.textContent = msg || "";
+      }
+
+      function renderPendingList(items) {
+        listEl.innerHTML = "";
+        if (!items || !items.length) {
+          queueStatus.textContent = "Hiện không có ảnh nào đang chờ duyệt.";
+          return;
+        }
+        queueStatus.textContent =
+          "Có " + items.length + " ảnh đang chờ duyệt (bạn có thể sửa chú thích trước khi bấm Duyệt):";
+        const chapters = getChapterOptions();
+
+        items.forEach(function (item) {
+          const row = el("div", "haha-admin-item");
+
+          const thumb = document.createElement("img");
+          thumb.className = "haha-admin-thumb";
+          thumb.src = item.imageUrl;
+          thumb.alt = item.caption || "Ảnh chờ duyệt";
+          thumb.loading = "lazy";
+          row.appendChild(thumb);
+
+          const body = el("div", "haha-admin-item-body");
+          const metaLine = el(
+            "div",
+            "haha-admin-meta",
+            "ID: " + item.id + (item.createdAt ? " · " + item.createdAt : "")
+          );
+          body.appendChild(metaLine);
+
+          const chSelect = document.createElement("select");
+          chSelect.className = "haha-mod-input";
+          chapters.forEach(function (opt) {
+            const o = document.createElement("option");
+            o.value = opt.id;
+            o.textContent = opt.label;
+            if (opt.id === item.chapterId) o.selected = true;
+            chSelect.appendChild(o);
+          });
+          body.appendChild(chSelect);
+
+          const authorIn = document.createElement("input");
+          authorIn.type = "text";
+          authorIn.className = "haha-mod-input";
+          authorIn.maxLength = 60;
+          authorIn.value = item.author || "";
+          authorIn.placeholder = "Tên người gửi";
+          body.appendChild(authorIn);
+
+          const captionIn = document.createElement("input");
+          captionIn.type = "text";
+          captionIn.className = "haha-mod-input";
+          captionIn.maxLength = 180;
+          captionIn.value = item.caption || "";
+          captionIn.placeholder = "Chú thích ảnh";
+          body.appendChild(captionIn);
+
+          const btns = el("div", "haha-admin-item-actions");
+          const saveBtn = el("button", "haha-mod-btn haha-mod-btn-ghost", "Lưu sửa");
+          saveBtn.type = "button";
+          const approveBtn = el("button", "haha-mod-btn haha-mod-btn-primary", "✓ Duyệt & Khóa");
+          approveBtn.type = "button";
+          const rejectBtn = el("button", "haha-mod-btn haha-mod-btn-danger", "Từ chối");
+          rejectBtn.type = "button";
+
+          function setRowBusy(busy) {
+            saveBtn.disabled = busy;
+            approveBtn.disabled = busy;
+            rejectBtn.disabled = busy;
+          }
+
+          saveBtn.addEventListener("click", function () {
+            setRowBusy(true);
+            postAdmin({
+              type: "admin_update_pending",
+              adminPin: getSessionPin(),
+              targetId: item.id,
+              chapterId: chSelect.value,
+              author: authorIn.value.trim(),
+              caption: captionIn.value.trim(),
+            }).then(function (res) {
+              setRowBusy(false);
+              if (res && res.ok) {
+                magicToast.show("Đã lưu chỉnh sửa cho ảnh chờ duyệt!", 2500);
+              } else {
+                magicToast.show(
+                  res && res.error === "LOCKED_AFTER_APPROVAL"
+                    ? "Mục này đã được duyệt và khóa cứng!"
+                    : "Chưa lưu được, thử lại nhé.",
+                  3200
+                );
+              }
+            });
+          });
+
+          approveBtn.addEventListener("click", function () {
+            if (
+              !window.confirm(
+                "Xác nhận DUYỆT ảnh này lên web công khai? Sau khi duyệt, ảnh sẽ khóa cứng trên web (muốn sửa/gỡ phải vào Google Sheets/Drive bằng tài khoản liên kết)."
+              )
+            ) {
+              return;
+            }
+            setRowBusy(true);
+            postAdmin({
+              type: "admin_review",
+              adminPin: getSessionPin(),
+              targetId: item.id,
+              decision: "approve",
+              chapterId: chSelect.value,
+              author: authorIn.value.trim(),
+              caption: captionIn.value.trim(),
+              reviewer: (reviewerInput.value || "").trim() || "Admin Web",
+            }).then(function (res) {
+              if (res && res.ok) {
+                row.remove();
+                magicToast.show("Đã duyệt & khóa cứng ảnh lên web công khai! ♥", 3200);
+                syncApprovedCloudPhotos();
+                if (!listEl.children.length) {
+                  queueStatus.textContent = "Hiện không có ảnh nào đang chờ duyệt.";
+                }
+              } else {
+                setRowBusy(false);
+                magicToast.show(
+                  res && res.error === "LOCKED_AFTER_APPROVAL"
+                    ? "Ảnh này đã khóa cứng trước đó!"
+                    : "Không duyệt được (kiểm tra PIN hoặc mạng).",
+                  3200
+                );
+              }
+            });
+          });
+
+          rejectBtn.addEventListener("click", function () {
+            if (!window.confirm("Từ chối ảnh đang chờ duyệt này? Ảnh sẽ không hiện lên web.")) {
+              return;
+            }
+            setRowBusy(true);
+            postAdmin({
+              type: "admin_review",
+              adminPin: getSessionPin(),
+              targetId: item.id,
+              decision: "reject",
+              reviewer: (reviewerInput.value || "").trim() || "Admin Web",
+            }).then(function (res) {
+              if (res && res.ok) {
+                row.remove();
+                magicToast.show("Đã từ chối ảnh chờ duyệt.", 2600);
+                if (!listEl.children.length) {
+                  queueStatus.textContent = "Hiện không có ảnh nào đang chờ duyệt.";
+                }
+              } else {
+                setRowBusy(false);
+                magicToast.show("Chưa xử lý được, thử lại nhé.", 2800);
+              }
+            });
+          });
+
+          btns.appendChild(saveBtn);
+          btns.appendChild(approveBtn);
+          btns.appendChild(rejectBtn);
+          body.appendChild(btns);
+          row.appendChild(body);
+          listEl.appendChild(row);
+        });
+      }
+
+      function loadPendingQueue() {
+        const pin = getSessionPin();
+        if (!pin) {
+          showAuth("");
+          return;
+        }
+        authView.hidden = true;
+        queueView.hidden = false;
+        queueStatus.textContent = "Đang tải danh sách ảnh chờ duyệt...";
+        listEl.innerHTML = "";
+
+        postAdmin({ type: "admin_list_pending", adminPin: pin }).then(function (res) {
+          if (res && res.ok && Array.isArray(res.pending)) {
+            renderPendingList(res.pending);
+          } else {
+            setSessionPin("");
+            showAuth(
+              res && res.error === "ADMIN_PIN_NOT_CONFIGURED"
+                ? "Bạn chưa đặt ADMIN_PIN trong Script Properties trên Google Apps Script."
+                : "Mã Admin PIN không đúng hoặc phiên đã hết hạn."
+            );
+          }
+        });
+      }
+
+      loginForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        const pin = pinInput.value.trim();
+        if (!pin) return;
+        loginBtn.disabled = true;
+        loginStatus.textContent = "Đang xác thực mã Admin phía máy chủ...";
+        postAdmin({ type: "admin_verify", adminPin: pin }).then(function (res) {
+          loginBtn.disabled = false;
+          if (res && res.ok) {
+            setSessionPin(pin);
+            pinInput.value = "";
+            loadPendingQueue();
+          } else if (res && res.error === "ADMIN_PIN_NOT_CONFIGURED") {
+            loginStatus.textContent =
+              "Chưa cài ADMIN_PIN trên Google Apps Script (xem Bước 2 trong file hướng dẫn).";
+          } else {
+            loginStatus.textContent = "Mã Admin PIN không chính xác.";
+          }
+        });
+      });
+
+      card.querySelector("#haha-admin-refresh-btn").addEventListener("click", loadPendingQueue);
+      card.querySelector("#haha-admin-add-btn").addEventListener("click", function () {
+        const opts = getChapterOptions();
+        const first = opts[0] || { id: "month-0", label: "Tháng 1" };
+        modal.hidden = true;
+        if (typeof window.__hahaOpenContributeModal === "function") {
+          window.__hahaOpenContributeModal({ id: first.id, badge: first.label });
+        }
+      });
+      card.querySelector("#haha-admin-logout-btn").addEventListener("click", function () {
+        setSessionPin("");
+        showAuth("Đã đăng xuất khỏi chế độ duyệt Admin.");
+      });
+
+      modal.__openAdmin = function () {
+        modal.hidden = false;
+        if (getSessionPin()) loadPendingQueue();
+        else showAuth("");
+      };
+
+      adminModal = modal;
+      return modal;
+    }
+
+    function openAdminModal() {
+      const modal = ensureAdminModal();
+      modal.__openAdmin();
+    }
+
+    // Lối vào ẩn 1: ?admin=1 hoặc #admin
+    try {
+      const params = new URLSearchParams(window.location.search || "");
+      if (params.get("admin") === "1" || window.location.hash === "#admin") {
+        setTimeout(openAdminModal, 500);
+      }
+    } catch (e) {}
+
+    // Lối vào ẩn 2: chạm nhanh 7 lần vào con dấu lá thư (không ảnh hưởng cú chạm đơn của ông bà)
+    let stampTaps = 0;
+    let stampTimer = null;
+    document.addEventListener("click", function (ev) {
+      const target = ev.target && ev.target.closest ? ev.target.closest("#letter .letter-stamp") : null;
+      if (!target) return;
+      stampTaps += 1;
+      if (stampTimer) clearTimeout(stampTimer);
+      stampTimer = setTimeout(function () { stampTaps = 0; }, 2400);
+      if (stampTaps >= 7) {
+        stampTaps = 0;
+        openAdminModal();
+      }
+    });
+
+    // Tải ảnh đã duyệt ngay khi trang khởi chạy
+    syncApprovedCloudPhotos();
+  }
+
+  /* --------------------------------------------------------------------------
      Khởi chạy trang
      -------------------------------------------------------------------------- */
   function init() {
@@ -17986,6 +18654,7 @@
     initPwaSystem();
     preloadFestivalBackdropsOnIdle();
     photoReactions.syncFromCloud();
+    initCloudPhotoAndAdminSystem();
   }
 
   if (document.readyState === "loading") {
