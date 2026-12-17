@@ -309,6 +309,16 @@ const CONFIG = {
     zaloPhone: "033****191",
   },
 
+  /* 7.5. TÀI KHOẢN CÁ NHÂN, QUYỀN OWNER ADMIN & CỔNG VIDEO DRIVE KHÔNG GIỚI HẠN
+     → Dán googleClientId / facebookAppId chính chủ (OAuth 2.0) để khách đăng nhập an toàn tuyệt đối không lộ mật khẩu.
+     → Dán link Google Form Upload (gắn Drive của vanthaiphammm@gmail.com) để nhận video 4K/dài không giới hạn dung lượng. */
+  auth: {
+    ownerEmail: "vanthaiphammm@gmail.com",
+    googleClientId: "",
+    facebookAppId: "",
+    largeVideoDriveFormUrl: "",
+  },
+
   /* 8. TRÒ CHƠI NHỎ: GHÉP MẢNH KỶ NIỆM 3x3
      → Đổi ảnh xếp hình và lời nhắn bí mật sau khi xếp xong tại đây */
   puzzle: {

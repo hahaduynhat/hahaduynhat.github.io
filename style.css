@@ -6180,11 +6180,11 @@ html[data-theme="candy-mint"] .section-wishes {
 
 .toc-drawer {
   position: fixed;
-  top: calc(66px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
+  top: calc(62px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
   left: 14px;
   z-index: 940;
-  width: min(260px, calc(100vw - 28px));
-  max-height: min(72svh, 460px);
+  width: min(304px, calc(100vw - 24px));
+  max-height: min(82svh, 580px);
   display: flex;
   flex-direction: column;
   border-radius: 20px;
@@ -9799,6 +9799,7 @@ html[data-theme="heritage-gold"] {
 }
 
 body.is-chrome-dimmed .toc-toggle,
+body.is-chrome-dimmed .account-toggle,
 body.is-chrome-dimmed .gemini-toggle,
 body.is-chrome-dimmed .chapter-whisper-pill.is-visible,
 body.is-chrome-dimmed .weather-edge-tab,
@@ -9814,6 +9815,7 @@ body.is-chrome-dimmed .sound-toggle {
 /* Nấc 3: Khi đứng yên không chạm màn hình thêm nữa -> ẩn dịu dần các nút xuống 0% toàn cảnh,
    RIÊNG thanh chữ chạy gợi ý ở đáy vẫn chạy liên tục ở mức 40% và giãn dài kịch phải chiếm phần icon nhạc đã ẩn! */
 body.is-chrome-hidden .toc-toggle,
+body.is-chrome-hidden .account-toggle,
 body.is-chrome-hidden .gemini-toggle,
 body.is-chrome-hidden .chapter-whisper-pill.is-visible,
 body.is-chrome-hidden .weather-edge-tab,
@@ -9837,6 +9839,7 @@ body.is-chrome-hidden .hint-ticker {
 /* Chỉ bật hiệu ứng hover sáng 100% trên thiết bị có chuột thật — tránh lỗi iOS Safari nuốt cú chạm đầu tiên */
 @media (hover: hover) and (pointer: fine) {
   body.is-chrome-dimmed .toc-toggle:hover,
+  body.is-chrome-dimmed .account-toggle:hover,
   body.is-chrome-dimmed .gemini-toggle:hover,
   body.is-chrome-dimmed .chapter-whisper-pill.is-visible:hover,
   body.is-chrome-dimmed .weather-edge-tab:hover,
@@ -9849,6 +9852,7 @@ body.is-chrome-hidden .hint-ticker {
 }
 
 body.is-chrome-dimmed .toc-toggle:focus-visible,
+body.is-chrome-dimmed .account-toggle:focus-visible,
 body.is-chrome-dimmed .gemini-toggle:focus-visible,
 body.is-chrome-dimmed .weather-edge-tab:focus-visible,
 body.is-chrome-dimmed .playlist-toggle:focus-visible,
@@ -9861,7 +9865,7 @@ body.is-chrome-dimmed .sound-toggle:focus-visible {
    ========================================================================== */
 .gemini-toggle {
   position: fixed;
-  top: calc(60px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
+  top: calc(108px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
   left: 14px;
   z-index: 925;
   width: 40px;
@@ -9891,7 +9895,7 @@ body.is-chrome-dimmed .sound-toggle:focus-visible {
 
 @media (max-width: 520px) {
   .gemini-toggle {
-    top: calc(56px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
+    top: calc(100px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
     left: 12px;
     width: 38px;
     height: 38px;
@@ -13010,4 +13014,327 @@ summary,
 .toc-admin-btn:active {
   transform: scale(0.98);
   background: rgba(78, 124, 93, 0.16);
+}
+
+
+/* ==========================================================================
+   NÚT TÀI KHOẢN CÁ NHÂN (GIỮA MENU & CHAT GEMINI), MENU FOOTER GỌN,
+   CHỈNH KHUNG ẢNH VUÔNG, ĐĂNG NHẬP, GÓP VIDEO & QUẢN TRỊ OWNER ADMIN
+   ========================================================================== */
+.account-toggle {
+  position: fixed;
+  top: calc(60px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
+  left: 14px;
+  z-index: 925;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold-bright);
+  background: var(--pine);
+  color: var(--gold-bright);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.22s ease, opacity 0.35s ease, background-color 0.45s ease, border-color 0.45s ease;
+}
+.account-toggle.is-logged-in {
+  border-color: #ffe299;
+  box-shadow: 0 6px 18px rgba(78, 124, 93, 0.35);
+}
+.account-toggle-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.account-toggle-initials {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fffdf8;
+}
+@media (max-width: 520px) {
+  .account-toggle {
+    top: calc(56px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
+    left: 12px;
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* Thanh tiện ích đáy tách bạch, nhỏ gọn trong Mục lục nhanh */
+.toc-footer-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px 10px;
+  margin-top: auto;
+  border-top: 1px solid rgba(198, 155, 75, 0.28);
+  background: rgba(246, 238, 224, 0.65);
+}
+.toc-tool-btn {
+  flex: 1 1 0;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(66, 48, 36, 0.16);
+  background: rgba(255, 255, 255, 0.88);
+  color: #5a4436;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  touch-action: manipulation;
+}
+.toc-tool-btn[hidden] {
+  display: none !important;
+}
+.toc-tool-admin {
+  border-style: dashed;
+  border-color: rgba(78, 124, 93, 0.38);
+  color: #365741;
+}
+
+/* Khung kéo căn vị trí ảnh vuông 1:1 */
+.haha-crop-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(66, 48, 36, 0.14);
+}
+.haha-crop-stage {
+  position: relative;
+  width: min(210px, 68vw);
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--gold-bright, #c69b4b);
+  background: #f2e8dc;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.haha-crop-stage:active {
+  cursor: grabbing;
+}
+.haha-crop-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  display: block;
+}
+.haha-crop-hint {
+  font-size: 0.78rem;
+  color: #665042;
+  text-align: center;
+}
+.haha-crop-sliders {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.haha-crop-sliders label {
+  font-size: 0.76rem;
+  color: #5b4538;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* Giao diện Đăng nhập & Lợi ích */
+.haha-auth-card {
+  border-top: 4px solid var(--pine, #4e7c5d);
+}
+.haha-auth-profile-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(78, 124, 93, 0.25);
+  margin-bottom: 12px;
+}
+.haha-auth-avatar-lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--pine, #4e7c5d);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+.haha-owner-badge {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #c69b4b;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.haha-auth-providers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.haha-auth-provider-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(66, 48, 36, 0.2);
+  background: #ffffff;
+  color: #33251c;
+  font-size: 0.92rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.haha-auth-provider-fb {
+  background: #1877f2;
+  border-color: #1877f2;
+  color: #ffffff;
+}
+.haha-auth-benefits {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(198, 155, 75, 0.11);
+  border: 1px solid rgba(198, 155, 75, 0.3);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #4a372a;
+}
+.haha-auth-benefits strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #365741;
+}
+.haha-auth-benefits ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.haha-auth-benefits li {
+  margin-bottom: 4px;
+}
+
+/* Tabs Bảng Duyệt Admin */
+.haha-admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.haha-admin-tab {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(66, 48, 36, 0.18);
+  background: #ffffff;
+  color: #423024;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.haha-admin-tab.is-active {
+  background: var(--pine, #4e7c5d);
+  border-color: var(--pine, #4e7c5d);
+  color: #ffffff;
+}
+
+/* Thẻ thay thế văn minh khi ảnh/video bị xóa khỏi Drive hoặc Owner gỡ */
+.haha-removed-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 18px 14px;
+  border-radius: 16px;
+  background: rgba(255, 248, 240, 0.94);
+  border: 1.5px dashed rgba(198, 155, 75, 0.55);
+  color: #5b4538;
+  min-height: 180px;
+}
+.haha-removed-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+.haha-removed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.haha-removed-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(78, 124, 93, 0.38);
+  background: #ffffff;
+  color: #365741;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.comment-removed-flower {
+  font-style: italic;
+  color: #6b5244;
+}
+.comment-user-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(78, 124, 93, 0.14);
+  color: #365741;
+  margin-left: 5px;
+}
+.video-contribute-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+.video-cloud-iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 14px;
+  background: #1a1410;
 }

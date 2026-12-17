@@ -6755,14 +6755,44 @@
           }
 
           let hasImgError = false;
-          attachReliablePhotoLoader(img, photo.src, imgWrap, function () {
+          function renderRemovedPhotoFallback() {
             hasImgError = true;
-          });
-          img.addEventListener("load", function () {
-            if (img.naturalWidth > 0) hasImgError = false;
-          });
+            imgWrap.innerHTML = "";
+            const fb = el("div", "haha-removed-card");
+            fb.innerHTML =
+              '<p>🕊️ Ảnh kỷ niệm này đã được lưu trữ hoặc không còn trên kho.</p>' +
+              '<div class="haha-removed-actions">' +
+              '  <button type="button" class="haha-removed-btn" data-recontrib-photo>+ Góp ảnh bổ sung</button>' +
+              '  <a class="haha-removed-btn" href="mailto:vanthaiphammm@gmail.com?subject=Phan%20hoi%20anh%20Web%20Be%20Haha">✉ Nhắn Admin</a>' +
+              '</div>';
+            const rBtn = fb.querySelector("[data-recontrib-photo]");
+            if (rBtn) {
+              rBtn.addEventListener("click", function (ev) {
+                ev.stopPropagation();
+                if (typeof window.__hahaOpenContributeModal === "function") {
+                  window.__hahaOpenContributeModal({
+                    id: chapterIdKey,
+                    badge: chapter.badge || chapter.title || chapterIdKey,
+                    title: chapter.title || chapter.badge || chapterIdKey,
+                  });
+                }
+              });
+            }
+            imgWrap.appendChild(fb);
+          }
 
-          imgWrap.appendChild(img);
+          if (photo.isRemoved) {
+            renderRemovedPhotoFallback();
+          } else {
+            attachReliablePhotoLoader(img, photo.src, imgWrap, function () {
+              if (photo.isApprovedCloud) renderRemovedPhotoFallback();
+              else hasImgError = true;
+            });
+            img.addEventListener("load", function () {
+              if (img.naturalWidth > 0) hasImgError = false;
+            });
+            imgWrap.appendChild(img);
+          }
           btn.appendChild(imgWrap);
           if (photo.caption) {
             btn.appendChild(el("span", "polaroid-caption", photo.caption));
@@ -6892,7 +6922,7 @@
         const seen = {};
         approvedCloudPhotos = cloudList
           .filter(function (p) {
-            if (!p || !p.url) return false;
+            if (!p || (!p.url && p.status !== "removed")) return false;
             const pid = String(p.id || p.url);
             if (seen[pid]) return false;
             seen[pid] = true;
@@ -6902,10 +6932,12 @@
             const senderTxt = p.author ? " · Gửi bởi " + p.author : "";
             return {
               id: String(p.id || ""),
-              src: String(p.url),
+              src: String(p.url || ""),
               caption: (p.caption || "Ảnh gia đình góp ♥") + senderTxt,
               speech: "“Cảm ơn " + (p.author || "cả nhà") + " đã góp ảnh kỷ niệm cho Haha nha!” ♥",
+              thumbPos: p.thumbPos ? String(p.thumbPos) : "50% 50%",
               isApprovedCloud: true,
+              isRemoved: p.status === "removed",
             };
           });
         allPhotos = computeAllPhotos();
@@ -7286,7 +7318,70 @@
       carousel.appendChild(nextBtn);
       wrap.appendChild(carousel);
       requestAnimationFrame(updateVideoArrows);
+
+      // Hook hiển thị thêm Video góp đã được duyệt từ Google Drive / Apps Script
+      window.__hahaVideoCloudHook = function (cloudVideos) {
+        if (!Array.isArray(cloudVideos)) return;
+        track.querySelectorAll(".video-card.is-cloud-video").forEach(function (n) { n.remove(); });
+        cloudVideos.forEach(function (cv) {
+          const card = el("article", "video-card is-cloud-video");
+          const stage = el("div", "video-stage");
+          if (cv.status === "removed" || (!cv.previewUrl && !cv.url)) {
+            const fb = el("div", "haha-removed-card");
+            fb.innerHTML =
+              '<p>🎬 Video kỷ niệm này đã được lưu trữ hoặc không còn trên kho.</p>' +
+              '<div class="haha-removed-actions">' +
+              '  <button type="button" class="haha-removed-btn" data-recontrib-video>+ Góp video bổ sung</button>' +
+              '  <a class="haha-removed-btn" href="mailto:vanthaiphammm@gmail.com?subject=Phan%20hoi%20video%20Web%20Be%20Haha">✉ Nhắn Admin</a>' +
+              '</div>';
+            const rBtn = fb.querySelector("[data-recontrib-video]");
+            if (rBtn) {
+              rBtn.addEventListener("click", function () {
+                if (typeof window.__hahaOpenVideoContributeModal === "function") {
+                  window.__hahaOpenVideoContributeModal();
+                }
+              });
+            }
+            stage.appendChild(fb);
+          } else if (cv.previewUrl) {
+            const ifr = document.createElement("iframe");
+            ifr.className = "video-cloud-iframe";
+            ifr.src = cv.previewUrl;
+            ifr.allow = "autoplay; fullscreen";
+            ifr.allowFullscreen = true;
+            ifr.loading = "lazy";
+            ifr.title = cv.caption || "Video gia đình góp cho Haha";
+            stage.appendChild(ifr);
+          } else {
+            const v = document.createElement("video");
+            v.src = cv.url;
+            v.controls = true;
+            v.playsInline = true;
+            v.preload = "none";
+            stage.appendChild(v);
+          }
+          card.appendChild(stage);
+          const capTxt =
+            (cv.caption || "Video gia đình góp ♥") +
+            (cv.author ? " · Gửi bởi " + cv.author : "");
+          card.appendChild(el("p", "video-caption", capTxt));
+          track.appendChild(card);
+        });
+        requestAnimationFrame(updateVideoArrows);
+      };
     }
+
+    // Nút "+ Góp video kỷ niệm" (hỗ trợ cả video ngắn up thẳng & video dung lượng lớn không giới hạn qua Drive)
+    const videoContribWrap = el("div", "video-contribute-wrap");
+    const videoContribBtn = el("button", "contribute-btn", "+ Góp video kỷ niệm");
+    videoContribBtn.type = "button";
+    videoContribBtn.addEventListener("click", function () {
+      if (typeof window.__hahaOpenVideoContributeModal === "function") {
+        window.__hahaOpenVideoContributeModal();
+      }
+    });
+    videoContribWrap.appendChild(videoContribBtn);
+    wrap.appendChild(videoContribWrap);
 
     // Băng Cassette "Giọng Nói Kỷ Niệm" đặt gọn ngay dưới phần thước phim
     if (typeof CONFIG !== "undefined" && CONFIG.voiceCassette) {
@@ -8147,74 +8242,127 @@
       }
       comments.forEach(function (c) {
         const item = el("div", "comment-item");
-        const initial = String(c.author || "H").trim().charAt(0).toUpperCase() || "H";
-        item.appendChild(el("div", "comment-avatar", initial));
+        if (c.avatar) {
+          const avImg = document.createElement("img");
+          avImg.className = "comment-avatar";
+          avImg.src = c.avatar;
+          avImg.alt = c.author || "Thành viên";
+          avImg.style.objectFit = "cover";
+          item.appendChild(avImg);
+        } else {
+          const initial = String(c.author || "H").trim().charAt(0).toUpperCase() || "H";
+          item.appendChild(el("div", "comment-avatar", initial));
+        }
         const content = el("div", "comment-content");
         const meta = el("div", "comment-meta");
-        meta.appendChild(el("span", "comment-author", c.author || "Người thân của Haha"));
+        const authorSpan = el("span", "comment-author", c.author || "Người thân của Haha");
+        if (c.provider === "google" || c.provider === "facebook") {
+          const b = el("span", "comment-user-badge", c.provider === "google" ? "✓ Google" : "✓ Facebook");
+          authorSpan.appendChild(b);
+        }
+        meta.appendChild(authorSpan);
         meta.appendChild(el("span", "comment-time", c.time || "Vừa xong"));
         content.appendChild(meta);
-        content.appendChild(el("p", "comment-text", c.text));
+        if (c.status === "removed") {
+          content.appendChild(
+            el("p", "comment-text comment-removed-flower", "💐 Đã gửi hoa & trái tim chúc mừng bé Haha ♥")
+          );
+        } else {
+          content.appendChild(el("p", "comment-text", c.text));
+        }
         item.appendChild(content);
         feed.appendChild(item);
       });
     }
 
-    // Tự tải bình luận chung của cả nhà từ Google Sheets nếu đã cấu hình commentApiUrl
-    if (commentApiUrl && typeof fetch === "function") {
-      fetch(commentApiUrl)
-        .then(function (res) {
-          return res.json();
-        })
-        .then(function (data) {
-          if (Array.isArray(data)) {
-            comments = data
-              .filter(function (row) {
-                if (!row || typeof row.text !== "string") return false;
-                return row.text.indexOf("__HAHA_") !== 0;
-              })
-              .slice(0, 80);
-            try {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(comments));
-            } catch (e) {}
-            renderCommentFeed();
-          }
-        })
-        .catch(function () {});
+    function syncCommentsFromCloud() {
+      if (!commentApiUrl || typeof fetch !== "function") return;
+      const sep = commentApiUrl.indexOf("?") === -1 ? "?" : "&";
+      Promise.all([
+        fetch(commentApiUrl).then(function (r) { return r.json(); }).catch(function () { return []; }),
+        fetch(commentApiUrl + sep + "action=comments").then(function (r) { return r.json(); }).catch(function () { return null; }),
+      ]).then(function (results) {
+        const legacyRows = Array.isArray(results[0])
+          ? results[0].filter(function (row) {
+              return row && typeof row.text === "string" && row.text.indexOf("__HAHA_") !== 0;
+            })
+          : [];
+        const modRows =
+          results[1] && Array.isArray(results[1].comments) ? results[1].comments : [];
+        const merged = modRows.concat(legacyRows).slice(0, 100);
+        comments = merged;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(comments));
+        } catch (e) {}
+        renderCommentFeed();
+      });
     }
+
+    window.__hahaRefreshComments = syncCommentsFromCloud;
+    syncCommentsFromCloud();
+
+    // Tự điền tên người gửi nếu khách đã đăng nhập tài khoản cá nhân
+    window.addEventListener("haha:user-changed", function (ev) {
+      const u = ev && ev.detail ? ev.detail : null;
+      if (u && u.name && !nameInput.value.trim()) {
+        nameInput.value = u.name;
+      }
+    });
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       const text = msgInput.value.trim();
       if (!text) return;
-      const author = nameInput.value.trim() || "Người thân của Haha";
+      const curUser = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
+      const author = nameInput.value.trim() || (curUser && curUser.name) || "Người thân của Haha";
       const entry = {
+        type: "comment_submit",
+        id: "cmt-" + Date.now() + "-" + Math.floor(Math.random() * 10000),
         author: author,
+        email: (curUser && curUser.email) || "",
+        avatar: (curUser && curUser.avatar) || "",
+        provider: (curUser && curUser.provider) || "guest",
         text: text,
         time: formatNowTime(),
       };
-      comments.unshift(entry);
-      if (comments.length > 80) comments = comments.slice(0, 80);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(comments));
-      } catch (e) {}
       msgInput.value = "";
-      renderCommentFeed();
 
-      // Đồng bộ lời nhắn lên Google Sheets (text/plain tránh lỗi CORS preflight)
       if (commentApiUrl && typeof fetch === "function") {
+        submitBtn.disabled = true;
         fetch(commentApiUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(entry),
-        }).catch(function () {});
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            submitBtn.disabled = false;
+            if (res && res.ok) {
+              const pos = getEventCoords(null, submitBtn);
+              spawnSparkleHeartBurst(pos.x, pos.y);
+              spawnSnowBurst(pos.x, pos.y, 12);
+              festiveAudio.playSparkle();
+              magicToast.show(
+                "Đã gửi lời chúc chờ bố mẹ duyệt (đã báo Gmail)! Duyệt xong sẽ hiện trên mọi chủ đề ♥",
+                4200
+              );
+            } else {
+              magicToast.show("Chưa gửi được lời chúc, bạn thử lại nhé.", 3000);
+            }
+          })
+          .catch(function () {
+            submitBtn.disabled = false;
+            magicToast.show("Lỗi kết nối mạng, bạn thử gửi lại nhé.", 3000);
+          });
+      } else {
+        comments.unshift(entry);
+        if (comments.length > 80) comments = comments.slice(0, 80);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(comments));
+        } catch (e) {}
+        renderCommentFeed();
+        magicToast.show("Đã gửi lời nhắn yêu thương tới Haha! ♥", 2800);
       }
-
-      const pos = getEventCoords(null, submitBtn);
-      spawnSparkleHeartBurst(pos.x, pos.y);
-      spawnSnowBurst(pos.x, pos.y, 12);
-      festiveAudio.playSparkle();
-      magicToast.show("Đã gửi lời nhắn yêu thương tới Haha! ♥", 2800);
     });
 
     renderCommentFeed();
@@ -13149,7 +13297,7 @@
      -------------------------------------------------------------------------- */
   function initChromeAutoDim() {
     const CHROME_SELECTOR =
-      ".toc-toggle, .gemini-toggle, .chapter-whisper-pill, .weather-edge-tab, .back-to-top-fab, .hint-ticker, .playlist-toggle, .sound-toggle";
+      ".toc-toggle, .account-toggle, .gemini-toggle, .chapter-whisper-pill, .weather-edge-tab, .back-to-top-fab, .hint-ticker, .playlist-toggle, .sound-toggle";
     const DIM_MS = 5000;
     const HIDE_MS = 5000;
     let dimTimer = null;
@@ -17854,8 +18002,29 @@
      -------------------------------------------------------------------------- */
   function initPwaSystem() {
     if ("serviceWorker" in navigator) {
+      let swReloaded = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (swReloaded) return;
+        try {
+          if (sessionStorage.getItem("haha_sw_reloaded_v20261217c") === "1") return;
+          sessionStorage.setItem("haha_sw_reloaded_v20261217c", "1");
+        } catch (e) {}
+        swReloaded = true;
+        window.location.reload();
+      });
+
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js").catch(function () {});
+        navigator.serviceWorker
+          .register("./sw.js", { updateViaCache: "none" })
+          .then(function (reg) {
+            reg.update().catch(function () {});
+            document.addEventListener("visibilitychange", function () {
+              if (document.visibilityState === "visible") {
+                reg.update().catch(function () {});
+              }
+            });
+          })
+          .catch(function () {});
       });
     }
 
@@ -17863,7 +18032,6 @@
       (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
       window.navigator.standalone === true;
 
-    const tocPwaWrap = document.getElementById("toc-pwa-wrap");
     const tocPwaBtn = document.getElementById("toc-pwa-install-btn");
     const closingPwaBtn = document.getElementById("closing-pwa-install-btn");
     const modal = document.getElementById("pwa-install-modal");
@@ -17873,7 +18041,7 @@
     const copyBtn = document.getElementById("pwa-copy-link-btn");
 
     function setInstallButtonsHidden(hide) {
-      if (tocPwaWrap) tocPwaWrap.hidden = hide;
+      if (tocPwaBtn) tocPwaBtn.hidden = hide;
       if (closingPwaBtn) closingPwaBtn.hidden = hide;
     }
 
@@ -17993,6 +18161,352 @@
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape" && modal && !modal.hidden) closePwaModal();
     });
+  }
+
+  /* --------------------------------------------------------------------------
+     HỆ THỐNG TÀI KHOẢN CÁ NHÂN (GOOGLE OAUTH / FACEBOOK OAUTH / HỒ SƠ NHANH)
+     - Tuyệt đối KHÔNG thu thập mật khẩu khách; OAuth 2.0 chính chủ qua Google/Meta.
+     - Tài khoản vanthaiphammm@gmail.com đăng nhập Google OAuth nhận quyền Owner Admin.
+     -------------------------------------------------------------------------- */
+  function initUserAccountSystem() {
+    const USER_STORAGE_KEY = "haha_user_profile_v1";
+    const toggleBtn = document.getElementById("account-toggle");
+    if (!toggleBtn) return;
+
+    const authCfg = (typeof CONFIG !== "undefined" && CONFIG.auth) ? CONFIG.auth : {};
+    const ownerEmail = String(authCfg.ownerEmail || "vanthaiphammm@gmail.com").trim().toLowerCase();
+    let currentUser = null;
+
+    try {
+      const raw = localStorage.getItem(USER_STORAGE_KEY);
+      if (raw) currentUser = JSON.parse(raw);
+    } catch (e) {}
+
+    function saveUser(u) {
+      currentUser = u || null;
+      try {
+        if (currentUser) localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(currentUser));
+        else localStorage.removeItem(USER_STORAGE_KEY);
+      } catch (e) {}
+      renderToggleIcon();
+      try {
+        window.dispatchEvent(new CustomEvent("haha:user-changed", { detail: currentUser }));
+      } catch (e) {}
+    }
+
+    function isOwnerAccount(u) {
+      return !!(
+        u &&
+        u.provider === "google" &&
+        u.googleIdToken &&
+        String(u.email || "").trim().toLowerCase() === ownerEmail
+      );
+    }
+
+    window.__hahaGetCurrentUser = function () {
+      return currentUser;
+    };
+    window.__hahaIsOwnerLoggedIn = function () {
+      return isOwnerAccount(currentUser);
+    };
+
+    function renderToggleIcon() {
+      toggleBtn.innerHTML = "";
+      if (currentUser && currentUser.avatar) {
+        const img = document.createElement("img");
+        img.className = "account-toggle-avatar";
+        img.src = currentUser.avatar;
+        img.alt = currentUser.name || "Tài khoản";
+        toggleBtn.appendChild(img);
+        toggleBtn.classList.add("is-logged-in");
+        toggleBtn.title = "Tài khoản: " + (currentUser.name || "Thành viên");
+      } else if (currentUser && currentUser.name) {
+        const initials = String(currentUser.name).trim().slice(0, 2).toUpperCase();
+        toggleBtn.appendChild(el("span", "account-toggle-initials", initials));
+        toggleBtn.classList.add("is-logged-in");
+        toggleBtn.title = "Tài khoản: " + currentUser.name;
+      } else {
+        toggleBtn.innerHTML =
+          '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.5 4.5-5 8-5s6.4 1.5 8 5"/></svg>';
+        toggleBtn.classList.remove("is-logged-in");
+        toggleBtn.title = "Đăng nhập / Hồ sơ cá nhân";
+      }
+    }
+
+    function decodeJwtPayloadSafe(token) {
+      try {
+        const parts = String(token || "").split(".");
+        if (parts.length < 2) return null;
+        const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+        const jsonStr = decodeURIComponent(
+          atob(b64)
+            .split("")
+            .map(function (c) {
+              return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+            })
+            .join("")
+        );
+        return JSON.parse(jsonStr);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    let accountModal = null;
+    function ensureAccountModal() {
+      if (accountModal) return accountModal;
+      const modal = el("div", "haha-mod-modal");
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-label", "Tài khoản cá nhân nhà Haha");
+      modal.hidden = true;
+
+      const backdrop = el("div", "haha-mod-backdrop");
+      const card = el("div", "haha-mod-card haha-auth-card");
+      card.innerHTML =
+        '<div class="haha-mod-head">' +
+        '  <div>' +
+        '    <h3 class="haha-mod-title">👤 Tài khoản gia đình Haha</h3>' +
+        '    <p class="haha-mod-sub">Đăng nhập an toàn qua Google / Facebook (web không bao giờ biết mật khẩu của bạn)</p>' +
+        '  </div>' +
+        '  <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
+        '</div>' +
+        '<div id="haha-auth-logged-view" hidden></div>' +
+        '<div id="haha-auth-guest-view">' +
+        '  <div class="haha-auth-providers">' +
+        '    <div id="haha-google-btn-slot"></div>' +
+        '    <button type="button" class="haha-auth-provider-btn" id="haha-google-fallback-btn">🔐 Tiếp tục với Google (Gmail)</button>' +
+        '    <button type="button" class="haha-auth-provider-btn haha-auth-provider-fb" id="haha-fb-login-btn">📘 Tiếp tục với Facebook</button>' +
+        '  </div>' +
+        '  <form class="haha-mod-form" id="haha-quick-profile-form">' +
+        '    <label class="haha-mod-label">Hoặc tạo hồ sơ thành viên nhanh (không cần mật khẩu)' +
+        '      <input type="text" id="haha-quick-name" maxlength="50" required placeholder="Tên hiển thị (vd: Bà ngoại, Cô Lan, Chú Minh...)" class="haha-mod-input">' +
+        '    </label>' +
+        '    <label class="haha-mod-label">Vai vế trong gia đình' +
+        '      <select id="haha-quick-role" class="haha-mod-input">' +
+        '        <option value="Ông / Bà">Ông / Bà</option>' +
+        '        <option value="Bố / Mẹ">Bố / Mẹ</option>' +
+        '        <option value="Cô / Dì / Chú / Bác">Cô / Dì / Chú / Bác</option>' +
+        '        <option value="Anh / Chị / Em">Anh / Chị / Em</option>' +
+        '        <option value="Bạn bè thân thiết">Bạn bè thân thiết</option>' +
+        '      </select>' +
+        '    </label>' +
+        '    <div class="haha-mod-actions">' +
+        '      <button type="submit" class="haha-mod-btn haha-mod-btn-primary">Lưu hồ sơ cá nhân</button>' +
+        '    </div>' +
+        '  </form>' +
+        '</div>' +
+        '<div class="haha-auth-benefits">' +
+        '  <strong>✨ Lợi ích khi đăng nhập (khách chưa đăng nhập sẽ không có):</strong>' +
+        '  <ul>' +
+        '    <li>Gắn <b>Tên thật + Ảnh đại diện + Huy hiệu xác thực</b> vào mọi lời chúc, ảnh góp và video góp để cả nhà biết ngay ai vừa gửi.</li>' +
+        '    <li>Tự động điền sẵn danh tính, không phải nhập lại tên mỗi lần bình luận hay góp kỷ niệm.</li>' +
+        '    <li>Bảo mật tuyệt đối chuẩn OAuth 2.0 chính chủ Google/Facebook — web <b>không bao giờ</b> đọc hay lưu mật khẩu của bạn.</li>' +
+        '    <li>Tài khoản chủ web (<code>vanthaiphammm@gmail.com</code>) tự động mở quyền <b>Quản trị viên cao nhất (Owner Admin)</b> ngay trên web.</li>' +
+        '  </ul>' +
+        '</div>';
+
+      modal.appendChild(backdrop);
+      modal.appendChild(card);
+      document.body.appendChild(modal);
+
+      function closeAcc() { modal.hidden = true; }
+      backdrop.addEventListener("click", closeAcc);
+      card.querySelector(".haha-mod-close").addEventListener("click", closeAcc);
+
+      const loggedView = card.querySelector("#haha-auth-logged-view");
+      const guestView = card.querySelector("#haha-auth-guest-view");
+      const googleSlot = card.querySelector("#haha-google-btn-slot");
+      const googleFallbackBtn = card.querySelector("#haha-google-fallback-btn");
+      const fbBtn = card.querySelector("#haha-fb-login-btn");
+      const quickForm = card.querySelector("#haha-quick-profile-form");
+
+      function renderModalState() {
+        if (currentUser && currentUser.name) {
+          loggedView.hidden = false;
+          guestView.hidden = true;
+          const ownerTag = isOwnerAccount(currentUser)
+            ? '<span class="haha-owner-badge">★ Owner Admin (Toàn quyền)</span>'
+            : "";
+          const providerLabel =
+            currentUser.provider === "google"
+              ? "Đã xác thực qua Google"
+              : currentUser.provider === "facebook"
+              ? "Đã xác thực qua Facebook"
+              : "Hồ sơ gia đình (" + (currentUser.role || "Thành viên") + ")";
+          const avHtml = currentUser.avatar
+            ? '<img class="haha-auth-avatar-lg" src="' + currentUser.avatar + '" alt="">'
+            : '<div class="haha-auth-avatar-lg">' +
+              String(currentUser.name).trim().slice(0, 2).toUpperCase() +
+              "</div>";
+          loggedView.innerHTML =
+            '<div class="haha-auth-profile-banner">' +
+            avHtml +
+            '  <div>' +
+            '    <strong>' + currentUser.name + '</strong>' +
+            '    <div class="haha-mod-sub">' + providerLabel + (currentUser.email ? " · " + currentUser.email : "") + '</div>' +
+            ownerTag +
+            '  </div>' +
+            '</div>' +
+            '<div class="haha-mod-actions">' +
+            (isOwnerAccount(currentUser)
+              ? '<button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-open-owner-panel">🛡️ Mở Quản trị Owner</button>'
+              : "") +
+            '  <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-user-logout-btn">Đăng xuất</button>' +
+            '</div>';
+
+          const ownerOpen = loggedView.querySelector("#haha-open-owner-panel");
+          if (ownerOpen) {
+            ownerOpen.addEventListener("click", function () {
+              modal.hidden = true;
+              if (typeof window.__hahaOpenAdminPanel === "function") {
+                window.__hahaOpenAdminPanel();
+              }
+            });
+          }
+          const logoutBtn = loggedView.querySelector("#haha-user-logout-btn");
+          if (logoutBtn) {
+            logoutBtn.addEventListener("click", function () {
+              saveUser(null);
+              renderModalState();
+              magicToast.show("Đã đăng xuất tài khoản cá nhân.", 2400);
+            });
+          }
+        } else {
+          loggedView.hidden = true;
+          guestView.hidden = false;
+        }
+      }
+
+      // Google Identity Services OAuth 2.0 chính chủ (khi có CONFIG.auth.googleClientId)
+      const gClientId = String(authCfg.googleClientId || "").trim();
+      if (gClientId) {
+        googleFallbackBtn.hidden = true;
+        const s = document.createElement("script");
+        s.src = "https://accounts.google.com/gsi/client";
+        s.async = true;
+        s.defer = true;
+        s.onload = function () {
+          if (window.google && window.google.accounts && window.google.accounts.id) {
+            window.google.accounts.id.initialize({
+              client_id: gClientId,
+              callback: function (resp) {
+                const payload = decodeJwtPayloadSafe(resp && resp.credential);
+                if (!payload) return;
+                saveUser({
+                  name: payload.name || payload.email || "Thành viên Google",
+                  email: payload.email || "",
+                  avatar: payload.picture || "",
+                  provider: "google",
+                  googleIdToken: resp.credential,
+                });
+                renderModalState();
+                magicToast.show(
+                  isOwnerAccount(currentUser)
+                    ? "Chào mừng Owner Admin (" + payload.email + ")! 🛡️"
+                    : "Xin chào " + (payload.name || "bạn") + "! ♥",
+                  3200
+                );
+              },
+            });
+            window.google.accounts.id.renderButton(googleSlot, {
+              theme: "outline",
+              size: "large",
+              width: "100%",
+              text: "continue_with",
+            });
+          }
+        };
+        document.head.appendChild(s);
+      } else {
+        googleFallbackBtn.addEventListener("click", function () {
+          magicToast.show(
+            "Chủ web cần dán googleClientId chính chủ vào content.js để bật nút Google 1 chạm (hoặc dùng Hồ sơ nhanh bên dưới).",
+            4500
+          );
+        });
+      }
+
+      // Facebook Login SDK chính chủ (khi có CONFIG.auth.facebookAppId)
+      const fbAppId = String(authCfg.facebookAppId || "").trim();
+      fbBtn.addEventListener("click", function () {
+        if (!fbAppId) {
+          magicToast.show(
+            "Chủ web cần dán facebookAppId chính chủ vào content.js để bật đăng nhập Facebook (hoặc dùng Hồ sơ nhanh bên dưới).",
+            4500
+          );
+          return;
+        }
+        function doFbLogin() {
+          if (!window.FB) return;
+          window.FB.login(
+            function (response) {
+              if (response && response.authResponse) {
+                window.FB.api("/me", { fields: "name,picture.type(large)" }, function (me) {
+                  if (!me || !me.name) return;
+                  saveUser({
+                    name: me.name,
+                    email: "",
+                    avatar: (me.picture && me.picture.data && me.picture.data.url) || "",
+                    provider: "facebook",
+                  });
+                  renderModalState();
+                  magicToast.show("Xin chào " + me.name + "! ♥", 2800);
+                });
+              }
+            },
+            { scope: "public_profile" }
+          );
+        }
+        if (window.FB) {
+          doFbLogin();
+        } else {
+          window.fbAsyncInit = function () {
+            window.FB.init({ appId: fbAppId, cookie: true, xfbml: false, version: "v19.0" });
+            doFbLogin();
+          };
+          const fbScript = document.createElement("script");
+          fbScript.src = "https://connect.facebook.net/vi_VN/sdk.js";
+          fbScript.async = true;
+          document.head.appendChild(fbScript);
+        }
+      });
+
+      quickForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        const nameVal = (card.querySelector("#haha-quick-name").value || "").trim();
+        const roleVal = card.querySelector("#haha-quick-role").value || "Thành viên";
+        if (!nameVal) return;
+        saveUser({
+          name: nameVal,
+          role: roleVal,
+          email: "",
+          avatar: "",
+          provider: "local",
+        });
+        renderModalState();
+        magicToast.show("Đã lưu hồ sơ: " + nameVal + " (" + roleVal + ") ♥", 2800);
+      });
+
+      modal.__refresh = renderModalState;
+      accountModal = modal;
+      return modal;
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      const m = ensureAccountModal();
+      m.__refresh();
+      m.hidden = false;
+    });
+
+    renderToggleIcon();
+    if (currentUser) {
+      setTimeout(function () {
+        try {
+          window.dispatchEvent(new CustomEvent("haha:user-changed", { detail: currentUser }));
+        } catch (e) {}
+      }, 250);
+    }
   }
 
   /* --------------------------------------------------------------------------
@@ -18123,6 +18637,14 @@
         '  <label class="haha-mod-label">Chọn ảnh (tối đa 3 ảnh/lần)' +
         '    <input type="file" id="haha-contrib-files" accept="image/*" multiple required class="haha-mod-file">' +
         '  </label>' +
+        '  <div class="haha-crop-box" id="haha-contrib-crop-box" hidden>' +
+        '    <div class="haha-crop-stage" id="haha-contrib-crop-stage"><img id="haha-contrib-crop-img" alt="Căn khung ảnh vuông"></div>' +
+        '    <div class="haha-crop-hint">☝️ Chạm kéo trực tiếp trên ảnh hoặc trượt bên dưới để căn mặt bé vào giữa khung vuông (xem Album vẫn đầy đủ ảnh gốc!)</div>' +
+        '    <div class="haha-crop-sliders">' +
+        '      <label>Trái ↔ Phải (<span id="haha-crop-x-val">50%</span>)<input type="range" id="haha-crop-x" min="0" max="100" value="50"></label>' +
+        '      <label>Trên ↕ Dưới (<span id="haha-crop-y-val">50%</span>)<input type="range" id="haha-crop-y" min="0" max="100" value="50"></label>' +
+        '    </div>' +
+        '  </div>' +
         '  <label class="haha-mod-label">Tên người gửi' +
         '    <input type="text" id="haha-contrib-author" maxlength="50" placeholder="Ví dụ: Bà ngoại, Cô Lan, Bố Thái..." class="haha-mod-input">' +
         '  </label>' +
@@ -18150,10 +18672,66 @@
 
       const form = card.querySelector("#haha-contrib-form");
       const filesInput = card.querySelector("#haha-contrib-files");
+      const cropBox = card.querySelector("#haha-contrib-crop-box");
+      const cropStage = card.querySelector("#haha-contrib-crop-stage");
+      const cropImg = card.querySelector("#haha-contrib-crop-img");
+      const cropX = card.querySelector("#haha-crop-x");
+      const cropY = card.querySelector("#haha-crop-y");
+      const cropXVal = card.querySelector("#haha-crop-x-val");
+      const cropYVal = card.querySelector("#haha-crop-y-val");
       const authorInput = card.querySelector("#haha-contrib-author");
       const captionInput = card.querySelector("#haha-contrib-caption");
       const statusEl = card.querySelector("#haha-contrib-status");
       const submitBtn = card.querySelector("#haha-contrib-submit");
+
+      let posX = 50;
+      let posY = 50;
+      function applyCropPos() {
+        posX = Math.max(0, Math.min(100, Math.round(posX)));
+        posY = Math.max(0, Math.min(100, Math.round(posY)));
+        cropX.value = String(posX);
+        cropY.value = String(posY);
+        cropXVal.textContent = posX + "%";
+        cropYVal.textContent = posY + "%";
+        cropImg.style.objectPosition = posX + "% " + posY + "%";
+      }
+      cropX.addEventListener("input", function () { posX = Number(cropX.value); applyCropPos(); });
+      cropY.addEventListener("input", function () { posY = Number(cropY.value); applyCropPos(); });
+
+      // Hỗ trợ chạm kéo trực tiếp ngón tay / chuột trên khung vuông 1:1
+      let dragStart = null;
+      cropStage.addEventListener("pointerdown", function (ev) {
+        dragStart = { x: ev.clientX, y: ev.clientY, px: posX, py: posY };
+        if (cropStage.setPointerCapture) cropStage.setPointerCapture(ev.pointerId);
+      });
+      cropStage.addEventListener("pointermove", function (ev) {
+        if (!dragStart) return;
+        const dx = ev.clientX - dragStart.x;
+        const dy = ev.clientY - dragStart.y;
+        posX = dragStart.px - dx * 0.5;
+        posY = dragStart.py - dy * 0.5;
+        applyCropPos();
+      });
+      ["pointerup", "pointercancel"].forEach(function (evName) {
+        cropStage.addEventListener(evName, function () { dragStart = null; });
+      });
+
+      filesInput.addEventListener("change", function () {
+        const f0 = filesInput.files && filesInput.files[0];
+        if (!f0) {
+          cropBox.hidden = true;
+          return;
+        }
+        posX = 50;
+        posY = 50;
+        applyCropPos();
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          cropImg.src = ev.target.result;
+          cropBox.hidden = false;
+        };
+        reader.readAsDataURL(f0);
+      });
 
       form.addEventListener("submit", function (ev) {
         ev.preventDefault();
@@ -18219,6 +18797,7 @@
                 chapterId: chapterId,
                 author: author,
                 caption: caption,
+                thumbPos: posX + "% " + posY + "%",
                 fileName: f.name || photoId + ".jpg",
                 mimeType: "image/jpeg",
                 dataBase64: res.base64,
@@ -18250,11 +18829,213 @@
       const modal = ensureContributeModal();
       const label = modal.querySelector("#haha-contrib-chapter-label");
       const statusEl = modal.querySelector("#haha-contrib-status");
+      const authorEl = modal.querySelector("#haha-contrib-author");
+      const curUser = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
+      if (authorEl && curUser && curUser.name && !authorEl.value.trim()) {
+        authorEl.value = curUser.name;
+      }
       if (label) {
         label.textContent = "Mục đang chọn: " + (activeChapterInfo.badge || activeChapterInfo.id);
       }
       if (statusEl) statusEl.textContent = "";
       modal.hidden = false;
+    };
+
+    // 2.5. Tải Video góp ĐÃ DUYỆT (?action=videos) & Hộp thoại "+ Góp video" (hỗ trợ cả video nặng không giới hạn dung lượng qua Drive)
+    function syncApprovedCloudVideos() {
+      const apiUrl = getApiUrl();
+      if (!apiUrl || typeof fetch !== "function") return Promise.resolve();
+      const sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
+      return fetch(apiUrl + sep + "action=videos")
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && Array.isArray(data.videos) && typeof window.__hahaVideoCloudHook === "function") {
+            window.__hahaVideoCloudHook(data.videos);
+          }
+        })
+        .catch(function () {});
+    }
+
+    let videoModal = null;
+    let isUploadingVideo = false;
+    function ensureVideoContributeModal() {
+      if (videoModal) return videoModal;
+      const modal = el("div", "haha-mod-modal");
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-label", "Góp video kỷ niệm cho Haha");
+      modal.hidden = true;
+
+      const authCfg = (typeof CONFIG !== "undefined" && CONFIG.auth) ? CONFIG.auth : {};
+      const largeFormUrl = String(authCfg.largeVideoDriveFormUrl || "").trim();
+
+      const backdrop = el("div", "haha-mod-backdrop");
+      const card = el("div", "haha-mod-card");
+      card.innerHTML =
+        '<div class="haha-mod-head">' +
+        '  <div>' +
+        '    <h3 class="haha-mod-title">🎬 Góp video kỷ niệm cho Haha</h3>' +
+        '    <p class="haha-mod-sub">Mọi video sẽ chờ bố mẹ duyệt trước khi hiển thị công khai (tự báo Gmail)</p>' +
+        '  </div>' +
+        '  <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
+        '</div>' +
+        '<form class="haha-mod-form" id="haha-video-contrib-form">' +
+        '  <label class="haha-mod-label">Cách 1: Chọn video ngắn tải trực tiếp (≤ 12 MB)' +
+        '    <input type="file" id="haha-vcontrib-file" accept="video/*" class="haha-mod-file">' +
+        '  </label>' +
+        '  <label class="haha-mod-label">Cách 2 (Video 4K / dài KHÔNG giới hạn dung lượng): Dán link Google Drive chia sẻ' +
+        '    <input type="url" id="haha-vcontrib-link" placeholder="https://drive.google.com/file/d/..." class="haha-mod-input">' +
+        '  </label>' +
+        (largeFormUrl
+          ? '<a class="haha-mod-btn haha-mod-btn-ghost" target="_blank" rel="noopener" href="' +
+            largeFormUrl +
+            '">☁️ Hoặc tải video dung lượng lớn thẳng lên Drive của Admin</a>'
+          : '<p class="haha-mod-notice">Mẹo cho video rất nặng (100MB – hàng GB): tải video lên Google Drive rồi dán link chia sẻ vào ô trên, không bị giới hạn dung lượng!</p>') +
+        '  <label class="haha-mod-label">Tên người gửi' +
+        '    <input type="text" id="haha-vcontrib-author" maxlength="50" placeholder="Ví dụ: Bố Thái, Mẹ Ngọc, Bà nội..." class="haha-mod-input">' +
+        '  </label>' +
+        '  <label class="haha-mod-label">Chú thích video' +
+        '    <input type="text" id="haha-vcontrib-caption" maxlength="160" placeholder="Ví dụ: Haha tập lẫy siêu đáng yêu..." class="haha-mod-input">' +
+        '  </label>' +
+        '  <div class="haha-mod-status" id="haha-vcontrib-status" aria-live="polite"></div>' +
+        '  <div class="haha-mod-actions">' +
+        '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" data-vcontrib-close>Hủy</button>' +
+        '    <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-vcontrib-submit">Gửi video chờ duyệt ♥</button>' +
+        '  </div>' +
+        '</form>';
+
+      modal.appendChild(backdrop);
+      modal.appendChild(card);
+      document.body.appendChild(modal);
+
+      function closeV() { if (!isUploadingVideo) modal.hidden = true; }
+      backdrop.addEventListener("click", closeV);
+      card.querySelector(".haha-mod-close").addEventListener("click", closeV);
+      card.querySelector("[data-vcontrib-close]").addEventListener("click", closeV);
+
+      const vForm = card.querySelector("#haha-video-contrib-form");
+      const vFileIn = card.querySelector("#haha-vcontrib-file");
+      const vLinkIn = card.querySelector("#haha-vcontrib-link");
+      const vAuthorIn = card.querySelector("#haha-vcontrib-author");
+      const vCapIn = card.querySelector("#haha-vcontrib-caption");
+      const vStatus = card.querySelector("#haha-vcontrib-status");
+      const vSubmit = card.querySelector("#haha-vcontrib-submit");
+
+      vForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (isUploadingVideo) return;
+        const apiUrl = getApiUrl();
+        if (!apiUrl) return;
+        const file = vFileIn.files && vFileIn.files[0];
+        const link = vLinkIn.value.trim();
+        if (!file && !link) {
+          vStatus.textContent = "Bạn hãy chọn file video hoặc dán link Google Drive nhé.";
+          return;
+        }
+        const author = vAuthorIn.value.trim() || "Người thân của Haha";
+        const caption = vCapIn.value.trim() || "Video gia đình vừa góp ♥";
+        const videoId = "vid-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
+
+        if (link) {
+          isUploadingVideo = true;
+          vSubmit.disabled = true;
+          vStatus.textContent = "Đang gửi link video vào hàng đợi duyệt...";
+          fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              type: "video_link",
+              id: videoId,
+              author: author,
+              caption: caption,
+              driveUrl: link,
+              time: formatNowTimeStr(),
+            }),
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (json) {
+              isUploadingVideo = false;
+              vSubmit.disabled = false;
+              if (json && json.ok) {
+                vForm.reset();
+                modal.hidden = true;
+                magicToast.show("Đã gửi video chờ bố mẹ duyệt (đã báo Gmail)! ♥", 4000);
+              } else {
+                vStatus.textContent = "Link không hợp lệ hoặc chưa gửi được, bạn kiểm tra lại nhé.";
+              }
+            })
+            .catch(function () {
+              isUploadingVideo = false;
+              vSubmit.disabled = false;
+              vStatus.textContent = "Lỗi mạng, vui lòng thử lại.";
+            });
+          return;
+        }
+
+        if (file.size > 12 * 1024 * 1024) {
+          vStatus.textContent =
+            "Video nặng hơn 12 MB (" +
+            (file.size / (1024 * 1024)).toFixed(1) +
+            " MB). Hãy tải lên Google Drive rồi dán link chia sẻ vào ô Cách 2 để không giới hạn dung lượng nhé!";
+          return;
+        }
+
+        isUploadingVideo = true;
+        vSubmit.disabled = true;
+        vStatus.textContent = "Đang tải video lên Google Drive của Admin...";
+        const reader = new FileReader();
+        reader.onload = function () {
+          const resStr = String(reader.result || "");
+          const base64 = resStr.indexOf(",") !== -1 ? resStr.split(",")[1] : "";
+          fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              type: "video_file",
+              id: videoId,
+              author: author,
+              caption: caption,
+              fileName: file.name || videoId + ".mp4",
+              mimeType: file.type || "video/mp4",
+              dataBase64: base64,
+              time: formatNowTimeStr(),
+            }),
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (json) {
+              isUploadingVideo = false;
+              vSubmit.disabled = false;
+              if (json && json.ok) {
+                vForm.reset();
+                modal.hidden = true;
+                magicToast.show("Đã tải video lên hàng đợi duyệt (đã báo Gmail)! ♥", 4000);
+              } else {
+                vStatus.textContent = "Chưa tải được video, bạn thử lại hoặc dùng Cách 2 nhé.";
+              }
+            })
+            .catch(function () {
+              isUploadingVideo = false;
+              vSubmit.disabled = false;
+              vStatus.textContent = "Lỗi mạng khi tải video, thử lại nhé.";
+            });
+        };
+        reader.readAsDataURL(file);
+      });
+
+      videoModal = modal;
+      return modal;
+    }
+
+    window.__hahaOpenVideoContributeModal = function () {
+      const m = ensureVideoContributeModal();
+      const authorEl = m.querySelector("#haha-vcontrib-author");
+      const curUser = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
+      if (authorEl && curUser && curUser.name && !authorEl.value.trim()) {
+        authorEl.value = curUser.name;
+      }
+      const st = m.querySelector("#haha-vcontrib-status");
+      if (st) st.textContent = "";
+      m.hidden = false;
     };
 
     // 3. Bảng Duyệt Admin ẩn (?admin=1 hoặc chạm 7 lần con dấu lá thư)
@@ -18325,8 +19106,15 @@
         '<div id="haha-admin-queue-view" hidden>' +
         '  <div class="haha-admin-toolbar">' +
         '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-admin-refresh-btn">↻ Tải lại</button>' +
-        '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-admin-add-btn">+ Bổ sung ảnh</button>' +
+        '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-admin-add-btn">+ Ảnh</button>' +
+        '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-admin-add-video-btn">+ Video</button>' +
         '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-admin-logout-btn">Đăng xuất</button>' +
+        '  </div>' +
+        '  <div class="haha-admin-tabs" id="haha-admin-tabs">' +
+        '    <button type="button" class="haha-admin-tab is-active" data-admin-tab="photos">📷 Ảnh chờ</button>' +
+        '    <button type="button" class="haha-admin-tab" data-admin-tab="videos">🎬 Video chờ</button>' +
+        '    <button type="button" class="haha-admin-tab" data-admin-tab="comments">💌 Bình luận chờ</button>' +
+        '    <button type="button" class="haha-admin-tab" data-admin-tab="owner" id="haha-admin-owner-tab" hidden>🛡️ Quản lý đã duyệt (Owner)</button>' +
         '  </div>' +
         '  <div class="haha-mod-status" id="haha-admin-queue-status" aria-live="polite"></div>' +
         '  <div class="haha-admin-list" id="haha-admin-list"></div>' +
@@ -18345,6 +19133,27 @@
       const loginBtn = card.querySelector("#haha-admin-login-btn");
       const queueStatus = card.querySelector("#haha-admin-queue-status");
       const listEl = card.querySelector("#haha-admin-list");
+      const ownerTabBtn = card.querySelector("#haha-admin-owner-tab");
+      let activeAdminTab = "photos";
+      let cachedQueueData = { pending: [], pendingVideos: [], pendingComments: [], approvedAll: [], isOwner: false };
+
+      function getAdminAuthPayload() {
+        const curUser = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
+        return {
+          adminPin: getSessionPin(),
+          googleIdToken: (curUser && curUser.googleIdToken) || "",
+        };
+      }
+
+      card.querySelectorAll("[data-admin-tab]").forEach(function (tBtn) {
+        tBtn.addEventListener("click", function () {
+          activeAdminTab = tBtn.getAttribute("data-admin-tab") || "photos";
+          card.querySelectorAll("[data-admin-tab]").forEach(function (b) {
+            b.classList.toggle("is-active", b === tBtn);
+          });
+          renderActiveAdminTab();
+        });
+      });
 
       function closeAdmin() { modal.hidden = true; }
       backdrop.addEventListener("click", closeAdmin);
@@ -18427,9 +19236,11 @@
 
           saveBtn.addEventListener("click", function () {
             setRowBusy(true);
+            const auth = getAdminAuthPayload();
             postAdmin({
               type: "admin_update_pending",
-              adminPin: getSessionPin(),
+              adminPin: auth.adminPin,
+              googleIdToken: auth.googleIdToken,
               targetId: item.id,
               chapterId: chSelect.value,
               author: authorIn.value.trim(),
@@ -18458,9 +19269,11 @@
               return;
             }
             setRowBusy(true);
+            const auth = getAdminAuthPayload();
             postAdmin({
               type: "admin_review",
-              adminPin: getSessionPin(),
+              adminPin: auth.adminPin,
+              googleIdToken: auth.googleIdToken,
               targetId: item.id,
               decision: "approve",
               chapterId: chSelect.value,
@@ -18492,9 +19305,11 @@
               return;
             }
             setRowBusy(true);
+            const auth = getAdminAuthPayload();
             postAdmin({
               type: "admin_review",
-              adminPin: getSessionPin(),
+              adminPin: auth.adminPin,
+              googleIdToken: auth.googleIdToken,
               targetId: item.id,
               decision: "reject",
               reviewer: (reviewerInput.value || "").trim() || "Admin Web",
@@ -18521,20 +19336,204 @@
         });
       }
 
+      function renderPendingVideos(items) {
+        listEl.innerHTML = "";
+        if (!items || !items.length) {
+          queueStatus.textContent = "Hiện không có video nào đang chờ duyệt.";
+          return;
+        }
+        queueStatus.textContent = "Có " + items.length + " video đang chờ duyệt:";
+        items.forEach(function (v) {
+          const row = el("div", "haha-admin-item");
+          const body = el("div", "haha-admin-item-body");
+          body.appendChild(el("div", "haha-admin-meta", "ID: " + v.id + " · " + (v.createdAt || "")));
+          body.appendChild(el("div", "", "👤 " + (v.author || "Người thân") + " — " + (v.caption || "")));
+          if (v.previewUrl || v.driveUrl) {
+            const link = el("a", "haha-removed-btn", "▶ Xem trước video trên Drive");
+            link.href = v.driveUrl || v.previewUrl;
+            link.target = "_blank";
+            link.rel = "noopener";
+            body.appendChild(link);
+          }
+          const btns = el("div", "haha-admin-item-actions");
+          const appBtn = el("button", "haha-mod-btn haha-mod-btn-primary", "✓ Duyệt & Khóa");
+          appBtn.type = "button";
+          const rejBtn = el("button", "haha-mod-btn haha-mod-btn-danger", "Từ chối");
+          rejBtn.type = "button";
+          function reviewVid(dec) {
+            if (!window.confirm(dec === "approve" ? "Duyệt video này lên web công khai?" : "Từ chối video này?")) return;
+            appBtn.disabled = true;
+            rejBtn.disabled = true;
+            const auth = getAdminAuthPayload();
+            postAdmin({
+              type: "admin_review_video",
+              adminPin: auth.adminPin,
+              googleIdToken: auth.googleIdToken,
+              targetId: v.id,
+              decision: dec,
+              reviewer: (reviewerInput.value || "").trim() || "Admin Web",
+            }).then(function (res) {
+              if (res && res.ok) {
+                row.remove();
+                magicToast.show(dec === "approve" ? "Đã duyệt video lên web! ♥" : "Đã từ chối video.", 2800);
+                syncApprovedCloudVideos();
+              } else {
+                appBtn.disabled = false;
+                rejBtn.disabled = false;
+                magicToast.show("Chưa xử lý được video.", 2800);
+              }
+            });
+          }
+          appBtn.addEventListener("click", function () { reviewVid("approve"); });
+          rejBtn.addEventListener("click", function () { reviewVid("reject"); });
+          btns.appendChild(appBtn);
+          btns.appendChild(rejBtn);
+          body.appendChild(btns);
+          row.appendChild(body);
+          listEl.appendChild(row);
+        });
+      }
+
+      function renderPendingComments(items) {
+        listEl.innerHTML = "";
+        if (!items || !items.length) {
+          queueStatus.textContent = "Hiện không có bình luận nào đang chờ duyệt.";
+          return;
+        }
+        queueStatus.textContent = "Có " + items.length + " bình luận đang chờ duyệt:";
+        items.forEach(function (c) {
+          const row = el("div", "haha-admin-item");
+          const body = el("div", "haha-admin-item-body");
+          body.appendChild(el("div", "haha-admin-meta", "ID: " + c.id + " · " + (c.author || "") + " · " + (c.time || "")));
+          const txtIn = document.createElement("input");
+          txtIn.type = "text";
+          txtIn.className = "haha-mod-input";
+          txtIn.value = c.text || "";
+          body.appendChild(txtIn);
+          const btns = el("div", "haha-admin-item-actions");
+          const appBtn = el("button", "haha-mod-btn haha-mod-btn-primary", "✓ Duyệt & Khóa");
+          appBtn.type = "button";
+          const rejBtn = el("button", "haha-mod-btn haha-mod-btn-danger", "Từ chối");
+          rejBtn.type = "button";
+          function reviewCmt(dec) {
+            appBtn.disabled = true;
+            rejBtn.disabled = true;
+            const auth = getAdminAuthPayload();
+            postAdmin({
+              type: "admin_review_comment",
+              adminPin: auth.adminPin,
+              googleIdToken: auth.googleIdToken,
+              targetId: c.id,
+              text: txtIn.value.trim(),
+              decision: dec,
+              reviewer: (reviewerInput.value || "").trim() || "Admin Web",
+            }).then(function (res) {
+              if (res && res.ok) {
+                row.remove();
+                magicToast.show(dec === "approve" ? "Đã duyệt bình luận lên mọi chủ đề! ♥" : "Đã từ chối bình luận.", 2800);
+                if (typeof window.__hahaRefreshComments === "function") window.__hahaRefreshComments();
+              } else {
+                appBtn.disabled = false;
+                rejBtn.disabled = false;
+                magicToast.show("Chưa xử lý được bình luận.", 2800);
+              }
+            });
+          }
+          appBtn.addEventListener("click", function () { reviewCmt("approve"); });
+          rejBtn.addEventListener("click", function () { reviewCmt("reject"); });
+          btns.appendChild(appBtn);
+          btns.appendChild(rejBtn);
+          body.appendChild(btns);
+          row.appendChild(body);
+          listEl.appendChild(row);
+        });
+      }
+
+      function renderOwnerApprovedManager(items) {
+        listEl.innerHTML = "";
+        if (!cachedQueueData.isOwner) {
+          queueStatus.textContent = "Chỉ tài khoản Owner (vanthaiphammm@gmail.com) mới có quyền gỡ nội dung đã duyệt.";
+          return;
+        }
+        if (!items || !items.length) {
+          queueStatus.textContent = "Chưa có nội dung đóng góp đã duyệt nào.";
+          return;
+        }
+        queueStatus.textContent =
+          "Quyền Owner (vanthaiphammm@gmail.com): Gỡ ảnh/video sẽ chuyển thành thẻ phản hồi lịch sự; gỡ bình luận sẽ chuyển thành lời gửi hoa & tim ♥";
+        items.forEach(function (it) {
+          const row = el("div", "haha-admin-item");
+          const body = el("div", "haha-admin-item-body");
+          const kindLabel = it.kind === "photo" ? "📷 Ảnh" : it.kind === "video" ? "🎬 Video" : "💌 Bình luận";
+          body.appendChild(el("div", "haha-admin-meta", kindLabel + " · ID: " + it.id + " · " + (it.author || "")));
+          body.appendChild(el("div", "", it.label || ""));
+          const btns = el("div", "haha-admin-item-actions");
+          const remBtn = el("button", "haha-mod-btn haha-mod-btn-danger", "🗑 Gỡ nội dung này (Owner)");
+          remBtn.type = "button";
+          remBtn.addEventListener("click", function () {
+            if (!window.confirm("Xác nhận dùng quyền Owner để gỡ mục này khỏi web công khai?")) return;
+            remBtn.disabled = true;
+            const auth = getAdminAuthPayload();
+            postAdmin({
+              type: "owner_remove",
+              adminPin: auth.adminPin,
+              googleIdToken: auth.googleIdToken,
+              kind: it.kind,
+              targetId: it.id,
+            }).then(function (res) {
+              if (res && res.ok) {
+                row.remove();
+                magicToast.show("Owner đã gỡ nội dung thành công!", 2800);
+                syncApprovedCloudPhotos();
+                syncApprovedCloudVideos();
+                if (typeof window.__hahaRefreshComments === "function") window.__hahaRefreshComments();
+              } else {
+                remBtn.disabled = false;
+                magicToast.show("Không đủ quyền Owner hoặc lỗi mạng.", 3000);
+              }
+            });
+          });
+          btns.appendChild(remBtn);
+          body.appendChild(btns);
+          row.appendChild(body);
+          listEl.appendChild(row);
+        });
+      }
+
+      function renderActiveAdminTab() {
+        if (activeAdminTab === "videos") renderPendingVideos(cachedQueueData.pendingVideos);
+        else if (activeAdminTab === "comments") renderPendingComments(cachedQueueData.pendingComments);
+        else if (activeAdminTab === "owner") renderOwnerApprovedManager(cachedQueueData.approvedAll);
+        else renderPendingList(cachedQueueData.pending);
+      }
+
       function loadPendingQueue() {
-        const pin = getSessionPin();
-        if (!pin) {
+        const auth = getAdminAuthPayload();
+        if (!auth.adminPin && !auth.googleIdToken) {
           showAuth("");
           return;
         }
         authView.hidden = true;
         queueView.hidden = false;
-        queueStatus.textContent = "Đang tải danh sách ảnh chờ duyệt...";
+        queueStatus.textContent = "Đang tải danh sách chờ duyệt...";
         listEl.innerHTML = "";
 
-        postAdmin({ type: "admin_list_pending", adminPin: pin }).then(function (res) {
-          if (res && res.ok && Array.isArray(res.pending)) {
-            renderPendingList(res.pending);
+        postAdmin({
+          type: "admin_list_pending",
+          adminPin: auth.adminPin,
+          googleIdToken: auth.googleIdToken,
+        }).then(function (res) {
+          if (res && res.ok) {
+            cachedQueueData = {
+              pending: Array.isArray(res.pending) ? res.pending : [],
+              pendingVideos: Array.isArray(res.pendingVideos) ? res.pendingVideos : [],
+              pendingComments: Array.isArray(res.pendingComments) ? res.pendingComments : [],
+              approvedAll: Array.isArray(res.approvedAll) ? res.approvedAll : [],
+              isOwner: !!res.isOwner,
+            };
+            if (ownerTabBtn) ownerTabBtn.hidden = !cachedQueueData.isOwner;
+            if (!cachedQueueData.isOwner && activeAdminTab === "owner") activeAdminTab = "photos";
+            renderActiveAdminTab();
           } else {
             setSessionPin("");
             showAuth(
@@ -18576,6 +19575,12 @@
           window.__hahaOpenContributeModal({ id: first.id, badge: first.label });
         }
       });
+      card.querySelector("#haha-admin-add-video-btn").addEventListener("click", function () {
+        modal.hidden = true;
+        if (typeof window.__hahaOpenVideoContributeModal === "function") {
+          window.__hahaOpenVideoContributeModal();
+        }
+      });
       card.querySelector("#haha-admin-logout-btn").addEventListener("click", function () {
         setSessionPin("");
         showAuth("Đã đăng xuất khỏi chế độ duyệt Admin.");
@@ -18583,7 +19588,8 @@
 
       modal.__openAdmin = function () {
         modal.hidden = false;
-        if (getSessionPin()) loadPendingQueue();
+        const auth = getAdminAuthPayload();
+        if (auth.adminPin || auth.googleIdToken) loadPendingQueue();
         else showAuth("");
       };
 
@@ -18629,8 +19635,12 @@
       });
     }
 
-    // Tải ảnh đã duyệt ngay khi trang khởi chạy
+    // Expose mở bảng Admin cho Owner sau khi đăng nhập Google OAuth
+    window.__hahaOpenAdminPanel = openAdminModal;
+
+    // Tải ảnh & video đã duyệt ngay khi trang khởi chạy
     syncApprovedCloudPhotos();
+    syncApprovedCloudVideos();
   }
 
   /* --------------------------------------------------------------------------
@@ -18684,6 +19694,7 @@
     initPwaSystem();
     preloadFestivalBackdropsOnIdle();
     photoReactions.syncFromCloud();
+    initUserAccountSystem();
     initCloudPhotoAndAdminSystem();
   }
 

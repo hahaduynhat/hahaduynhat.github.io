@@ -31,7 +31,7 @@
 
   <link rel="preload" as="image" href="assets/photos/cover.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/photos/bg-christmas-soft.jpg">
-  <link rel="stylesheet" href="style.css?v=20261217b">
+  <link rel="stylesheet" href="style.css?v=20261217c">
 </head>
 <body>
   <!-- Ánh sáng môi trường tự chuyển hóa theo Giờ Việt Nam (Bình minh · Ban ngày · Hoàng hôn · Đêm sao) -->
@@ -389,7 +389,15 @@
     </svg>
   </button>
 
-  <!-- Nút Người bạn trong nhà (AI theo 14 chủ đề lễ hội) ngay dưới nút Mục lục (cùng kích thước tròn đồng bộ) -->
+  <!-- Nút Tài khoản cá nhân / Đăng nhập (đặt giữa nút Mục lục và nút Chat Gemini, tự đổi màu theo chủ đề) -->
+  <button type="button" id="account-toggle" class="account-toggle" aria-haspopup="dialog" aria-expanded="false" aria-label="Đăng nhập / Tài khoản cá nhân" title="Đăng nhập / Hồ sơ cá nhân">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4 20c1.6-3.5 4.5-5 8-5s6.4 1.5 8 5"/>
+    </svg>
+  </button>
+
+  <!-- Nút Người bạn trong nhà (AI theo 14 chủ đề lễ hội) ngay dưới nút Tài khoản -->
   <button type="button" id="gemini-toggle" class="gemini-toggle" aria-haspopup="dialog" aria-expanded="false" aria-label="Trò chuyện cùng Tiên Tuyết Bông nhà Haha" title="Trò chuyện cùng Tiên Tuyết Bông nhà Haha">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
       <path d="M12 2C12.7 7.1 16.9 11.3 22 12C16.9 12.7 12.7 16.9 12 22C11.3 16.9 7.1 12.7 2 12C7.1 11.3 11.3 7.1 12 2Z"/>
@@ -458,9 +466,9 @@
       <button type="button" id="toc-close" class="toc-close" aria-label="Đóng mục lục"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <ul id="toc-list" class="toc-list"></ul>
-    <div id="toc-pwa-wrap" class="toc-pwa-wrap">
-      <button type="button" id="toc-pwa-install-btn" class="toc-pwa-btn">📲 Cài App Bé Haha về máy</button>
-      <button type="button" id="toc-admin-open-btn" class="toc-admin-btn">🛡️ Duyệt ảnh (Admin)</button>
+    <div id="toc-footer-tools" class="toc-footer-tools">
+      <button type="button" id="toc-pwa-install-btn" class="toc-tool-btn toc-tool-pwa">📲 Cài App</button>
+      <button type="button" id="toc-admin-open-btn" class="toc-tool-btn toc-tool-admin">🛡️ Admin</button>
     </div>
   </nav>
 
@@ -722,7 +730,7 @@
   <!-- Lớp sinh vật & bất ngờ tương tác ngẫu nhiên theo 14 dịp lễ (chỉ hiện ở trang chính / mục lục / thời tiết / nhạc, tự ẩn khi xem ảnh hoặc video) -->
   <div id="critter-layer" class="critter-layer" aria-hidden="true"></div>
 
-  <script src="content.js?v=20261217b" defer></script>
-  <script src="app.js?v=20261217b" defer></script>
+  <script src="content.js?v=20261217c" defer></script>
+  <script src="app.js?v=20261217c" defer></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
    - Stale-While-Revalidate cho ảnh/icon/nhạc nhẹ -> Mở tức thì 0.1s, xem lại mượt cả khi mạng yếu!
    - Không can thiệp video .mp4 (tránh lỗi Range Request trên iOS Safari) và API ngoài (thời tiết, YouTube, AI).
    ========================================================================== */
-const CACHE_NAME = "haha-pwa-v20261215w";
+const CACHE_NAME = "haha-pwa-v20261217c";
 const CORE_PRECACHE = [
   "./",
   "./index.html",
@@ -64,9 +64,9 @@ self.addEventListener("fetch", function (event) {
     url.pathname.endsWith("/");
 
   if (isDocumentOrCode) {
-    // Network-First: có mạng lấy bản mới nhất ngay, mất mạng mở ngay bản đã lưu
+    // Network-First kèm cache: "no-cache" -> Ép iPhone Safari PWA luôn lấy bản mới nhất từ GitHub ngay khi có mạng!
     event.respondWith(
-      fetch(req)
+      fetch(new Request(req, { cache: "no-cache" }))
         .then(function (networkRes) {
           if (networkRes && networkRes.ok && networkRes.type === "basic") {
             const clone = networkRes.clone();
