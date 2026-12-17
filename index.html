@@ -31,7 +31,7 @@
 
   <link rel="preload" as="image" href="assets/photos/cover.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/photos/bg-christmas-soft.jpg">
-  <link rel="stylesheet" href="style.css?v=20261217f">
+  <link rel="stylesheet" href="style.css?v=20261217g">
 </head>
 <body>
   <!-- Ánh sáng môi trường tự chuyển hóa theo Giờ Việt Nam (Bình minh · Ban ngày · Hoàng hôn · Đêm sao) -->
@@ -449,7 +449,15 @@
       </div>
 
       <form id="gemini-form" class="gemini-form">
-        <input type="text" id="gemini-input" class="gemini-input" placeholder="Nhắn hỏi Tiên Bông về Haha hoặc bất cứ điều gì..." maxlength="360" autocomplete="off">
+        <input type="text" id="gemini-input" class="gemini-input" placeholder="Nhắn hoặc bấm mic để nói..." maxlength="360" autocomplete="off">
+        <button type="button" id="gemini-mic" class="gemini-mic" aria-label="Nói bằng giọng nói" title="Nhấn để nói câu hỏi hoặc ra lệnh">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+        </button>
         <button type="submit" id="gemini-send" class="gemini-send" aria-label="Gửi câu hỏi">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="22" y1="2" x2="11" y2="13"/>
@@ -730,7 +738,7 @@
   <!-- Lớp sinh vật & bất ngờ tương tác ngẫu nhiên theo 14 dịp lễ (chỉ hiện ở trang chính / mục lục / thời tiết / nhạc, tự ẩn khi xem ảnh hoặc video) -->
   <div id="critter-layer" class="critter-layer" aria-hidden="true"></div>
 
-  <script src="content.js?v=20261217f" defer></script>
-  <script src="app.js?v=20261217f" defer></script>
+  <script src="content.js?v=20261217g" defer></script>
+  <script src="app.js?v=20261217g" defer></script>
 </body>
 </html>

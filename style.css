@@ -5205,20 +5205,67 @@ body.sound-is-playing .playlist-toggle {
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), 0 0 0 3px rgba(223, 186, 112, 0.22);
 }
 
-/* Tỏa sáng mềm 1 nhịp ngắn (1.3s mỗi 12s qua class .is-shimmer-pulse) -> 0% tải GPU lúc nghỉ trên iPhone */
+/* Tỏa sáng rực dịu 2 lớp + rung nhẹ + zoom nhấn 1.7s mỗi 8.5s (thuần GPU transform/opacity -> 60fps trên iPhone) */
+.playlist-toggle::before,
 .playlist-toggle::after {
   content: "";
   position: absolute;
-  inset: -4px;
+  inset: -6px;
   border-radius: 50%;
-  border: 2px solid var(--gold-bright);
+  border: 2.5px solid var(--gold-bright);
   opacity: 0;
-  transform: scale(0.92);
+  transform: scale(0.9);
   pointer-events: none;
 }
 
+.playlist-toggle::before {
+  background: radial-gradient(circle, rgba(244, 215, 149, 0.45) 0%, transparent 72%);
+  border-color: rgba(255, 232, 168, 0.85);
+}
+
+.playlist-toggle.is-shimmer-pulse {
+  animation: playlistWiggleZoom 1.65s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.playlist-toggle.is-shimmer-pulse::before {
+  animation: playlistGlowWaveOuter 1.65s ease-out 1;
+}
+
 .playlist-toggle.is-shimmer-pulse::after {
-  animation: playlistSoftPulseOnce 1.35s ease-out 1;
+  animation: playlistSoftPulseOnce 1.4s ease-out 1;
+}
+
+@keyframes playlistWiggleZoom {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  18% {
+    transform: scale(1.13) rotate(-6deg);
+  }
+  34% {
+    transform: scale(1.15) rotate(6deg);
+  }
+  50% {
+    transform: scale(1.11) rotate(-4deg);
+  }
+  68% {
+    transform: scale(1.06) rotate(3deg);
+  }
+}
+
+@keyframes playlistGlowWaveOuter {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  30% {
+    opacity: 0.92;
+    transform: scale(1.24);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.68);
+  }
 }
 
 @keyframes playlistSoftPulseOnce {
@@ -5227,19 +5274,20 @@ body.sound-is-playing .playlist-toggle {
     transform: scale(0.92);
   }
   38% {
-    opacity: 0.78;
-    transform: scale(1.14);
+    opacity: 0.85;
+    transform: scale(1.18);
   }
   100% {
     opacity: 0;
-    transform: scale(1.32);
+    transform: scale(1.44);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .playlist-toggle.is-shimmer-pulse,
+  .playlist-toggle.is-shimmer-pulse::before,
   .playlist-toggle.is-shimmer-pulse::after {
     animation: none;
-    display: none;
   }
 }
 
@@ -10207,20 +10255,48 @@ body.is-chrome-dimmed .sound-toggle:focus-visible {
 .gemini-input {
   flex: 1;
   min-width: 0;
-  height: 38px;
+  height: 40px;
   padding: 0 12px;
   border-radius: 999px;
   border: 1.5px solid var(--border-soft);
   background: #FAF6EE;
   color: var(--text-main);
   font-family: var(--font-body);
-  font-size: 0.86rem;
+  font-size: 16px;
   outline: none;
 }
 
 .gemini-input:focus {
   border-color: var(--pine);
   background: #FFFFFF;
+}
+
+.gemini-mic {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-soft);
+  background: #FAF6EE;
+  color: var(--pine);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.gemini-mic.is-listening {
+  background: var(--berry, #8E2933);
+  border-color: var(--gold-bright, #DFBA70);
+  color: #FFFDF8;
+  animation: geminiMicPulse 1s ease-in-out infinite;
+}
+
+@keyframes geminiMicPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
 }
 
 .gemini-send {
@@ -13652,4 +13728,285 @@ summary,
   justify-content: space-between;
   gap: 8px;
   font-size: 0.84rem;
+}
+
+/* ==========================================================================
+   THANH ICON MINI-GAME GỌN 1 HÀNG + VICTORY/BXH TRỰC DIỆN + TỔNG CẢM XÚC
+   ========================================================================== */
+.puzzle-actions.puzzle-icon-dock {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 400px;
+  margin: 14px auto 0;
+  padding: 6px;
+  border-radius: 18px;
+  background: rgba(255, 253, 249, 0.88);
+  border: 1px solid rgba(198, 155, 75, 0.42);
+}
+
+.puzzle-actions.puzzle-icon-dock.is-compact-dock {
+  display: flex;
+  justify-content: center;
+  max-width: 240px;
+  gap: 10px;
+}
+
+.puzzle-actions.puzzle-icon-dock.is-compact-dock .puzzle-icon-btn {
+  min-width: 84px;
+}
+
+.puzzle-icon-btn {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 48px;
+  padding: 6px 4px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--pine);
+  touch-action: manipulation;
+}
+
+.puzzle-icon-btn .puzzle-ico {
+  font-size: 1.08rem;
+  line-height: 1.1;
+}
+
+.puzzle-icon-btn .puzzle-lbl {
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.puzzle-icon-btn.is-active {
+  background: var(--gold-soft);
+  border-color: var(--gold-bright);
+}
+
+.puzzle-icon-btn.puzzle-btn-magic {
+  background: linear-gradient(135deg, var(--pine) 0%, var(--pine-deep) 100%);
+  color: #FFFDF9;
+  border-color: var(--gold-bright);
+}
+
+.haha-victory-card {
+  max-width: 500px;
+  padding: 20px 18px;
+  text-align: center;
+  border: 2px solid var(--gold, #c69b4b);
+  background: linear-gradient(180deg, #fffdf9 0%, #faf0e4 100%);
+}
+
+.haha-vic-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.haha-vic-hero {
+  padding-top: 4px;
+}
+
+.haha-vic-hero .puzzle-reward-title {
+  font-size: clamp(1.55rem, 6vw, 2.05rem);
+  margin: 4px 0 6px;
+}
+
+.haha-vic-msg {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #5b4637;
+  margin: 0 0 10px;
+}
+
+.haha-vic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.haha-vic-actions .haha-mod-btn {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+}
+
+.haha-vic-lb-wrap {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(198, 155, 75, 0.35);
+  text-align: left;
+}
+
+.haha-vic-full-lb {
+  border: none;
+  background: transparent;
+  color: var(--berry, #8e2933);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.haha-game-lb-row {
+  padding: 8px 10px;
+  border-radius: 12px;
+  transition: transform 0.18s ease;
+}
+
+.haha-game-lb-row.is-top-1 {
+  background: linear-gradient(90deg, rgba(244, 215, 149, 0.32), #ffffff);
+  border-color: rgba(198, 155, 75, 0.55);
+}
+
+.haha-game-lb-row.is-top-2 {
+  background: linear-gradient(90deg, rgba(210, 216, 224, 0.28), #ffffff);
+}
+
+.haha-game-lb-row.is-top-3 {
+  background: linear-gradient(90deg, rgba(219, 169, 128, 0.26), #ffffff);
+}
+
+.haha-game-lb-row.is-current-player {
+  background: linear-gradient(90deg, rgba(255, 228, 145, 0.55), rgba(255, 248, 226, 0.96));
+  border: 1.5px solid var(--gold-bright, #c69b4b);
+  box-shadow: 0 4px 12px rgba(198, 155, 75, 0.24);
+}
+
+.haha-lb-av {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--pine, #4e7c5d);
+  color: #fffdf8;
+  font-size: 0.76rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.haha-lb-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.haha-game-lb-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.haha-game-lb-player {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.haha-lb-you-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--berry, #8e2933);
+  color: #fffdf8;
+  font-size: 0.68rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.haha-lb-wins {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #7c6858;
+  flex-shrink: 0;
+}
+
+.haha-global-react-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(198, 155, 75, 0.5);
+  background: rgba(255, 253, 249, 0.92);
+  color: var(--pine, #2c553b);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.haha-global-react-pill .haha-gr-more {
+  color: var(--berry, #8e2933);
+  font-weight: 700;
+  font-size: 0.78rem;
+  border-left: 1px solid rgba(198, 155, 75, 0.45);
+  padding-left: 8px;
+}
+
+.haha-react-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.haha-react-chip-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(66, 48, 36, 0.14);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.haha-react-chip-stat.is-total {
+  background: var(--pine, #4e7c5d);
+  border-color: var(--pine, #4e7c5d);
+  color: #fffdf8;
+}
+
+.haha-react-who-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.haha-global-react-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(244, 215, 149, 0.35), #ffffff);
+  border: 1px solid rgba(198, 155, 75, 0.45);
+  margin-bottom: 12px;
+}
+
+.haha-global-react-hero strong {
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--berry, #8e2933);
+}
+
+.haha-global-react-hero span {
+  font-size: 0.84rem;
+  color: #5b4637;
+  margin-top: 4px;
 }
