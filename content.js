@@ -314,8 +314,8 @@ const CONFIG = {
      → Dán link Google Form Upload (gắn Drive của vanthaiphammm@gmail.com) để nhận video 4K/dài không giới hạn dung lượng. */
   auth: {
     ownerEmail: "vanthaiphammm@gmail.com",
-    googleClientId: "",
-    facebookAppId: "",
+    googleClientId: "893421058263-e6elp5fsvltlasjkp2k0jdd3lvh048id.apps.googleusercontent.com",
+    facebookAppId: "1717709393243586",
     largeVideoDriveFormUrl: "",
   },
 
