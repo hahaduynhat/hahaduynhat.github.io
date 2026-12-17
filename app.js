@@ -5015,6 +5015,13 @@
       }
       festiveAudio.playSparkle();
 
+      const curU = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
+      const reactorName = (curU && curU.name) ? curU.name : "Người thân";
+      if (!state.reactors) state.reactors = {};
+      if (!Array.isArray(state.reactors[key])) state.reactors[key] = [];
+      state.reactors[key].unshift({ u: reactorName, r: emojiKey, t: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) });
+      if (state.reactors[key].length > 80) state.reactors[key] = state.reactors[key].slice(0, 80);
+
       const apiUrl = getApiUrl();
       if (apiUrl && typeof fetch === "function" && key.indexOf("user_") !== 0) {
         try {
@@ -5022,13 +5029,169 @@
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
-              author: "Reaction",
-              text: SYNC_PREFIX + JSON.stringify({ k: key, r: emojiKey }),
+              author: reactorName,
+              text: SYNC_PREFIX + JSON.stringify({ k: key, r: emojiKey, u: reactorName }),
               time: new Date().toISOString(),
             }),
           }).catch(function () {});
         } catch (e) {}
       }
+    }
+
+    function openWhoReactedModal(key) {
+      const list = (state.reactors && Array.isArray(state.reactors[key])) ? state.reactors[key] : [];
+      const counts = getCounts(key);
+      let modal = document.getElementById("haha-react-who-modal");
+      if (!modal) {
+        modal = el("div", "haha-mod-modal");
+        modal.id = "haha-react-who-modal";
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.innerHTML =
+          '<div class="haha-mod-backdrop"></div>' +
+          '<div class="haha-mod-card">' +
+          '  <div class="haha-mod-head">' +
+          '    <div><h3 class="haha-mod-title">❤️ Mọi người đã thả cảm xúc</h3></div>' +
+          '    <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
+          '  </div>' +
+          '  <div class="haha-react-who-list" id="haha-react-who-list"></div>' +
+          '</div>';
+        document.body.appendChild(modal);
+        modal.querySelector(".haha-mod-backdrop").addEventListener("click", function () { modal.hidden = true; });
+        modal.querySelector(".haha-mod-close").addEventListener("click", function () { modal.hidden = true; });
+      }
+      const host = modal.querySelector("#haha-react-who-list");
+      host.innerHTML = "";
+      if (list.length) {
+        list.forEach(function (it) {
+          const opt = getOptionByKey(it.r) || getActiveOptions()[0];
+          const row = el("div", "haha-react-who-item");
+          row.appendChild(el("span", "", "👤 " + (it.u || "Người thân")));
+          row.appendChild(el("span", "", (opt ? opt.emoji + " " + opt.label : "❤️")));
+          host.appendChild(row);
+        });
+      } else {
+        const opts = getActiveOptions();
+        let any = false;
+        opts.forEach(function (opt) {
+          const n = counts[opt.key] || 0;
+          if (n > 0) {
+            any = true;
+            const row = el("div", "haha-react-who-item");
+            row.appendChild(el("span", "", opt.emoji + " " + opt.label));
+            row.appendChild(el("strong", "", n + " lượt"));
+            host.appendChild(row);
+          }
+        });
+        if (!any) host.appendChild(el("p", "haha-mod-sub", "Chưa có lượt thả cảm xúc nào cho ảnh này."));
+      }
+      modal.hidden = false;
+    }
+
+    function openPhotoCommentsModal(photoKey) {
+      let modal = document.getElementById("haha-photo-cmt-modal");
+      if (!modal) {
+        modal = el("div", "haha-mod-modal");
+        modal.id = "haha-photo-cmt-modal";
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.innerHTML =
+          '<div class="haha-mod-backdrop"></div>' +
+          '<div class="haha-mod-card">' +
+          '  <div class="haha-mod-head">' +
+          '    <div><h3 class="haha-mod-title">💬 Bình luận về ảnh này</h3></div>' +
+          '    <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
+          '  </div>' +
+          '  <div class="haha-lb-comment-list" id="haha-photo-cmt-list"></div>' +
+          '  <form class="haha-mod-form" id="haha-photo-cmt-form">' +
+          '    <input type="text" id="haha-photo-cmt-input" maxlength="260" required placeholder="Viết bình luận dễ thương cho tấm ảnh này..." class="haha-mod-input">' +
+          '    <div class="haha-mod-actions">' +
+          '      <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-photo-cmt-submit">Gửi</button>' +
+          '    </div>' +
+          '  </form>' +
+          '</div>';
+        document.body.appendChild(modal);
+        modal.querySelector(".haha-mod-backdrop").addEventListener("click", function () { modal.hidden = true; });
+        modal.querySelector(".haha-mod-close").addEventListener("click", function () { modal.hidden = true; });
+      }
+      modal.dataset.activePhotoKey = photoKey;
+      const listHost = modal.querySelector("#haha-photo-cmt-list");
+      const form = modal.querySelector("#haha-photo-cmt-form");
+      const input = modal.querySelector("#haha-photo-cmt-input");
+      const submitBtn = modal.querySelector("#haha-photo-cmt-submit");
+
+      function renderPhotoComments(arr) {
+        listHost.innerHTML = "";
+        if (!arr || !arr.length) {
+          listHost.appendChild(el("p", "haha-mod-sub", "Chưa có bình luận nào — hãy mở lời khen Haha đầu tiên nhé ♥"));
+          return;
+        }
+        arr.forEach(function (c) {
+          const item = el("div", "haha-lb-comment-item");
+          const meta = el("div", "haha-lb-comment-meta");
+          meta.appendChild(el("span", "", c.author || "Người thân"));
+          meta.appendChild(el("span", "", c.time || ""));
+          item.appendChild(meta);
+          item.appendChild(el("p", "haha-lb-comment-text", c.text || ""));
+          listHost.appendChild(item);
+        });
+      }
+
+      const apiUrl = getApiUrl();
+      listHost.innerHTML = '<p class="haha-mod-sub">Đang tải bình luận...</p>';
+      if (apiUrl && typeof fetch === "function") {
+        const sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
+        fetch(apiUrl + sep + "action=photo_comments&photoKey=" + encodeURIComponent(photoKey))
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            renderPhotoComments(d && Array.isArray(d.comments) ? d.comments : []);
+          })
+          .catch(function () { renderPhotoComments([]); });
+      } else {
+        renderPhotoComments([]);
+      }
+
+      form.onsubmit = function (ev) {
+        ev.preventDefault();
+        const txt = input.value.trim();
+        if (!txt) return;
+        const curU = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
+        const author = (curU && curU.name) ? curU.name : "Người thân";
+        const pKey = modal.dataset.activePhotoKey;
+        const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+        input.value = "";
+        if (apiUrl && typeof fetch === "function") {
+          submitBtn.disabled = true;
+          fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              type: "photo_comment_submit",
+              photoKey: pKey,
+              author: author,
+              text: txt,
+              time: nowStr,
+            }),
+          })
+            .then(function (r) { return r.json(); })
+            .then(function () {
+              submitBtn.disabled = false;
+              const emptyMsg = listHost.querySelector(".haha-mod-sub");
+              if (emptyMsg) emptyMsg.remove();
+              const item = el("div", "haha-lb-comment-item");
+              const meta = el("div", "haha-lb-comment-meta");
+              meta.appendChild(el("span", "", author));
+              meta.appendChild(el("span", "", nowStr));
+              item.appendChild(meta);
+              item.appendChild(el("p", "haha-lb-comment-text", txt));
+              listHost.insertBefore(item, listHost.firstChild);
+              magicToast.show("Cảm ơn bạn đã bình luận cho ảnh của Haha ♥", 2800);
+            })
+            .catch(function () { submitBtn.disabled = false; });
+        }
+      };
+
+      modal.hidden = false;
     }
 
     function syncFromCloud() {
@@ -5039,6 +5202,7 @@
         .then(function (rows) {
           if (!Array.isArray(rows)) return;
           const cloudCounts = {};
+          const cloudReactors = {};
           rows.forEach(function (row) {
             if (!row || typeof row.text !== "string" || row.text.indexOf(SYNC_PREFIX) !== 0) return;
             try {
@@ -5050,8 +5214,15 @@
               }
               if (payload.r && VALID_KEYS[payload.r]) {
                 cloudCounts[payload.k][payload.r] = (cloudCounts[payload.k][payload.r] || 0) + 1;
+                if (!cloudReactors[payload.k]) cloudReactors[payload.k] = [];
+                const who = payload.u || (row.author && row.author !== "Reaction" ? row.author : "Người thân");
+                cloudReactors[payload.k].push({ u: who, r: payload.r });
               }
             } catch (e) {}
+          });
+          if (!state.reactors) state.reactors = {};
+          Object.keys(cloudReactors).forEach(function (k) {
+            state.reactors[k] = cloudReactors[k].slice(0, 80);
           });
           Object.keys(cloudCounts).forEach(function (k) {
             if (!state.counts[k]) state.counts[k] = {};
@@ -5123,6 +5294,12 @@
       const summaryCount = el("span", "react-summary-count");
       summary.appendChild(summaryIcons);
       summary.appendChild(summaryCount);
+      summary.setAttribute("role", "button");
+      summary.title = "Xem ai đã thả cảm xúc";
+      summary.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        openWhoReactedModal(key);
+      });
 
       function renderBarState() {
         const info = getSummary(key);
@@ -5224,8 +5401,23 @@
       if (info.total > 0 && activeEmojis.length) {
         const sumEl = el("span", "lb-react-summary");
         sumEl.textContent = activeEmojis.join("") + " " + info.total;
+        sumEl.setAttribute("role", "button");
+        sumEl.title = "Xem ai đã thả cảm xúc";
+        sumEl.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          openWhoReactedModal(key);
+        });
         containerEl.appendChild(sumEl);
       }
+
+      const cmtBtn = el("button", "lb-comment-trigger", "💬 Bình luận");
+      cmtBtn.type = "button";
+      cmtBtn.setAttribute("aria-label", "Bình luận riêng cho ảnh này");
+      cmtBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        openPhotoCommentsModal(key);
+      });
+      containerEl.appendChild(cmtBtn);
 
       const tray = el("div", "lb-react-tray");
       tray.hidden = true;
@@ -6760,10 +6952,10 @@
             imgWrap.innerHTML = "";
             const fb = el("div", "haha-removed-card");
             fb.innerHTML =
-              '<p>🕊️ Ảnh kỷ niệm này đã được lưu trữ hoặc không còn trên kho.</p>' +
+              '<p>🕊️ Xin lỗi vì sự bất tiện — ảnh này tạm thời không khả dụng. Cảm ơn bạn đã ghé thăm nhà Haha ♥</p>' +
               '<div class="haha-removed-actions">' +
-              '  <button type="button" class="haha-removed-btn" data-recontrib-photo>+ Góp ảnh bổ sung</button>' +
-              '  <a class="haha-removed-btn" href="mailto:vanthaiphammm@gmail.com?subject=Phan%20hoi%20anh%20Web%20Be%20Haha">✉ Nhắn Admin</a>' +
+              '  <button type="button" class="haha-removed-btn" data-recontrib-photo>+ Góp ảnh</button>' +
+              '  <a class="haha-removed-btn" href="mailto:vanthaiphammm@gmail.com?subject=Gop%20y%20Web%20Be%20Haha">✉ Góp ý</a>' +
               '</div>';
             const rBtn = fb.querySelector("[data-recontrib-photo]");
             if (rBtn) {
@@ -7329,10 +7521,10 @@
           if (cv.status === "removed" || (!cv.previewUrl && !cv.url)) {
             const fb = el("div", "haha-removed-card");
             fb.innerHTML =
-              '<p>🎬 Video kỷ niệm này đã được lưu trữ hoặc không còn trên kho.</p>' +
+              '<p>🎬 Xin lỗi vì sự bất tiện — video này tạm thời không khả dụng. Cảm ơn bạn đã ghé thăm nhà Haha ♥</p>' +
               '<div class="haha-removed-actions">' +
-              '  <button type="button" class="haha-removed-btn" data-recontrib-video>+ Góp video bổ sung</button>' +
-              '  <a class="haha-removed-btn" href="mailto:vanthaiphammm@gmail.com?subject=Phan%20hoi%20video%20Web%20Be%20Haha">✉ Nhắn Admin</a>' +
+              '  <button type="button" class="haha-removed-btn" data-recontrib-video>+ Góp video</button>' +
+              '  <a class="haha-removed-btn" href="mailto:vanthaiphammm@gmail.com?subject=Gop%20y%20video%20Web%20Be%20Haha">✉ Góp ý</a>' +
               '</div>';
             const rBtn = fb.querySelector("[data-recontrib-video]");
             if (rBtn) {
@@ -8343,8 +8535,8 @@
               spawnSnowBurst(pos.x, pos.y, 12);
               festiveAudio.playSparkle();
               magicToast.show(
-                "Đã gửi lời chúc chờ bố mẹ duyệt (đã báo Gmail)! Duyệt xong sẽ hiện trên mọi chủ đề ♥",
-                4200
+                "Cảm ơn bạn đã gửi lời chúc ấm áp tới Haha ♥",
+                3600
               );
             } else {
               magicToast.show("Chưa gửi được lời chúc, bạn thử lại nhé.", 3000);
@@ -8831,6 +9023,109 @@
     reward.appendChild(downloadBtn);
     shell.appendChild(reward);
 
+    // Bảng Xếp Hạng Trò Chơi chung (ai cũng xem được; đăng nhập để lưu điểm kỷ lục lên BXH!)
+    const lbBox = el("div", "haha-game-lb-box");
+    const lbHead = el("div", "haha-game-lb-head");
+    lbHead.appendChild(el("h4", "haha-game-lb-title", "🏆 Bảng Xếp Hạng Nhà Haha"));
+    const lbRefreshBtn = el("button", "haha-removed-btn", "↻");
+    lbRefreshBtn.type = "button";
+    lbRefreshBtn.setAttribute("aria-label", "Làm mới bảng xếp hạng");
+    lbHead.appendChild(lbRefreshBtn);
+    const lbList = el("div", "haha-game-lb-list");
+    const lbPrompt = el("div", "haha-game-lb-prompt");
+    lbPrompt.hidden = true;
+    lbBox.appendChild(lbHead);
+    lbBox.appendChild(lbList);
+    lbBox.appendChild(lbPrompt);
+    shell.appendChild(lbBox);
+
+    const LB_LOCAL_KEY = "haha_game_leaderboard_v1";
+    let pendingGuestScore = null;
+
+    function getGameApiUrl() {
+      return (typeof CONFIG !== "undefined" && CONFIG.wishes && String(CONFIG.wishes.commentApiUrl || "").trim()) || "";
+    }
+
+    function renderLeaderboardRows(rows) {
+      lbList.innerHTML = "";
+      const list = Array.isArray(rows) ? rows.slice(0, 8) : [];
+      if (!list.length) {
+        lbList.appendChild(el("p", "haha-mod-sub", "Chưa có kỷ lục nào — chơi xong & đăng nhập để lên Top 1 nhé!"));
+        return;
+      }
+      list.forEach(function (r, i) {
+        const row = el("div", "haha-game-lb-row");
+        const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "#" + (i + 1);
+        row.appendChild(el("span", "haha-game-lb-rank", medal));
+        row.appendChild(el("span", "haha-game-lb-name", String(r.name || "Thành viên").slice(0, 14)));
+        row.appendChild(el("span", "haha-game-lb-score", (r.score || 0) + " đ"));
+        lbList.appendChild(row);
+      });
+    }
+
+    function syncGameLeaderboard() {
+      let cached = [];
+      try {
+        const s = localStorage.getItem(LB_LOCAL_KEY);
+        if (s) cached = JSON.parse(s) || [];
+      } catch (e) {}
+      renderLeaderboardRows(cached);
+      const apiUrl = getGameApiUrl();
+      if (!apiUrl || typeof fetch !== "function") return;
+      const sep = apiUrl.indexOf("?") === -1 ? "?" : "&";
+      fetch(apiUrl + sep + "action=leaderboard")
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && Array.isArray(d.leaderboard)) {
+            try { localStorage.setItem(LB_LOCAL_KEY, JSON.stringify(d.leaderboard)); } catch (e) {}
+            renderLeaderboardRows(d.leaderboard);
+          }
+        })
+        .catch(function () {});
+    }
+
+    function submitPlayerScore(scoreVal, gameName) {
+      const curU = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
+      if (!curU || !curU.name) return;
+      const apiUrl = getGameApiUrl();
+      if (apiUrl && typeof fetch === "function") {
+        fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            type: "game_score",
+            name: String(curU.name).slice(0, 14),
+            score: scoreVal,
+            game: gameName || "Mini-game",
+            theme: activeGameSeason || "winter",
+          }),
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && Array.isArray(d.leaderboard)) {
+              try { localStorage.setItem(LB_LOCAL_KEY, JSON.stringify(d.leaderboard)); } catch (e) {}
+              renderLeaderboardRows(d.leaderboard);
+            } else {
+              syncGameLeaderboard();
+            }
+          })
+          .catch(function () {});
+      }
+      lbPrompt.hidden = true;
+      magicToast.show("🏆 Đã cập nhật " + scoreVal + " điểm cho " + curU.name + " lên Bảng Xếp Hạng!", 3200);
+    }
+
+    lbRefreshBtn.addEventListener("click", syncGameLeaderboard);
+    window.addEventListener("haha:user-changed", function (ev) {
+      const u = ev && ev.detail ? ev.detail : null;
+      if (u && u.name && pendingGuestScore) {
+        const toSend = pendingGuestScore;
+        pendingGuestScore = null;
+        submitPlayerScore(toSend.score, toSend.game);
+      }
+    });
+    syncGameLeaderboard();
+
     wrap.appendChild(shell);
     section.appendChild(wrap);
 
@@ -9035,6 +9330,28 @@
       setTimeout(function () {
         reward.hidden = false;
       }, 480);
+
+      // Tính điểm trò chơi & cập nhật Bảng Xếp Hạng (hoặc gợi ý đăng nhập nếu lần đầu chưa đăng nhập)
+      const earnedScore = Math.max(60, 160 - Math.min(90, (moves || 0) * 2));
+      const curPlayer = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
+      if (curPlayer && curPlayer.name) {
+        submitPlayerScore(earnedScore, gCfg.title || "Mini-game");
+      } else {
+        pendingGuestScore = { score: earnedScore, game: gCfg.title || "Mini-game" };
+        lbPrompt.innerHTML =
+          '<span>🏆 Bạn vừa đạt <b>' + earnedScore + ' điểm</b>! Đăng nhập để ghi tên lên Bảng Xếp Hạng cùng cả nhà nhé.</span>' +
+          '<button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-lb-login-cta">Đăng nhập lưu điểm</button>';
+        lbPrompt.hidden = false;
+        const cta = lbPrompt.querySelector("#haha-lb-login-cta");
+        if (cta) {
+          cta.addEventListener("click", function () {
+            if (typeof window.__hahaOpenAccountModal === "function") {
+              window.__hahaOpenAccountModal();
+            }
+          });
+        }
+      }
+
       magicToast.show("✦ Chúc mừng! Bạn đã nhận " + (customTitle || gCfg.prizeTitle) + " ✦", 3600);
     }
 
@@ -9878,9 +10195,12 @@
       const GRID = 12;
       const CELL = 22;
       const GOAL = 8;
-      const foodEmoji = gCfg.foodEmoji || "🎃";
-      const headColor = gCfg.snakeHead || "#FFE066";
-      const bodyColor = gCfg.snakeBody || "#4AC29A";
+      const foodEmoji = gCfg.foodEmoji || "🎁";
+      const rootCss = getComputedStyle(document.documentElement);
+      const themeGold = (rootCss.getPropertyValue("--gold-bright") || "").trim();
+      const themePine = (rootCss.getPropertyValue("--pine") || "").trim();
+      const headColor = gCfg.snakeHead || themeGold || "#FFE066";
+      const bodyColor = gCfg.snakeBody || themePine || "#4AC29A";
 
       const wrapGame = el("div", "mg-arcade-wrap");
       const stage = el("div", "mg-arcade-stage");
@@ -18006,8 +18326,8 @@
       navigator.serviceWorker.addEventListener("controllerchange", function () {
         if (swReloaded) return;
         try {
-          if (sessionStorage.getItem("haha_sw_reloaded_v20261217c") === "1") return;
-          sessionStorage.setItem("haha_sw_reloaded_v20261217c", "1");
+          if (sessionStorage.getItem("haha_sw_reloaded_v20261217d") === "1") return;
+          sessionStorage.setItem("haha_sw_reloaded_v20261217d", "1");
         } catch (e) {}
         swReloaded = true;
         window.location.reload();
@@ -18265,44 +18585,35 @@
       const card = el("div", "haha-mod-card haha-auth-card");
       card.innerHTML =
         '<div class="haha-mod-head">' +
-        '  <div>' +
-        '    <h3 class="haha-mod-title">👤 Tài khoản gia đình Haha</h3>' +
-        '    <p class="haha-mod-sub">Đăng nhập an toàn qua Google / Facebook (web không bao giờ biết mật khẩu của bạn)</p>' +
-        '  </div>' +
+        '  <div><h3 class="haha-mod-title">👤 Đăng nhập thành viên</h3></div>' +
         '  <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
         '</div>' +
         '<div id="haha-auth-logged-view" hidden></div>' +
         '<div id="haha-auth-guest-view">' +
-        '  <div class="haha-auth-providers">' +
+        '  <div class="haha-auth-hero-box">' +
+        '    <p class="haha-auth-section-title">Chọn tài khoản đăng nhập</p>' +
         '    <div id="haha-google-btn-slot"></div>' +
-        '    <button type="button" class="haha-auth-provider-btn" id="haha-google-fallback-btn">🔐 Tiếp tục với Google (Gmail)</button>' +
-        '    <button type="button" class="haha-auth-provider-btn haha-auth-provider-fb" id="haha-fb-login-btn">📘 Tiếp tục với Facebook</button>' +
-        '  </div>' +
-        '  <form class="haha-mod-form" id="haha-quick-profile-form">' +
-        '    <label class="haha-mod-label">Hoặc tạo hồ sơ thành viên nhanh (không cần mật khẩu)' +
-        '      <input type="text" id="haha-quick-name" maxlength="50" required placeholder="Tên hiển thị (vd: Bà ngoại, Cô Lan, Chú Minh...)" class="haha-mod-input">' +
-        '    </label>' +
-        '    <label class="haha-mod-label">Vai vế trong gia đình' +
-        '      <select id="haha-quick-role" class="haha-mod-input">' +
-        '        <option value="Ông / Bà">Ông / Bà</option>' +
-        '        <option value="Bố / Mẹ">Bố / Mẹ</option>' +
-        '        <option value="Cô / Dì / Chú / Bác">Cô / Dì / Chú / Bác</option>' +
-        '        <option value="Anh / Chị / Em">Anh / Chị / Em</option>' +
-        '        <option value="Bạn bè thân thiết">Bạn bè thân thiết</option>' +
-        '      </select>' +
-        '    </label>' +
-        '    <div class="haha-mod-actions">' +
-        '      <button type="submit" class="haha-mod-btn haha-mod-btn-primary">Lưu hồ sơ cá nhân</button>' +
+        '    <div class="haha-social-icon-row">' +
+        '      <button type="button" class="haha-social-circle" id="haha-google-fallback-btn" aria-label="Đăng nhập Google" title="Đăng nhập Google">' +
+        '        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.2 14.7 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12S6.6 21.8 12 21.8c6.9 0 9.6-4.8 9.6-7.3 0-.5-.1-.9-.1-1.3H12z"/></svg>' +
+        '      </button>' +
+        '      <button type="button" class="haha-social-circle haha-social-circle-fb" id="haha-fb-login-btn" aria-label="Đăng nhập Facebook" title="Đăng nhập Facebook">' +
+        '        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>' +
+        '      </button>' +
         '    </div>' +
-        '  </form>' +
+        '    <div class="haha-auth-divider">hoặc ghi tên của bạn</div>' +
+        '    <form class="haha-mod-form" id="haha-quick-profile-form">' +
+        '      <input type="text" id="haha-quick-name" maxlength="12" required placeholder="Tên ngắn gọn (tối đa 12 ký tự)..." class="haha-mod-input">' +
+        '      <button type="submit" class="haha-mod-btn haha-mod-btn-primary">Đăng nhập ngay</button>' +
+        '    </form>' +
+        '  </div>' +
         '</div>' +
         '<div class="haha-auth-benefits">' +
-        '  <strong>✨ Lợi ích khi đăng nhập (khách chưa đăng nhập sẽ không có):</strong>' +
+        '  <strong>✨ Quyền lợi dành riêng cho thành viên:</strong>' +
         '  <ul>' +
-        '    <li>Gắn <b>Tên thật + Ảnh đại diện + Huy hiệu xác thực</b> vào mọi lời chúc, ảnh góp và video góp để cả nhà biết ngay ai vừa gửi.</li>' +
-        '    <li>Tự động điền sẵn danh tính, không phải nhập lại tên mỗi lần bình luận hay góp kỷ niệm.</li>' +
-        '    <li>Bảo mật tuyệt đối chuẩn OAuth 2.0 chính chủ Google/Facebook — web <b>không bao giờ</b> đọc hay lưu mật khẩu của bạn.</li>' +
-        '    <li>Tài khoản chủ web (<code>vanthaiphammm@gmail.com</code>) tự động mở quyền <b>Quản trị viên cao nhất (Owner Admin)</b> ngay trên web.</li>' +
+        '    <li>Hiện <b>Tên &amp; Ảnh đại diện</b> khi thả cảm xúc, bình luận từng ảnh và góp kỷ niệm.</li>' +
+        '    <li>Lưu điểm kỷ lục lên <b>Bảng Xếp Hạng Trò Chơi</b> cùng cả nhà.</li>' +
+        '    <li>Tự động điền sẵn danh tính, tương tác nhanh mượt không cần nhập lại.</li>' +
         '  </ul>' +
         '</div>';
 
@@ -18474,18 +18785,17 @@
 
       quickForm.addEventListener("submit", function (ev) {
         ev.preventDefault();
-        const nameVal = (card.querySelector("#haha-quick-name").value || "").trim();
-        const roleVal = card.querySelector("#haha-quick-role").value || "Thành viên";
+        const nameVal = (card.querySelector("#haha-quick-name").value || "").trim().slice(0, 12);
         if (!nameVal) return;
         saveUser({
           name: nameVal,
-          role: roleVal,
+          role: "Thành viên",
           email: "",
           avatar: "",
           provider: "local",
         });
         renderModalState();
-        magicToast.show("Đã lưu hồ sơ: " + nameVal + " (" + roleVal + ") ♥", 2800);
+        magicToast.show("Chào mừng " + nameVal + " đến với nhà Haha ♥", 2600);
       });
 
       modal.__refresh = renderModalState;
@@ -18493,11 +18803,13 @@
       return modal;
     }
 
-    toggleBtn.addEventListener("click", function () {
+    function openAccountModal() {
       const m = ensureAccountModal();
       m.__refresh();
       m.hidden = false;
-    });
+    }
+    window.__hahaOpenAccountModal = openAccountModal;
+    toggleBtn.addEventListener("click", openAccountModal);
 
     renderToggleIcon();
     if (currentUser) {
@@ -18627,34 +18939,31 @@
       card.innerHTML =
         '<div class="haha-mod-head">' +
         '  <div>' +
-        '    <h3 class="haha-mod-title">📷 Góp ảnh kỷ niệm cho Haha</h3>' +
+        '    <h3 class="haha-mod-title">📷 Góp ảnh cho Haha</h3>' +
         '    <p class="haha-mod-sub" id="haha-contrib-chapter-label"></p>' +
         '  </div>' +
         '  <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
         '</div>' +
-        '<p class="haha-mod-notice">Ảnh bạn gửi sẽ được thông báo qua Gmail để bố mẹ duyệt trước. Sau khi duyệt, ảnh sẽ hiện công khai trên tất cả điện thoại của cả nhà ♥</p>' +
         '<form class="haha-mod-form" id="haha-contrib-form">' +
-        '  <label class="haha-mod-label">Chọn ảnh (tối đa 3 ảnh/lần)' +
+        '  <label class="haha-mod-label">Chọn ảnh (tối đa 3 ảnh)' +
         '    <input type="file" id="haha-contrib-files" accept="image/*" multiple required class="haha-mod-file">' +
         '  </label>' +
         '  <div class="haha-crop-box" id="haha-contrib-crop-box" hidden>' +
-        '    <div class="haha-crop-stage" id="haha-contrib-crop-stage"><img id="haha-contrib-crop-img" alt="Căn khung ảnh vuông"></div>' +
-        '    <div class="haha-crop-hint">☝️ Chạm kéo trực tiếp trên ảnh hoặc trượt bên dưới để căn mặt bé vào giữa khung vuông (xem Album vẫn đầy đủ ảnh gốc!)</div>' +
-        '    <div class="haha-crop-sliders">' +
-        '      <label>Trái ↔ Phải (<span id="haha-crop-x-val">50%</span>)<input type="range" id="haha-crop-x" min="0" max="100" value="50"></label>' +
-        '      <label>Trên ↕ Dưới (<span id="haha-crop-y-val">50%</span>)<input type="range" id="haha-crop-y" min="0" max="100" value="50"></label>' +
+        '    <div class="haha-crop-stage" id="haha-contrib-crop-stage"><img id="haha-contrib-crop-img" alt="Căn khung vuông"></div>' +
+        '    <div class="haha-crop-nudge-row">' +
+        '      <button type="button" class="haha-crop-nudge-btn" data-nudge="-8,0" aria-label="Sang trái">←</button>' +
+        '      <button type="button" class="haha-crop-nudge-btn" data-nudge="0,-8" aria-label="Lên trên">↑</button>' +
+        '      <button type="button" class="haha-crop-nudge-btn" data-nudge="reset" aria-label="Căn giữa">⊙</button>' +
+        '      <button type="button" class="haha-crop-nudge-btn" data-nudge="0,8" aria-label="Xuống dưới">↓</button>' +
+        '      <button type="button" class="haha-crop-nudge-btn" data-nudge="8,0" aria-label="Sang phải">→</button>' +
         '    </div>' +
         '  </div>' +
-        '  <label class="haha-mod-label">Tên người gửi' +
-        '    <input type="text" id="haha-contrib-author" maxlength="50" placeholder="Ví dụ: Bà ngoại, Cô Lan, Bố Thái..." class="haha-mod-input">' +
-        '  </label>' +
-        '  <label class="haha-mod-label">Chú thích ngắn (tùy chọn)' +
-        '    <input type="text" id="haha-contrib-caption" maxlength="160" placeholder="Ví dụ: Haha cười tít mắt sáng nay..." class="haha-mod-input">' +
-        '  </label>' +
+        '  <input type="text" id="haha-contrib-author" maxlength="50" placeholder="Tên người gửi..." class="haha-mod-input">' +
+        '  <input type="text" id="haha-contrib-caption" maxlength="160" placeholder="Chú thích ngắn (tùy chọn)..." class="haha-mod-input">' +
         '  <div class="haha-mod-status" id="haha-contrib-status" aria-live="polite"></div>' +
         '  <div class="haha-mod-actions">' +
         '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" data-contrib-close>Hủy</button>' +
-        '    <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-contrib-submit">Gửi ảnh chờ duyệt ♥</button>' +
+        '    <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-contrib-submit">Đăng ảnh</button>' +
         '  </div>' +
         '</form>';
 
@@ -18675,10 +18984,6 @@
       const cropBox = card.querySelector("#haha-contrib-crop-box");
       const cropStage = card.querySelector("#haha-contrib-crop-stage");
       const cropImg = card.querySelector("#haha-contrib-crop-img");
-      const cropX = card.querySelector("#haha-crop-x");
-      const cropY = card.querySelector("#haha-crop-y");
-      const cropXVal = card.querySelector("#haha-crop-x-val");
-      const cropYVal = card.querySelector("#haha-crop-y-val");
       const authorInput = card.querySelector("#haha-contrib-author");
       const captionInput = card.querySelector("#haha-contrib-caption");
       const statusEl = card.querySelector("#haha-contrib-status");
@@ -18689,14 +18994,20 @@
       function applyCropPos() {
         posX = Math.max(0, Math.min(100, Math.round(posX)));
         posY = Math.max(0, Math.min(100, Math.round(posY)));
-        cropX.value = String(posX);
-        cropY.value = String(posY);
-        cropXVal.textContent = posX + "%";
-        cropYVal.textContent = posY + "%";
         cropImg.style.objectPosition = posX + "% " + posY + "%";
       }
-      cropX.addEventListener("input", function () { posX = Number(cropX.value); applyCropPos(); });
-      cropY.addEventListener("input", function () { posY = Number(cropY.value); applyCropPos(); });
+      card.querySelectorAll("[data-nudge]").forEach(function (nBtn) {
+        nBtn.addEventListener("click", function () {
+          const v = nBtn.getAttribute("data-nudge");
+          if (v === "reset") { posX = 50; posY = 50; }
+          else {
+            const parts = v.split(",");
+            posX += Number(parts[0] || 0);
+            posY += Number(parts[1] || 0);
+          }
+          applyCropPos();
+        });
+      });
 
       // Hỗ trợ chạm kéo trực tiếp ngón tay / chuột trên khung vuông 1:1
       let dragStart = null;
@@ -18753,8 +19064,8 @@
 
         isUploadingPhoto = true;
         submitBtn.disabled = true;
-        submitBtn.textContent = "Đang gửi ảnh...";
-        statusEl.textContent = "Đang nén và gửi " + selected.length + " ảnh tới bố mẹ duyệt...";
+        submitBtn.textContent = "Đang gửi...";
+        statusEl.textContent = "Đang tải " + selected.length + " ảnh lên...";
 
         let sentOk = 0;
         let failed = 0;
@@ -18763,13 +19074,14 @@
           if (idx >= selected.length) {
             isUploadingPhoto = false;
             submitBtn.disabled = false;
-            submitBtn.textContent = "Gửi ảnh chờ duyệt ♥";
+            submitBtn.textContent = "Đăng ảnh";
             if (sentOk > 0) {
               form.reset();
+              cropBox.hidden = true;
               modal.hidden = true;
               magicToast.show(
-                "Đã gửi " + sentOk + " ảnh chờ bố mẹ duyệt (đã báo Gmail)! ♥",
-                4200
+                "Cảm ơn bạn đã gửi " + sentOk + " ảnh kỷ niệm cho Haha ♥",
+                3600
               );
               festiveAudio.playSparkle();
             } else {
@@ -18873,34 +19185,23 @@
       const card = el("div", "haha-mod-card");
       card.innerHTML =
         '<div class="haha-mod-head">' +
-        '  <div>' +
-        '    <h3 class="haha-mod-title">🎬 Góp video kỷ niệm cho Haha</h3>' +
-        '    <p class="haha-mod-sub">Mọi video sẽ chờ bố mẹ duyệt trước khi hiển thị công khai (tự báo Gmail)</p>' +
-        '  </div>' +
+        '  <div><h3 class="haha-mod-title">🎬 Góp video cho Haha</h3></div>' +
         '  <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
         '</div>' +
         '<form class="haha-mod-form" id="haha-video-contrib-form">' +
-        '  <label class="haha-mod-label">Cách 1: Chọn video ngắn tải trực tiếp (≤ 12 MB)' +
+        '  <label class="haha-mod-label">Chọn video ngắn (≤ 12 MB)' +
         '    <input type="file" id="haha-vcontrib-file" accept="video/*" class="haha-mod-file">' +
         '  </label>' +
-        '  <label class="haha-mod-label">Cách 2 (Video 4K / dài KHÔNG giới hạn dung lượng): Dán link Google Drive chia sẻ' +
-        '    <input type="url" id="haha-vcontrib-link" placeholder="https://drive.google.com/file/d/..." class="haha-mod-input">' +
-        '  </label>' +
+        '  <input type="url" id="haha-vcontrib-link" placeholder="Hoặc dán link Google Drive (video dài không giới hạn)..." class="haha-mod-input">' +
         (largeFormUrl
-          ? '<a class="haha-mod-btn haha-mod-btn-ghost" target="_blank" rel="noopener" href="' +
-            largeFormUrl +
-            '">☁️ Hoặc tải video dung lượng lớn thẳng lên Drive của Admin</a>'
-          : '<p class="haha-mod-notice">Mẹo cho video rất nặng (100MB – hàng GB): tải video lên Google Drive rồi dán link chia sẻ vào ô trên, không bị giới hạn dung lượng!</p>') +
-        '  <label class="haha-mod-label">Tên người gửi' +
-        '    <input type="text" id="haha-vcontrib-author" maxlength="50" placeholder="Ví dụ: Bố Thái, Mẹ Ngọc, Bà nội..." class="haha-mod-input">' +
-        '  </label>' +
-        '  <label class="haha-mod-label">Chú thích video' +
-        '    <input type="text" id="haha-vcontrib-caption" maxlength="160" placeholder="Ví dụ: Haha tập lẫy siêu đáng yêu..." class="haha-mod-input">' +
-        '  </label>' +
+          ? '<a class="haha-mod-btn haha-mod-btn-ghost" target="_blank" rel="noopener" href="' + largeFormUrl + '">☁️ Tải video lớn lên Drive</a>'
+          : "") +
+        '  <input type="text" id="haha-vcontrib-author" maxlength="50" placeholder="Tên người gửi..." class="haha-mod-input">' +
+        '  <input type="text" id="haha-vcontrib-caption" maxlength="160" placeholder="Chú thích ngắn (tùy chọn)..." class="haha-mod-input">' +
         '  <div class="haha-mod-status" id="haha-vcontrib-status" aria-live="polite"></div>' +
         '  <div class="haha-mod-actions">' +
         '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" data-vcontrib-close>Hủy</button>' +
-        '    <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-vcontrib-submit">Gửi video chờ duyệt ♥</button>' +
+        '    <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-vcontrib-submit">Đăng video</button>' +
         '  </div>' +
         '</form>';
 
@@ -18959,7 +19260,7 @@
               if (json && json.ok) {
                 vForm.reset();
                 modal.hidden = true;
-                magicToast.show("Đã gửi video chờ bố mẹ duyệt (đã báo Gmail)! ♥", 4000);
+                magicToast.show("Cảm ơn bạn đã gửi video kỷ niệm cho Haha ♥", 3600);
               } else {
                 vStatus.textContent = "Link không hợp lệ hoặc chưa gửi được, bạn kiểm tra lại nhé.";
               }
@@ -19008,7 +19309,7 @@
               if (json && json.ok) {
                 vForm.reset();
                 modal.hidden = true;
-                magicToast.show("Đã tải video lên hàng đợi duyệt (đã báo Gmail)! ♥", 4000);
+                magicToast.show("Cảm ơn bạn đã gửi video kỷ niệm cho Haha ♥", 3600);
               } else {
                 vStatus.textContent = "Chưa tải được video, bạn thử lại hoặc dùng Cách 2 nhé.";
               }
@@ -19082,24 +19383,16 @@
       const card = el("div", "haha-mod-card haha-mod-card-wide");
       card.innerHTML =
         '<div class="haha-mod-head">' +
-        '  <div>' +
-        '    <h3 class="haha-mod-title">🛡️ Bảng Duyệt Admin (Khóa cứng sau duyệt)</h3>' +
-        '    <p class="haha-mod-sub">Chỉ chỉnh sửa &amp; duyệt ảnh đang chờ. Ảnh đã duyệt sẽ khóa cứng trên web.</p>' +
-        '  </div>' +
+        '  <div><h3 class="haha-mod-title">🛡️ Quản trị Admin</h3></div>' +
         '  <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
         '</div>' +
         '<div id="haha-admin-auth-view">' +
-        '  <p class="haha-mod-notice">Nhập mã Admin PIN (được cài trên Google Apps Script). Mục đã xuất bản hoặc nội dung gốc của web được bảo vệ tuyệt đối — không thể xóa hay sửa từ trang này.</p>' +
         '  <form class="haha-mod-form" id="haha-admin-login-form">' +
-        '    <label class="haha-mod-label">Mã Admin PIN' +
-        '      <input type="password" id="haha-admin-pin-input" autocomplete="off" required placeholder="Nhập mã bí mật..." class="haha-mod-input">' +
-        '    </label>' +
-        '    <label class="haha-mod-label">Tên người duyệt (tùy chọn)' +
-        '      <input type="text" id="haha-admin-reviewer-input" maxlength="40" placeholder="Ví dụ: Bố Thái / Mẹ Ngọc" class="haha-mod-input">' +
-        '    </label>' +
+        '    <input type="password" id="haha-admin-pin-input" autocomplete="off" required placeholder="Nhập mã Admin PIN..." class="haha-mod-input">' +
+        '    <input type="text" id="haha-admin-reviewer-input" maxlength="40" placeholder="Tên người duyệt (tùy chọn)" class="haha-mod-input">' +
         '    <div class="haha-mod-status" id="haha-admin-login-status" aria-live="polite"></div>' +
         '    <div class="haha-mod-actions">' +
-        '      <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-admin-login-btn">Mở hàng đợi chờ duyệt</button>' +
+        '      <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-admin-login-btn">Đăng nhập</button>' +
         '    </div>' +
         '  </form>' +
         '</div>' +

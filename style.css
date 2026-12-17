@@ -1635,17 +1635,29 @@ body.sound-is-playing .hint-ticker {
 }
 
 .hero-photo-box img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 78%;
-  transition: transform 0.55s ease, opacity 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+  object-position: center 52%;
+  transform: scale(1.001);
+  transition: transform 0.65s ease, opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-photo-box .hero-cover-orig {
+  opacity: 1;
+  z-index: 1;
+}
+
+.hero-photo-box.is-showing-ai .hero-cover-orig {
+  opacity: 0;
 }
 
 .hero-photo-box .hero-cover-ai {
   position: absolute;
   inset: 0;
-  object-position: center 50%;
+  object-position: center 52%;
   opacity: 0;
   pointer-events: none;
   z-index: 2;
@@ -5191,6 +5203,41 @@ html[data-season] .closing-forest {
 body.sound-is-playing .playlist-toggle {
   border-color: var(--gold-bright);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), 0 0 0 3px rgba(223, 186, 112, 0.22);
+}
+
+/* Tỏa sáng mềm định kỳ 60fps thuần GPU cho nút Nhạc & Chủ đề để khơi gợi người xem khám phá 14 chủ đề */
+.playlist-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-bright);
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+  animation: playlistSoftShimmer 9.5s ease-in-out infinite;
+}
+
+@keyframes playlistSoftShimmer {
+  0%, 74%, 100% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  82% {
+    opacity: 0.78;
+    transform: scale(1.14);
+  }
+  92% {
+    opacity: 0;
+    transform: scale(1.32);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playlist-toggle::after {
+    animation: none;
+    display: none;
+  }
 }
 
 /* Cửa sổ danh sách nhạc tràn màn hình phong cách điện ảnh như mở hộp quà */
@@ -12811,16 +12858,23 @@ html[data-season] .logo-snow-cap {
 }
 .haha-mod-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   margin-bottom: 12px;
+}
+.haha-mod-head > div {
+  min-width: 0;
+  flex: 1;
 }
 .haha-mod-title {
   margin: 0;
-  font-size: 1.15rem;
-  line-height: 1.35;
+  font-size: 1.04rem;
+  line-height: 1.3;
   color: #423024;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .haha-mod-sub {
   margin: 4px 0 0;
@@ -13337,4 +13391,237 @@ summary,
   border: 0;
   border-radius: 14px;
   background: #1a1410;
+}
+
+
+/* ==========================================================================
+   TINH GỌN CĂN ẢNH NÚT CHẠM, ĐĂNG NHẬP ICON TRÒN, BIỂU CẢM KIỂU FACEBOOK,
+   BÌNH LUẬN RIÊNG TRONG ẢNH ALBUM & BẢNG XẾP HẠNG TRÒ CHƠI THEO CHỦ ĐỀ
+   ========================================================================== */
+.haha-crop-nudge-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.haha-crop-nudge-btn {
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(66, 48, 36, 0.2);
+  background: #ffffff;
+  color: #423024;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.haha-crop-nudge-btn:active {
+  background: rgba(78, 124, 93, 0.16);
+  transform: scale(0.95);
+}
+
+/* Giao diện Đăng nhập nổi bật, tách bạch với 2 nút icon tròn Google & Facebook */
+.haha-auth-hero-box {
+  padding: 14px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.5px solid rgba(198, 155, 75, 0.42);
+  box-shadow: 0 8px 22px rgba(66, 48, 36, 0.08);
+  margin-bottom: 12px;
+}
+.haha-auth-section-title {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--pine, #365741);
+  text-align: center;
+}
+.haha-social-icon-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.haha-social-circle {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(66, 48, 36, 0.16);
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.haha-social-circle:active {
+  transform: scale(0.94);
+}
+.haha-social-circle-fb {
+  background: #1877f2;
+  border-color: #1877f2;
+  color: #ffffff;
+}
+.haha-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  font-size: 0.78rem;
+  color: #846d5c;
+}
+.haha-auth-divider::before,
+.haha-auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(66, 48, 36, 0.15);
+}
+
+/* Biểu cảm kiểu Facebook (bấm vào số để xem tên ai đã thả) & Nút bình luận trong Lightbox */
+.react-summary,
+.lb-react-summary {
+  cursor: pointer;
+}
+.lb-comment-trigger {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 200, 0.45);
+  background: rgba(24, 20, 16, 0.62);
+  color: #fff8ea;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+}
+.haha-react-who-list,
+.haha-lb-comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 44vh;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+.haha-react-who-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(66, 48, 36, 0.12);
+  font-size: 0.9rem;
+}
+.haha-lb-comment-item {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(66, 48, 36, 0.12);
+}
+.haha-lb-comment-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #365741;
+  margin-bottom: 3px;
+}
+.haha-lb-comment-text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #423024;
+  line-height: 1.45;
+}
+
+/* Trò chơi đồng bộ màu theo chủ đề + Bảng Xếp Hạng chung */
+.puzzle-tile {
+  border-color: color-mix(in srgb, var(--gold-bright, #c69b4b) 70%, #ffffff) !important;
+}
+.mg-memory-card,
+.mg-arcade-stage {
+  border-color: color-mix(in srgb, var(--gold-bright, #c69b4b) 65%, var(--pine, #4e7c5d)) !important;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--pine, #1e4635) 22%, transparent);
+}
+.mg-arcade-start-btn {
+  background: linear-gradient(135deg, var(--pine, #4e7c5d), var(--berry, #b94a48)) !important;
+  border-color: var(--gold-bright, #f4cf74) !important;
+}
+.haha-game-lb-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 252, 245, 0.94);
+  border: 1.5px solid color-mix(in srgb, var(--gold-bright, #c69b4b) 55%, transparent);
+  color: #423024;
+  text-align: left;
+}
+.haha-game-lb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.haha-game-lb-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--pine, #2c553b);
+}
+.haha-game-lb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.haha-game-lb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(66, 48, 36, 0.1);
+  font-size: 0.86rem;
+}
+.haha-game-lb-rank {
+  font-weight: 800;
+  color: var(--berry, #b85130);
+  min-width: 24px;
+}
+.haha-game-lb-name {
+  flex: 1;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.haha-game-lb-score {
+  font-weight: 800;
+  color: var(--pine, #365741);
+}
+.haha-game-lb-prompt {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(78, 124, 93, 0.1);
+  border: 1px dashed rgba(78, 124, 93, 0.4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.84rem;
 }
