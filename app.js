@@ -13195,10 +13195,14 @@
       armDimTimer();
     }
 
-    function onScreenActivity() {
+    function onScreenActivity(wakeFromHiddenToFull) {
       if (document.body.classList.contains("no-scroll")) return;
       if (document.body.classList.contains("is-chrome-hidden")) {
-        enterDim40();
+        if (wakeFromHiddenToFull) {
+          wakeChromeFull100();
+        } else {
+          enterDim40();
+        }
       } else if (document.body.classList.contains("is-chrome-dimmed")) {
         armHideTimer();
       } else {
@@ -13206,15 +13210,31 @@
       }
     }
 
-    window.addEventListener("scroll", onScreenActivity, { passive: true });
-    ["pointerdown", "touchstart", "click", "focusin"].forEach(function (evtName) {
+    window.addEventListener("scroll", function () { onScreenActivity(false); }, { passive: true });
+    // Khi nút đang sáng hoặc đang mờ (is-chrome-dimmed): KHÔNG sửa class body trong touchstart/pointerdown
+    // để cú chạm đầu tiên đi thẳng vào click mở mục ngay lập tức!
+    ["click", "focusin"].forEach(function (evtName) {
       document.addEventListener(
         evtName,
         function (ev) {
           if (ev.target && typeof ev.target.closest === "function" && ev.target.closest(CHROME_SELECTOR)) {
             wakeChromeFull100();
-          } else if (evtName === "pointerdown" || evtName === "touchstart") {
-            onScreenActivity();
+          }
+        },
+        { passive: true }
+      );
+    });
+    // Chỉ khi các nút đã ẩn hoàn toàn (is-chrome-hidden): chạm bất kỳ đâu lên màn hình sẽ hiện rõ lại ngay
+    ["pointerdown", "touchstart"].forEach(function (evtName) {
+      document.addEventListener(
+        evtName,
+        function (ev) {
+          if (document.body.classList.contains("is-chrome-hidden")) {
+            onScreenActivity(true);
+            return;
+          }
+          if (!(ev.target && typeof ev.target.closest === "function" && ev.target.closest(CHROME_SELECTOR))) {
+            onScreenActivity(false);
           }
         },
         { passive: true }
@@ -18598,6 +18618,16 @@
         openAdminModal();
       }
     });
+
+    // Lối vào 3 (rõ ràng): Nút "Duyệt ảnh (Admin)" ở cuối mục lục nhanh (#toc-drawer)
+    const tocAdminBtn = document.getElementById("toc-admin-open-btn");
+    if (tocAdminBtn) {
+      tocAdminBtn.addEventListener("click", function () {
+        const tocClose = document.getElementById("toc-close");
+        if (tocClose) tocClose.click();
+        openAdminModal();
+      });
+    }
 
     // Tải ảnh đã duyệt ngay khi trang khởi chạy
     syncApprovedCloudPhotos();

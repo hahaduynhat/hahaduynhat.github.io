@@ -9807,6 +9807,7 @@ body.is-chrome-dimmed .hint-ticker,
 body.is-chrome-dimmed .playlist-toggle,
 body.is-chrome-dimmed .sound-toggle {
   opacity: 0.4;
+  pointer-events: auto;
   transition: opacity 0.65s ease;
 }
 
@@ -9833,18 +9834,24 @@ body.is-chrome-hidden .hint-ticker {
     max-width 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-body.is-chrome-dimmed .toc-toggle:hover,
+/* Chỉ bật hiệu ứng hover sáng 100% trên thiết bị có chuột thật — tránh lỗi iOS Safari nuốt cú chạm đầu tiên */
+@media (hover: hover) and (pointer: fine) {
+  body.is-chrome-dimmed .toc-toggle:hover,
+  body.is-chrome-dimmed .gemini-toggle:hover,
+  body.is-chrome-dimmed .chapter-whisper-pill.is-visible:hover,
+  body.is-chrome-dimmed .weather-edge-tab:hover,
+  body.is-chrome-dimmed .back-to-top-fab.is-visible:hover,
+  body.is-chrome-dimmed .hint-ticker:hover,
+  body.is-chrome-dimmed .playlist-toggle:hover,
+  body.is-chrome-dimmed .sound-toggle:hover {
+    opacity: 1;
+  }
+}
+
 body.is-chrome-dimmed .toc-toggle:focus-visible,
-body.is-chrome-dimmed .gemini-toggle:hover,
 body.is-chrome-dimmed .gemini-toggle:focus-visible,
-body.is-chrome-dimmed .chapter-whisper-pill.is-visible:hover,
-body.is-chrome-dimmed .weather-edge-tab:hover,
 body.is-chrome-dimmed .weather-edge-tab:focus-visible,
-body.is-chrome-dimmed .back-to-top-fab.is-visible:hover,
-body.is-chrome-dimmed .hint-ticker:hover,
-body.is-chrome-dimmed .playlist-toggle:hover,
 body.is-chrome-dimmed .playlist-toggle:focus-visible,
-body.is-chrome-dimmed .sound-toggle:hover,
 body.is-chrome-dimmed .sound-toggle:focus-visible {
   opacity: 1;
 }
@@ -12955,4 +12962,52 @@ html[data-season] .logo-snow-cap {
     flex: 1;
     min-width: 0;
   }
+}
+
+
+/* ==========================================================================
+   TỐI ƯU ĐỘ NHẠY CHẠM TOÀN TRANG (1 CHẠM ĂN NGAY, KHÔNG TRỄ 300ms / DOUBLE-TAP)
+   & NÚT ADMIN Ở CUỐI MỤC LỤC NHANH
+   ========================================================================== */
+button,
+a,
+[role="button"],
+input,
+select,
+textarea,
+summary,
+.polaroid-card,
+.toc-toggle,
+.gemini-toggle,
+.chapter-whisper-pill,
+.weather-edge-tab,
+.back-to-top-fab,
+.hint-ticker,
+.playlist-toggle,
+.sound-toggle {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.toc-admin-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px dashed rgba(78, 124, 93, 0.45);
+  background: rgba(78, 124, 93, 0.08);
+  color: #365741;
+  font-size: 0.92rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+.toc-admin-btn:active {
+  transform: scale(0.98);
+  background: rgba(78, 124, 93, 0.16);
 }
