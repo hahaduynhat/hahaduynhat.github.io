@@ -101,6 +101,87 @@
     return card;
   }
 
+  // Bộ tải ảnh bền vững: tự thử lại 3 lần (600ms -> 1500ms -> 3000ms) + tự phục hồi khi đổi Tab Tháng hoặc có mạng lại!
+  const reliablePhotoWatchers = [];
+  function attachReliablePhotoLoader(img, rawSrc, wrapEl, onPermFail) {
+    if (!img || !rawSrc) return;
+    let retryCount = 0;
+    let retryTimer = null;
+    let permFailed = false;
+    let retryBtn = null;
+    const delays = [600, 1500, 3000];
+
+    function setSrcWithRetry(attempt) {
+      const sep = rawSrc.indexOf("?") >= 0 ? "&" : "?";
+      img.src = attempt > 0 ? rawSrc + sep + "r=" + attempt + "_" + Date.now() : rawSrc;
+    }
+
+    function clearRetryUi() {
+      permFailed = false;
+      img.hidden = false;
+      if (retryBtn && retryBtn.parentNode) {
+        retryBtn.remove();
+        retryBtn = null;
+      }
+    }
+
+    function triggerManualOrAutoRetry(resetCounter) {
+      clearTimeout(retryTimer);
+      if (resetCounter) retryCount = 0;
+      clearRetryUi();
+      setSrcWithRetry(retryCount + 1);
+    }
+
+    img.addEventListener("load", function () {
+      if (img.naturalWidth > 0) {
+        clearTimeout(retryTimer);
+        clearRetryUi();
+      }
+    });
+
+    img.addEventListener("error", function () {
+      if (retryCount < delays.length) {
+        const delay = delays[retryCount];
+        retryCount += 1;
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(function () {
+          setSrcWithRetry(retryCount);
+        }, delay);
+        return;
+      }
+      permFailed = true;
+      if (typeof onPermFail === "function") onPermFail();
+      if (wrapEl && !retryBtn) {
+        img.hidden = true;
+        retryBtn = el("button", "photo-retry-btn", "↻ Chạm để tải lại ảnh");
+        retryBtn.type = "button";
+        retryBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          triggerManualOrAutoRetry(true);
+        });
+        wrapEl.appendChild(retryBtn);
+      }
+    });
+
+    reliablePhotoWatchers.push({
+      img: img,
+      retryIfNeeded: function () {
+        if (!document.body.contains(img)) return;
+        if (permFailed || !img.complete || img.naturalWidth === 0) {
+          triggerManualOrAutoRetry(true);
+        }
+      },
+    });
+  }
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("online", function () {
+      reliablePhotoWatchers.forEach(function (w) {
+        w.retryIfNeeded();
+      });
+    });
+  }
+
   function createHeroDeco(svgMarkup, className) {
     const wrap = el("div", "hero-deco " + className);
     wrap.setAttribute("aria-hidden", "true");
@@ -5887,15 +5968,7 @@
       img.height = 1024;
       img.decoding = "async";
       img.setAttribute("fetchpriority", "high");
-      img.addEventListener("error", function () {
-        photoBox.innerHTML = "";
-        photoBox.appendChild(
-          createPlaceholderCard(
-            "Ảnh sắp được thêm",
-            "Ảnh bìa đẹp nhất của " + baby.nickname + " sẽ xuất hiện tại đây."
-          )
-        );
-      });
+      attachReliablePhotoLoader(img, baby.coverPhoto, photoBox);
       photoBox.appendChild(img);
 
       // Lớp ảnh bìa biến hóa AI phong cách Studio Ghibli (chỉ áp dụng duy nhất ảnh bìa đầu tiên!)
@@ -6676,11 +6749,11 @@
           }
 
           let hasImgError = false;
-          img.addEventListener("error", function () {
+          attachReliablePhotoLoader(img, photo.src, imgWrap, function () {
             hasImgError = true;
-            imgWrap.innerHTML = "";
-            imgWrap.appendChild(createPlaceholderCard(emptyText, "", "photo"));
-            btn.style.cursor = "default";
+          });
+          img.addEventListener("load", function () {
+            if (img.naturalWidth > 0) hasImgError = false;
           });
 
           imgWrap.appendChild(img);
@@ -6941,6 +7014,18 @@
 
       prevMonthBtn.disabled = activeRegularIdx <= 0;
       nextMonthBtn.disabled = activeRegularIdx >= regularArticles.length - 1;
+      const activeArt = regularArticles[activeRegularIdx];
+      if (activeArt) {
+        activeArt.querySelectorAll("img").forEach(function (im) {
+          if (!im.complete || im.naturalWidth === 0) {
+            const cur = im.getAttribute("src");
+            if (cur) {
+              const base = cur.split("?")[0];
+              im.src = base + "?t=" + Date.now();
+            }
+          }
+        });
+      }
       if (typeof window.__hahaCheckSpotlightsNow === "function") {
         setTimeout(window.__hahaCheckSpotlightsNow, 180);
       }
@@ -9910,15 +9995,7 @@
       img.decoding = "async";
       img.width = 800;
       img.height = 600;
-      img.addEventListener("error", function () {
-        photoWrap.innerHTML = "";
-        photoWrap.appendChild(
-          createPlaceholderCard(
-            "Ảnh sắp được thêm",
-            "Bức ảnh gia đình ấm áp sẽ được đặt tại đây."
-          )
-        );
-      });
+      attachReliablePhotoLoader(img, closing.familyPhoto, photoWrap);
       img.style.cursor = "pointer";
       img.addEventListener("click", function (event) {
         const pos = getEventCoords(event, img);
@@ -14788,66 +14865,6 @@
       );
     }
 
-    let puterLoadPromise = null;
-    function ensurePuterSdk() {
-      if (window.puter && window.puter.ai && typeof window.puter.ai.chat === "function") {
-        return Promise.resolve(window.puter);
-      }
-      if (puterLoadPromise) return puterLoadPromise;
-      puterLoadPromise = new Promise(function (resolve) {
-        const s = document.createElement("script");
-        s.src = "https://js.puter.com/v2/";
-        s.async = true;
-        const doneTimer = setTimeout(function () { resolve(null); }, 7000);
-        s.onload = function () {
-          clearTimeout(doneTimer);
-          resolve(window.puter && window.puter.ai ? window.puter : null);
-        };
-        s.onerror = function () {
-          clearTimeout(doneTimer);
-          resolve(null);
-        };
-        document.head.appendChild(s);
-      });
-      return puterLoadPromise;
-    }
-
-    function extractPuterReplyText(resp) {
-      if (!resp) return "";
-      if (typeof resp === "string") return resp.trim();
-      if (resp.message && typeof resp.message.content === "string") return resp.message.content.trim();
-      if (resp.message && Array.isArray(resp.message.content)) {
-        return resp.message.content.map(function (c) { return (c && c.text) || ""; }).join("").trim();
-      }
-      if (typeof resp.text === "string") return resp.text.trim();
-      return "";
-    }
-
-    async function askPuterGeminiFree(question, systemInstruction) {
-      const p = await ensurePuterSdk();
-      if (!p || !p.ai || typeof p.ai.chat !== "function") return null;
-      const msgs = [{ role: "system", content: systemInstruction }];
-      chatHistory.slice(-8).forEach(function (m) {
-        msgs.push({ role: m.role === "user" ? "user" : "assistant", content: m.text });
-      });
-      msgs.push({ role: "user", content: question });
-
-      const models = ["google/gemini-2.5-flash", "gemini-2.5-flash", "gpt-4o-mini"];
-      for (let i = 0; i < models.length; i += 1) {
-        try {
-          const resp = await p.ai.chat(msgs, { model: models[i] });
-          const text = extractPuterReplyText(resp);
-          if (text) return text;
-        } catch (e) {}
-      }
-      try {
-        const resp = await p.ai.chat(systemInstruction + "\n\nCâu hỏi của người dùng: " + question);
-        const text = extractPuterReplyText(resp);
-        if (text) return text;
-      } catch (e) {}
-      return null;
-    }
-
     async function askWikipediaVietnam(question) {
       const cleaned = question
         .replace(/^(cho hỏi|hỏi|giải thích|tìm hiểu|là gì|cho biết|nói về|kể về)\s+/i, "")
@@ -15089,50 +15106,72 @@
       const systemInstruction = buildGeminiSystemInstruction();
 
       if (api.proxyUrl) {
-        const res = await fetch(api.proxyUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: question, systemInstruction: systemInstruction, history: chatHistory.slice(-6) }),
-        });
-        if (!res.ok) throw new Error("Proxy HTTP " + res.status);
-        const data = await res.json();
-        if (data && data.reply) return String(data.reply).trim();
-        throw new Error("Empty proxy reply");
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const tId = ctrl ? setTimeout(function () { ctrl.abort(); }, 14000) : null;
+        try {
+          // Dùng text/plain để gọi Google Apps Script proxy mượt 100% không bị CORS preflight trên Safari/PWA!
+          const res = await fetch(api.proxyUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            signal: ctrl ? ctrl.signal : undefined,
+            body: JSON.stringify({ prompt: question, systemInstruction: systemInstruction, history: chatHistory.slice(-12) }),
+          });
+          if (tId) clearTimeout(tId);
+          if (!res.ok) throw new Error("Proxy HTTP " + res.status);
+          const data = await res.json();
+          if (data && data.reply) return String(data.reply).trim();
+          throw new Error("Empty proxy reply");
+        } catch (e) {
+          if (tId) clearTimeout(tId);
+          throw e;
+        }
       }
 
       if (!api.apiKey) return null;
 
-      const endpoint =
-        "https://generativelanguage.googleapis.com/v1beta/models/" +
-        encodeURIComponent(api.model) +
-        ":generateContent?key=" +
-        encodeURIComponent(api.apiKey);
+      const modelsToTry = [api.model || "gemini-2.5-flash"];
+      if (modelsToTry.indexOf("gemini-2.0-flash") === -1) modelsToTry.push("gemini-2.0-flash");
 
-      const contents = chatHistory.slice(-6).map(function (m) {
+      const contents = chatHistory.slice(-12).map(function (m) {
         return { role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] };
       });
       contents.push({ role: "user", parts: [{ text: question }] });
 
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: systemInstruction }] },
-          contents: contents,
-          generationConfig: { temperature: 0.7, maxOutputTokens: 420 },
-        }),
-      });
-      if (!res.ok) throw new Error("Gemini HTTP " + res.status);
-      const data = await res.json();
-      const text =
-        data &&
-        data.candidates &&
-        data.candidates[0] &&
-        data.candidates[0].content &&
-        data.candidates[0].content.parts &&
-        data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("").trim();
-      if (!text) throw new Error("Empty Gemini text");
-      return text;
+      for (let mIdx = 0; mIdx < modelsToTry.length; mIdx += 1) {
+        const endpoint =
+          "https://generativelanguage.googleapis.com/v1beta/models/" +
+          encodeURIComponent(modelsToTry[mIdx]) +
+          ":generateContent?key=" +
+          encodeURIComponent(api.apiKey);
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const tId = ctrl ? setTimeout(function () { ctrl.abort(); }, 14000) : null;
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: ctrl ? ctrl.signal : undefined,
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: systemInstruction }] },
+              contents: contents,
+              generationConfig: { temperature: 0.7, maxOutputTokens: 640 },
+            }),
+          });
+          if (tId) clearTimeout(tId);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const text =
+            data &&
+            data.candidates &&
+            data.candidates[0] &&
+            data.candidates[0].content &&
+            data.candidates[0].content.parts &&
+            data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("").trim();
+          if (text) return text;
+        } catch (e) {
+          if (tId) clearTimeout(tId);
+        }
+      }
+      throw new Error("Gemini API unavailable");
     }
 
     async function handleQuestion(rawText) {
@@ -15148,25 +15187,21 @@
       const typingEl = appendMessage("bot", friend.avatar + " " + friend.shortName + " đang suy nghĩ...", "is-typing");
 
       try {
-        const sysPrompt = buildGeminiSystemInstruction();
         let reply = null;
 
-        // 1. Nếu có cấu hình proxyUrl hoặc API key riêng -> ưu tiên gọi Google Gemini API trực tiếp
+        // 1. Gọi thẳng Google Gemini chính chủ (qua Apps Script proxyUrl hoặc apiKey -> liên tục, không bao giờ bật popup Puter!)
         if (api.proxyUrl || api.apiKey) {
           try {
             reply = await askGeminiRemote(question);
           } catch (e) {}
         }
 
-        // 2. Luồng AI thật toàn năng miễn phí (Puter.js Gemini 2.5 Flash — giữ đúng vai vế & chủ ngữ chủ đề!)
-        if (!reply) {
-          reply = await askPuterGeminiFree(question, sysPrompt);
-        }
-
-        // 4. Dự phòng offline (chỉ dùng khi mất mạng hoặc toàn bộ cổng AI tạm bận — vẫn gắn đúng chủ ngữ nhân vật!)
+        // 2. Dự phòng thông minh tại chỗ (thông tin nhà Haha, chăm bé, thời tiết, lịch Âm, toán) luôn gắn đúng chủ ngữ nhân vật
         if (!reply && localMatch) {
           reply = friend.avatar + " " + friend.pronoun.charAt(0).toUpperCase() + friend.pronoun.slice(1) + " chia sẻ cùng cả nhà nè:\n" + localMatch;
         }
+
+        // 3. Tra cứu Wikipedia tiếng Việt cho câu hỏi kiến thức (không đòi đăng nhập)
         if (!reply) {
           const wiki = await askWikipediaVietnam(question);
           if (wiki) {
@@ -15178,9 +15213,9 @@
         const finalReply =
           reply ||
           friend.avatar +
-            " Mạng đang hơi chậm nên " +
+            " Để " +
             friend.pronoun +
-            " chưa kết nối được trọn vẹn — cả nhà thử nhắn lại sau vài giây nhé ♥";
+            " trả lời trọn vẹn mọi câu hỏi ngoài trang web như Gemini thật không bị ngắt quãng, bố mẹ chỉ cần dán link Google Apps Script Proxy (hoặc API Key Gemini miễn phí trong nút ⚙️) là cả nhà chat thoải mái luôn nha ♥";
         appendMessage("bot", finalReply);
         chatHistory.push({ role: "user", text: question }, { role: "model", text: finalReply });
       } catch (err) {
