@@ -1158,11 +1158,12 @@
         if (typeof onPlaylistChange === "function") onPlaylistChange();
       });
 
-      // 2. Tải danh sách bài hát cả nhà đã gửi chung từ Google Sheets (commentApiUrl)
+      // 2. Tải danh sách bài hát cả nhà đã gửi chung từ Google Sheets (dùng chung 1 request cache)
       const apiUrl = getSongApiUrl();
       if (apiUrl && typeof fetch === "function") {
-        fetch(apiUrl)
-          .then(function (res) { return res.json(); })
+        (window.__hahaFetchBaseSheetRows
+          ? window.__hahaFetchBaseSheetRows(apiUrl)
+          : fetch(apiUrl).then(function (res) { return res.json(); }))
           .then(function (rows) {
             if (!Array.isArray(rows)) return;
             let addedAny = false;
@@ -5197,8 +5198,9 @@
     function syncFromCloud() {
       const apiUrl = getApiUrl();
       if (!apiUrl || typeof fetch !== "function") return;
-      fetch(apiUrl)
-        .then(function (res) { return res.json(); })
+      (window.__hahaFetchBaseSheetRows
+        ? window.__hahaFetchBaseSheetRows(apiUrl)
+        : fetch(apiUrl).then(function (res) { return res.json(); }))
         .then(function (rows) {
           if (!Array.isArray(rows)) return;
           const cloudCounts = {};
@@ -7111,6 +7113,7 @@
       window.__hahaChapterPhotoHooks = window.__hahaChapterPhotoHooks || {};
       window.__hahaChapterPhotoHooks[chapterIdKey] = function (cloudList) {
         if (!Array.isArray(cloudList)) return;
+        if (!approvedCloudPhotos.length && !cloudList.length) return;
         const seen = {};
         approvedCloudPhotos = cloudList
           .filter(function (p) {
@@ -8470,8 +8473,11 @@
     function syncCommentsFromCloud() {
       if (!commentApiUrl || typeof fetch !== "function") return;
       const sep = commentApiUrl.indexOf("?") === -1 ? "?" : "&";
+      const basePromise = window.__hahaFetchBaseSheetRows
+        ? window.__hahaFetchBaseSheetRows(commentApiUrl).catch(function () { return []; })
+        : fetch(commentApiUrl).then(function (r) { return r.json(); }).catch(function () { return []; });
       Promise.all([
-        fetch(commentApiUrl).then(function (r) { return r.json(); }).catch(function () { return []; }),
+        basePromise,
         fetch(commentApiUrl + sep + "action=comments").then(function (r) { return r.json(); }).catch(function () { return null; }),
       ]).then(function (results) {
         const legacyRows = Array.isArray(results[0])
@@ -8491,7 +8497,7 @@
     }
 
     window.__hahaRefreshComments = syncCommentsFromCloud;
-    syncCommentsFromCloud();
+    setTimeout(syncCommentsFromCloud, 420);
 
     // Tự điền tên người gửi nếu khách đã đăng nhập tài khoản cá nhân
     window.addEventListener("haha:user-changed", function (ev) {
@@ -9106,7 +9112,7 @@
               try { localStorage.setItem(LB_LOCAL_KEY, JSON.stringify(d.leaderboard)); } catch (e) {}
               renderLeaderboardRows(d.leaderboard);
             } else {
-              syncGameLeaderboard();
+              setTimeout(syncGameLeaderboard, 560);
             }
           })
           .catch(function () {});
@@ -9124,7 +9130,7 @@
         submitPlayerScore(toSend.score, toSend.game);
       }
     });
-    syncGameLeaderboard();
+    setTimeout(syncGameLeaderboard, 560);
 
     wrap.appendChild(shell);
     section.appendChild(wrap);
@@ -16167,8 +16173,9 @@
     function syncStoriesFromCloud() {
       const apiUrl = typeof CONFIG !== "undefined" && CONFIG.wishes ? String(CONFIG.wishes.commentApiUrl || "").trim() : "";
       if (!apiUrl || typeof fetch !== "function") return;
-      fetch(apiUrl)
-        .then(function (r) { return r.json(); })
+      (window.__hahaFetchBaseSheetRows
+        ? window.__hahaFetchBaseSheetRows(apiUrl)
+        : fetch(apiUrl).then(function (r) { return r.json(); }))
         .then(function (rows) {
           if (!Array.isArray(rows)) return;
           const byId = {};
@@ -18326,8 +18333,8 @@
       navigator.serviceWorker.addEventListener("controllerchange", function () {
         if (swReloaded) return;
         try {
-          if (sessionStorage.getItem("haha_sw_reloaded_v20261217d") === "1") return;
-          sessionStorage.setItem("haha_sw_reloaded_v20261217d", "1");
+          if (sessionStorage.getItem("haha_sw_reloaded_v20261217e") === "1") return;
+          sessionStorage.setItem("haha_sw_reloaded_v20261217e", "1");
         } catch (e) {}
         swReloaded = true;
         window.location.reload();
@@ -19931,10 +19938,31 @@
     // Expose mở bảng Admin cho Owner sau khi đăng nhập Google OAuth
     window.__hahaOpenAdminPanel = openAdminModal;
 
-    // Tải ảnh & video đã duyệt ngay khi trang khởi chạy
-    syncApprovedCloudPhotos();
-    syncApprovedCloudVideos();
+    // Tải ảnh & video đã duyệt (trì hoãn nhẹ để ưu tiên 60fps khung hình đầu tiên trên iPhone)
+    setTimeout(syncApprovedCloudPhotos, 220);
+    setTimeout(syncApprovedCloudVideos, 650);
   }
+
+  /* --------------------------------------------------------------------------
+     GỘP CACHE 1 REQUEST DUY NHẤT CHO GET commentApiUrl (TRÁNH NGHẼN MẠNG IPHONE)
+     -------------------------------------------------------------------------- */
+  window.__hahaFetchBaseSheetRows = (function () {
+    let cachedUrl = "";
+    let cachedAt = 0;
+    let cachedPromise = null;
+    return function (apiUrl) {
+      const now = Date.now();
+      if (cachedPromise && cachedUrl === apiUrl && now - cachedAt < 15000) {
+        return cachedPromise;
+      }
+      cachedUrl = apiUrl;
+      cachedAt = now;
+      cachedPromise = fetch(apiUrl)
+        .then(function (r) { return r.json(); })
+        .catch(function () { return []; });
+      return cachedPromise;
+    };
+  })();
 
   /* --------------------------------------------------------------------------
      Khởi chạy trang
