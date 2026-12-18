@@ -2598,8 +2598,24 @@
     let songSnowProfile = profile;
     let seasonOverride = "auto";
     let bokehCache = {};
+    let realRain = false;
+    let realWind = 0;
+    let rainDrops = [];
 
     const SEASON_PROFILES = {
+      daily: {
+        countDesktop: 16,
+        countMobile: 10,
+        speed: -0.22,
+        wind: 0.1,
+        swayAmp: 0.55,
+        shapes: ["bokeh", "bokeh", "firefly"],
+        palette: [
+          [255, 236, 178],
+          [246, 208, 134],
+          [255, 248, 224],
+        ],
+      },
       spring: {
         countDesktop: 48,
         countMobile: 26,
@@ -2795,8 +2811,11 @@
     }
 
     function applyActiveProfile() {
-      const resolved = seasonOverride === "auto" ? detectAutoSeason() : seasonOverride;
-      profile = resolved === "winter" ? songSnowProfile : (SEASON_PROFILES[resolved] || songSnowProfile);
+      const resolved =
+        seasonOverride === "auto"
+          ? (typeof resolveSeasonName === "function" ? resolveSeasonName("auto") : detectAutoSeason())
+          : seasonOverride;
+      profile = resolved === "winter" ? songSnowProfile : (SEASON_PROFILES[resolved] || SEASON_PROFILES.daily);
       if (!width) return;
       const target = getTargetCount();
       for (let i = 0; i < flakes.length; i += 1) {
@@ -2819,6 +2838,25 @@
     function setSeason(mode) {
       seasonOverride = mode || "auto";
       applyActiveProfile();
+    }
+
+    function setRealWeather(isRaining, windSpeedKmh) {
+      realRain = Boolean(isRaining);
+      realWind = Math.max(0, Math.min(35, Number(windSpeedKmh || 0)));
+      if (realRain && !rainDrops.length && width) {
+        const cnt = width < 640 ? 22 : 42;
+        for (let i = 0; i < cnt; i += 1) {
+          rainDrops.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            len: 10 + Math.random() * 10,
+            vy: 6.2 + Math.random() * 4.5,
+            alpha: 0.16 + Math.random() * 0.18,
+          });
+        }
+      } else if (!realRain) {
+        rainDrops = [];
+      }
     }
 
     function getBokehSprite(rgb) {
@@ -3317,6 +3355,27 @@
         }
       }
 
+      // Lớp mưa mảnh dịu nhẹ theo thời tiết thực tế Open-Meteo (chỉ vẽ khi trời thật đang mưa)
+      if (realRain && rainDrops.length) {
+        const vxRain = 1.2 + realWind * 0.08;
+        ctx.save();
+        ctx.lineWidth = 1.1;
+        ctx.lineCap = "round";
+        for (let r = 0; r < rainDrops.length; r += 1) {
+          const d = rainDrops[r];
+          d.y += d.vy * stepScale;
+          d.x += vxRain * stepScale;
+          if (d.y > height + 16) { d.y = -14; d.x = Math.random() * width; }
+          if (d.x > width + 16) d.x = -12;
+          ctx.strokeStyle = "rgba(195, 224, 245, " + d.alpha.toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - vxRain * 1.4, d.y - d.len);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       rafId = requestAnimationFrame(draw);
     }
 
@@ -3359,7 +3418,7 @@
       if (!rafId) draw();
     }
 
-    return { init: init, flurry: flurry, setTheme: setTheme, setSeason: setSeason };
+    return { init: init, flurry: flurry, setTheme: setTheme, setSeason: setSeason, setRealWeather: setRealWeather };
   })();
 
   /* --------------------------------------------------------------------------
@@ -4584,51 +4643,96 @@
     t1 = setTimeout(startClear, isQuickSwitch ? 620 : 960);
   }
 
+  function playChristmasSnowIntro() {
+    const overlay = document.getElementById("snow-intro");
+    const video = document.getElementById("intro-video");
+    const canvas = document.getElementById("season-intro-canvas");
+    const loader = document.getElementById("haha-cover-loader");
+    if (!overlay || !video || prefersReducedMotion) return;
+
+    if (loader) loader.hidden = true;
+    if (canvas) canvas.hidden = true;
+    const videoSrc = video.getAttribute("data-src") || "assets/videos/intro.mp4";
+    if (!video.getAttribute("src")) video.setAttribute("src", videoSrc);
+    video.hidden = false;
+    video.style.display = "";
+    overlay.hidden = false;
+    overlay.classList.remove("is-canvas-mode", "is-loader-mode", "is-clearing", "is-done");
+    overlay.classList.add("is-video-mode");
+
+    let clearing = false;
+    let finished = false;
+    function startClear() {
+      if (clearing || finished) return;
+      clearing = true;
+      overlay.classList.add("is-clearing");
+      setTimeout(function () {
+        if (finished) return;
+        finished = true;
+        try {
+          video.pause();
+          video.removeAttribute("src");
+          video.load();
+        } catch (e) {}
+        video.hidden = true;
+        video.style.display = "none";
+        overlay.classList.add("is-done");
+        overlay.hidden = true;
+      }, 650);
+    }
+    video.onended = startClear;
+    video.onerror = startClear;
+    try {
+      const p = video.play();
+      if (p && typeof p.catch === "function") p.catch(startClear);
+    } catch (e) { startClear(); }
+    setTimeout(startClear, 3400);
+  }
+
   function initSnowIntro() {
     const overlay = document.getElementById("snow-intro");
     const video = document.getElementById("intro-video");
     const canvas = document.getElementById("season-intro-canvas");
+    const loader = document.getElementById("haha-cover-loader");
     if (!overlay) return;
 
-    if (prefersReducedMotion) {
-      overlay.hidden = true;
-      return;
+    if (video) {
+      try { video.pause(); video.removeAttribute("src"); } catch (e) {}
+      video.hidden = true;
+      video.style.display = "none";
     }
-
-    // Nếu hôm nay (hoặc dịp lễ đang chọn) không phải Giáng Sinh -> tuyệt đối không chạy video tuyết Noel, chạy Mưa lễ hội tương ứng!
-    const currentSeason = resolveSeasonName(activeSeasonMode);
-    if (currentSeason !== "winter") {
-      if (video) {
-        try {
-          video.pause();
-          video.removeAttribute("src");
-        } catch (e) {}
-        video.hidden = true;
-        video.style.display = "none";
-      }
-      if (canvas) {
-        playSeasonalIntroShower(currentSeason, false);
-      } else {
-        overlay.hidden = true;
-      }
-      return;
-    }
-
-    if (!video) {
-      overlay.hidden = true;
-      return;
-    }
-
     if (canvas) canvas.hidden = true;
-    const videoSrc = video.getAttribute("data-src") || "assets/videos/intro.mp4";
-    if (!video.getAttribute("src")) {
-      video.setAttribute("src", videoSrc);
-    }
-    video.hidden = false;
-    video.style.display = "";
-    overlay.classList.remove("is-canvas-mode", "is-clearing", "is-done");
-    overlay.classList.add("is-video-mode");
 
+    if (prefersReducedMotion || !loader) {
+      overlay.hidden = true;
+      return;
+    }
+
+    // Màn hình tải tinh gọn khi mở web/app: ảnh gốc bìa tròn + vòng xoay loading + "Đang tải..."
+    loader.hidden = false;
+    overlay.hidden = false;
+    overlay.classList.remove("is-video-mode", "is-canvas-mode", "is-clearing", "is-done");
+    overlay.classList.add("is-loader-mode");
+
+    let closed = false;
+    function finishLoader() {
+      if (closed) return;
+      closed = true;
+      overlay.classList.add("is-clearing");
+      setTimeout(function () {
+        loader.hidden = true;
+        overlay.classList.add("is-done");
+        overlay.hidden = true;
+      }, 420);
+    }
+    setTimeout(finishLoader, 950);
+    window.addEventListener("load", function () { setTimeout(finishLoader, 260); }, { once: true });
+    return;
+  }
+
+  function _unusedLegacySnowIntroTail() {
+    const overlay = null, video = null, canvas = null;
+    if (!overlay) return;
     let clearing = false;
     let finished = false;
     let fallbackTimer = null;
@@ -9075,16 +9179,20 @@
     reward.appendChild(rewardMsgEl);
 
     const SEASON_GAMES = {
+      daily: {
+        mode: "puzzle",
+        title: "Ghép Mảnh Kỷ Niệm Haha",
+        subtitle: "Chạm hoặc vuốt mảnh ảnh để ghép trọn khoảnh khắc đáng yêu của bé Haha!",
+        hint: "Chạm hoặc vuốt mảnh cạnh ô trống (Dễ: 3×3 · Khó: 4×4)",
+        badge: "✦ Chứng nhận Kỷ Niệm · Bé Haha ✦",
+        prizeTitle: "Bức Ảnh Bình Minh Đáng Yêu Của Haha 🌅",
+        prizeMsg: "Cảm ơn ông bà và cả nhà đã hoàn thành trò chơi! Chúc gia đình mình một ngày bình yên và rộn ràng tiếng cười bên Haha! ♥",
+      },
       winter: {
-        mode: "snake",
-        foodEmoji: "🎁",
-        foodItems: ["🍬", "🧦", "🎁", "🎄"],
-        foodName: "quà Giáng Sinh",
-        snakeHead: "#FFE066",
-        snakeBody: "#1F8A5B",
-        title: "Rắn Săn Quà Giáng Sinh",
-        subtitle: "Dẫn chú rắn ăn đủ kẹo gậy, tất và quà Noel để mở thiệp Giáng Sinh!",
-        hint: "Vuốt hoặc bấm mũi tên dẫn rắn ăn kẹo, tất & quà Noel",
+        mode: "puzzle",
+        title: "Ghép Mảnh Kỷ Niệm Giáng Sinh",
+        subtitle: "Chạm hoặc vuốt mảnh ảnh để ghép trọn khoảnh khắc Noel của bé Haha!",
+        hint: "Chạm hoặc vuốt mảnh cạnh ô trống (Dễ: 3×3 · Khó: 4×4)",
         badge: "✦ Chứng nhận Giáng Sinh · Bé Haha ✦",
         prizeTitle: "Quà Giáng Sinh Ấm Áp từ Haha 🎄",
         prizeMsg: "Cảm ơn ông bà và cả nhà đã hoàn thành trò chơi! Chúc cả nhà mùa Giáng Sinh an lành và ngập tràn tiếng cười bên Haha! ♥",
@@ -9100,10 +9208,15 @@
         prizeMsg: "Chúc Mừng Năm Mới! Chúc ông bà và gia đình vạn sự như ý, dồi dào sức khỏe và đón mùa Xuân rực rỡ bên Haha! 🌸",
       },
       liberation: {
-        mode: "puzzle",
-        title: "Ghép Mảnh Đại Lễ 30/4",
-        subtitle: "Chạm hoặc vuốt mảnh ảnh để ghép trọn khoảnh khắc Đại Lễ của Haha!",
-        hint: "Chạm hoặc vuốt mảnh cạnh ô trống để ghép trọn ảnh",
+        mode: "snake",
+        foodEmoji: "⭐",
+        foodItems: ["⭐", "🇻🇳", "🕊️", "🎁"],
+        foodName: "sao vàng Đại Lễ",
+        snakeHead: "#FFE066",
+        snakeBody: "#C8232C",
+        title: "Rắn Săn Sao Vàng 30/4",
+        subtitle: "Dẫn chú rắn ăn đủ sao vàng, bồ câu hòa bình và quà Đại Lễ 30/4!",
+        hint: "Vuốt hoặc bấm mũi tên dẫn rắn (Khó: có tường đá & bom nổ hẹn giờ 💣)",
         badge: "✦ Chứng nhận Đại Lễ 30/4 · Công Dân Nhí Haha ✦",
         prizeTitle: "Quà Tự Hào Đại Lễ 30/4 · 1/5 🇻🇳",
         prizeMsg: "Chúc đại gia đình kỳ nghỉ lễ 30/4 – 1/5 thật vui vẻ, bình an và đầy ắp khoảnh khắc sum vầy bên Haha! ★",
@@ -11095,9 +11208,35 @@
       let dir = { x: 1, y: 0 };
       let nextDir = { x: 1, y: 0 };
       let food = { x: 9, y: 6 };
+      let bombs = [];
+      let bombSpawnTick = 0;
       let eaten = 0;
       let running = false;
       let tickTimer = null;
+
+      function spawnTimedBomb() {
+        if (!isHard || bombs.length >= 2) return;
+        const head = snake[0];
+        const free = [];
+        for (let y = 0; y < GRID; y += 1) {
+          for (let x = 0; x < GRID; x += 1) {
+            const nearHead = Math.abs(x - head.x) <= 2 && Math.abs(y - head.y) <= 2;
+            if (
+              !nearHead &&
+              !(food.x === x && food.y === y) &&
+              !snake.some(function (s) { return s.x === x && s.y === y; }) &&
+              !obstacles.some(function (o) { return o.x === x && o.y === y; }) &&
+              !bombs.some(function (b) { return b.x === x && b.y === y; })
+            ) {
+              free.push({ x: x, y: y });
+            }
+          }
+        }
+        if (free.length) {
+          const p = free[Math.floor(Math.random() * free.length)];
+          bombs.push({ x: p.x, y: p.y, ttl: 28 }); // ~5 giây tự biến mất
+        }
+      }
 
       function updateScore() {
         movesText.innerHTML =
@@ -11135,7 +11274,7 @@
             }
           }
         }
-        // Vẽ tường đá chướng ngại ở mức Khó
+        // Vẽ tường đá & bom nổ hẹn giờ ở mức Khó
         if (obstacles.length) {
           obstacles.forEach(function (o) {
             ctx.fillStyle = "rgba(180, 120, 90, 0.85)";
@@ -11144,6 +11283,21 @@
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText("🪨", o.x * CELL + CELL / 2, o.y * CELL + CELL / 2 + 1);
+          });
+        }
+        if (bombs.length) {
+          bombs.forEach(function (b) {
+            if (b.ttl <= 8 && b.ttl % 2 === 1) return; // Nhấp nháy nhẹ trước khi biến mất
+            const bx = b.x * CELL + CELL / 2;
+            const by = b.y * CELL + CELL / 2;
+            ctx.fillStyle = "rgba(220, 46, 60, 0.28)";
+            ctx.beginPath();
+            ctx.arc(bx, by, CELL * 0.46, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = "14px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("💣", bx, by + 1);
           });
         }
         // Vẽ mồi quà lung linh
@@ -11199,14 +11353,28 @@
           return s.x === head.x && s.y === head.y;
         });
         const hitObstacle = obstacles.some(function (o) { return o.x === head.x && o.y === head.y; });
-        if (hitSelf || hitObstacle) {
+        const hitBomb = bombs.some(function (b) { return b.x === head.x && b.y === head.y; });
+        if (hitSelf || hitObstacle || hitBomb) {
           running = false;
           clearInterval(tickTimer);
           exitGameFocus();
-          ovTitle.textContent = hitObstacle ? "🪨 Đụng tường đá rồi! Thử lại cùng Haha nha!" : "Úi chạm đuôi rồi! Thử lại cùng Haha nha!";
+          ovTitle.textContent = hitBomb
+            ? "💥 Chạm bom nổ rồi! Thử lại cùng Haha nha!"
+            : hitObstacle
+            ? "🪨 Đụng tường đá rồi! Thử lại cùng Haha nha!"
+            : "Úi chạm đuôi rồi! Thử lại cùng Haha nha!";
           startBtn.textContent = "↻ Chơi lại";
           overlay.hidden = false;
           return;
+        }
+        if (isHard) {
+          bombs.forEach(function (b) { b.ttl -= 1; });
+          bombs = bombs.filter(function (b) { return b.ttl > 0; });
+          bombSpawnTick += 1;
+          if (bombSpawnTick >= 14) {
+            bombSpawnTick = 0;
+            spawnTimedBomb();
+          }
         }
         snake.unshift(head);
         if (head.x === food.x && head.y === food.y) {
@@ -11238,13 +11406,17 @@
         dir = { x: 1, y: 0 };
         nextDir = { x: 1, y: 0 };
         eaten = 0;
+        bombs = [];
+        bombSpawnTick = 0;
         running = true;
         reward.hidden = true;
         overlay.hidden = true;
         placeFood();
+        if (isHard) spawnTimedBomb();
         updateScore();
         draw();
-        tickTimer = setInterval(tick, isHard ? 122 : 170);
+        // Giữ tốc độ mức Khó bằng mức Dễ (170ms), tăng thử thách bằng tường đá & bom hẹn giờ!
+        tickTimer = setInterval(tick, 170);
       }
 
       startBtn.addEventListener("click", function () {
@@ -13798,12 +13970,13 @@
 
     function getSeasonalTocPuzzleMeta(seasonKey) {
       const map = {
-        winter: { icon: "🐍", label: "Rắn săn quà Giáng Sinh" },
+        daily: { icon: "🧩", label: "Ghép mảnh kỷ niệm Haha" },
+        winter: { icon: "🧩", label: "Ghép mảnh Giáng Sinh" },
         newyear: { icon: "🧱", label: "Xếp khối Tetris 1/1" },
         spring: { icon: "🧧", label: "Lật bao lì xì Tết Xuân" },
         womensday: { icon: "💐", label: "Lật hoa hồng 8/3" },
         hungkings: { icon: "🏛️", label: "Ghép số 2048 Lạc Hồng" },
-        liberation: { icon: "🧩", label: "Ghép mảnh Đại Lễ 30/4" },
+        liberation: { icon: "🐍", label: "Rắn săn sao vàng 30/4" },
         summer: { icon: "🫧", label: "Bắt bong bóng 1/6" },
         gratitude: { icon: "🪷", label: "Cờ Caro XO Sen Bình An" },
         national: { icon: "🇻🇳", label: "Ghép mảnh Quốc Khánh 2/9" },
@@ -13882,6 +14055,17 @@
      (Tự hỗ trợ lắp ảnh PNG thật từ CONFIG.seasonalAssets khi bố mẹ bổ sung sau!)
      -------------------------------------------------------------------------- */
   const SEASON_META = {
+    daily: {
+      name: "1 ngày bình thường · Bình Minh Dịu Nhẹ 🌅",
+      shortName: "1 ngày bình thường 🌅",
+      kicker: "✦ Nhật ký lớn khôn bình yên của bé Haha ✦",
+      themeColor: "#3B6B54",
+      star: "✦",
+      charms: ["🌿", "☀️", "🌼", "✨"],
+      hatSvg: "",
+      snowCapSvg: "",
+      roofSvgs: [""],
+    },
     winter: {
       name: "Mùa Giáng Sinh Tuyết Rơi ❄️",
       shortName: "Giáng Sinh ❄️",
@@ -14134,24 +14318,75 @@
     },
   };
 
-  function resolveSeasonName(mode) {
+  // Bảng ngày Dương lịch chính xác cho 3 dịp lễ Âm lịch VN (Tết Nguyên Đán, Giỗ Tổ 10/3 ÂL, Trung Thu 15/8 ÂL)
+  const VN_LUNAR_SOLAR_DATES = {
+    2025: { spring: [1, 29], hungkings: [4, 7], autumn: [10, 6] },
+    2026: { spring: [2, 17], hungkings: [4, 26], autumn: [9, 25] },
+    2027: { spring: [2, 6], hungkings: [4, 16], autumn: [9, 15] },
+    2028: { spring: [1, 26], hungkings: [4, 4], autumn: [10, 3] },
+    2029: { spring: [2, 13], hungkings: [4, 23], autumn: [9, 22] },
+    2030: { spring: [2, 3], hungkings: [4, 12], autumn: [9, 12] },
+  };
+
+  function buildYearlyHolidayAnchors(year) {
+    const lun = VN_LUNAR_SOLAR_DATES[year] || VN_LUNAR_SOLAR_DATES[2026];
+    const mk = function (y, m, d, id) {
+      return { id: id, dayNum: Math.floor(Date.UTC(y, m - 1, d) / 86400000) };
+    };
+    return [
+      mk(year, 1, 1, "newyear"),
+      mk(year, lun.spring[0], lun.spring[1], "spring"),
+      mk(year, 3, 8, "womensday"),
+      mk(year, lun.hungkings[0], lun.hungkings[1], "hungkings"),
+      mk(year, 4, 30, "liberation"),
+      mk(year, 6, 1, "summer"),
+      mk(year, 7, 27, "gratitude"),
+      mk(year, 9, 2, "national"),
+      mk(year, lun.autumn[0], lun.autumn[1], "autumn"),
+      mk(year, 10, 20, "vnwomen"),
+      mk(year, 10, 31, "halloween"),
+      mk(year, 11, 20, "teachersday"),
+      mk(year, 11, 23, "culture"),
+      mk(year, 12, 25, "winter"),
+    ];
+  }
+
+  function resolveSeasonName(mode, customDate) {
     const clean = String(mode || "auto").trim();
     if (clean && clean !== "auto" && SEASON_META[clean]) return clean;
-    const now = new Date();
-    const m = now.getMonth() + 1;
-    const d = now.getDate();
-    if (m === 12) return "winter";
-    if (m === 1 && d <= 7) return "newyear";
-    if (m === 1 || m === 2) return "spring";
-    if (m === 3) return "womensday";
-    if (m === 4 || m === 5) return "liberation";
-    if (m === 6) return "summer";
-    if (m === 7) return "gratitude";
-    if (m === 8 && d >= 25) return "national";
-    if (m === 9 && d <= 5) return "national";
-    if (m === 9 || m === 10) return "autumn";
-    if (m === 11) return "culture";
-    return "winter";
+    const now = customDate instanceof Date ? customDate : new Date();
+    const y = now.getFullYear();
+    const todayNum = Math.floor(Date.UTC(y, now.getMonth(), now.getDate()) / 86400000);
+    // Xét liên năm (năm trước + năm nay + năm sau) để Giáng Sinh 25/12 <-> Tết Dương 01/01 chia đôi chuẩn xác!
+    const anchors = buildYearlyHolidayAnchors(y - 1)
+      .concat(buildYearlyHolidayAnchors(y))
+      .concat(buildYearlyHolidayAnchors(y + 1))
+      .sort(function (a, b) { return a.dayNum - b.dayNum; });
+
+    for (let i = 0; i < anchors.length; i += 1) {
+      const cur = anchors[i];
+      const prev = anchors[i - 1] || null;
+      const next = anchors[i + 1] || null;
+      let startDay = cur.dayNum - 7;
+      let endDay = cur.dayNum + 7;
+
+      // Nếu lễ trước sát lễ hiện tại (khoảng cách <= 14 ngày) -> chia đôi khoảng giữa; sát <= 2 ngày thì chuyển ngay!
+      if (prev && cur.dayNum - prev.dayNum <= 14) {
+        const gapPrev = cur.dayNum - prev.dayNum;
+        const prevEnd = gapPrev <= 2 ? prev.dayNum : prev.dayNum + Math.floor(gapPrev / 2);
+        startDay = Math.max(startDay, prevEnd + 1);
+      }
+      if (next && next.dayNum - cur.dayNum <= 14) {
+        const gapNext = next.dayNum - cur.dayNum;
+        const curEnd = gapNext <= 2 ? cur.dayNum : cur.dayNum + Math.floor(gapNext / 2);
+        endDay = Math.min(endDay, curEnd);
+      }
+
+      if (todayNum >= startDay && todayNum <= endDay) {
+        return cur.id;
+      }
+    }
+    return "daily";
   }
 
   function renderSeasonalDecorations(seasonKey) {
@@ -14824,10 +15059,9 @@
     const season = resolveSeasonName(activeSeasonMode);
     const meta = SEASON_META[season] || SEASON_META.winter;
 
-    if (season === "winter") {
-      document.documentElement.removeAttribute("data-season");
-    } else {
-      document.documentElement.setAttribute("data-season", season);
+    document.documentElement.setAttribute("data-season", season);
+    if (announce && season === "winter") {
+      playChristmasSnowIntro();
     }
 
     const selectEl = document.getElementById("season-select");
@@ -15979,6 +16213,15 @@
             const t = getVietnamTimeStrings();
             updatedEl.textContent = "Cập nhật " + t.hhmm + " · Open-Meteo 10 ngày";
           }
+          // Nối dữ liệu thời tiết thật (mưa / gió) vào lớp khí quyển 60fps toàn trang
+          try {
+            const isRainingNow = Number(currentLive.weather_code || 0) >= 51;
+            const windNow = Number(currentLive.wind_speed_10m || 0);
+            if (snowField && typeof snowField.setRealWeather === "function") {
+              snowField.setRealWeather(isRainingNow, windNow);
+            }
+            document.documentElement.setAttribute("data-weather-rain", isRainingNow ? "1" : "0");
+          } catch (e) {}
           updateClockAndPeek();
         })
         .catch(function () {
@@ -17061,25 +17304,34 @@
       const api = getApiConfig();
       const systemInstruction = buildGeminiSystemInstruction();
 
-      if (api.proxyUrl) {
+      // Tự động dùng Google Apps Script sẵn có của web làm Proxy Gemini thật (bảo mật key trong Script Properties!)
+      const fallbackProxy =
+        api.proxyUrl ||
+        (typeof CONFIG !== "undefined" && CONFIG.wishes && String(CONFIG.wishes.commentApiUrl || "").trim()) ||
+        "";
+
+      if (fallbackProxy) {
         const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const tId = ctrl ? setTimeout(function () { ctrl.abort(); }, 14000) : null;
+        const tId = ctrl ? setTimeout(function () { ctrl.abort(); }, 16000) : null;
         try {
-          // Dùng text/plain để gọi Google Apps Script proxy mượt 100% không bị CORS preflight trên Safari/PWA!
-          const res = await fetch(api.proxyUrl, {
+          const res = await fetch(fallbackProxy, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             signal: ctrl ? ctrl.signal : undefined,
-            body: JSON.stringify({ prompt: question, systemInstruction: systemInstruction, history: chatHistory.slice(-12) }),
+            body: JSON.stringify({
+              type: "gemini_chat",
+              prompt: question,
+              systemInstruction: systemInstruction,
+              history: chatHistory.slice(-10),
+            }),
           });
           if (tId) clearTimeout(tId);
-          if (!res.ok) throw new Error("Proxy HTTP " + res.status);
-          const data = await res.json();
-          if (data && data.reply) return String(data.reply).trim();
-          throw new Error("Empty proxy reply");
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.reply) return String(data.reply).trim();
+          }
         } catch (e) {
           if (tId) clearTimeout(tId);
-          throw e;
         }
       }
 
@@ -17145,8 +17397,13 @@
       try {
         let reply = null;
 
-        // 1. Gọi thẳng Google Gemini chính chủ (qua Apps Script proxyUrl hoặc apiKey -> liên tục, không bao giờ bật popup Puter!)
-        if (api.proxyUrl || api.apiKey) {
+        // 1. Gọi thẳng Google Gemini chính chủ (tự động qua Apps Script Proxy hoặc apiKey người dùng -> trả lời mọi câu hỏi!)
+        const hasRemoteAi = Boolean(
+          api.proxyUrl ||
+          api.apiKey ||
+          (typeof CONFIG !== "undefined" && CONFIG.wishes && CONFIG.wishes.commentApiUrl)
+        );
+        if (hasRemoteAi) {
           try {
             reply = await askGeminiRemote(question);
           } catch (e) {}
@@ -20349,12 +20606,12 @@
     ];
     // Bổ sung ô thứ 8: Chiến tích Trò chơi riêng theo từng chủ đề (14 chủ đề × 8 ô = 112 ô!)
     const SEASON_GAME_COLLECTIBLES = {
-      winter: { icon: "🐍", title: "Rắn săn quà Noel", hint: "Thắng Rắn săn quà ở chủ đề Giáng Sinh" },
+      winter: { icon: "🧩", title: "Mảnh ghép Giáng Sinh", hint: "Thắng Ghép mảnh ở chủ đề Giáng Sinh" },
       newyear: { icon: "🧱", title: "Khối lộc Năm Mới", hint: "Thắng Tetris ở chủ đề Năm Mới 1/1" },
       spring: { icon: "🧧", title: "Lật lì xì Tết Xuân", hint: "Thắng Lật lì xì ở chủ đề Tết Xuân" },
       womensday: { icon: "💐", title: "Đóa hồng 8/3", hint: "Thắng Lật hoa hồng ở chủ đề 8/3" },
       hungkings: { icon: "🏛️", title: "Đỉnh cao 2048 Lạc Hồng", hint: "Thắng 2048 ở chủ đề Giỗ Tổ 10/3" },
-      liberation: { icon: "🧩", title: "Mảnh ghép Đại Lễ", hint: "Thắng Ghép mảnh ở chủ đề 30/4" },
+      liberation: { icon: "🐍", title: "Rắn săn sao vàng 30/4", hint: "Thắng Rắn săn quà ở chủ đề 30/4" },
       summer: { icon: "🫧", title: "Bong bóng 1/6", hint: "Thắng Bắt bong bóng ở chủ đề 1/6" },
       gratitude: { icon: "🪷", title: "Kỳ thủ Caro Sen", hint: "Thắng Cờ Caro XO ở chủ đề 27/7" },
       national: { icon: "🇻🇳", title: "Mảnh ghép Độc Lập", hint: "Thắng Ghép mảnh ở chủ đề 2/9" },
@@ -21098,7 +21355,7 @@
         loggedView.hidden = true;
         guestView.hidden = true;
 
-        // Nếu vừa lên bậc Rank mới -> bật màn chúc mừng nháy sáng nổi bật 2.4 giây rồi tự quay về bảng thông báo tổng!
+        // Nếu vừa lên bậc Rank mới -> GIỮ NGUYÊN màn chúc mừng nổi bật cho tới khi người dùng tự bấm ẩn đi!
         if (currentUser && userProgress.pendingLevelUp) {
           const lu = userProgress.pendingLevelUp;
           userProgress.pendingLevelUp = null;
@@ -21107,7 +21364,7 @@
             '<div class="haha-lu-emblem">' + rankImgHtml(lu, "lol-rank-emblem-xl") + '</div>' +
             '<strong>🎉 Chúc Mừng Thăng Hạng!</strong>' +
             '<p>Bạn vừa đạt <b>Bậc ' + escapeHtmlSafe(lu.name) + '</b> (' + Number(lu.exp || 0) + ' EXP) và mở khóa khung đại diện mới!</p>' +
-            '<button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-lu-skip">Xem bảng thông báo →</button>';
+            '<button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-lu-skip">✓ Đã hiểu · Xem thông báo</button>';
           levelUpFlashEl.hidden = false;
           notifView.hidden = true;
           const finishLu = function () {
@@ -21116,9 +21373,16 @@
           };
           const skipB = levelUpFlashEl.querySelector("#haha-lu-skip");
           if (skipB) skipB.addEventListener("click", finishLu);
-          setTimeout(finishLu, 2500);
         } else {
           levelUpFlashEl.hidden = true;
+        }
+
+        function renderNotifIconHtml(icoRaw) {
+          const s = String(icoRaw || "✨").trim();
+          if (/\.(png|jpg|jpeg|webp|svg)(\?|$)/i.test(s) || s.indexOf("assets/") === 0) {
+            return '<img class="haha-notif-ico-img" src="' + escapeHtmlSafe(s) + '" alt="" loading="lazy" onerror="this.outerHTML=\'🏅\'">';
+          }
+          return escapeHtmlSafe(s);
         }
 
         const isGuest = !(currentUser && currentUser.name);
@@ -21180,7 +21444,7 @@
             const unread = !rMap[n.id];
             itemsHtml.push(
               '<div class="haha-notif-item' + (unread ? ' is-unread' : '') + (n.kind === 'levelup' ? ' is-levelup' : '') + '">' +
-              '  <div class="haha-notif-ico">' + (n.icon || '✨') + '</div>' +
+              '  <div class="haha-notif-ico">' + renderNotifIconHtml(n.icon) + '</div>' +
               '  <div class="haha-notif-body">' +
               '    <strong>' + escapeHtmlSafe(n.title) + '</strong>' +
               '    <p>' + escapeHtmlSafe(n.body) + '</p>' +
@@ -21608,6 +21872,9 @@
         const chatStats = typeof window.__hahaGetGeminiChatStats === "function" ? window.__hahaGetGeminiChatStats() : { turns: 0, recent: [] };
 
         if (activeProfileTab === "overview") {
+          const doneThemesCnt = COLLECTION_THEMES.filter(function (t) {
+            return t.items.every(function (it) { return !!userProgress.collected[t.id + ":" + it.k]; });
+          }).length;
           bodyHost.innerHTML =
             '<div class="haha-rank-card lol-card-' + rk.id + '">' +
             '  <div class="haha-rank-card-top">' +
@@ -21623,7 +21890,7 @@
             '  <div class="haha-stat-tile"><strong>' + collectedCount + '/' + TOTAL_COLLECTIBLES + '</strong><span>Bộ sưu tập (' + collectPct + '%)</span></div>' +
             '  <div class="haha-stat-tile"><strong>' + Number(currentUser.totalScore || 0) + ' đ</strong><span>Điểm trò chơi (' + Number(currentUser.wins || 0) + ' ván)</span></div>' +
             '  <div class="haha-stat-tile"><strong>' + Number((userProgress.reactions && userProgress.reactions.total) || 0) + '</strong><span>Cảm xúc đã thả</span></div>' +
-            '  <div class="haha-stat-tile"><strong>' + chatStats.turns + '/100</strong><span>Hội thoại AI</span></div>' +
+            '  <div class="haha-stat-tile"><strong>' + doneThemesCnt + '/' + COLLECTION_THEMES.length + '</strong><span>Chủ đề trọn bộ</span></div>' +
             '</div>' +
             '<div class="haha-lol-tiers-strip">' +
             LOL_RANKS.map(function (r) {
@@ -21661,7 +21928,14 @@
             '</div>' +
             '<div class="haha-collect-sub">Chủ đề <b>' + escapeHtmlSafe(activeThemeObj.name) + '</b>: đã mở ' + themeUnlocked + '/' + activeThemeObj.items.length + ' ô</div>' +
             '<div class="haha-collect-grid">' +
-            activeThemeObj.items.map(function (it) {
+            activeThemeObj.items
+              .slice()
+              .sort(function (a, b) {
+                const aOpen = userProgress.collected[activeThemeObj.id + ":" + a.k] ? 1 : 0;
+                const bOpen = userProgress.collected[activeThemeObj.id + ":" + b.k] ? 1 : 0;
+                return bOpen - aOpen;
+              })
+              .map(function (it) {
               const isOpen = !!userProgress.collected[activeThemeObj.id + ":" + it.k];
               return '<div class="haha-collect-slot' + (isOpen ? ' is-unlocked' : ' is-locked') + '" title="' + escapeHtmlSafe(isOpen ? it.title : it.hint) + '">' +
                 '  <span class="haha-slot-ico">' + (isOpen ? it.icon : '🔒') + '</span>' +
@@ -21718,17 +21992,10 @@
               }).join("")
             : '<p class="haha-mod-sub">Chưa có bình luận / lời chúc nào từ tài khoản này.</p>';
 
-          const chatRowsHtml = chatStats.recent.length
-            ? chatStats.recent.map(function (q) {
-                return '<div class="haha-hist-row"><span>✨ ' + escapeHtmlSafe(q) + '</span></div>';
-              }).join("")
-            : '<p class="haha-mod-sub">Chưa có cuộc trò chuyện nào với trợ lý AI.</p>';
-
           bodyHost.innerHTML =
             '<div class="haha-hist-sec"><h4>🏆 Thành tích từng trò chơi</h4>' + gameRowsHtml + '</div>' +
             '<div class="haha-hist-sec"><h4>❤️ Biểu cảm đã thả (' + Number((userProgress.reactions && userProgress.reactions.total) || 0) + ' lượt)</h4><div class="haha-react-breakdown">' + reactChips + '</div></div>' +
-            '<div class="haha-hist-sec"><h4>💌 Lịch sử bình luận gần đây</h4>' + cmtRowsHtml + '</div>' +
-            '<div class="haha-hist-sec"><h4>🧚 Lịch sử trò chuyện AI (' + chatStats.turns + '/100)</h4>' + chatRowsHtml + '</div>';
+            '<div class="haha-hist-sec"><h4>💌 Lịch sử bình luận gần đây</h4>' + cmtRowsHtml + '</div>';
         } else if (activeProfileTab === "settings") {
           const isGuestAcc = currentUser.provider === "guest" || currentUser.provider === "local";
           bodyHost.innerHTML =
@@ -21909,7 +22176,7 @@
 
         if (currentUser && currentUser.name) {
           ensureDailyQuestNotification();
-          if (modalHeading) modalHeading.textContent = "🏅 Hồ Sơ & Thành Tích Cá Nhân";
+          if (modalHeading) modalHeading.textContent = "🏅 Hồ Sơ Cá Nhân";
           loggedView.hidden = false;
           guestView.hidden = true;
           const rk = computeRankFromExp(userProgress.exp);
@@ -22200,16 +22467,39 @@
         ensureDailyQuestNotification();
       }
       const m = ensureAccountModal();
+      // Luôn đặt lại về trang ban đầu (Tổng quan / đầu cuộn) mỗi khi mở lại, giống mục Thời tiết!
+      activeProfileTab = "overview";
+      activeChatFriend = null;
+      activeSocialSubTab = "friends";
+      const resolvedNow = resolveSeasonName(activeSeasonMode);
+      activeCollectionFilter = COLLECTION_THEMES.some(function (t) { return t.id === resolvedNow; }) ? resolvedNow : "winter";
       const hasAlert = getUnreadNotificationsCount() > 0 || !!(currentUser && userProgress.pendingLevelUp);
       activeModalScreen = hasAlert ? "notifications" : "main";
       m.__refresh();
       m.hidden = false;
+      const cardScroll = m.querySelector(".haha-mod-card");
+      if (cardScroll) cardScroll.scrollTop = 0;
       if (currentUser && currentUser.name) {
         fetchSocialInbox(function () {
           if (!m.hidden && activeModalScreen === "notifications") m.__refresh();
         });
       }
     }
+    window.addEventListener("haha:theme-changed", function () {
+      activeProfileTab = "overview";
+      activeChatFriend = null;
+      activeModalScreen = "main";
+      if (accountModal && !accountModal.hidden) accountModal.hidden = true;
+    });
+
+    // Khí quyển Thời gian thực (Sáng bình minh / Ban ngày / Hoàng hôn / Ban đêm dịu ánh trăng)
+    function syncRealTimeDayPhase() {
+      const h = new Date().getHours();
+      const phase = h >= 5 && h < 10 ? "dawn" : h >= 10 && h < 17 ? "day" : h >= 17 && h < 19 ? "dusk" : "night";
+      document.documentElement.setAttribute("data-dayphase", phase);
+    }
+    syncRealTimeDayPhase();
+    setInterval(syncRealTimeDayPhase, 60000);
     window.__hahaOpenAccountModal = openAccountModal;
     toggleBtn.addEventListener("click", openAccountModal);
 

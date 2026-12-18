@@ -32,7 +32,7 @@
 
   <link rel="preload" as="image" href="assets/photos/cover.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/photos/bg-christmas-soft.jpg">
-  <link rel="stylesheet" href="style.css?v=20261218f">
+  <link rel="stylesheet" href="style.css?v=20261218g">
 </head>
 <body>
   <!-- Ánh sáng môi trường tự chuyển hóa theo Giờ Việt Nam (Bình minh · Ban ngày · Hoàng hôn · Đêm sao) -->
@@ -49,8 +49,20 @@
   <!-- Lớp tối dịu nhẹ xung quanh hộp Mini-game khi khách bắt đầu chơi (thuần GPU 60fps, tự sáng lại khi xong hoặc lướt đi) -->
   <div id="game-focus-dimmer" class="game-focus-dimmer" aria-hidden="true"></div>
 
-  <!-- Màn chào sân: Video tuyết Giáng Sinh (chỉ chạy đúng dịp Noel) hoặc Mưa lễ hội 60fps tương ứng từng dịp -->
+  <!-- Khí quyển Thời gian thực (Ánh trăng dịu & sao nhẹ ban đêm — không che chữ) -->
+  <div id="haha-sky-atmosphere" class="haha-sky-atmosphere" aria-hidden="true">
+    <div class="haha-sky-moon"></div>
+  </div>
+
+  <!-- Màn chào sân: Vòng xoay loading ảnh bìa tròn khi mở web · Bão tuyết xanh CHỈ chạy khi chọn Giáng Sinh -->
   <div id="snow-intro" class="snow-intro" aria-hidden="true">
+    <div id="haha-cover-loader" class="haha-cover-loader" hidden>
+      <div class="haha-loader-ring-wrap">
+        <div class="haha-loader-ring" aria-hidden="true"></div>
+        <img class="haha-loader-avatar" src="assets/photos/cover.jpg" alt="Bé Haha" width="84" height="84" decoding="async">
+      </div>
+      <div class="haha-loader-text">Đang tải<span class="haha-loader-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></div>
+    </div>
     <video id="intro-video" class="intro-video" data-src="assets/videos/intro.mp4" muted playsinline preload="none" hidden></video>
     <canvas id="season-intro-canvas" class="season-intro-canvas" aria-hidden="true" hidden></canvas>
   </div>
@@ -165,7 +177,7 @@
         </div>
         <div class="season-select-wrap">
           <select id="season-select" class="season-select" aria-label="Chọn mùa hoặc ngày lễ">
-            <option value="auto">✨ Tự động theo lịch Việt Nam</option>
+            <option value="auto">🌅 1 ngày bình thường</option>
             <option value="winter">❄️ Giáng Sinh · Noel (25/12)</option>
             <option value="newyear">🎆 Tết Dương Lịch (01/01)</option>
             <option value="spring">🌸 Tết Nguyên Đán · Xuân Mới</option>
@@ -738,7 +750,7 @@
   <!-- Lớp sinh vật & bất ngờ tương tác ngẫu nhiên theo 14 dịp lễ (chỉ hiện ở trang chính / mục lục / thời tiết / nhạc, tự ẩn khi xem ảnh hoặc video) -->
   <div id="critter-layer" class="critter-layer" aria-hidden="true"></div>
 
-  <script src="content.js?v=20261218f" defer></script>
-  <script src="app.js?v=20261218f" defer></script>
+  <script src="content.js?v=20261218g" defer></script>
+  <script src="app.js?v=20261218g" defer></script>
 </body>
 </html>

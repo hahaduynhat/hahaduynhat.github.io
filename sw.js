@@ -4,7 +4,7 @@
    - Stale-While-Revalidate cho ảnh/icon/nhạc nhẹ -> Mở tức thì 0.1s, xem lại mượt cả khi mạng yếu!
    - Không can thiệp video .mp4 (tránh lỗi Range Request trên iOS Safari) và API ngoài (thời tiết, YouTube, AI).
    ========================================================================== */
-const CACHE_NAME = "haha-pwa-v20261218f";
+const CACHE_NAME = "haha-pwa-v20261218g";
 const CORE_PRECACHE = [
   "./",
   "./index.html",
@@ -21,7 +21,7 @@ self.addEventListener("install", function (event) {
       .then(function (cache) {
         return cache.addAll(CORE_PRECACHE);
       })
-      .catch(function () {})
+      .catch(function () { })
       .then(function () {
         return self.skipWaiting();
       })
@@ -71,7 +71,7 @@ self.addEventListener("fetch", function (event) {
           if (networkRes && networkRes.ok && networkRes.type === "basic") {
             const clone = networkRes.clone();
             caches.open(CACHE_NAME).then(function (cache) {
-              cache.put(req, clone).catch(function () {});
+              cache.put(req, clone).catch(function () { });
             });
           }
           return networkRes;
@@ -95,7 +95,7 @@ self.addEventListener("fetch", function (event) {
           const fetchPromise = fetch(req)
             .then(function (netRes) {
               if (netRes && netRes.ok && netRes.type === "basic") {
-                cache.put(req, netRes.clone()).catch(function () {});
+                cache.put(req, netRes.clone()).catch(function () { });
               }
               return netRes;
             })
