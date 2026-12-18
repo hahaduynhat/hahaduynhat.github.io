@@ -15466,7 +15466,7 @@ summary,
 .haha-toc-panel {
   margin-top: 8px;
   padding: 8px;
-  max-height: 235px;
+  max-height: 340px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   border-radius: 16px;
@@ -15670,10 +15670,10 @@ html[data-dayphase="night"] .haha-sky-moon {
 
 /* ==========================================================================
    TRẠNG THÁI HOẠT ĐỘNG KIỂU DISCORD (XỔ XUỐNG MƯỢT · HIỂN THỊ ĐỒNG BỘ TOÀN WEB)
+   Lưu ý: KHÔNG ghi đè position của .account-toggle (giữ nguyên position: fixed nổi theo màn hình!)
    ========================================================================== */
 .haha-lb-av,
-.haha-auth-avatar-wrap,
-.account-toggle {
+.haha-auth-avatar-wrap {
   position: relative;
 }
 
@@ -15811,7 +15811,7 @@ html[data-dayphase="night"] .haha-sky-moon {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  max-height: 220px;
+  max-height: 300px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
@@ -15908,4 +15908,479 @@ html[data-dayphase="night"] .haha-sky-moon {
 .seasonal-corner-charm img,
 .letter-bell-img {
   filter: drop-shadow(0 5px 10px rgba(24, 34, 28, 0.24));
+}
+
+/* ==========================================================================
+   BẢN NÂNG CẤP v20261218i: HỒ SƠ THOÁNG · 4 TAB CO GIÃN 1 HÀNG · XEM CHI TIẾT
+   BỘ SƯU TẬP & RANK ĐỘNG · THẺ GAME 4 PHONG CÁCH · CHUYỂN TRỜI SÁNG ↔ TRỜI ĐÊM
+   ========================================================================== */
+
+/* 1. Header Hồ sơ: đẩy cụm Chuông + Tin nhắn + X sát góc phải để tiêu đề rộng rãi 1 dòng */
+.haha-profile-hub-card .haha-mod-head {
+  gap: 6px;
+  padding-right: 0;
+}
+.haha-profile-hub-card .haha-head-tools {
+  margin-left: auto;
+  gap: 5px;
+  margin-right: -4px;
+}
+.haha-profile-hub-card .haha-head-icon-btn,
+.haha-profile-hub-card .haha-mod-close {
+  width: 34px;
+  height: 34px;
+}
+
+/* 2. Mở rộng không gian Banner Avatar + Rank + Trạng thái & đẩy thoáng phần dưới */
+.haha-profile-hub-card .haha-auth-profile-banner {
+  gap: 15px;
+  padding: 16px 15px;
+  border-radius: 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 6px 20px rgba(30, 70, 53, 0.08);
+}
+.haha-profile-hub-card .haha-auth-avatar-wrap,
+.haha-profile-hub-card .haha-auth-avatar-lg {
+  width: 68px;
+  height: 68px;
+}
+.haha-profile-hub-card .haha-profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.haha-profile-hub-card .haha-profile-name-row::-webkit-scrollbar {
+  display: none;
+}
+.haha-profile-hub-card .haha-profile-name-row strong {
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+.haha-profile-hub-card .haha-dc-status-picker {
+  margin-top: 9px;
+}
+.haha-profile-hub-card .haha-dc-status-trigger {
+  padding: 8px 12px;
+  font-size: 0.84rem;
+}
+.haha-profile-hub-card #haha-profile-tab-body {
+  padding-top: 8px;
+  padding-bottom: 14px;
+  min-height: 290px;
+}
+
+/* 3. 4 Tab Hồ sơ 1 hàng Expanding Pill (Tab chọn hiện Icon + Chữ, 3 tab kia chỉ hiện Icon) */
+.haha-profile-tabs-expanding {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 14px;
+  padding: 5px;
+  border-radius: 15px;
+  background: rgba(30, 70, 53, 0.06);
+  border: 1px solid rgba(30, 70, 53, 0.1);
+}
+.haha-ptab-pill {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto !important;
+  min-width: 44px;
+  height: 40px;
+  padding: 0 12px !important;
+  border-radius: 11px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: flex-grow 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, color 0.22s ease, padding 0.25s ease;
+}
+.haha-ptab-pill .haha-ptab-ico {
+  font-size: 1.08rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.haha-ptab-pill .haha-ptab-txt {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  margin-left: 0;
+  overflow: hidden;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, margin-left 0.22s ease;
+}
+.haha-ptab-pill.is-active {
+  flex: 1 1 auto !important;
+  padding: 0 15px !important;
+}
+.haha-ptab-pill.is-active .haha-ptab-txt {
+  max-width: 140px;
+  opacity: 1;
+  margin-left: 7px;
+}
+
+/* 4. Tab Tài khoản gọn gàng 1 nút ảnh đại diện & Lịch sử Game Summary Bar */
+.haha-avatar-upload-compact {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 14px;
+}
+.haha-avatar-upload-compact .haha-mod-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 11px 16px;
+}
+.haha-hist-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(30, 70, 53, 0.06);
+  font-size: 0.8rem;
+  color: var(--pine, #1E4635);
+}
+.haha-hist-summary-bar span {
+  white-space: nowrap;
+}
+
+/* 5. Bộ sưu tập: ảnh thật bên trong ô & nút xem chi tiết phóng to */
+.haha-collect-slot {
+  font-family: var(--font-body);
+  text-align: center;
+  width: 100%;
+  appearance: none;
+}
+.haha-collect-slot.is-unlocked {
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+.haha-collect-slot.is-unlocked:hover,
+.haha-collect-slot.is-unlocked:active {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 18px rgba(30, 70, 53, 0.14);
+}
+.haha-slot-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+  filter: drop-shadow(0 3px 6px rgba(20, 36, 28, 0.2));
+}
+
+/* 6. Khung động lấp lánh 60fps cho Rank cao & Thanh 10 bậc Rank bấm xem chi tiết */
+.haha-rank-strip-hint {
+  margin: 10px 0 6px;
+  font-size: 0.76rem;
+  color: var(--text-soft, #5f6f65);
+  text-align: center;
+}
+.haha-tier-dot {
+  border: none;
+  background: transparent;
+  padding: 3px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.2s ease;
+}
+.haha-tier-dot.is-locked {
+  opacity: 0.34;
+  filter: grayscale(0.85);
+  cursor: default;
+}
+.haha-tier-dot.is-done:hover,
+.haha-tier-dot.is-now:hover {
+  transform: scale(1.16);
+}
+
+@keyframes lolHighRankPulse {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(242, 193, 78, 0.55)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 14px rgba(138, 198, 255, 0.92)) brightness(1.1); transform: scale(1.045); }
+}
+.lol-glow-diamond img,
+.lol-glow-master img,
+.lol-glow-grandmaster img,
+.lol-glow-challenger img,
+.lol-frame-diamond,
+.lol-frame-master,
+.lol-frame-grandmaster,
+.lol-frame-challenger {
+  animation: lolHighRankPulse 2.8s ease-in-out infinite;
+  will-change: transform, filter;
+}
+
+/* Hộp thoại xem chi tiết Vật phẩm / Rank + Câu thoại châm ngôn */
+.haha-inspect-card {
+  max-width: 390px !important;
+  text-align: center;
+}
+.haha-insp-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px 10px;
+}
+.haha-insp-art-wrap {
+  width: 158px;
+  height: 158px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 250, 232, 0.98) 0%, rgba(236, 245, 240, 0.92) 100%);
+  border: 2px solid rgba(223, 186, 112, 0.55);
+  box-shadow: 0 12px 28px rgba(24, 48, 36, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  overflow: hidden;
+}
+.haha-insp-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.haha-insp-art-img.is-wide {
+  object-fit: cover;
+  border-radius: 16px;
+}
+.haha-insp-emoji {
+  font-size: 4.2rem;
+}
+.haha-insp-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(30, 70, 53, 0.09);
+  color: var(--pine, #1E4635);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.haha-insp-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.24rem;
+  color: var(--pine, #1E4635);
+}
+.haha-insp-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-soft, #536459);
+  line-height: 1.48;
+}
+.haha-insp-quote {
+  margin: 4px 0 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 248, 228, 0.92) 0%, rgba(244, 250, 246, 0.95) 100%);
+  border-left: 3.5px solid var(--gold-bright, #DFBA70);
+  font-style: italic;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--pine-deep, #1C3E2E);
+  text-align: left;
+  width: 100%;
+}
+
+/* 7. Gemini Chat: viên thuốc nhớ ngữ cảnh 100 hội thoại */
+.gemini-mem-pill {
+  align-self: center;
+  margin: 4px auto 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px dashed rgba(30, 70, 53, 0.28);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--pine, #1E4635);
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 8. Nâng cấp Thẻ Mini-game: Ảnh nền chìm SÁNG RÕ + 4 phong cách Nút & Viền (Ghibli / Comic / Cyberpunk / Warcraft) */
+.haha-game-launcher {
+  background:
+    linear-gradient(180deg, rgba(16, 28, 38, 0.22) 0%, rgba(16, 28, 38, 0.56) 100%),
+    var(--game-card-bg, url("assets/game/play-card-bg.jpg")) center / cover no-repeat !important;
+  border: 2px solid rgba(255, 232, 168, 0.68);
+  box-shadow: 0 18px 40px rgba(14, 28, 38, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.34);
+}
+.haha-game-launcher .haha-launcher-title,
+.haha-game-launcher .haha-launcher-guide {
+  text-shadow: 0 2px 10px rgba(8, 16, 24, 0.72);
+}
+
+/* Phong cách Ghibli (Xếp hình, Bắt quà) */
+.haha-game-launcher.is-style-ghibli {
+  border-color: rgba(246, 215, 138, 0.85);
+}
+.haha-game-launcher.is-style-ghibli .haha-launcher-play-btn {
+  background: linear-gradient(135deg, #F6C867 0%, #E78C4A 100%);
+  color: #2A1908;
+  border: 2.5px solid #FFF7DF;
+  border-radius: 999px;
+  box-shadow: 0 10px 24px rgba(231, 140, 74, 0.45);
+}
+
+/* Phong cách Comic (Lật thẻ) */
+.haha-game-launcher.is-style-comic {
+  border: 3px solid #1E2433;
+  box-shadow: 6px 6px 0 rgba(30, 36, 51, 0.82), 0 16px 32px rgba(20, 26, 40, 0.22);
+}
+.haha-game-launcher.is-style-comic .haha-launcher-play-btn {
+  background: linear-gradient(135deg, #FFDF4D 0%, #FF785A 100%);
+  color: #1A1D2B;
+  border: 3px solid #1A1D2B;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #1A1D2B;
+  letter-spacing: 0.04em;
+}
+
+/* Phong cách Cyberpunk (Tetris, 2048) */
+.haha-game-launcher.is-style-cyberpunk {
+  border: 2px solid #5DF2FF;
+  box-shadow: 0 0 24px rgba(72, 232, 255, 0.36), 0 16px 36px rgba(12, 18, 42, 0.32);
+}
+.haha-game-launcher.is-style-cyberpunk .haha-launcher-play-btn {
+  background: linear-gradient(135deg, #2CE4FF 0%, #8E54FF 100%);
+  color: #ffffff;
+  border: 2px solid #C5FCFF;
+  border-radius: 10px;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  box-shadow: 0 0 22px rgba(44, 228, 255, 0.52);
+  letter-spacing: 0.06em;
+}
+
+/* Phong cách Warcraft / Fantasy Crest (Rắn săn quà, Cờ Caro XO) */
+.haha-game-launcher.is-style-warcraft {
+  border: 3px solid #DFB353;
+  box-shadow: inset 0 0 0 2px rgba(92, 46, 18, 0.65), 0 18px 38px rgba(22, 16, 8, 0.34);
+}
+.haha-game-launcher.is-style-warcraft .haha-launcher-play-btn {
+  background: linear-gradient(180deg, #F5D072 0%, #C48A28 52%, #9B6415 100%);
+  color: #FFFDF6;
+  border: 2.5px solid #FFE8A3;
+  border-radius: 12px;
+  text-shadow: 0 2px 4px rgba(42, 22, 4, 0.72);
+  box-shadow: 0 8px 22px rgba(155, 100, 21, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* 9. HỆ THỐNG CHUYỂN TRỜI SÁNG ↔ TRỜI ĐÊM MƯỢT MÀ (NHẤN ĐÚP CHỮ HAHA + THỜI GIAN THỰC) */
+html.is-sky-morphing body::before {
+  opacity: 0.62 !important;
+  transform: scale(1.035);
+}
+body::before {
+  transition: opacity 0.45s ease, transform 0.65s ease;
+}
+
+/* Bảng màu Bình Minh Ghibli ấm áp cho 1 ngày bình thường (Ban ngày) */
+html[data-season="daily"][data-sky="day"],
+html[data-season="daily"]:not([data-sky="night"]) {
+  --pine: #255E4B;
+  --pine-hover: #1C4A3A;
+  --pine-deep: #173D30;
+  --pine-soft: #E9F6F0;
+  --gold-bright: #E8B95B;
+  --berry: #D07250;
+  --paper: #FFFDF7;
+}
+
+/* Hệ màu TRỜI ĐÊM (giữ tương phản chữ dễ đọc tuyệt đối, đổi vibe sắc đêm theo từng chủ đề & biến thể bài hát) */
+html[data-sky="night"] {
+  --paper: rgba(244, 248, 255, 0.94);
+  --paper-soft: rgba(232, 240, 252, 0.92);
+  --pine: #223B58;
+  --pine-deep: #162940;
+  --gold-bright: #F4CE74;
+}
+html[data-season="daily"][data-sky="night"] {
+  --pine: #1F4756;
+  --pine-deep: #153440;
+  --pine-soft: #E5F1F6;
+  --gold-bright: #F5D57C;
+  --berry: #5F8FD9;
+}
+/* 3 biến thể màu đêm riêng cho Chủ đề Tết (tương ứng 3 tone bài hát Tết) */
+html[data-season="spring"][data-sky="night"] {
+  --pine: #6E1D2F;
+  --pine-deep: #4A1120;
+  --gold-bright: #FFD26A;
+  --berry: #D9404A;
+}
+html[data-season="spring"][data-sky="night"][data-theme="tet-golden-apricot"] {
+  --pine: #633B16;
+  --pine-deep: #42250C;
+  --gold-bright: #FFE078;
+}
+html[data-season="spring"][data-sky="night"][data-theme="spring-tet"] {
+  --pine: #761C34;
+  --pine-deep: #4E1022;
+  --gold-bright: #FFCC5C;
+}
+html[data-season="summer"][data-sky="night"] {
+  --pine: #1D3E6E;
+  --pine-deep: #12284A;
+  --gold-bright: #FFD966;
+}
+html[data-season="womensday"][data-sky="night"],
+html[data-season="vnwomen"][data-sky="night"] {
+  --pine: #5A2249;
+  --pine-deep: #3C1430;
+  --gold-bright: #F7B5D0;
+}
+html[data-season="gratitude"][data-sky="night"] {
+  --pine: #1F444E;
+  --pine-deep: #132E36;
+  --gold-bright: #F5B8C8;
+}
+html[data-season="liberation"][data-sky="night"],
+html[data-season="national"][data-sky="night"] {
+  --pine: #7A1A26;
+  --pine-deep: #4E0E17;
+  --gold-bright: #FFDE59;
+}
+html[data-season="teachersday"][data-sky="night"] {
+  --pine: #1C355E;
+  --pine-deep: #11223E;
+  --gold-bright: #F7CC5E;
+}
+html[data-season="hungkings"][data-sky="night"],
+html[data-season="culture"][data-sky="night"] {
+  --pine: #4C311B;
+  --pine-deep: #301E0F;
+  --gold-bright: #F2C15A;
+}
+
+/* Phiên bản Ban Ngày sáng ấm cho 4 chủ đề vốn tối sẵn (Giáng Sinh, Năm Mới, Trung Thu, Halloween) */
+html[data-season="halloween"][data-sky="day"] {
+  --pine: #6A3578;
+  --pine-deep: #4A2156;
+  --gold-bright: #F49E3F;
+  --paper: #FFFBF4;
+}
+html[data-season="autumn"][data-sky="day"] {
+  --pine: #8B431E;
+  --pine-deep: #622C10;
+  --gold-bright: #F2BA49;
+  --paper: #FFFDF6;
+}
+html[data-season="newyear"][data-sky="day"] {
+  --pine: #8E283B;
+  --pine-deep: #621826;
+  --gold-bright: #E8B74B;
+  --paper: #FFFDF8;
+}
+html[data-season="winter"][data-sky="day"] {
+  --pine: #1D5242;
+  --pine-deep: #133B2F;
+  --gold-bright: #E4B95A;
+  --paper: #FFFFFF;
 }

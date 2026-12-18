@@ -32,8 +32,9 @@ const CONFIG = {
     milestoneLine: "Tròn 5 tháng tuổi · 11.12.2026",
     // Đặt ảnh bìa tại assets/photos/cover.jpg (nếu chưa có file, trang tự hiện thẻ chờ dễ thương)
     coverPhoto: "assets/photos/cover.jpg",
-    // Bộ ảnh bìa chuyển hóa AI phong cách Studio Ghibli riêng biệt 100% cho cả 14 lễ hội
+    // Bộ ảnh bìa chuyển hóa AI phong cách Studio Ghibli riêng biệt 100% cho 1 ngày bình thường & cả 14 lễ hội
     ghibliCovers: {
+      daily: "assets/photos/cover-ghibli-daily.jpg",
       winter: "assets/photos/cover-ghibli-winter.jpg",
       newyear: "assets/photos/cover-ghibli-newyear.jpg",
       spring: "assets/photos/cover-ghibli-spring.jpg",
@@ -581,6 +582,36 @@ const CONFIG = {
       summer: { youtubeId: "TiC7_167hQ0", title: "Pixel Pig · Lễ Hội Mùa Hè Năng Động" },
       autumn: { youtubeId: "1ue2KSPxNgc", title: "Pixel Duck · Đêm Hội Trăng Rằm Vui Nhộn" },
     },
+  },
+
+  /* 10a2. ẢNH NỀN CHÌM SÁNG RÕ & PHONG CÁCH NÚT CHƠI RIÊNG CHO 7 MINI-GAME (NANO BANANA) */
+  gameVisuals: {
+    puzzle: { bg: "assets/game/bg-puzzle.jpg", style: "ghibli", cta: "🧩 GHÉP MẢNH NGAY" },
+    memory: { bg: "assets/game/bg-memory.jpg", style: "comic", cta: "🃏 LẬT THẺ NGAY" },
+    catch: { bg: "assets/game/bg-catch.jpg", style: "ghibli", cta: "🫧 BẮT QUÀ NGAY" },
+    tetris: { bg: "assets/game/bg-tetris.jpg", style: "cyberpunk", cta: "🧱 XẾP KHỐI NGAY" },
+    snake: { bg: "assets/game/bg-snake.jpg", style: "warcraft", cta: "🐉 SĂN QUÀ NGAY" },
+    2048: { bg: "assets/game/bg-2048.jpg", style: "cyberpunk", cta: "✨ HỢP KHỐI 2048" },
+    xo: { bg: "assets/game/bg-xo.jpg", style: "warcraft", cta: "⚔️ ĐẤU CARO XO" },
+  },
+
+  /* 10a3. BẢN ĐỒ ẢNH NỀN ĐỐI XỨNG TRỜI SÁNG ↔ TRỜI ĐÊM CHO ĐỦ 15 CHỦ ĐỀ (TẢI LƯỜI ON-DEMAND) */
+  skyBackdrops: {
+    daily: { day: "assets/seasonal/daily-meadow-dawn.jpg", night: "assets/photos/bg-alt-daily-night.jpg", defaultSky: "day" },
+    winter: { day: "assets/photos/bg-alt-winter-day.jpg", night: "assets/photos/bg-christmas-soft.jpg", defaultSky: "night" },
+    newyear: { day: "assets/photos/bg-alt-newyear-day.jpg", night: "assets/photos/bg-newyear-fireworks.jpg", defaultSky: "night" },
+    spring: { day: "assets/photos/bg-spring-tet.jpg", night: "assets/photos/bg-alt-spring-night.jpg", defaultSky: "day" },
+    womensday: { day: "assets/photos/bg-womens-floral.jpg", night: "assets/photos/bg-alt-floral-night.jpg", defaultSky: "day" },
+    hungkings: { day: "assets/photos/bg-hungkings-lac.jpg", night: "assets/photos/bg-alt-heritage-night.jpg", defaultSky: "day" },
+    liberation: { day: "assets/photos/bg-liberation-304.jpg", night: "assets/photos/bg-alt-vietnam-night.jpg", defaultSky: "day" },
+    summer: { day: "assets/photos/bg-summer-sun.jpg", night: "assets/photos/bg-alt-summer-night.jpg", defaultSky: "day" },
+    gratitude: { day: "assets/photos/bg-gratitude-lotus.jpg", night: "assets/photos/bg-alt-gratitude-night.jpg", defaultSky: "day" },
+    national: { day: "assets/photos/bg-vietnam-fest.jpg", night: "assets/photos/bg-alt-vietnam-night.jpg", defaultSky: "day" },
+    autumn: { day: "assets/photos/bg-alt-autumn-day.jpg", night: "assets/photos/bg-autumn-moon.jpg", defaultSky: "night" },
+    vnwomen: { day: "assets/photos/bg-vnwomen-2010.jpg", night: "assets/photos/bg-alt-floral-night.jpg", defaultSky: "day" },
+    halloween: { day: "assets/photos/bg-alt-halloween-day.jpg", night: "assets/photos/bg-halloween-cute.jpg", defaultSky: "night" },
+    teachersday: { day: "assets/photos/bg-teachers-day.jpg", night: "assets/photos/bg-alt-teachers-night.jpg", defaultSky: "day" },
+    culture: { day: "assets/photos/bg-heritage-vn.jpg", night: "assets/photos/bg-alt-heritage-night.jpg", defaultSky: "day" },
   },
 
   /* 10b. KHO ẢNH TẠO HÌNH PHONG CÁCH GHIBLI / COMIC (NANO BANANA) RIÊNG BIỆT CHO TỪNG CHỦ ĐỀ */

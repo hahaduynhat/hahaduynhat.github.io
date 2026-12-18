@@ -6497,7 +6497,7 @@
     );
     const nameHeading = el("h1", "hero-name hero-fade");
     const logoWrap = el("span", "hero-name-logo-wrap");
-    logoWrap.setAttribute("title", "Chạm 5 lần liên tiếp để mở bất ngờ bí mật!");
+    logoWrap.setAttribute("title", "Nhấn đúp để đổi Trời Sáng ↔ Trời Đêm · Chạm 5 lần mở bất ngờ!");
     const logoImg = document.createElement("img");
     logoImg.src = "assets/photos/haha-logo.png";
     logoImg.alt = baby.nickname || "Haha";
@@ -6508,29 +6508,42 @@
     logoWrap.appendChild(logoImg);
     nameHeading.appendChild(logoWrap);
 
-    // Bất ngờ bí mật C: Chạm 5 lần liên tiếp vào chữ HAHA -> Cơn mưa sticker mặt Haha + tiếng cười!
+    // Nhấn đúp (2 lần nhanh) chữ HAHA -> đổi mượt Trời Sáng ↔ Trời Đêm · Chạm 5 lần liên tiếp -> Cơn mưa sticker Haha!
     let logoTapCount = 0;
     let logoTapTimer = null;
+    let logoDoubleTimer = null;
     logoWrap.addEventListener("click", function (event) {
       event.stopPropagation();
       logoTapCount += 1;
       clearTimeout(logoTapTimer);
+      clearTimeout(logoDoubleTimer);
+      const pos = getEventCoords(event, logoWrap);
       if (logoTapCount >= 5) {
         logoTapCount = 0;
-        const pos = getEventCoords(event, logoWrap);
         hahaStickers.spawnBurst(pos.x, pos.y, 14);
         confettiField.launchGrandCelebration();
         snowField.flurry(3600, 34);
         festiveAudio.playHahaLaugh(baby.laughAudio || "assets/audio/haha-laugh.mp3");
         magicToast.show("🎉 Bí mật mở khóa! Cơn mưa khuôn mặt Haha tới đâyy~ ♥", 3800);
+        return;
+      }
+      if (logoTapCount === 2) {
+        // Đợi 270ms để chắc chắn khách dừng ở 2 chạm (nhấn đúp) chứ không đang bấm tiếp lên 5 chạm
+        logoDoubleTimer = setTimeout(function () {
+          if (logoTapCount === 2) {
+            logoTapCount = 0;
+            if (typeof window.__hahaToggleDayNight === "function") {
+              window.__hahaToggleDayNight(true);
+            }
+          }
+        }, 270);
       } else {
-        const pos = getEventCoords(event, logoWrap);
         spawnSnowBurst(pos.x, pos.y, 6);
         festiveAudio.playSparkle();
-        logoTapTimer = setTimeout(function () {
-          logoTapCount = 0;
-        }, 2800);
       }
+      logoTapTimer = setTimeout(function () {
+        logoTapCount = 0;
+      }, 2400);
     });
     inner.appendChild(nameHeading);
 
@@ -10132,7 +10145,8 @@
 
     function syncSolveBtnLabel() {
       const solveLbl = solveBtn.querySelector(".puzzle-lbl");
-      if (solveLbl) solveLbl.textContent = "Gợi ý (" + freeHelpsLeft + ")";
+      if (solveLbl) solveLbl.textContent = freeHelpsLeft > 0 ? ("Gợi ý (" + freeHelpsLeft + ")") : "Hết gợi ý";
+      solveBtn.disabled = freeHelpsLeft <= 0;
     }
 
     // Tìm đường đi ngắn nhất chuẩn xác từ trạng thái hiện tại về tranh hoàn chỉnh (Bidirectional BFS < 3ms)
@@ -10329,11 +10343,11 @@
         openDirectVictoryModal(gCfg, earnedScore, totalShow, isGuestNow);
       }, 480);
 
-      // Tính điểm trò chơi (nhân ×1.5 ở mức Khó) & chống gian lận Xếp giúp
+      // Tính điểm trò chơi công bằng (nhân ×1.5 ở mức Khó; dùng lượt gợi ý miễn phí vẫn tính điểm bình thường!)
       const modeNow = getCurrentGameMode();
       const basePts = Math.max(60, 160 - Math.min(90, (moves || 0) * 2));
       const diffMult = activeDifficulty === "hard" ? 1.5 : 1;
-      const earnedScore = usedAutoSolveThisRound ? 0 : Math.min(280, Math.round(basePts * diffMult));
+      const earnedScore = Math.min(280, Math.round(basePts * diffMult));
       usedAutoSolveThisRound = false;
       const curPlayer = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
       if (earnedScore > 0) {
@@ -10460,49 +10474,48 @@
     }
 
     function runMagicAutoSolve() {
-      if (solved || autoSolving || freeHelpsLeft <= 0) return;
+      if (solved || autoSolving) return;
+      if (freeHelpsLeft <= 0) {
+        hintText.textContent = "Bạn đã dùng hết 3 lần gợi ý (6 nước free) — tự ghép nốt phần còn lại nhé ✨";
+        magicToast.show("Đã dùng hết 3 lần gợi ý free, bạn tự xếp tiếp nhé!", 2200);
+        return;
+      }
       setPreviewOpen(false);
       enterGameFocus();
 
       const path = findOptimalPuzzlePath(posOfPiece);
-      const isFinalHelp = freeHelpsLeft <= 1;
       freeHelpsLeft = Math.max(0, freeHelpsLeft - 1);
       syncSolveBtnLabel();
+      solveBtn.disabled = freeHelpsLeft <= 0;
 
       if (!path || path.length === 0) {
         posOfPiece = [0, 1, 2, 3, 4, 5, 6, 7, 8];
         history = [];
-        solveBtn.hidden = true;
         renderPositions();
         celebrateSolved();
         return;
       }
 
+      // Mức Dễ: tối đa 3 lần gợi ý × 2 bước = 6 nước miễn phí, KHÔNG tự hoàn thành cả bức ảnh
       autoSolving = true;
-      const stepsToRun = isFinalHelp ? path.slice() : path.slice(0, 2);
-      if (isFinalHelp) {
-        solveBtn.hidden = true;
-        hintText.textContent = "Lần trợ giúp cuối: đang dùng phép màu hoàn thiện bức ảnh... ✨";
-      } else {
-        hintText.textContent = "Đang gợi ý " + stepsToRun.length + " nước đi chuẩn nhất cho bạn... ✨";
-      }
+      const stepsToRun = path.slice(0, 2);
+      hintText.textContent = "Đang gợi ý " + stepsToRun.length + " nước đi chuẩn nhất cho bạn... ✨";
 
       let stepIdx = 0;
       function nextStep() {
         if (!autoSolving) return;
         if (stepIdx >= stepsToRun.length || isComplete()) {
           autoSolving = false;
-          if (isComplete() || isFinalHelp) {
+          if (isComplete()) {
             posOfPiece = [0, 1, 2, 3, 4, 5, 6, 7, 8];
             history = [];
-            solveBtn.hidden = true;
             renderPositions();
             celebrateSolved();
           } else {
             hintText.textContent =
-              freeHelpsLeft === 1
-                ? "Đã gợi ý 2 nước đi chuẩn! Còn 1 lần cuối (bấm là tự hoàn thiện luôn nha ✦)"
-                : "Đã gợi ý 2 nước đi chuẩn! Bạn tiếp tục xếp nhé (còn " + freeHelpsLeft + " lần free) ✦";
+              freeHelpsLeft <= 0
+                ? "Đã gợi ý 2 nước chuẩn! Hết 3 lần free rồi — bạn tự ghép nốt nhé ✨"
+                : "Đã gợi ý 2 nước chuẩn! Bạn tiếp tục xếp nhé (còn " + freeHelpsLeft + " lần free) ✦";
           }
           return;
         }
@@ -10511,7 +10524,7 @@
         moves += 1;
         movePieceAtPos(targetPos, true, false);
         festiveAudio.playSparkle();
-        autoTimer = setTimeout(nextStep, isFinalHelp ? 210 : 250);
+        autoTimer = setTimeout(nextStep, 230);
       }
 
       nextStep();
@@ -11567,7 +11580,7 @@
       let done = false;
       let autoRunning = false;
       let helpTimer = null;
-      let freeHelps4 = 3;
+      let freeHelps4 = 7;
       const movePath = []; // Lưu lịch sử vị trí ô trống để Gợi ý lùi đúng nước giải chuẩn 100%
 
       // Xáo bằng bước đi hợp lệ để 100% giải được
@@ -11597,7 +11610,8 @@
 
       function syncSolveLabel4() {
         const lbl = solveBtn && solveBtn.querySelector(".puzzle-lbl");
-        if (lbl) lbl.textContent = freeHelps4 > 0 ? ("Gợi ý (" + freeHelps4 + ")") : "Xếp giúp";
+        if (lbl) lbl.textContent = freeHelps4 > 0 ? ("Gợi ý (" + freeHelps4 + ")") : "Hết gợi ý";
+        if (solveBtn) solveBtn.disabled = freeHelps4 <= 0;
       }
       syncSolveLabel4();
 
@@ -11633,32 +11647,25 @@
 
       puzzle4HintHandler = function () {
         if (done || autoRunning) return;
-        if (freeHelps4 > 0) freeHelps4 -= 1;
+        if (freeHelps4 <= 0) {
+          hintText.textContent = "Đã dùng hết 7 lần gợi ý miễn phí (4×4) — bạn tự ghép nốt phần còn lại nhé ✨";
+          magicToast.show("Đã dùng hết 7 lần gợi ý free, bạn tự xếp tiếp nhé!", 2200);
+          return;
+        }
+        freeHelps4 = Math.max(0, freeHelps4 - 1);
         syncSolveLabel4();
         autoRunning = true;
 
-        // Lần gợi ý 1 & 2: đi giúp 4 bước chuẩn; lần thứ 3 (hết lượt free): tự hoàn thiện trọn bức ảnh 4×4!
-        const isFullComplete = freeHelps4 <= 0;
-        let stepsLeft = isFullComplete ? movePath.length : Math.min(4, movePath.length);
-        hintText.textContent = isFullComplete
-          ? "Đang tự động hoàn thiện bức ảnh 4×4 cho bạn... ✨"
-          : "Đang gợi ý " + stepsLeft + " nước đi chuẩn 4×4... ✨";
+        // Mức Khó (4×4): 7 lần gợi ý free, mỗi lần đi giúp 2 nước chuẩn, KHÔNG tự động hoàn thành cả ảnh!
+        let stepsLeft = Math.min(2, movePath.length);
+        hintText.textContent = "Đang gợi ý " + stepsLeft + " nước đi chuẩn 4×4... ✨";
 
         function stepBack() {
           if (done) { autoRunning = false; return; }
           if (stepsLeft <= 0 || !movePath.length) {
-            if (isFullComplete && !checkSolved4()) {
-              for (let k = 0; k < total; k += 1) boardArr[k] = k;
-              emptyIdx = total - 1;
-              done = true;
-              moves = stepCount;
-              render4x4();
-              showGameReward();
-            } else {
-              hintText.textContent = freeHelps4 === 1
-                ? "Đã gợi ý 4 nước chuẩn! Còn 1 lần cuối (bấm là tự hoàn thiện luôn nha ✦)"
-                : "Đã gợi ý 4 nước chuẩn! Bạn tiếp tục ghép nhé (còn " + freeHelps4 + " lần free) ✦";
-            }
+            hintText.textContent = freeHelps4 <= 0
+              ? "Đã gợi ý 2 nước chuẩn! Hết 7 lần free rồi — bạn tự ghép nốt nhé ✨"
+              : "Đã gợi ý 2 nước chuẩn! Bạn tiếp tục ghép nhé (còn " + freeHelps4 + " lần free) ✦";
             autoRunning = false;
             return;
           }
@@ -11666,7 +11673,7 @@
           stepsLeft -= 1;
           slideIdx4(targetIdx, false);
           if (!done) {
-            helpTimer = setTimeout(stepBack, isFullComplete ? 65 : 140);
+            helpTimer = setTimeout(stepBack, 160);
           } else {
             autoRunning = false;
           }
@@ -12152,9 +12159,15 @@
       heading.textContent = gCfg.title;
       if (subtitleEl) subtitleEl.textContent = gCfg.subtitle;
       const metaNow = SEASON_META[activeGameSeason];
+      const gv = (typeof CONFIG !== "undefined" && CONFIG.gameVisuals && CONFIG.gameVisuals[gCfg.mode]) || { bg: "assets/game/play-card-bg.jpg", style: "ghibli", cta: "▶ CHƠI NGAY" };
+      launcherCard.style.setProperty("--game-card-bg", 'url("' + gv.bg + '")');
+      launcherCard.classList.remove("is-style-ghibli", "is-style-comic", "is-style-cyberpunk", "is-style-warcraft");
+      launcherCard.classList.add("is-style-" + (gv.style || "ghibli"));
+      launcherPlayBtn.textContent = gv.cta || "▶ CHƠI NGAY";
       if (launcherBadgeEl) launcherBadgeEl.textContent = "✦ PLAYGAME · " + (metaNow ? metaNow.shortName.toUpperCase() : "NHÀ HAHA") + " ✦";
       launcherTitleEl.textContent = gCfg.title;
       launcherGuideEl.textContent = GAME_SHORT_GUIDES[gCfg.mode] || gCfg.subtitle || "";
+      if (solveBtn) solveBtn.disabled = false;
       if (arenaTitleEl) arenaTitleEl.textContent = modeTitle;
       if (arenaLbDrawer && !arenaLbDrawer.hidden) {
         if (arenaLbTitle) arenaLbTitle.textContent = "🏆 BXH · " + (GAME_MODE_LABELS[curMode] || "Trò chơi");
@@ -15262,11 +15275,14 @@
     }
 
     const selectEl = document.getElementById("season-select");
-    if (selectEl && selectEl.value !== activeSeasonMode) {
-      selectEl.value = activeSeasonMode;
+    if (selectEl) {
+      selectEl.value = season;
     }
     if (typeof window.__syncSeasonTocUi === "function") {
       window.__syncSeasonTocUi();
+    }
+    if (typeof window.__hahaApplySkyForSeason === "function") {
+      window.__hahaApplySkyForSeason(season, false);
     }
 
     const themeMeta = document.getElementById("meta-theme-color");
@@ -15333,8 +15349,10 @@
   }
 
   /* --------------------------------------------------------------------------
-     HỆ THỐNG ÁNH SÁNG THỜI GIAN THỰC BAN NGÀY / BAN ĐÊM (THEO GIỜ VIỆT NAM UTC+7)
+     HỆ THỐNG CHUYỂN TRỜI SÁNG ↔ TRỜI ĐÊM (NHẤN ĐÚP CHỮ HAHA + THỜI GIAN THỰC)
      -------------------------------------------------------------------------- */
+  let manualSkyOverride = ""; // "" (theo giờ thực tế) | "day" | "night"
+
   function initDayNightLighting() {
     const PHASE_LABELS = {
       dawn: "🌅 Bình minh · Việt Nam",
@@ -15360,20 +15378,92 @@
       }
     }
 
-    function updateDaytimePhase() {
-      if (document.hidden) return;
+    function getRealTimePhase() {
       const hm = getVietnamHourMinute();
       const mins = hm.h * 60 + hm.m;
-      let phase = "night";
-      if (mins >= 5 * 60 && mins < 8 * 60) phase = "dawn";
-      else if (mins >= 8 * 60 && mins < 16 * 60 + 30) phase = "day";
-      else if (mins >= 16 * 60 + 30 && mins < 19 * 60) phase = "sunset";
+      if (mins >= 5 * 60 && mins < 8 * 60) return "dawn";
+      if (mins >= 8 * 60 && mins < 16 * 60 + 30) return "day";
+      if (mins >= 16 * 60 + 30 && mins < 19 * 60) return "sunset";
+      return "night";
+    }
 
-      document.documentElement.setAttribute("data-daytime", phase);
+    let skySwapSeq = 0;
+
+    function applySkyForSeason(seasonKey, animateSwap) {
+      const mySeq = ++skySwapSeq;
+      const s = seasonKey || resolveSeasonName(activeSeasonMode);
+      const rtPhase = getRealTimePhase();
+      const sky = manualSkyOverride || (rtPhase === "night" ? "night" : "day");
+      const effDaytime = sky === "night" ? "night" : (rtPhase === "dawn" ? "dawn" : rtPhase === "sunset" ? "sunset" : "day");
+
+      document.documentElement.setAttribute("data-sky", sky);
+      document.documentElement.setAttribute("data-daytime", effDaytime);
+      document.documentElement.setAttribute("data-dayphase", sky === "night" ? "night" : (rtPhase === "dawn" ? "dawn" : rtPhase === "sunset" ? "dusk" : "day"));
+
+      const skyMap = (typeof CONFIG !== "undefined" && CONFIG.skyBackdrops && CONFIG.skyBackdrops[s]) || null;
+      const targetBg = skyMap ? (sky === "night" ? skyMap.night : skyMap.day) : "";
+      if (targetBg) {
+        const commitBg = function () {
+          if (mySeq !== skySwapSeq) return;
+          document.documentElement.style.setProperty("--page-bg-image", 'url("' + targetBg + '")');
+          document.documentElement.style.setProperty("--kiss-bg-image", 'url("' + targetBg + '")');
+        };
+        if (animateSwap && !prefersReducedMotion) {
+          document.documentElement.classList.add("is-sky-morphing");
+          const pre = new Image();
+          let swapped = false;
+          const finishSwap = function () {
+            if (swapped) return;
+            swapped = true;
+            if (mySeq !== skySwapSeq) return;
+            commitBg();
+            setTimeout(function () {
+              if (mySeq === skySwapSeq) document.documentElement.classList.remove("is-sky-morphing");
+            }, 420);
+          };
+          pre.onload = finishSwap;
+          pre.onerror = finishSwap;
+          pre.src = targetBg;
+          setTimeout(finishSwap, 450);
+        } else {
+          document.documentElement.classList.remove("is-sky-morphing");
+          commitBg();
+        }
+      }
+
       const liveBadge = document.querySelector(".weather-live-badge");
       if (liveBadge) {
-        liveBadge.textContent = "● " + PHASE_LABELS[phase] + " · Âm Dương";
+        liveBadge.textContent = "● " + PHASE_LABELS[effDaytime] + " · Âm Dương";
       }
+      try {
+        window.dispatchEvent(new CustomEvent("haha:sky-changed", { detail: { sky: sky, season: s } }));
+      } catch (e) {}
+    }
+
+    window.__hahaApplySkyForSeason = applySkyForSeason;
+    window.__hahaGetActiveSky = function () {
+      return document.documentElement.getAttribute("data-sky") || (getRealTimePhase() === "night" ? "night" : "day");
+    };
+    window.__hahaToggleDayNight = function (fromUser) {
+      const cur = window.__hahaGetActiveSky();
+      const next = cur === "night" ? "day" : "night";
+      manualSkyOverride = next;
+      const s = resolveSeasonName(activeSeasonMode);
+      applySkyForSeason(s, true);
+      festiveAudio.playSparkle();
+      if (fromUser) {
+        magicToast.show(
+          next === "night"
+            ? "🌙 Đã chuyển sang không gian Trời Đêm lung linh · Nhấn đúp HAHA lần nữa để về Ban Ngày"
+            : "☀️ Đã chuyển sang không gian Trời Sáng rạng rỡ · Nhấn đúp HAHA lần nữa để sang Trời Đêm",
+          3200
+        );
+      }
+    };
+
+    function updateDaytimePhase() {
+      if (document.hidden) return;
+      applySkyForSeason(resolveSeasonName(activeSeasonMode), false);
     }
 
     updateDaytimePhase();
@@ -15539,19 +15629,11 @@
         });
 
         function syncSeasonTocUi() {
-          const curVal = selectEl.value || activeSeasonMode || "auto";
-          const resolvedSeason = resolveSeasonName(curVal);
-          const curOpt = Array.prototype.slice.call(selectEl.options || []).find(function (o) { return o.value === curVal; });
+          const resolvedSeason = resolveSeasonName(activeSeasonMode || "auto");
           const resOpt = Array.prototype.slice.call(selectEl.options || []).find(function (o) { return o.value === resolvedSeason; });
-          if (curVal === "auto") {
-            triggerTxt.textContent = "✨ Tự động · " + (resOpt ? resOpt.textContent : "1 ngày bình thường");
-          } else {
-            triggerTxt.textContent = curOpt ? curOpt.textContent : "🌅 1 ngày bình thường";
-          }
-          // Khi đang ở chế độ Tự động theo lịch lễ -> làm sáng chính xác nút chủ đề đang hoạt động (ví dụ Giáng Sinh dịp 25/12 hoặc 1 ngày bình thường ngày thường)!
-          const highlightKey = curVal === "auto" ? resolvedSeason : curVal;
+          triggerTxt.textContent = resOpt ? resOpt.textContent : "🌅 1 ngày bình thường";
           Object.keys(btnByVal).forEach(function (k) {
-            btnByVal[k].classList.toggle("is-current", k === highlightKey);
+            btnByVal[k].classList.toggle("is-current", k === resolvedSeason);
           });
         }
         window.__syncSeasonTocUi = syncSeasonTocUi;
@@ -15563,9 +15645,8 @@
           if (open) {
             syncSeasonTocUi();
             requestAnimationFrame(function () {
-              const curVal = selectEl.value || activeSeasonMode || "auto";
-              const hlKey = curVal === "auto" ? resolveSeasonName("auto") : curVal;
-              const curBtn = btnByVal[hlKey] || btnByVal[curVal];
+              const hlKey = resolveSeasonName(activeSeasonMode || "auto");
+              const curBtn = btnByVal[hlKey];
               if (curBtn && typeof curBtn.scrollIntoView === "function") {
                 try { curBtn.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
               }
@@ -17298,10 +17379,20 @@
       return null;
     }
 
+    function scrollGeminiToBottom() {
+      if (!messagesEl) return;
+      requestAnimationFrame(function () {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        setTimeout(function () {
+          if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
+        }, 60);
+      });
+    }
+
     function appendMessage(role, text, extraClass) {
       const bubble = el("div", "gemini-msg " + (role === "user" ? "is-user" : "is-bot") + (extraClass ? " " + extraClass : ""), text);
       messagesEl.appendChild(bubble);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
+      scrollGeminiToBottom();
       return bubble;
     }
 
@@ -17809,11 +17900,11 @@
         const raw = localStorage.getItem("haha_gemini_chat_v2_" + uKey);
         const arr = raw ? JSON.parse(raw) : [];
         if (Array.isArray(arr) && arr.length) {
+          // Nạp ngầm tối đa 100 cuộc hội thoại vào bộ nhớ ngữ cảnh cho AI nhớ, nhưng giữ khung chat mở ra tươi mới sạch sẽ!
           const trimmed = arr.slice(-(MAX_CHAT_TURNS * 2));
           trimmed.forEach(function (item) {
             if (!item || !item.text) return;
             chatHistory.push({ role: item.role === "user" ? "user" : "model", text: String(item.text) });
-            appendMessage(item.role === "user" ? "user" : "bot", String(item.text));
           });
         }
       } catch (e) {}
@@ -17845,7 +17936,6 @@
       toggleBtn.setAttribute("aria-expanded", "true");
       document.body.classList.add("no-scroll");
       updateStatusPill();
-      ensurePuterSdk();
       // Đảm bảo gợi ý luôn hiện rõ khi mở lên
       if (suggestionsEl && (!suggestionsEl.childElementCount || !skipWelcome)) {
         renderTopicChips(null);
@@ -17855,6 +17945,19 @@
       if (!messagesEl.childElementCount) {
         const welcomeBubble = appendMessage("bot", buildFriendWelcomeText(), "is-friend-welcome");
         if (welcomeBubble) welcomeBubble.dataset.friendWelcome = "1";
+        if (chatHistory.length >= 2) {
+          const memPill = el("button", "gemini-mem-pill", "🧠 Đang ghi nhớ " + Math.min(MAX_CHAT_TURNS, Math.floor(chatHistory.length / 2)) + " hội thoại gần nhất · Bấm để xem lại");
+          memPill.type = "button";
+          memPill.addEventListener("click", function () {
+            memPill.remove();
+            const recentPairs = chatHistory.slice(-20);
+            recentPairs.forEach(function (it) {
+              appendMessage(it.role === "user" ? "user" : "bot", it.text);
+            });
+            scrollGeminiToBottom();
+          });
+          messagesEl.appendChild(memPill);
+        }
         lastFriendSeason = curSeason;
         pendingFriendHandoff = false;
       } else if (pendingFriendHandoff && lastFriendSeason !== curSeason) {
@@ -17876,9 +17979,7 @@
           );
         }
       }
-      requestAnimationFrame(function () {
-        messagesEl.scrollTop = messagesEl.scrollHeight;
-      });
+      scrollGeminiToBottom();
       // Không tự bật bàn phím ảo trên điện thoại để tránh che khuất lời chào & gợi ý lúc mới mở
       if (!isCompactMobile()) {
         setTimeout(function () {
@@ -19157,6 +19258,11 @@
     }
 
     const CRITTERS_BY_SEASON = {
+      daily: [
+        { type: "img", src: "assets/seasonal/critter-butterfly.png", motion: "header-peek-roam", react: "jingle-dash", label: "Cánh bướm bình minh! 🦋", sfx: "chime", particles: ["🌿", "🌼", "✨", "☀️"] },
+        { type: "bubble", motion: "float-up", react: "bubble-pop", label: "Giọt sương mai long lanh! 🫧", sfx: "bubble-pop", particles: ["💧", "✨", "🌿", "☀️"] },
+        { type: "img", src: "assets/seasonal/critter-dove.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Chim nhỏ đón nắng sớm! 🕊️", sfx: "chime", particles: ["☀️", "✨", "🍃", "💛"] },
+      ],
       winter: [
         { type: "img", src: "assets/seasonal/critter-reindeer.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Mũi đỏ lấp lánh! 🔔", sfx: "chime", particles: ["❄", "✦", "🔔", "✨"] },
         { type: "bubble", motion: "float-up", react: "bubble-pop", label: "Bông tuyết tí tách! ❄", sfx: "bubble-pop", particles: ["❄", "❅", "✧", "✦"] },
@@ -19226,6 +19332,45 @@
         { type: "img", src: "assets/seasonal/critter-dove.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Chim Lạc bay cao! 🏛️", sfx: "chime", particles: ["✨", "💛", "🪷", "★"] },
         { type: "emoji", glyph: "🪷", motion: "drift-slow", react: "bloom-cascade", label: "Cánh sen di sản Việt! 🪷", sfx: "chime", particles: ["🪷", "🌸", "✨", "💛"] },
         { type: "emoji", glyph: "🥁", motion: "header-peek-roam", react: "jingle-dash", label: "Âm vang Trống Đồng! 🥁", sfx: "drum", particles: ["✦", "💛", "✨", "★"] },
+      ],
+    };
+
+    // SINH VẬT & VẬT THỂ BAY RIÊNG CHO BAN ĐÊM (Tắt sạch chim/ong/bướm ban ngày -> Đổi sang rước đầu rồng, sao chổi, hoa đăng, đom đóm!)
+    const NIGHT_CRITTERS_BY_SEASON = {
+      daily: [
+        { type: "img", src: "assets/seasonal/night-firefly.png", motion: "header-peek-roam", react: "jingle-dash", label: "Đom đóm đồng cỏ đêm! ✨", sfx: "chime", particles: ["✨", "🌙", "⭐", "💛"] },
+        { type: "img", src: "assets/seasonal/night-comet.png", motion: "edge-peek-roam", react: "loop-spin", label: "Sao chổi ước nguyện! 🌠", sfx: "chime", particles: ["🌠", "⭐", "✨", "💛"] },
+        { type: "img", src: "assets/seasonal/night-lantern.png", motion: "float-up", react: "bloom-cascade", label: "Đèn hoa đăng bình yên! 🪷", sfx: "chime", particles: ["🪷", "✨", "🌙", "💛"] },
+      ],
+      summer: [
+        { type: "img", src: "assets/seasonal/night-dragon.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Rước đầu rồng đêm 1/6! 🐉", sfx: "drum", particles: ["🏮", "⭐", "✨", "🎉"] },
+        { type: "img", src: "assets/seasonal/night-comet.png", motion: "header-peek-roam", react: "loop-spin", label: "Sao chổi rực rỡ bầu trời! 🌠", sfx: "chime", particles: ["🌠", "⭐", "✨", "💛"] },
+        { type: "img", src: "assets/seasonal/night-lantern.png", motion: "float-up", react: "bloom-cascade", label: "Rước đèn lồng lung linh! 🏮", sfx: "chime", particles: ["🏮", "✨", "⭐", "💛"] },
+      ],
+      spring: [
+        { type: "img", src: "assets/seasonal/night-dragon.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Múa rồng múa lân đêm Tết! 🐉", sfx: "drum", particles: ["🧧", "🎆", "✨", "💛"] },
+        { type: "img", src: "assets/seasonal/night-comet.png", motion: "header-peek-roam", react: "loop-spin", label: "Sao lộc đêm giao thừa! 🌠", sfx: "chime", particles: ["🎆", "⭐", "✨", "💛"] },
+        { type: "img", src: "assets/seasonal/night-firefly.png", motion: "float-up", react: "bloom-cascade", label: "Đom đóm hoa mai nở đêm! ✨", sfx: "chime", particles: ["🌸", "✨", "🏮", "💛"] },
+      ],
+      winter: [
+        { type: "img", src: "assets/seasonal/critter-reindeer.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Tuần lộc đêm Giáng Sinh! 🔔", sfx: "chime", particles: ["❄", "✦", "🔔", "✨"] },
+        { type: "img", src: "assets/seasonal/night-comet.png", motion: "header-peek-roam", react: "loop-spin", label: "Ngôi sao Bê-lem sáng rực! 🌠", sfx: "chime", particles: ["⭐", "❄", "✨", "💛"] },
+        { type: "img", src: "assets/seasonal/night-firefly.png", motion: "float-up", react: "bloom-cascade", label: "Ánh sáng an lành đêm Noel! ✨", sfx: "chime", particles: ["❄", "✨", "⭐", "🎁"] },
+      ],
+      autumn: [
+        { type: "img", src: "assets/seasonal/critter-bunny.png", motion: "header-peek-roam", react: "jingle-dash", label: "Thỏ Ngọc rước đèn đêm rằm! 🌕", sfx: "chime", particles: ["🌕", "✨", "🏮", "⭐"] },
+        { type: "img", src: "assets/seasonal/night-dragon.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Múa lân phá cỗ Trung Thu! 🐉", sfx: "drum", particles: ["🏮", "🌕", "✨", "⭐"] },
+        { type: "img", src: "assets/seasonal/night-lantern.png", motion: "float-up", react: "bloom-cascade", label: "Đèn hoa đăng đêm trăng! 🏮", sfx: "chime", particles: ["🏮", "✨", "🌕", "💛"] },
+      ],
+      halloween: [
+        { type: "img", src: "assets/seasonal/critter-ghost.png", motion: "edge-peek-roam", react: "jingle-dash", label: "Bé ma phát kẹo đêm Halloween! 👻", sfx: "chime", particles: ["🍬", "🎃", "✨", "⭐"] },
+        { type: "img", src: "assets/seasonal/night-comet.png", motion: "header-peek-roam", react: "loop-spin", label: "Sao chổi phép thuật! 🌠", sfx: "chime", particles: ["✨", "🎃", "⭐", "🍬"] },
+        { type: "img", src: "assets/seasonal/night-firefly.png", motion: "float-up", react: "bloom-cascade", label: "Đom đóm bí ngô phát sáng! ✨", sfx: "chime", particles: ["🎃", "✨", "⭐", "💜"] },
+      ],
+      _defaultNight: [
+        { type: "img", src: "assets/seasonal/night-lantern.png", motion: "float-up", react: "bloom-cascade", label: "Đèn hoa đăng đêm lung linh! 🪷", sfx: "chime", particles: ["🪷", "✨", "⭐", "💛"] },
+        { type: "img", src: "assets/seasonal/night-comet.png", motion: "edge-peek-roam", react: "loop-spin", label: "Sao chổi bay ngang bầu trời! 🌠", sfx: "chime", particles: ["🌠", "⭐", "✨", "💛"] },
+        { type: "img", src: "assets/seasonal/night-firefly.png", motion: "header-peek-roam", react: "jingle-dash", label: "Đom đóm tỏa sáng đêm bình an! ✨", sfx: "chime", particles: ["✨", "🌙", "⭐", "💛"] },
       ],
     };
 
@@ -19346,11 +19491,20 @@
       if (activeActors.size >= desiredPoolSize) return;
 
       const season = resolveSeasonName(activeSeasonMode);
-      const list = CRITTERS_BY_SEASON[season] || CRITTERS_BY_SEASON.winter;
+      const isNightNow = (typeof window.__hahaGetActiveSky === "function" ? window.__hahaGetActiveSky() : "day") === "night";
+      const list = isNightNow
+        ? (NIGHT_CRITTERS_BY_SEASON[season] || NIGHT_CRITTERS_BY_SEASON._defaultNight)
+        : (CRITTERS_BY_SEASON[season] || CRITTERS_BY_SEASON.daily || CRITTERS_BY_SEASON.winter);
       if (!list.length) return;
       totalSpawnCounter += 1;
 
-      // Luôn chọn sinh vật/biểu tượng KHÁC với những con đang bay trên màn hình; định kỳ thả Quả cầu Bí ẩn 3D (?) to & bay chậm quý phái!
+      // Luôn chọn sinh vật/biểu tượng KHÁC với những con đang bay trên màn hình; định kỳ thả Quả cầu Bí ẩn riêng theo từng chủ đề!
+      const ORB_BY_SEASON = {
+        winter: "assets/seasonal/orb-winter.png",
+        spring: "assets/seasonal/orb-spring.png",
+        halloween: "assets/seasonal/orb-halloween.png",
+        daily: "assets/seasonal/orb-daily.png",
+      };
       let cfg = null;
       let actorKey = "";
       let chosenCritterIdx = 0;
@@ -19359,7 +19513,7 @@
         actorKey = "mystery";
         cfg = {
           type: "mystery",
-          src: "assets/seasonal/mystery-orb-3d.png",
+          src: ORB_BY_SEASON[season] || "assets/seasonal/mystery-orb-3d.png",
           motion: "edge-peek-roam",
           react: "mystery-open",
           label: "✦ Mở bí mật về Haha!",
@@ -19830,11 +19984,16 @@
       }
     }, 550);
 
-    // Khi đổi chủ đề lễ hội -> xóa ngay sinh vật chủ đề cũ & ra mắt đồng thời 2–3 sinh vật của chủ đề mới!
+    // Khi đổi chủ đề lễ hội hoặc đổi Trời Sáng <-> Trời Đêm -> xóa ngay sinh vật cũ & ra mắt đúng sinh vật khung giờ mới!
     window.addEventListener("haha:theme-changed", function () {
       clearActiveCritter();
       desiredPoolSize = pickDesiredPoolSize();
       scheduleNext(4500 + Math.random() * 2000);
+    });
+    window.addEventListener("haha:sky-changed", function () {
+      clearActiveCritter();
+      desiredPoolSize = pickDesiredPoolSize();
+      scheduleNext(1400 + Math.random() * 800);
     });
 
     // Bắt đầu nhẹ nhàng sau khi mở trang 5.5 giây với 2 bạn bay đồng hành (thỉnh thoảng 3!)
@@ -20645,18 +20804,18 @@
     const ownerEmail = String(authCfg.ownerEmail || "vanthaiphammm@gmail.com").trim().toLowerCase();
     let currentUser = null;
 
-    // 10 Bậc Rank Liên Minh Huyền Thoại (Sắt -> Thách Đấu) kèm ảnh huy hiệu Nano Banana sắc nét
+    // 10 Bậc Rank Liên Minh Huyền Thoại (Sắt -> Thách Đấu) kèm ảnh huy hiệu Nano Banana & câu thoại châm ngôn tuổi thơ
     const LOL_RANKS = [
-      { id: "iron", name: "Sắt", minExp: 0, icon: "assets/ranks/iron.png", color: "#767378" },
-      { id: "bronze", name: "Đồng", minExp: 60, icon: "assets/ranks/bronze.png", color: "#A46441" },
-      { id: "silver", name: "Bạc", minExp: 150, icon: "assets/ranks/silver.png", color: "#8EA4B5" },
-      { id: "gold", name: "Vàng", minExp: 280, icon: "assets/ranks/gold.png", color: "#D9A438" },
-      { id: "platinum", name: "Bạch Kim", minExp: 460, icon: "assets/ranks/platinum.png", color: "#2DA5A3" },
-      { id: "emerald", name: "Lục Bảo", minExp: 700, icon: "assets/ranks/emerald.png", color: "#1FA666" },
-      { id: "diamond", name: "Kim Cương", minExp: 1000, icon: "assets/ranks/diamond.png", color: "#4D7BF3" },
-      { id: "master", name: "Cao Thủ", minExp: 1400, icon: "assets/ranks/master.png", color: "#9C4CE0" },
-      { id: "grandmaster", name: "Đại Cao Thủ", minExp: 1900, icon: "assets/ranks/grandmaster.png", color: "#D63447" },
-      { id: "challenger", name: "Thách Đấu", minExp: 2500, icon: "assets/ranks/challenger.png", color: "#F2C14E" },
+      { id: "iron", name: "Sắt", minExp: 0, icon: "assets/ranks/iron.png", color: "#767378", quote: "Mỗi bước chân đầu đời dù còn chập chững cũng là khởi đầu của cả một hành trình kỳ diệu." },
+      { id: "bronze", name: "Đồng", minExp: 60, icon: "assets/ranks/bronze.png", color: "#A46441", quote: "Cứ cười thật tươi như Haha mỗi sáng, rồi điều ngọt ngào nhất sẽ tự tìm đến gõ cửa." },
+      { id: "silver", name: "Bạc", minExp: 150, icon: "assets/ranks/silver.png", color: "#8EA4B5", quote: "Thế giới rộng lớn lắm, nhưng bình yên nhất vẫn là khi cả nhà cùng ngắm con khôn lớn." },
+      { id: "gold", name: "Vàng", minExp: 280, icon: "assets/ranks/gold.png", color: "#D9A438", quote: "Trẻ con lớn nhanh như nắng mai — giữ lấy từng khoảnh khắc bé nhỏ chính là cất giữ kho báu." },
+      { id: "platinum", name: "Bạch Kim", minExp: 460, icon: "assets/ranks/platinum.png", color: "#2DA5A3", quote: "Mỗi tiếng bi bô hôm nay là một bản nhạc dịu êm sưởi ấm cả bầu trời kỷ niệm." },
+      { id: "emerald", name: "Lục Bảo", minExp: 700, icon: "assets/ranks/emerald.png", color: "#1FA666", quote: "Giống như chồi non sau mưa, trái tim trong trẻo luôn biết cách tự tỏa sáng mỗi ngày." },
+      { id: "diamond", name: "Kim Cương", minExp: 1000, icon: "assets/ranks/diamond.png", color: "#4D7BF3", quote: "Không cần điều gì thật lớn lao, chỉ cần một cái ôm ấm và nụ cười giòn tan là đủ rực rỡ." },
+      { id: "master", name: "Cao Thủ", minExp: 1400, icon: "assets/ranks/master.png", color: "#9C4CE0", quote: "Người giữ được ánh mắt tò mò của tuổi thơ sẽ thấy phép màu ở khắp mọi nơi." },
+      { id: "grandmaster", name: "Đại Cao Thủ", minExp: 1900, icon: "assets/ranks/grandmaster.png", color: "#D63447", quote: "Dù mai này đi xa đến đâu, góc nhỏ tràn đầy yêu thương này vẫn mãi là ánh đèn dẫn lối." },
+      { id: "challenger", name: "Thách Đấu", minExp: 2500, icon: "assets/ranks/challenger.png", color: "#F2C14E", quote: "Kỳ tích đẹp nhất vũ trụ không nằm ở đâu xa — mà đang cười tít mắt ngay trong vòng tay ta." },
     ];
     function rankImgHtml(rkObj, cls) {
       const r = rkObj || LOL_RANKS[0];
@@ -20681,8 +20840,17 @@
       },
     ];
 
-    // Danh mục cố định 14 Chủ đề × 7 ô sưu tập = 98 ô (ID cố định, không bao giờ mất liên kết!)
+    // Danh mục cố định 15 Chủ đề (1 ngày bình thường + 14 Lễ hội) × 8 ô sưu tập = 120 ô (ID cố định, không bao giờ mất liên kết!)
     const COLLECTION_THEMES = [
+      { id: "daily", name: "1 ngày bình thường 🌅", items: [
+        { k: "critter:0", icon: "🦋", title: "Cánh bướm bình minh", hint: "Chạm bướm / đom đóm ở chủ đề 1 ngày bình thường" },
+        { k: "critter:1", icon: "🫧", title: "Giọt sương mai / Sao chổi", hint: "Chạm giọt sương / sao chổi ở chủ đề 1 ngày bình thường" },
+        { k: "critter:2", icon: "🕊️", title: "Chim nắng sớm / Đèn đêm", hint: "Chạm chim nhỏ / đèn đêm ở chủ đề 1 ngày bình thường" },
+        { k: "mystery", icon: "❓", title: "Quả cầu ? Bình Minh", hint: "Chạm Quả cầu ? ở chủ đề 1 ngày bình thường" },
+        { k: "letter", icon: "💌", title: "Thư Ngày Mới", hint: "Mở lá thư ở chủ đề 1 ngày bình thường" },
+        { k: "fortune", icon: "🎴", title: "Quẻ Năng Lượng Sáng", hint: "Cào quẻ ở chủ đề 1 ngày bình thường" },
+        { k: "gift", icon: "🎁", title: "Hộp quà Bình Minh", hint: "Mở hộp quà ở chủ đề 1 ngày bình thường" },
+      ]},
       { id: "winter", name: "Giáng Sinh ❄️", items: [
         { k: "critter:0", icon: "🦌", title: "Tuần lộc mũi đỏ", hint: "Chạm tuần lộc bay ở chủ đề Giáng Sinh" },
         { k: "critter:1", icon: "❄️", title: "Bông tuyết tí tách", hint: "Chạm bong bóng tuyết ở chủ đề Giáng Sinh" },
@@ -20812,6 +20980,7 @@
     ];
     // Bổ sung ô thứ 8: Chiến tích Trò chơi riêng theo từng chủ đề (14 chủ đề × 8 ô = 112 ô!)
     const SEASON_GAME_COLLECTIBLES = {
+      daily: { icon: "🧩", title: "Mảnh ghép Bình Minh", hint: "Thắng Ghép mảnh ở chủ đề 1 ngày bình thường" },
       winter: { icon: "🧩", title: "Mảnh ghép Giáng Sinh", hint: "Thắng Ghép mảnh ở chủ đề Giáng Sinh" },
       newyear: { icon: "🧱", title: "Khối lộc Năm Mới", hint: "Thắng Tetris ở chủ đề Năm Mới 1/1" },
       spring: { icon: "🧧", title: "Lật lì xì Tết Xuân", hint: "Thắng Lật lì xì ở chủ đề Tết Xuân" },
@@ -22266,33 +22435,109 @@
         cm.hidden = false;
       }
 
+      function resolveCollectibleArtwork(themeId, itemKey) {
+        const orbArt = {
+          winter: "assets/seasonal/orb-winter.png",
+          spring: "assets/seasonal/orb-spring.png",
+          halloween: "assets/seasonal/orb-halloween.png",
+          daily: "assets/seasonal/orb-daily.png",
+        };
+        const critter0Art = {
+          daily: "assets/seasonal/critter-butterfly.png",
+          winter: "assets/seasonal/critter-reindeer.png",
+          spring: "assets/seasonal/critter-lion.png",
+          womensday: "assets/seasonal/critter-butterfly.png",
+          vnwomen: "assets/seasonal/critter-butterfly.png",
+          hungkings: "assets/seasonal/critter-dove.png",
+          liberation: "assets/seasonal/critter-dove.png",
+          national: "assets/seasonal/critter-dove.png",
+          culture: "assets/seasonal/critter-dove.png",
+          summer: "assets/seasonal/critter-bee.png",
+          autumn: "assets/seasonal/critter-bunny.png",
+          halloween: "assets/seasonal/critter-ghost.png",
+        };
+        const gameBgBySeason = {
+          daily: "assets/game/bg-puzzle.jpg",
+          winter: "assets/game/bg-puzzle.jpg",
+          national: "assets/game/bg-puzzle.jpg",
+          spring: "assets/game/bg-memory.jpg",
+          womensday: "assets/game/bg-memory.jpg",
+          summer: "assets/game/bg-catch.jpg",
+          autumn: "assets/game/bg-catch.jpg",
+          newyear: "assets/game/bg-tetris.jpg",
+          teachersday: "assets/game/bg-tetris.jpg",
+          liberation: "assets/game/bg-snake.jpg",
+          halloween: "assets/game/bg-snake.jpg",
+          hungkings: "assets/game/bg-2048.jpg",
+          culture: "assets/game/bg-2048.jpg",
+          gratitude: "assets/game/bg-xo.jpg",
+          vnwomen: "assets/game/bg-xo.jpg",
+        };
+        if (itemKey === "mystery") return orbArt[themeId] || "assets/seasonal/mystery-orb-3d.png";
+        if (itemKey === "critter:0" && critter0Art[themeId]) return critter0Art[themeId];
+        if (itemKey === "critter:1" && themeId === "daily") return "assets/seasonal/night-comet.png";
+        if (itemKey === "critter:2" && themeId === "summer") return "assets/seasonal/critter-cicada.png";
+        if (itemKey === "critter:2" && themeId === "daily") return "assets/seasonal/night-lantern.png";
+        if (itemKey === "game") return gameBgBySeason[themeId] || "assets/game/play-card-bg.jpg";
+        return "assets/seasonal/crests/" + (themeId || "daily") + ".png";
+      }
+
+      function openInspectDetailModal(opts) {
+        let dm = document.getElementById("haha-inspect-modal");
+        if (!dm) {
+          dm = el("div", "haha-mod-modal haha-inspect-modal");
+          dm.id = "haha-inspect-modal";
+          dm.setAttribute("role", "dialog");
+          dm.setAttribute("aria-modal", "true");
+          dm.innerHTML =
+            '<div class="haha-mod-backdrop"></div>' +
+            '<div class="haha-mod-card haha-inspect-card">' +
+            '  <div class="haha-mod-head">' +
+            '    <div><h3 class="haha-mod-title" id="haha-insp-head">✨ Chi tiết</h3></div>' +
+            '    <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
+            '  </div>' +
+            '  <div id="haha-insp-body" class="haha-insp-body"></div>' +
+            '</div>';
+          document.body.appendChild(dm);
+          dm.querySelector(".haha-mod-backdrop").addEventListener("click", function () { dm.hidden = true; });
+          dm.querySelector(".haha-mod-close").addEventListener("click", function () { dm.hidden = true; });
+        }
+        const hd = dm.querySelector("#haha-insp-head");
+        const bd = dm.querySelector("#haha-insp-body");
+        if (hd) hd.textContent = opts.heading || "✨ Chi tiết";
+        if (bd) {
+          const frameCls = opts.frameClass ? (" " + opts.frameClass) : "";
+          const visualHtml = opts.imgSrc
+            ? '<div class="haha-insp-art-wrap' + frameCls + '"><img class="haha-insp-art-img' + (opts.isLandscape ? " is-wide" : "") + '" src="' + escapeHtmlSafe(opts.imgSrc) + '" alt="' + escapeHtmlSafe(opts.title || "") + '"></div>'
+            : '<div class="haha-insp-art-wrap"><span class="haha-insp-emoji">' + escapeHtmlSafe(opts.icon || "✨") + '</span></div>';
+          const quoteHtml = opts.quote
+            ? '<blockquote class="haha-insp-quote">"' + escapeHtmlSafe(opts.quote) + '"</blockquote>'
+            : "";
+          bd.innerHTML =
+            visualHtml +
+            '<div class="haha-insp-badge">' + escapeHtmlSafe(opts.badge || "") + '</div>' +
+            '<h4 class="haha-insp-title">' + escapeHtmlSafe(opts.title || "") + '</h4>' +
+            (opts.desc ? '<p class="haha-insp-desc">' + escapeHtmlSafe(opts.desc) + '</p>' : "") +
+            quoteHtml;
+        }
+        dm.hidden = false;
+      }
+
       function renderProfileBody() {
         const bodyHost = loggedView.querySelector("#haha-profile-tab-body");
         if (!bodyHost || !currentUser) return;
         const rk = computeRankFromExp(userProgress.exp);
         const collectedCount = Object.keys(userProgress.collected || {}).length;
         const collectPct = Math.round((collectedCount / TOTAL_COLLECTIBLES) * 100);
-        const chatStats = typeof window.__hahaGetGeminiChatStats === "function" ? window.__hahaGetGeminiChatStats() : { turns: 0, recent: [] };
 
         if (activeProfileTab === "overview") {
           const doneThemesCnt = COLLECTION_THEMES.filter(function (t) {
             return t.items.every(function (it) { return !!userProgress.collected[t.id + ":" + it.k]; });
           }).length;
-          const ovDetMap = (userProgress.reactions && userProgress.reactions.byDetail) || {};
-          const ovDetKeys = Object.keys(ovDetMap);
-          const ovReactPreview = ovDetKeys.length
-            ? ovDetKeys.map(function (dk) {
-                const it = ovDetMap[dk] || {};
-                return '<span class="haha-react-chip-stat">' + escapeHtmlSafe((it.emoji || "❤️") + " " + (it.label || dk)) + ' <b>×' + Number(it.count || 0) + '</b></span>';
-              }).join("")
-            : Object.keys((userProgress.reactions && userProgress.reactions.byType) || {}).map(function (rkKey) {
-                const fb = REACTION_LABEL_FALLBACK[rkKey] || { emoji: "❤️", label: rkKey };
-                return '<span class="haha-react-chip-stat">' + escapeHtmlSafe(fb.emoji + " " + fb.label) + ' <b>×' + Number(userProgress.reactions.byType[rkKey] || 0) + '</b></span>';
-              }).join("");
           bodyHost.innerHTML =
             '<div class="haha-rank-card lol-card-' + rk.id + '">' +
             '  <div class="haha-rank-card-top">' +
-            '    <span class="haha-rank-emblem">' + rankImgHtml(rk, "lol-rank-emblem-lg") + '</span>' +
+            '    <span class="haha-rank-emblem lol-glow-' + rk.id + '">' + rankImgHtml(rk, "lol-rank-emblem-lg") + '</span>' +
             '    <div class="haha-rank-meta">' +
             '      <strong>Hạng ' + escapeHtmlSafe(rk.name) + '</strong>' +
             '      <span>' + rk.exp + ' EXP' + (rk.nextExp > rk.exp ? ' · Cần ' + (rk.nextExp - rk.exp) + ' EXP lên ' + escapeHtmlSafe(rk.nextName) : ' · Đỉnh cao tối thượng ✦') + '</span>' +
@@ -22306,15 +22551,29 @@
             '  <div class="haha-stat-tile"><strong>' + Number((userProgress.reactions && userProgress.reactions.total) || 0) + '</strong><span>Cảm xúc đã thả</span></div>' +
             '  <div class="haha-stat-tile"><strong>' + doneThemesCnt + '/' + COLLECTION_THEMES.length + '</strong><span>Chủ đề trọn bộ</span></div>' +
             '</div>' +
-            (ovReactPreview
-              ? '<div class="haha-hist-sec" style="margin-top:8px;"><h4>✨ Chi tiết biểu cảm đã thả</h4><div class="haha-react-breakdown">' + ovReactPreview + '</div></div>'
-              : "") +
+            '<p class="haha-rank-strip-hint">✦ Chạm vào bậc Rank đã đạt để xem huy hiệu lớn &amp; lời nhắn tuổi thơ:</p>' +
             '<div class="haha-lol-tiers-strip">' +
             LOL_RANKS.map(function (r) {
               const reached = userProgress.exp >= r.minExp;
-              return '<span class="haha-tier-dot' + (r.id === rk.id ? ' is-now' : reached ? ' is-done' : '') + '" title="' + r.name + ' (' + r.minExp + ' EXP)">' + rankImgHtml(r, "lol-rank-emblem-xs") + '</span>';
+              return '<button type="button" class="haha-tier-dot' + (r.id === rk.id ? ' is-now' : reached ? ' is-done' : ' is-locked') + '" data-rank-id="' + r.id + '"' + (reached ? '' : ' disabled') + ' title="' + r.name + ' (' + r.minExp + ' EXP)">' + rankImgHtml(r, "lol-rank-emblem-xs") + '</button>';
             }).join("") +
             '</div>';
+
+          bodyHost.querySelectorAll(".haha-tier-dot[data-rank-id]").forEach(function (rb) {
+            rb.addEventListener("click", function () {
+              const foundRk = LOL_RANKS.find(function (x) { return x.id === rb.dataset.rankId; });
+              if (!foundRk || userProgress.exp < foundRk.minExp) return;
+              openInspectDetailModal({
+                heading: "🏅 Huy Hiệu Bậc " + foundRk.name,
+                imgSrc: foundRk.icon,
+                frameClass: "lol-frame-" + foundRk.id + " lol-glow-" + foundRk.id,
+                badge: "ĐÃ ĐẠT · MỐC " + foundRk.minExp + " EXP",
+                title: "Bậc " + foundRk.name + (foundRk.id === rk.id ? " (Hạng hiện tại)" : ""),
+                desc: "Kinh nghiệm hiện có: " + userProgress.exp + " EXP",
+                quote: foundRk.quote,
+              });
+            });
+          });
         } else if (activeProfileTab === "collection") {
           const allDone = collectedCount >= TOTAL_COLLECTIBLES;
           const activeThemeObj = COLLECTION_THEMES.find(function (t) { return t.id === activeCollectionFilter; }) || COLLECTION_THEMES[0];
@@ -22343,7 +22602,7 @@
             }).join("") +
             '  </div>' +
             '</div>' +
-            '<div class="haha-collect-sub">Chủ đề <b>' + escapeHtmlSafe(activeThemeObj.name) + '</b>: đã mở ' + themeUnlocked + '/' + activeThemeObj.items.length + ' ô</div>' +
+            '<div class="haha-collect-sub">Chủ đề <b>' + escapeHtmlSafe(activeThemeObj.name) + '</b>: đã mở ' + themeUnlocked + '/' + activeThemeObj.items.length + ' ô · Chạm vào ô đã mở để ngắm hình to</div>' +
             '<div class="haha-collect-grid">' +
             activeThemeObj.items
               .slice()
@@ -22354,13 +22613,33 @@
               })
               .map(function (it) {
               const isOpen = !!userProgress.collected[activeThemeObj.id + ":" + it.k];
-              return '<div class="haha-collect-slot' + (isOpen ? ' is-unlocked' : ' is-locked') + '" title="' + escapeHtmlSafe(isOpen ? it.title : it.hint) + '">' +
-                '  <span class="haha-slot-ico">' + (isOpen ? it.icon : '🔒') + '</span>' +
+              const artUrl = isOpen ? resolveCollectibleArtwork(activeThemeObj.id, it.k) : "";
+              return '<button type="button" class="haha-collect-slot' + (isOpen ? ' is-unlocked' : ' is-locked') + '" data-slot-key="' + escapeHtmlSafe(it.k) + '"' + (isOpen ? '' : ' disabled') + ' title="' + escapeHtmlSafe(isOpen ? (it.title + ' — bấm xem hình lớn') : it.hint) + '">' +
+                (isOpen
+                  ? '  <span class="haha-slot-ico"><img class="haha-slot-thumb" src="' + escapeHtmlSafe(artUrl) + '" alt="" loading="lazy"></span>'
+                  : '  <span class="haha-slot-ico">🔒</span>') +
                 '  <span class="haha-slot-name">' + escapeHtmlSafe(isOpen ? it.title : 'Chưa khám phá') + '</span>' +
-                '  <span class="haha-slot-hint">' + escapeHtmlSafe(isOpen ? '✓ Đã sở hữu' : it.hint) + '</span>' +
-                '</div>';
+                '  <span class="haha-slot-hint">' + escapeHtmlSafe(isOpen ? '🔍 Chạm xem lớn' : it.hint) + '</span>' +
+                '</button>';
             }).join("") +
             '</div>';
+
+          bodyHost.querySelectorAll(".haha-collect-slot.is-unlocked").forEach(function (sb) {
+            sb.addEventListener("click", function () {
+              const sk = sb.dataset.slotKey;
+              const itObj = activeThemeObj.items.find(function (x) { return x.k === sk; });
+              if (!itObj) return;
+              openInspectDetailModal({
+                heading: "🎁 Vật Phẩm Bộ Sưu Tập",
+                imgSrc: resolveCollectibleArtwork(activeThemeObj.id, itObj.k),
+                isLandscape: itObj.k === "game",
+                icon: itObj.icon,
+                badge: activeThemeObj.name + " · ĐÃ SỞ HỮU ✓",
+                title: itObj.icon + " " + itObj.title,
+                desc: "Cách tìm thấy: " + itObj.hint + ".",
+              });
+            });
+          });
 
           const colTrig = bodyHost.querySelector("#haha-coll-toc-trigger");
           const colPanel = bodyHost.querySelector("#haha-coll-toc-panel");
@@ -22391,10 +22670,18 @@
           if (cosmicBtn) cosmicBtn.addEventListener("click", openCosmicRewardDialog);
         } else if (activeProfileTab === "history") {
           const gameKeys = Object.keys(userProgress.games || {});
+          const totalGScore = Number(currentUser.totalScore || 0);
+          const totalGWins = Number(currentUser.wins || 0);
+          const gameSummaryPill =
+            '<div class="haha-hist-summary-bar">' +
+            '  <span>🏆 Tổng điểm: <b>' + totalGScore + ' đ</b></span>' +
+            '  <span>🎯 Tổng ván thắng: <b>' + totalGWins + ' ván</b></span>' +
+            '  <span>🕹️ Đã chơi: <b>' + gameKeys.length + ' trò</b></span>' +
+            '</div>';
           const gameRowsHtml = gameKeys.length
             ? gameKeys.map(function (gk) {
                 const g = userProgress.games[gk];
-                return '<div class="haha-hist-row"><span>🎮 ' + escapeHtmlSafe(g.name || gk) + '</span><strong>' + Number(g.totalScore || 0) + ' đ (' + Number(g.wins || 0) + ' ván)</strong></div>';
+                return '<div class="haha-hist-row"><span>🎮 ' + escapeHtmlSafe(g.name || gk) + '</span><strong>' + Number(g.totalScore || 0) + ' đ · ' + Number(g.wins || 0) + ' ván</strong></div>';
               }).join("")
             : '<p class="haha-mod-sub">Chưa có lịch sử thắng ván nào — thử chơi mini-game ngay nhé!</p>';
 
@@ -22422,18 +22709,14 @@
             : '<p class="haha-mod-sub">Chưa có bình luận / lời chúc nào từ tài khoản này.</p>';
 
           bodyHost.innerHTML =
-            '<div class="haha-hist-sec"><h4>🏆 Thành tích từng trò chơi</h4>' + gameRowsHtml + '</div>' +
+            '<div class="haha-hist-sec"><h4>🏆 Thành tích hoạt động các trò chơi</h4>' + gameSummaryPill + gameRowsHtml + '</div>' +
             '<div class="haha-hist-sec"><h4>❤️ Biểu cảm đã thả (' + Number((userProgress.reactions && userProgress.reactions.total) || 0) + ' lượt)</h4><div class="haha-react-breakdown">' + reactChips + '</div></div>' +
             '<div class="haha-hist-sec"><h4>💌 Lịch sử bình luận gần đây</h4>' + cmtRowsHtml + '</div>';
         } else if (activeProfileTab === "settings") {
           const isGuestAcc = currentUser.provider === "guest" || currentUser.provider === "local";
           bodyHost.innerHTML =
-            '<div class="haha-hist-sec">' +
-            '  <h4>🖼️ Đổi Ảnh Đại Diện (Đồng bộ toàn web)</h4>' +
-            '  <div class="haha-avatar-upload-row">' +
-            '    <button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-pick-avatar-btn">📷 Chọn ảnh mới từ máy</button>' +
-            '    <span class="haha-mod-sub" id="haha-avatar-upload-status">Hiển thị tại Hồ sơ, BXH, Bình luận & Biểu cảm.</span>' +
-            '  </div>' +
+            '<div class="haha-avatar-upload-compact">' +
+            '  <button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-pick-avatar-btn">📷 Đổi ảnh đại diện</button>' +
             '</div>' +
             (isGuestAcc
               ? '<div class="haha-hist-sec">' +
@@ -22654,11 +22937,11 @@
             ownerTag +
             '  </div>' +
             '</div>' +
-            '<div class="haha-admin-tabs haha-profile-tabs">' +
-            '  <button type="button" class="haha-admin-tab' + (activeProfileTab === "overview" ? " is-active" : "") + '" data-ptab="overview">🏅 Tổng quan</button>' +
-            '  <button type="button" class="haha-admin-tab' + (activeProfileTab === "collection" ? " is-active" : "") + '" data-ptab="collection">🎁 Bộ sưu tập</button>' +
-            '  <button type="button" class="haha-admin-tab' + (activeProfileTab === "history" ? " is-active" : "") + '" data-ptab="history">📜 Lịch sử</button>' +
-            '  <button type="button" class="haha-admin-tab' + (activeProfileTab === "settings" ? " is-active" : "") + '" data-ptab="settings">⚙️ Tài khoản</button>' +
+            '<div class="haha-admin-tabs haha-profile-tabs haha-profile-tabs-expanding" role="tablist">' +
+            '  <button type="button" class="haha-admin-tab haha-ptab-pill' + (activeProfileTab === "overview" ? " is-active" : "") + '" data-ptab="overview" aria-label="Tổng quan"><span class="haha-ptab-ico">🏅</span><span class="haha-ptab-txt">Tổng quan</span></button>' +
+            '  <button type="button" class="haha-admin-tab haha-ptab-pill' + (activeProfileTab === "collection" ? " is-active" : "") + '" data-ptab="collection" aria-label="Bộ sưu tập"><span class="haha-ptab-ico">🎁</span><span class="haha-ptab-txt">Bộ sưu tập</span></button>' +
+            '  <button type="button" class="haha-admin-tab haha-ptab-pill' + (activeProfileTab === "history" ? " is-active" : "") + '" data-ptab="history" aria-label="Lịch sử"><span class="haha-ptab-ico">📜</span><span class="haha-ptab-txt">Lịch sử</span></button>' +
+            '  <button type="button" class="haha-admin-tab haha-ptab-pill' + (activeProfileTab === "settings" ? " is-active" : "") + '" data-ptab="settings" aria-label="Tài khoản"><span class="haha-ptab-ico">⚙️</span><span class="haha-ptab-txt">Tài khoản</span></button>' +
             '</div>' +
             '<div id="haha-profile-tab-body"></div>';
 
@@ -22958,11 +23241,11 @@
       if (accountModal && !accountModal.hidden) accountModal.hidden = true;
     });
 
-    // Khí quyển Thời gian thực (Sáng bình minh / Ban ngày / Hoàng hôn / Ban đêm dịu ánh trăng)
+    // Đồng bộ bầu trời Thời gian thực (tôn trọng lựa chọn nhấn đúp chữ HAHA của người dùng)
     function syncRealTimeDayPhase() {
-      const h = new Date().getHours();
-      const phase = h >= 5 && h < 10 ? "dawn" : h >= 10 && h < 17 ? "day" : h >= 17 && h < 19 ? "dusk" : "night";
-      document.documentElement.setAttribute("data-dayphase", phase);
+      if (typeof window.__hahaApplySkyForSeason === "function") {
+        window.__hahaApplySkyForSeason(resolveSeasonName(activeSeasonMode), false);
+      }
     }
     syncRealTimeDayPhase();
     setInterval(syncRealTimeDayPhase, 60000);
