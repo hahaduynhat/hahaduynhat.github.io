@@ -5,6 +5,8 @@
 (function () {
   "use strict";
 
+  var activeSeasonMode = "auto";
+
   const prefersReducedMotion =
     window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -12945,8 +12947,150 @@
         '<path d="M24 11 L27 19 L35 20 L29 25 L31 33 L24 29 L17 33 L19 25 L13 20 L21 19 Z" fill="#D46C1E"/>' +
         "</svg>",
       hatSvg:
-    if (m >= 4 && m <= 7) return "summer";
-    return "autumn";
+        '<svg viewBox="0 0 70 76" fill="none" aria-hidden="true">' +
+        '<line x1="35" y1="2" x2="35" y2="14" stroke="#DF9E28" stroke-width="2.5"/>' +
+        '<rect x="24" y="13" width="22" height="6" rx="3" fill="#DF9E28"/>' +
+        '<ellipse cx="35" cy="37" rx="21" ry="20" fill="#D46C1E" stroke="#FFE082" stroke-width="2"/>' +
+        '<rect x="25" y="55" width="20" height="5" rx="2.5" fill="#DF9E28"/>' +
+        '<line x1="35" y1="60" x2="35" y2="73" stroke="#FFE082" stroke-width="3" stroke-linecap="round"/>' +
+        "</svg>",
+      snowCapSvg: "",
+      roofSvg:
+        '<svg viewBox="0 0 360 22" preserveAspectRatio="none" aria-hidden="true">' +
+        '<path d="M6 10 Q180 18 354 10" stroke="#D46C1E" stroke-width="2" fill="none" opacity="0.65"/>' +
+        '<circle cx="90" cy="13" r="4.5" fill="#FFE082"/><circle cx="270" cy="13" r="4.5" fill="#FFE082"/>' +
+        "</svg>",
+    },
+    newyear: {
+      name: "Tết Dương Lịch · Khởi Đầu Năm Mới 🎆",
+      shortName: "Năm Mới 1/1 🎆",
+      kicker: "✦ Chúc Mừng Năm Mới · 01.01 ✦",
+      themeColor: "#8C2232",
+      star: "🎆",
+      charms: ["🎆", "✨", "🥂", "🎊"],
+      hatSvg: "",
+      snowCapSvg: "",
+      roofSvg: "",
+    },
+    womensday: {
+      name: "Quốc Tế Phụ Nữ 08/03 💐",
+      shortName: "8/3 Yêu Thương 💐",
+      kicker: "✦ Mừng Ngày Quốc Tế Phụ Nữ 08.03 ✦",
+      themeColor: "#A62B52",
+      star: "🌹",
+      charms: ["💐", "🌹", "🌸", "💖"],
+      hatSvg: "",
+      snowCapSvg: "",
+      roofSvg: "",
+    },
+    hungkings: {
+      name: "Giỗ Tổ Hùng Vương 10/03 ÂL 🏛️",
+      shortName: "Giỗ Tổ 10/3 🏛️",
+      kicker: "✦ Uống Nước Nhớ Nguồn · 10.03 Âm Lịch ✦",
+      themeColor: "#7E3524",
+      star: "🏛️",
+      charms: ["🏛️", "🇻🇳", "🪷", "✦"],
+      hatSvg: "",
+      snowCapSvg: "",
+      roofSvg: "",
+    },
+    liberation: {
+      name: "Đại Lễ 30/04 · 01/05 🇻🇳",
+      shortName: "Đại Lễ 30/4 🇻🇳",
+      kicker: "✦ Tự Hào Việt Nam · 30.04 – 01.05 ✦",
+      themeColor: "#A81C24",
+      star: "★",
+      charms: ["🇻🇳", "★", "✨", "🌸"],
+      hatSvg: "",
+      snowCapSvg: "",
+      roofSvg: "",
+    },
+    gratitude: {
+      name: "Tri Ân & Bình An 27/07 🪷",
+      shortName: "Tri Ân 27/7 🪷",
+      kicker: "✦ Bình An & Tri Ân · 27.07 ✦",
+      themeColor: "#2C5E53",
+      star: "🪷",
+      charms: ["🪷", "🕯️", "✨", "♥"],
+      hatSvg: "",
+      snowCapSvg: "",
+      roofSvg: "",
+    },
+    national: {
+      name: "Quốc Khánh Việt Nam 02/09 🇻🇳",
+      shortName: "Quốc Khánh 2/9 ★",
+      kicker: "✦ Tết Độc Lập · 02.09 ✦",
+      themeColor: "#B31B24",
+      star: "★",
+      charms: ["🇻🇳", "★", "🎆", "✨"],
+      hatSvg: "",
+      snowCapSvg: "",
+      roofSvg: "",
+    },
+    vnwomen: {
+      name: "Phụ Nữ Việt Nam 20/10 🌹",
+      shortName: "20/10 Rạng Rỡ 🌹",
+      kicker: "✦ Mừng Ngày Phụ Nữ Việt Nam 20.10 ✦",
+      themeColor: "#A9325A",
+      star: "🌹",
+      charms: ["🌹", "💐", "✨", "♥"],
+      hatSvg: "",
+      snowCapSvg: "",
+      roofSvg: "",
+    },
+    halloween: {
+      name: "Lễ Hội Halloween 31/10 🎃",
+      shortName: "Halloween 🎃",
+      kicker: "✦ Đêm Hội Bí Ngô Dễ Thương 31.10 ✦",
+      themeColor: "#8E4114",
+      star: "🎃",
+      charms: ["🎃", "🍬", "🦇", "✨"],
+      hatSvg: "",
+      snowCapSvg: "",
+      roofSvg: "",
+    },
+    teachersday: {
+      name: "Ngày Nhà Giáo Việt Nam 20/11 📖",
+      shortName: "Tri Ân 20/11 📖",
+      kicker: "✦ Tôn Sư Trọng Đạo · 20.11 ✦",
+      themeColor: "#265A4B",
+      star: "📖",
+      charms: ["📖", "🌸", "✨", "♥"],
+      hatSvg: "",
+      snowCapSvg: "",
+      roofSvg: "",
+    },
+    culture: {
+      name: "Di Sản Văn Hóa Việt Nam 23/11 🥁",
+      shortName: "Di Sản 23/11 🥁",
+      kicker: "✦ Di Sản Ký Ức Gia Đình · 23.11 ✦",
+      themeColor: "#6B4226",
+      star: "🥁",
+      charms: ["🥁", "🏛️", "✨", "✦"],
+      hatSvg: "",
+      snowCapSvg: "",
+      roofSvg: "",
+    },
+  };
+
+  function resolveSeasonName(mode) {
+    const clean = String(mode || "auto").trim();
+    if (clean && clean !== "auto" && SEASON_META[clean]) return clean;
+    const now = new Date();
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    if (m === 12) return "winter";
+    if (m === 1 && d <= 7) return "newyear";
+    if (m === 1 || m === 2) return "spring";
+    if (m === 3) return "womensday";
+    if (m === 4 || m === 5) return "liberation";
+    if (m === 6) return "summer";
+    if (m === 7) return "gratitude";
+    if (m === 8 && d >= 25) return "national";
+    if (m === 9 && d <= 5) return "national";
+    if (m === 9 || m === 10) return "autumn";
+    if (m === 11) return "culture";
+    return "winter";
   }
 
   function renderSeasonalDecorations(seasonKey) {
