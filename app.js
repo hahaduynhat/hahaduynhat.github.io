@@ -9537,7 +9537,13 @@
           titleEl.textContent = "🏆 BXH · " + (GAME_MODE_LABELS[activeLbFilterMode] || "Nhà Haha");
         }
         m.querySelectorAll("[data-lb-mode]").forEach(function (btn) {
-          btn.classList.toggle("is-active", btn.dataset.lbMode === activeLbFilterMode);
+          const isAct = btn.dataset.lbMode === activeLbFilterMode;
+          btn.classList.toggle("is-active", isAct);
+          if (isAct && typeof btn.scrollIntoView === "function") {
+            try {
+              btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+            } catch (e) {}
+          }
         });
         const host = m.querySelector("#haha-lb-modal-list");
         const ctaBox = m.querySelector("#haha-lb-modal-cta");
@@ -13792,20 +13798,20 @@
 
     function getSeasonalTocPuzzleMeta(seasonKey) {
       const map = {
-        winter: { icon: "🧩", label: "Ghép mảnh Giáng Sinh" },
+        winter: { icon: "🐍", label: "Rắn săn quà Giáng Sinh" },
         newyear: { icon: "🧱", label: "Xếp khối Tetris 1/1" },
-        spring: { icon: "🧧", label: "Lật cặp lì xì Haha" },
+        spring: { icon: "🧧", label: "Lật bao lì xì Tết Xuân" },
         womensday: { icon: "💐", label: "Lật hoa hồng 8/3" },
-        hungkings: { icon: "🐍", label: "Rắn săn quà 10/3" },
-        liberation: { icon: "🎡", label: "Vòng quay Đại Lễ 30/4" },
+        hungkings: { icon: "🏛️", label: "Ghép số 2048 Lạc Hồng" },
+        liberation: { icon: "🧩", label: "Ghép mảnh Đại Lễ 30/4" },
         summer: { icon: "🫧", label: "Bắt bong bóng 1/6" },
-        gratitude: { icon: "🪷", label: "Lật đóa sen bình an" },
-        national: { icon: "🎡", label: "Vòng quay Quốc Khánh 2/9" },
+        gratitude: { icon: "🪷", label: "Cờ Caro XO Sen Bình An" },
+        national: { icon: "🇻🇳", label: "Ghép mảnh Quốc Khánh 2/9" },
         autumn: { icon: "🏮", label: "Bắt đèn lồng Trung Thu" },
-        vnwomen: { icon: "🌹", label: "Hái hoa hồng 20/10" },
-        halloween: { icon: "🐍", label: "Rắn săn kẹo bí ngô" },
-        teachersday: { icon: "🧱", label: "Xếp khối Tetris 20/11" },
-        culture: { icon: "🧩", label: "Ghép tranh Di Sản 23/11" },
+        vnwomen: { icon: "🌹", label: "Cờ Caro XO Hoa Hồng 20/10" },
+        halloween: { icon: "🎃", label: "Rắn săn kẹo bí ngô" },
+        teachersday: { icon: "📖", label: "Xếp khối Tetris 20/11" },
+        culture: { icon: "🥁", label: "Ghép số 2048 Di Sản" },
       };
       return map[seasonKey] || map.winter;
     }
@@ -14828,6 +14834,9 @@
     if (selectEl && selectEl.value !== activeSeasonMode) {
       selectEl.value = activeSeasonMode;
     }
+    if (typeof window.__syncSeasonTocUi === "function") {
+      window.__syncSeasonTocUi();
+    }
 
     const themeMeta = document.getElementById("meta-theme-color");
     if (themeMeta && (season !== "winter" || activeTheme.id === "nordic-pine")) {
@@ -15058,8 +15067,82 @@
 
   function initSeasonSwitcher() {
     const selectEl = document.getElementById("season-select");
+    const switcherEl = document.getElementById("season-switcher");
     const newcomerHint = document.getElementById("playlist-newcomer-hint");
     const playlistToggleBtn = document.getElementById("playlist-toggle");
+
+    // Xây dựng bộ chọn Chủ đề xổ xuống kiểu Mục lục nhanh (đẩy mượt các mục dưới & sáng mục đang chọn)
+    if (selectEl && switcherEl) {
+      const wrapEl = selectEl.closest(".season-select-wrap");
+      if (wrapEl) {
+        selectEl.hidden = true;
+        const chevy = wrapEl.querySelector(".season-select-chevron");
+        if (chevy) chevy.hidden = true;
+
+        const picker = el("div", "haha-toc-picker");
+        const trigger = el("button", "haha-toc-trigger");
+        trigger.type = "button";
+        trigger.setAttribute("aria-expanded", "false");
+        const triggerTxt = el("span", "haha-toc-trigger-text", "");
+        const triggerArrow = el("span", "haha-toc-trigger-arrow", "▾");
+        trigger.appendChild(triggerTxt);
+        trigger.appendChild(triggerArrow);
+
+        const panel = el("div", "haha-toc-panel");
+        panel.hidden = true;
+        const btnByVal = {};
+        Array.prototype.slice.call(selectEl.options || []).forEach(function (opt) {
+          const b = el("button", "toc-item-btn haha-toc-opt");
+          b.type = "button";
+          b.dataset.val = opt.value;
+          b.appendChild(el("span", "", opt.textContent));
+          b.addEventListener("click", function () {
+            const val = opt.value || "auto";
+            selectEl.value = val;
+            setPanelOpen(false);
+            hapticTap(10);
+            applySeasonAtmosphere(val, true);
+          });
+          btnByVal[opt.value] = b;
+          panel.appendChild(b);
+        });
+
+        function syncSeasonTocUi() {
+          const curVal = selectEl.value || activeSeasonMode || "auto";
+          const curOpt = Array.prototype.slice.call(selectEl.options || []).find(function (o) { return o.value === curVal; });
+          triggerTxt.textContent = curOpt ? curOpt.textContent : "✨ Chọn chủ đề lễ hội";
+          Object.keys(btnByVal).forEach(function (k) {
+            btnByVal[k].classList.toggle("is-current", k === curVal);
+          });
+        }
+        window.__syncSeasonTocUi = syncSeasonTocUi;
+
+        function setPanelOpen(open) {
+          panel.hidden = !open;
+          trigger.setAttribute("aria-expanded", open ? "true" : "false");
+          trigger.classList.toggle("is-open", open);
+          if (open) {
+            syncSeasonTocUi();
+            requestAnimationFrame(function () {
+              const curVal = selectEl.value || activeSeasonMode || "auto";
+              const curBtn = btnByVal[curVal];
+              if (curBtn && typeof curBtn.scrollIntoView === "function") {
+                try { curBtn.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+              }
+              try { panel.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+            });
+          }
+        }
+
+        trigger.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          setPanelOpen(panel.hidden);
+        });
+        picker.appendChild(trigger);
+        picker.appendChild(panel);
+        wrapEl.appendChild(picker);
+      }
+    }
 
     applySeasonAtmosphere("auto", false);
 
@@ -21562,15 +21645,19 @@
                 '  <button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-open-cosmic-btn">❓ Mở Dấu Hỏi Vũ Trụ</button>' +
                 '</div>'
               : '<div class="haha-collect-progress-head"><span>Tiến độ khám phá: <b>' + collectedCount + '/' + TOTAL_COLLECTIBLES + '</b> (' + collectPct + '%)</span><span>🔒 Đủ 100% mở Quà Vũ Trụ ❓</span></div>') +
-            '<div class="haha-collect-select-wrap">' +
-            '  <label class="haha-collect-select-lbl" for="haha-collect-theme-select">Chủ đề:</label>' +
-            '  <select class="haha-mod-input haha-collect-select" id="haha-collect-theme-select">' +
+            '<div class="haha-toc-picker haha-coll-toc-picker">' +
+            '  <button type="button" class="haha-toc-trigger" id="haha-coll-toc-trigger" aria-expanded="false">' +
+            '    <span class="haha-toc-trigger-text">🎁 Chủ đề: ' + escapeHtmlSafe(activeThemeObj.name) + ' (' + themeUnlocked + '/' + activeThemeObj.items.length + ')</span>' +
+            '    <span class="haha-toc-trigger-arrow" aria-hidden="true">▾</span>' +
+            '  </button>' +
+            '  <div class="haha-toc-panel" id="haha-coll-toc-panel" hidden>' +
             COLLECTION_THEMES.map(function (t) {
               const cnt = t.items.filter(function (it) { return !!userProgress.collected[t.id + ":" + it.k]; }).length;
-              return '<option value="' + t.id + '"' + (t.id === activeThemeObj.id ? ' selected' : '') + '>' +
-                escapeHtmlSafe(t.name) + ' · ' + cnt + '/' + t.items.length + '</option>';
+              const isCur = t.id === activeThemeObj.id;
+              return '<button type="button" class="toc-item-btn haha-toc-opt' + (isCur ? ' is-current' : '') + '" data-col-theme="' + t.id + '">' +
+                '<span>' + escapeHtmlSafe(t.name) + ' · ' + cnt + '/' + t.items.length + '</span></button>';
             }).join("") +
-            '  </select>' +
+            '  </div>' +
             '</div>' +
             '<div class="haha-collect-sub">Chủ đề <b>' + escapeHtmlSafe(activeThemeObj.name) + '</b>: đã mở ' + themeUnlocked + '/' + activeThemeObj.items.length + ' ô</div>' +
             '<div class="haha-collect-grid">' +
@@ -21584,11 +21671,29 @@
             }).join("") +
             '</div>';
 
-          const colSel = bodyHost.querySelector("#haha-collect-theme-select");
-          if (colSel) {
-            colSel.addEventListener("change", function () {
-              activeCollectionFilter = colSel.value;
-              renderProfileBody();
+          const colTrig = bodyHost.querySelector("#haha-coll-toc-trigger");
+          const colPanel = bodyHost.querySelector("#haha-coll-toc-panel");
+          if (colTrig && colPanel) {
+            colTrig.addEventListener("click", function () {
+              const willOpen = colPanel.hidden;
+              colPanel.hidden = !willOpen;
+              colTrig.setAttribute("aria-expanded", willOpen ? "true" : "false");
+              colTrig.classList.toggle("is-open", willOpen);
+              if (willOpen) {
+                requestAnimationFrame(function () {
+                  const curB = colPanel.querySelector(".toc-item-btn.is-current");
+                  if (curB && typeof curB.scrollIntoView === "function") {
+                    try { curB.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+                  }
+                  try { colPanel.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+                });
+              }
+            });
+            colPanel.querySelectorAll("[data-col-theme]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                activeCollectionFilter = b.dataset.colTheme;
+                renderProfileBody();
+              });
             });
           }
           const cosmicBtn = bodyHost.querySelector("#haha-open-cosmic-btn");
