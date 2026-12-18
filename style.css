@@ -15505,12 +15505,19 @@ html[data-season="daily"] {
   --gold-bright: #E2B866;
   --berry: #C46B54;
   --paper: #FFFDF8;
+  --logo-filter: none;
 }
 
 html[data-season="daily"] .logo-seasonal-hat,
 html[data-season="daily"] .logo-snow-cap,
-html[data-season="daily"] .seasonal-roof-eave {
+html[data-season="daily"] .logo-seasonal-star,
+html[data-season="daily"] .seasonal-roof-eave,
+html[data-season="daily"] .seasonal-corner-charm {
   display: none !important;
+}
+
+html[data-season="daily"] .hero-name-logo {
+  filter: drop-shadow(0 4px 12px rgba(47, 94, 73, 0.18)) !important;
 }
 
 /* Màn hình Loading tròn tinh gọn khi mở web/app */
@@ -15659,4 +15666,246 @@ html[data-dayphase="night"] .haha-sky-moon {
   min-width: 0;
   flex: 1;
   overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   TRẠNG THÁI HOẠT ĐỘNG KIỂU DISCORD (XỔ XUỐNG MƯỢT · HIỂN THỊ ĐỒNG BỘ TOÀN WEB)
+   ========================================================================== */
+.haha-lb-av,
+.haha-auth-avatar-wrap,
+.account-toggle {
+  position: relative;
+}
+
+.haha-dc-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--paper, #ffffff);
+  box-sizing: border-box;
+  z-index: 4;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.haha-dc-dot.is-banner-dot {
+  width: 15px;
+  height: 15px;
+  right: 0;
+  bottom: 0;
+  border-width: 2.5px;
+}
+
+.haha-dc-dot.is-fab-dot {
+  width: 12px;
+  height: 12px;
+  right: -1px;
+  bottom: -1px;
+  border-width: 2px;
+}
+
+.haha-dc-dot.is-trigger-dot,
+.haha-dc-dot.is-opt-dot,
+.haha-dc-dot.is-inline {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  border: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.haha-dc-dot.is-trigger-dot {
+  width: 10px;
+  height: 10px;
+}
+
+.haha-dc-dot.is-opt-dot {
+  width: 12px;
+  height: 12px;
+}
+
+.haha-dc-dot.is-inline {
+  width: 8px;
+  height: 8px;
+  margin-right: 3px;
+}
+
+/* Bảng màu chuẩn Discord */
+.haha-dc-dot.is-online { background: #23A55A; }
+.haha-dc-dot.is-idle {
+  background: #F0B232;
+  box-shadow: inset -3px -2px 0 0 rgba(28, 32, 42, 0.55);
+}
+.haha-dc-dot.is-dnd {
+  background: #F23F43;
+}
+.haha-dc-dot.is-dnd::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: #ffffff;
+  border-radius: 2px;
+}
+.haha-dc-dot.is-travel { background: #00A8FC; }
+.haha-dc-dot.is-sleep { background: #9B84EC; }
+.haha-dc-dot.is-offline {
+  background: #80848E;
+  box-shadow: inset 0 0 0 2.5px #80848E;
+}
+
+.haha-dc-status-picker {
+  margin-top: 6px;
+  width: 100%;
+}
+
+.haha-dc-status-trigger {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(30, 70, 53, 0.16);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--pine, #1E4635);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  text-align: left;
+}
+
+.haha-dc-status-trigger:active {
+  transform: scale(0.985);
+}
+
+.haha-dc-status-trigger.is-open {
+  border-color: var(--pine, #1E4635);
+  background: #ffffff;
+}
+
+.haha-dc-trigger-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.haha-dc-status-panel {
+  margin-top: 6px;
+  padding: 5px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(30, 70, 53, 0.14);
+  box-shadow: 0 8px 22px rgba(20, 44, 34, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 220px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.haha-dc-status-panel[hidden] {
+  display: none !important;
+}
+
+.haha-dc-status-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--pine, #1E4635);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: background-color 0.18s ease;
+}
+
+.haha-dc-status-opt:hover,
+.haha-dc-status-opt.is-current {
+  background: rgba(35, 165, 90, 0.1);
+  border-color: rgba(35, 165, 90, 0.24);
+}
+
+.haha-dc-opt-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.haha-dc-opt-text strong {
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+
+.haha-dc-opt-text small {
+  font-size: 0.72rem;
+  opacity: 0.74;
+  line-height: 1.25;
+}
+
+.haha-dc-opt-check {
+  font-weight: 800;
+  color: #23A55A;
+  font-size: 0.88rem;
+}
+
+.haha-social-user-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.haha-dc-inline-tag {
+  font-size: 0.72rem;
+  opacity: 0.8;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.haha-social-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.haha-social-btns .haha-mod-btn {
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.haha-dm-peer-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+/* Nâng độ sắc nét Ghibli/Comic cho bộ huy hiệu chủ đề tách nền Nano Banana */
+.logo-seasonal-hat img,
+.seasonal-corner-charm img,
+.letter-bell-img {
+  filter: drop-shadow(0 5px 10px rgba(24, 34, 28, 0.24));
 }

@@ -1421,22 +1421,27 @@
               }
             },
             onStateChange: function (event) {
-              if (
-                window.YT &&
-                event &&
-                event.data === window.YT.PlayerState.ENDED &&
-                enabled &&
-                !pausedByVideo &&
-                isYoutubeTrack(getCurrentTrack())
-              ) {
-                playNextTrackInCurrentSeason();
+              if (window.YT && event && event.data === window.YT.PlayerState.ENDED && enabled) {
+                if (gameBgmActive && gameBgmYtId) {
+                  try {
+                    ytPlayer.seekTo(0);
+                    ytPlayer.playVideo();
+                  } catch (e) {}
+                } else if (!pausedByVideo && isYoutubeTrack(getCurrentTrack())) {
+                  playNextTrackInCurrentSeason();
+                }
               }
             },
             onError: function () {
+              if (gameBgmActive) {
+                gameBgmYtId = "";
+                startGameSynthFallback(gameBgmLastMode, gameBgmLastSeason);
+                return;
+              }
               if (enabled && isYoutubeTrack(getCurrentTrack())) {
                 magicToast.show(
-                  "Trình duyệt đang giới hạn phát nhúng YouTube bài này — bạn vẫn có thể tận hưởng bảng màu Giáng Sinh mới nhé ✦",
-                  4200
+                  "Trình duyệt đang giới hạn phát nhúng YouTube bài này — bạn có thể chọn bài khác trong Hộp nhạc nhé ✦",
+                  3600
                 );
               }
             },
@@ -2488,35 +2493,29 @@
 
     let gameBgmTimer = null;
     let gameBgmPausedBg = false;
+    let gameBgmActive = false;
+    let gameBgmYtId = "";
+    let gameBgmLastMode = "puzzle";
+    let gameBgmLastSeason = "daily";
 
-    function stopGameBgm() {
+    function startGameSynthFallback(mode, seasonKey) {
       if (gameBgmTimer) {
         clearInterval(gameBgmTimer);
         gameBgmTimer = null;
       }
-      if (gameBgmPausedBg) {
-        gameBgmPausedBg = false;
-        resumeAfterVideo();
-      }
-    }
-
-    function startGameBgm(mode, seasonKey) {
-      stopGameBgm();
-      if (!enabled || pausedByVideo) return;
+      if (!enabled) return;
       const ac = ensureContext();
       if (!ac) return;
-      pauseForVideo();
-      gameBgmPausedBg = true;
-
-      const s = seasonKey || "winter";
+      const s = seasonKey || "daily";
       const scales = {
+        daily: [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5],
         winter: [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5],
-        spring: [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5], // ngũ cung xuân
+        spring: [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5],
         halloween: [440.0, 466.16, 554.37, 587.33, 659.25, 880.0],
         autumn: [493.88, 554.37, 659.25, 739.99, 880.0, 987.77],
         summer: [587.33, 659.25, 739.99, 880.0, 987.77, 1174.66],
       };
-      const notes = scales[s] || scales.winter;
+      const notes = scales[s] || scales.daily;
       const fastModes = { tetris: 240, snake: 250, catch: 220 };
       const stepMs = fastModes[mode] || 360;
       const patterns = {
@@ -2531,7 +2530,7 @@
       let stepIdx = 0;
 
       gameBgmTimer = setInterval(function () {
-        if (!enabled || document.hidden) return;
+        if (!enabled || !gameBgmActive || document.hidden) return;
         try {
           if (ac.state === "suspended") ac.resume().catch(function () {});
           const now = ac.currentTime;
@@ -2550,6 +2549,58 @@
           osc.stop(now + (stepMs / 1000) * 0.95);
         } catch (e) {}
       }, stepMs);
+    }
+
+    function stopGameBgm() {
+      gameBgmActive = false;
+      if (gameBgmTimer) {
+        clearInterval(gameBgmTimer);
+        gameBgmTimer = null;
+      }
+      if (gameBgmYtId) {
+        gameBgmYtId = "";
+        currentYtId = "";
+        stopYoutubeImmediate();
+      }
+      if (gameBgmPausedBg) {
+        gameBgmPausedBg = false;
+        resumeAfterVideo();
+      }
+    }
+
+    function startGameBgm(mode, seasonKey) {
+      stopGameBgm();
+      if (!enabled || pausedByVideo) return;
+      const s = seasonKey || "daily";
+      const m = mode || "puzzle";
+      gameBgmLastMode = m;
+      gameBgmLastSeason = s;
+      pauseForVideo();
+      gameBgmPausedBg = true;
+      gameBgmActive = true;
+
+      // Ưu tiên phát nhạc YouTube Audio Library không lời khớp trò chơi & bối cảnh chủ đề (không chồng 2 nguồn nhạc)
+      const gmCfg = (typeof CONFIG !== "undefined" && CONFIG.gameMusic) ? CONFIG.gameMusic : null;
+      const modePick = gmCfg && gmCfg.byMode && gmCfg.byMode[m];
+      const seasonPick = gmCfg && gmCfg.bySeasonOverlay && gmCfg.bySeasonOverlay[s];
+      const chosenYt = (m === "puzzle" || m === "memory") && seasonPick ? seasonPick : (modePick || seasonPick);
+      const ytId = chosenYt && chosenYt.youtubeId ? String(chosenYt.youtubeId) : "";
+
+      if (ytId && ytPlayer && ytReady) {
+        try {
+          if (bgAudio && !bgAudio.paused) bgAudio.pause();
+          gameBgmYtId = ytId;
+          currentYtId = ytId;
+          ytPlayer.unMute();
+          ytPlayer.setVolume(TARGET_YT_VOLUME);
+          ytPlayer.loadVideoById(ytId);
+          ytPlayer.playVideo();
+          return;
+        } catch (e) {
+          gameBgmYtId = "";
+        }
+      }
+      startGameSynthFallback(m, s);
     }
 
     return {
@@ -4708,7 +4759,13 @@
       return;
     }
 
-    // Màn hình tải tinh gọn khi mở web/app: ảnh gốc bìa tròn + vòng xoay loading + "Đang tải..."
+    // Màn hình tải tinh gọn theo độ trễ mạng thật: nếu trang & cache đã sẵn sàng thì ẩn ngay, mạng chậm mới hiện vòng xoay "Đang tải..."
+    if (document.readyState === "complete") {
+      loader.hidden = true;
+      overlay.hidden = true;
+      return;
+    }
+
     loader.hidden = false;
     overlay.hidden = false;
     overlay.classList.remove("is-video-mode", "is-canvas-mode", "is-clearing", "is-done");
@@ -4723,10 +4780,11 @@
         loader.hidden = true;
         overlay.classList.add("is-done");
         overlay.hidden = true;
-      }, 420);
+      }, 320);
     }
-    setTimeout(finishLoader, 950);
-    window.addEventListener("load", function () { setTimeout(finishLoader, 260); }, { once: true });
+    window.addEventListener("load", function () { setTimeout(finishLoader, 120); }, { once: true });
+    // Trần an toàn tối đa 4.2s để không bao giờ treo màn hình nếu một tài nguyên ngoài bị rớt mạng
+    setTimeout(finishLoader, 4200);
     return;
   }
 
@@ -4951,6 +5009,13 @@
     const STORAGE_KEY = "haha_5m_photo_reactions_v1";
     const SYNC_PREFIX = "__HAHA_REACT__:";
     const SEASON_REACTION_SETS = {
+      daily: [
+        { key: "love", emoji: "❤️", label: "Yêu thích" },
+        { key: "wow", emoji: "☀️", label: "Tỏa nắng" },
+        { key: "haha", emoji: "😂", label: "Haha" },
+        { key: "aww", emoji: "🥰", label: "Cưng xỉu" },
+        { key: "clap", emoji: "✨", label: "Tuyệt vời" },
+      ],
       winter: [
         { key: "love", emoji: "❤️", label: "Yêu" },
         { key: "wow", emoji: "🎄", label: "Noel" },
@@ -5223,7 +5288,8 @@
       if (state.reactors[key].length > 240) state.reactors[key] = state.reactors[key].slice(0, 240);
 
       try {
-        window.dispatchEvent(new CustomEvent("haha:user-reacted", { detail: { photoKey: key, emojiKey: emojiKey } }));
+        const chosenOpt = getOptionByKey(emojiKey) || {};
+        window.dispatchEvent(new CustomEvent("haha:user-reacted", { detail: { photoKey: key, emojiKey: emojiKey, emoji: chosenOpt.emoji || "❤️", label: chosenOpt.label || "" } }));
       } catch (e) {}
 
       const apiUrl = getApiUrl();
@@ -5316,6 +5382,7 @@
         if (!groupedMap[gId]) {
           groupedMap[gId] = {
             u: isGuestItem ? "Người thân" : rawName,
+            uk: isGuestItem ? "" : String(it.uk).toLowerCase(),
             a: isGuestItem ? "" : (it.a || ""),
             rk: isGuestItem ? "" : (it.rk || ""),
             r: it.r,
@@ -5358,6 +5425,10 @@
         const whoLeft = el("span", "haha-react-who-user");
         const rankCls = it.rk ? (" lol-frame-" + it.rk) : "";
         const av = el("span", "haha-lb-av" + rankCls);
+        if (!it.isGuest && it.uk && typeof window.__hahaGetStatusDotEl === "function") {
+          const stDot = window.__hahaGetStatusDotEl(it.uk);
+          if (stDot) av.appendChild(stDot);
+        }
         if (it.a) {
           const img = document.createElement("img");
           img.src = it.a;
@@ -9591,6 +9662,11 @@
       } else {
         avWrap.textContent = String(r.name || "H").trim().slice(0, 1).toUpperCase();
       }
+      if (typeof window.__hahaGetStatusDotEl === "function") {
+        const stKey = r.userKey || (isMe ? curKey : "");
+        const stDot = window.__hahaGetStatusDotEl(stKey, isMe);
+        if (stDot) avWrap.appendChild(stDot);
+      }
       row.appendChild(avWrap);
 
       const nameWrap = el("span", "haha-game-lb-name");
@@ -10493,9 +10569,11 @@
       { passive: true }
     );
 
+    let puzzle4HintHandler = null;
+
     shuffleBtn.addEventListener("click", function () {
-      const gCfg = getCurGameCfg();
-      if (gCfg.mode === "puzzle") {
+      const curMode = getCurrentGameMode();
+      if (curMode === "puzzle" && activeDifficulty === "easy") {
         // Nếu vừa chơi xong thì bấm "Chơi lại với ảnh mới" sẽ tự đổi ảnh khác
         shuffleBoard(solved);
       } else {
@@ -10503,10 +10581,24 @@
       }
     });
     nextPhotoBtn.addEventListener("click", function () {
-      shuffleBoard(true);
+      const curMode = getCurrentGameMode();
+      if (curMode === "puzzle" && activeDifficulty === "hard") {
+        if (imagePool.length > 1) {
+          currentImageIndex = (currentImageIndex + 1) % imagePool.length;
+          applyPuzzleImage(imagePool[currentImageIndex]);
+        }
+        mountSeasonMiniGame(activeGameSeason, true);
+      } else {
+        shuffleBoard(true);
+      }
     });
     solveBtn.addEventListener("click", function () {
       usedAutoSolveThisRound = true;
+      const curMode = getCurrentGameMode();
+      if (curMode === "puzzle" && activeDifficulty === "hard" && typeof puzzle4HintHandler === "function") {
+        puzzle4HintHandler();
+        return;
+      }
       runMagicAutoSolve();
     });
 
@@ -11473,10 +11565,14 @@
       let emptyIdx = total - 1;
       let stepCount = 0;
       let done = false;
+      let autoRunning = false;
+      let helpTimer = null;
+      let freeHelps4 = 3;
+      const movePath = []; // Lưu lịch sử vị trí ô trống để Gợi ý lùi đúng nước giải chuẩn 100%
 
       // Xáo bằng bước đi hợp lệ để 100% giải được
       let prev = -1;
-      for (let s = 0; s < 58; s += 1) {
+      for (let s = 0; s < 42; s += 1) {
         const r = Math.floor(emptyIdx / N);
         const c = emptyIdx % N;
         const nb = [];
@@ -11486,15 +11582,119 @@
         if (c < N - 1) nb.push(emptyIdx + 1);
         const choices = nb.filter(function (x) { return x !== prev; });
         const pick = choices[Math.floor(Math.random() * choices.length)];
+        movePath.push(emptyIdx);
         boardArr[emptyIdx] = boardArr[pick];
         boardArr[pick] = total - 1;
         prev = emptyIdx;
         emptyIdx = pick;
       }
 
+      const activeRawImg = imagePool[currentImageIndex] || (CONFIG.puzzle && CONFIG.puzzle.image) || "assets/photos/cover.jpg";
+      if (previewImg) previewImg.src = activeRawImg;
       const gridEl = el("div", "mg-puzzle4-grid");
       mgAltHost.appendChild(gridEl);
-      const srcImg = croppedCache[imagePool[currentImageIndex]] || imagePool[currentImageIndex];
+      const srcImg = croppedCache[activeRawImg] || activeRawImg;
+
+      function syncSolveLabel4() {
+        const lbl = solveBtn && solveBtn.querySelector(".puzzle-lbl");
+        if (lbl) lbl.textContent = freeHelps4 > 0 ? ("Gợi ý (" + freeHelps4 + ")") : "Xếp giúp";
+      }
+      syncSolveLabel4();
+
+      function checkSolved4() {
+        for (let k = 0; k < total; k += 1) if (boardArr[k] !== k) return false;
+        return true;
+      }
+
+      function slideIdx4(idx, recordMove) {
+        if (done) return false;
+        const r = Math.floor(idx / N), c = idx % N;
+        const er = Math.floor(emptyIdx / N), ec = emptyIdx % N;
+        if (Math.abs(r - er) + Math.abs(c - ec) !== 1) return false;
+        if (recordMove) {
+          if (movePath.length && movePath[movePath.length - 1] === idx) movePath.pop();
+          else movePath.push(emptyIdx);
+        }
+        boardArr[emptyIdx] = boardArr[idx];
+        boardArr[idx] = total - 1;
+        emptyIdx = idx;
+        stepCount += 1;
+        hapticTap(6);
+        if (checkSolved4()) {
+          done = true;
+          moves = stepCount;
+          render4x4();
+          showGameReward();
+          return true;
+        }
+        render4x4();
+        return true;
+      }
+
+      puzzle4HintHandler = function () {
+        if (done || autoRunning) return;
+        if (freeHelps4 > 0) freeHelps4 -= 1;
+        syncSolveLabel4();
+        autoRunning = true;
+
+        // Lần gợi ý 1 & 2: đi giúp 4 bước chuẩn; lần thứ 3 (hết lượt free): tự hoàn thiện trọn bức ảnh 4×4!
+        const isFullComplete = freeHelps4 <= 0;
+        let stepsLeft = isFullComplete ? movePath.length : Math.min(4, movePath.length);
+        hintText.textContent = isFullComplete
+          ? "Đang tự động hoàn thiện bức ảnh 4×4 cho bạn... ✨"
+          : "Đang gợi ý " + stepsLeft + " nước đi chuẩn 4×4... ✨";
+
+        function stepBack() {
+          if (done) { autoRunning = false; return; }
+          if (stepsLeft <= 0 || !movePath.length) {
+            if (isFullComplete && !checkSolved4()) {
+              for (let k = 0; k < total; k += 1) boardArr[k] = k;
+              emptyIdx = total - 1;
+              done = true;
+              moves = stepCount;
+              render4x4();
+              showGameReward();
+            } else {
+              hintText.textContent = freeHelps4 === 1
+                ? "Đã gợi ý 4 nước chuẩn! Còn 1 lần cuối (bấm là tự hoàn thiện luôn nha ✦)"
+                : "Đã gợi ý 4 nước chuẩn! Bạn tiếp tục ghép nhé (còn " + freeHelps4 + " lần free) ✦";
+            }
+            autoRunning = false;
+            return;
+          }
+          const targetIdx = movePath.pop();
+          stepsLeft -= 1;
+          slideIdx4(targetIdx, false);
+          if (!done) {
+            helpTimer = setTimeout(stepBack, isFullComplete ? 65 : 140);
+          } else {
+            autoRunning = false;
+          }
+        }
+        stepBack();
+      };
+
+      // Hỗ trợ vuốt cảm ứng trực tiếp trên bảng 4×4 như bản Dễ 3×3
+      let swX = 0, swY = 0, swIdx = -1;
+      gridEl.addEventListener("touchstart", function (ev) {
+        if (done || autoRunning || !ev.changedTouches.length) return;
+        swX = ev.changedTouches[0].clientX;
+        swY = ev.changedTouches[0].clientY;
+        const btn = ev.target.closest(".mg-p4-tile");
+        swIdx = btn && btn.dataset.idx !== undefined ? parseInt(btn.dataset.idx, 10) : -1;
+      }, { passive: true });
+      gridEl.addEventListener("touchend", function (ev) {
+        if (done || autoRunning || swIdx < 0 || !ev.changedTouches.length) return;
+        const dx = ev.changedTouches[0].clientX - swX;
+        const dy = ev.changedTouches[0].clientY - swY;
+        if (Math.hypot(dx, dy) < 20) { swIdx = -1; return; }
+        const dr = Math.floor(emptyIdx / N) - Math.floor(swIdx / N);
+        const dc = (emptyIdx % N) - (swIdx % N);
+        const matchH = Math.abs(dx) > Math.abs(dy) && dr === 0 && Math.sign(dx) === dc;
+        const matchV = Math.abs(dy) >= Math.abs(dx) && dc === 0 && Math.sign(dy) === dr;
+        if (matchH || matchV) slideIdx4(swIdx, true);
+        swIdx = -1;
+      }, { passive: true });
 
       function render4x4() {
         gridEl.innerHTML = "";
@@ -11504,39 +11704,27 @@
         boardArr.forEach(function (piece, idx) {
           const tile = el("button", "mg-p4-tile" + (piece === total - 1 ? " is-empty" : ""));
           tile.type = "button";
+          tile.dataset.idx = String(idx);
           if (piece !== total - 1) {
             const pr = Math.floor(piece / N);
             const pc = piece % N;
             tile.style.backgroundImage = 'url("' + srcImg + '")';
             tile.style.backgroundPosition = (pc * (100 / (N - 1))) + "% " + (pr * (100 / (N - 1))) + "%";
             tile.addEventListener("click", function () {
-              if (done) return;
-              const r = Math.floor(idx / N), c = idx % N;
-              const er = Math.floor(emptyIdx / N), ec = emptyIdx % N;
-              if (Math.abs(r - er) + Math.abs(c - ec) === 1) {
-                boardArr[emptyIdx] = piece;
-                boardArr[idx] = total - 1;
-                emptyIdx = idx;
-                stepCount += 1;
-                hapticTap(6);
-                let ok = true;
-                for (let k = 0; k < total; k += 1) if (boardArr[k] !== k) ok = false;
-                if (ok) {
-                  done = true;
-                  moves = stepCount;
-                  render4x4();
-                  showGameReward();
-                  return;
-                }
-                render4x4();
-              }
+              if (done || autoRunning) return;
+              slideIdx4(idx, true);
             });
           }
           gridEl.appendChild(tile);
         });
       }
       render4x4();
-      activeGameCleanup = function () { done = true; };
+      activeGameCleanup = function () {
+        done = true;
+        autoRunning = false;
+        puzzle4HintHandler = null;
+        if (helpTimer) { clearTimeout(helpTimer); helpTimer = null; }
+      };
     }
 
     /* ---- MINI-GAME 8: 2048 THEO CHỦ ĐỀ (DỄ 256 / KHÓ 512) ---- */
@@ -11999,13 +12187,14 @@
         board.hidden = true;
         mgAltHost.hidden = false;
         mgAltHost.innerHTML = "";
-        actions.classList.add("is-compact-dock");
-        previewBtn.hidden = true;
+        const isPuzzleHard = curMode === "puzzle";
+        actions.classList.toggle("is-compact-dock", !isPuzzleHard);
+        previewBtn.hidden = !isPuzzleHard;
         setPreviewOpen(false);
-        nextPhotoBtn.hidden = curMode !== "puzzle";
-        solveBtn.hidden = true;
+        nextPhotoBtn.hidden = !isPuzzleHard || imagePool.length <= 1;
+        solveBtn.hidden = !isPuzzleHard;
         const sLbl2 = shuffleBtn.querySelector(".puzzle-lbl");
-        if (sLbl2) sLbl2.textContent = "Chơi lại";
+        if (sLbl2) sLbl2.textContent = isPuzzleHard ? "Xáo" : "Chơi lại";
         if (curMode === "puzzle") buildPuzzle4x4Game(gCfg);
         else if (curMode === "memory") buildMemoryGame(gCfg);
         else if (curMode === "catch") buildCatchGame(gCfg);
@@ -14405,27 +14594,31 @@
         hatEl.setAttribute("aria-hidden", "true");
         logoWrap.appendChild(hatEl);
       }
-      if (customAssets.logoHat) {
-        hatEl.innerHTML = '<img src="' + customAssets.logoHat + '" alt="" decoding="async">';
-      } else {
-        hatEl.innerHTML = meta.hatSvg;
-      }
-
       let snowCap = logoWrap.querySelector(".logo-snow-cap");
       if (!snowCap) {
         snowCap = el("span", "logo-snow-cap");
         snowCap.setAttribute("aria-hidden", "true");
         logoWrap.appendChild(snowCap);
       }
-      snowCap.innerHTML = meta.snowCapSvg || "";
-
       let starEl = logoWrap.querySelector(".logo-seasonal-star");
       if (!starEl) {
         starEl = el("span", "logo-seasonal-star");
         starEl.setAttribute("aria-hidden", "true");
         logoWrap.appendChild(starEl);
       }
-      starEl.textContent = meta.star || "✦";
+      if (seasonKey === "daily") {
+        hatEl.innerHTML = "";
+        snowCap.innerHTML = "";
+        starEl.textContent = "";
+      } else {
+        if (customAssets.logoHat) {
+          hatEl.innerHTML = '<img src="' + customAssets.logoHat + '" alt="" decoding="async">';
+        } else {
+          hatEl.innerHTML = meta.hatSvg;
+        }
+        snowCap.innerHTML = meta.snowCapSvg || "";
+        starEl.textContent = meta.star || "✦";
+      }
     }
 
     // 2. Xóa mọi dải tuyết cũ trong hộp con .chapter (tránh vướng bên trong khung)
@@ -14450,21 +14643,25 @@
         eave.innerHTML = meta.roofSvg || "";
       }
 
-      // Gài thêm nhân vật/đồ trang trí nhỏ (Người tuyết, Cây thông, Quà, Lì xì, Đèn lồng...) ở góc hộp tiêu biểu
+      // Gài thêm nhân vật/đồ trang trí nhỏ ở góc hộp tiêu biểu (riêng 1 ngày bình thường giữ tối giản, không gắn charm rườm rà)
       if (card.classList.contains("hero-inner") || card.classList.contains("puzzle-card") || card.classList.contains("closing-card")) {
         let charm = card.querySelector(":scope > .seasonal-corner-charm");
-        if (!charm) {
-          charm = el("span", "seasonal-corner-charm" + (card.classList.contains("closing-card") ? " is-left" : ""));
-          charm.setAttribute("aria-hidden", "true");
-          card.appendChild(charm);
-        }
-        if (Array.isArray(customAssets.cornerCharms) && customAssets.cornerCharms.length) {
-          const charmSrc = customAssets.cornerCharms[idx % customAssets.cornerCharms.length];
-          charm.innerHTML = '<img src="' + charmSrc + '" alt="" decoding="async">';
-        } else if (customAssets.cornerCharm) {
-          charm.innerHTML = '<img src="' + customAssets.cornerCharm + '" alt="" decoding="async">';
+        if (seasonKey === "daily") {
+          if (charm) charm.remove();
         } else {
-          charm.textContent = meta.charms[idx % meta.charms.length];
+          if (!charm) {
+            charm = el("span", "seasonal-corner-charm" + (card.classList.contains("closing-card") ? " is-left" : ""));
+            charm.setAttribute("aria-hidden", "true");
+            card.appendChild(charm);
+          }
+          if (Array.isArray(customAssets.cornerCharms) && customAssets.cornerCharms.length) {
+            const charmSrc = customAssets.cornerCharms[idx % customAssets.cornerCharms.length];
+            charm.innerHTML = '<img src="' + charmSrc + '" alt="" decoding="async">';
+          } else if (customAssets.cornerCharm) {
+            charm.innerHTML = '<img src="' + customAssets.cornerCharm + '" alt="" decoding="async">';
+          } else {
+            charm.textContent = meta.charms[idx % meta.charms.length];
+          }
         }
       }
     });
@@ -15343,10 +15540,18 @@
 
         function syncSeasonTocUi() {
           const curVal = selectEl.value || activeSeasonMode || "auto";
+          const resolvedSeason = resolveSeasonName(curVal);
           const curOpt = Array.prototype.slice.call(selectEl.options || []).find(function (o) { return o.value === curVal; });
-          triggerTxt.textContent = curOpt ? curOpt.textContent : "✨ Chọn chủ đề lễ hội";
+          const resOpt = Array.prototype.slice.call(selectEl.options || []).find(function (o) { return o.value === resolvedSeason; });
+          if (curVal === "auto") {
+            triggerTxt.textContent = "✨ Tự động · " + (resOpt ? resOpt.textContent : "1 ngày bình thường");
+          } else {
+            triggerTxt.textContent = curOpt ? curOpt.textContent : "🌅 1 ngày bình thường";
+          }
+          // Khi đang ở chế độ Tự động theo lịch lễ -> làm sáng chính xác nút chủ đề đang hoạt động (ví dụ Giáng Sinh dịp 25/12 hoặc 1 ngày bình thường ngày thường)!
+          const highlightKey = curVal === "auto" ? resolvedSeason : curVal;
           Object.keys(btnByVal).forEach(function (k) {
-            btnByVal[k].classList.toggle("is-current", k === curVal);
+            btnByVal[k].classList.toggle("is-current", k === highlightKey);
           });
         }
         window.__syncSeasonTocUi = syncSeasonTocUi;
@@ -15359,7 +15564,8 @@
             syncSeasonTocUi();
             requestAnimationFrame(function () {
               const curVal = selectEl.value || activeSeasonMode || "auto";
-              const curBtn = btnByVal[curVal];
+              const hlKey = curVal === "auto" ? resolveSeasonName("auto") : curVal;
+              const curBtn = btnByVal[hlKey] || btnByVal[curVal];
               if (curBtn && typeof curBtn.scrollIntoView === "function") {
                 try { curBtn.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
               }
@@ -20895,6 +21101,91 @@
       };
     }
 
+    const DISCORD_STATUSES = [
+      { id: "online", label: "Đang trực tuyến", short: "Trực tuyến", color: "#23A55A", icon: "🟢", desc: "Sẵn sàng trò chuyện & đấu XO" },
+      { id: "idle", label: "Đang nghỉ · Tạm vắng", short: "Tạm vắng", color: "#F0B232", icon: "🌙", desc: "Tạm rời máy một lát" },
+      { id: "dnd", label: "Đang bận", short: "Đang bận", color: "#F23F43", icon: "⛔", desc: "Không làm phiền lúc này" },
+      { id: "travel", label: "Đang đi du lịch", short: "Đi du lịch", color: "#00A8FC", icon: "✈️", desc: "Đang vi vu khám phá đây đó" },
+      { id: "sleep", label: "Đang ngủ", short: "Đang ngủ", color: "#9B84EC", icon: "💤", desc: "Ngủ ngon nạp năng lượng" },
+      { id: "invisible", label: "Ẩn trực tuyến", short: "Ngoại tuyến", color: "#80848E", icon: "⚫", desc: "Hiển thị ngoại tuyến với mọi người" },
+    ];
+    const REACTION_LABEL_FALLBACK = {
+      love: { emoji: "❤️", label: "Yêu thích" },
+      wow: { emoji: "✨", label: "Ấn tượng" },
+      haha: { emoji: "😂", label: "Haha" },
+      aww: { emoji: "🥰", label: "Cưng xỉu" },
+      clap: { emoji: "👏", label: "Tuyệt vời" },
+    };
+    window.__hahaUserStatuses = window.__hahaUserStatuses || {};
+
+    function getDiscordStatusMeta(statusId) {
+      const clean = String(statusId || "online").trim().toLowerCase();
+      if (clean === "offline") return DISCORD_STATUSES[5];
+      return DISCORD_STATUSES.find(function (s) { return s.id === clean; }) || DISCORD_STATUSES[0];
+    }
+
+    function resolveUserPublicStatus(userKey, isSelf) {
+      if (isSelf && currentUser && currentUser.status) {
+        return getDiscordStatusMeta(currentUser.status);
+      }
+      const k = String(userKey || "").trim().toLowerCase();
+      if (currentUser && currentUser.userKey && k === String(currentUser.userKey).toLowerCase()) {
+        return getDiscordStatusMeta(currentUser.status || "online");
+      }
+      if (k && window.__hahaUserStatuses && window.__hahaUserStatuses[k]) {
+        return getDiscordStatusMeta(window.__hahaUserStatuses[k]);
+      }
+      return getDiscordStatusMeta("online");
+    }
+
+    function buildDiscordDotHtml(statusId, extraCls) {
+      const m = getDiscordStatusMeta(statusId);
+      const stCls = "is-" + (m.id === "invisible" ? "offline" : m.id);
+      return '<span class="haha-dc-dot ' + stCls + (extraCls ? (" " + extraCls) : "") + '" title="' + escapeHtmlSafe(m.label) + '" aria-label="' + escapeHtmlSafe(m.label) + '"></span>';
+    }
+
+    window.__hahaGetStatusDotEl = function (userKey, isSelf) {
+      const k = String(userKey || "").trim().toLowerCase();
+      if (!k && !isSelf) return null;
+      const m = resolveUserPublicStatus(k, isSelf);
+      const dot = el("span", "haha-dc-dot is-" + (m.id === "invisible" ? "offline" : m.id));
+      dot.title = m.label;
+      dot.setAttribute("aria-label", m.label);
+      return dot;
+    };
+
+    function updateMyDiscordStatus(nextStatus) {
+      if (!currentUser || !currentUser.userKey) return;
+      const m = getDiscordStatusMeta(nextStatus);
+      currentUser.status = m.id;
+      try { localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(currentUser)); } catch (e) {}
+      window.__hahaUserStatuses[String(currentUser.userKey).toLowerCase()] = m.id === "invisible" ? "offline" : m.id;
+      renderToggleIcon();
+      const apiUrl = getUserApiUrl();
+      if (apiUrl && typeof fetch === "function") {
+        fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            type: "user_update_status",
+            userKey: currentUser.userKey,
+            name: currentUser.name,
+            provider: currentUser.provider || "guest",
+            avatar: currentUser.avatar || "",
+            status: m.id,
+          }),
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res && res.userStatuses && typeof res.userStatuses === "object") {
+              Object.assign(window.__hahaUserStatuses, res.userStatuses);
+            }
+          })
+          .catch(function () {});
+      }
+      magicToast.show(m.icon + " Đã đổi trạng thái: " + m.label, 2200);
+    }
+
     window.__hahaGetUserRankInfo = function () {
       return computeRankFromExp(currentUser ? userProgress.exp : 0);
     };
@@ -21082,8 +21373,17 @@
     window.addEventListener("haha:user-reacted", function (ev) {
       if (!currentUser || !ev || !ev.detail) return;
       const rk = String(ev.detail.emojiKey || "love");
+      const fb = REACTION_LABEL_FALLBACK[rk] || { emoji: "❤️", label: rk };
+      const emojiStr = String(ev.detail.emoji || fb.emoji);
+      const labelStr = String(ev.detail.label || fb.label);
       userProgress.reactions.total = Number(userProgress.reactions.total || 0) + 1;
       userProgress.reactions.byType[rk] = Number(userProgress.reactions.byType[rk] || 0) + 1;
+      userProgress.reactions.byDetail = userProgress.reactions.byDetail || {};
+      const detKey = emojiStr + " " + labelStr;
+      if (!userProgress.reactions.byDetail[detKey]) {
+        userProgress.reactions.byDetail[detKey] = { emoji: emojiStr, label: labelStr, count: 0 };
+      }
+      userProgress.reactions.byDetail[detKey].count = Number(userProgress.reactions.byDetail[detKey].count || 0) + 1;
       const todayKey = new Date().toISOString().slice(0, 10);
       if (userProgress.reactions.dayKey !== todayKey) {
         userProgress.reactions.dayKey = todayKey;
@@ -21140,7 +21440,11 @@
           const initials = String(currentUser.name).trim().slice(0, 2).toUpperCase();
           toggleBtn.appendChild(el("span", "account-toggle-initials", initials));
         }
-        toggleBtn.title = currentUser.name + " · Hạng " + rk.name + " (" + rk.exp + " EXP)";
+        const mySt = getDiscordStatusMeta(currentUser.status || "online");
+        const stDot = el("span", "haha-dc-dot is-fab-dot is-" + (mySt.id === "invisible" ? "offline" : mySt.id));
+        stDot.title = mySt.label;
+        toggleBtn.appendChild(stDot);
+        toggleBtn.title = currentUser.name + " · " + mySt.label + " · Hạng " + rk.name + " (" + rk.exp + " EXP)";
       } else {
         toggleBtn.innerHTML =
           '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.5 4.5-5 8-5s6.4 1.5 8 5"/></svg>';
@@ -21183,6 +21487,16 @@
             socialState.outgoing = Array.isArray(d.outgoing) ? d.outgoing : [];
             socialState.xoInvites = Array.isArray(d.xoInvites) ? d.xoInvites : [];
             socialState.unreadDmCount = Number(d.unreadDmCount || 0);
+            socialState.members.forEach(function (m) {
+              if (m && m.userKey && m.status) {
+                window.__hahaUserStatuses[String(m.userKey).toLowerCase()] = m.status;
+              }
+            });
+            socialState.friends.forEach(function (f) {
+              if (f && f.userKey && f.status) {
+                window.__hahaUserStatuses[String(f.userKey).toLowerCase()] = f.status;
+              }
+            });
             renderToggleIcon();
           }
           if (typeof onDone === "function") onDone();
@@ -21544,11 +21858,15 @@
 
         if (activeChatFriend) {
           const fr = activeChatFriend;
+          const frSt = resolveUserPublicStatus(fr.userKey, false);
           const msgs = socialState.messagesByFriend[fr.userKey] || [];
           dmView.innerHTML =
             '<div class="haha-subscreen-bar">' +
             '  <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-dm-back-list">← Danh sách bạn</button>' +
-            '  <strong class="haha-dm-peer-name">' + escapeHtmlSafe(fr.name) + '</strong>' +
+            '  <div class="haha-dm-peer-head">' +
+            '    <strong class="haha-dm-peer-name">' + escapeHtmlSafe(fr.name) + '</strong>' +
+            '    <span class="haha-dc-inline-tag">' + buildDiscordDotHtml(frSt.id, "is-inline") + ' ' + escapeHtmlSafe(frSt.short) + '</span>' +
+            '  </div>' +
             '</div>' +
             '<div class="haha-dm-thread" id="haha-dm-thread">' +
             (msgs.length
@@ -21632,18 +21950,38 @@
 
         const subBody = dmView.querySelector("#haha-dm-subbody");
         if (activeSocialSubTab === "friends") {
+          const incList = socialState.incoming || [];
+          const incBannerHtml = incList.length
+            ? '<div class="haha-hist-sec" style="margin-bottom:10px;"><h4>🤝 Lời mời kết bạn chờ duyệt (' + incList.length + ')</h4>' +
+              incList.map(function (req) {
+                return '<div class="haha-social-row">' +
+                  '  <div class="haha-social-user"><strong>' + escapeHtmlSafe(req.name || req.fromKey) + '</strong></div>' +
+                  '  <div class="haha-social-btns">' +
+                  '    <button type="button" class="haha-mod-btn haha-mod-btn-primary" data-dm-fr-act="accept" data-dm-fr-key="' + escapeHtmlSafe(req.fromKey) + '">✓ Đồng ý</button>' +
+                  '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" data-dm-fr-act="decline" data-dm-fr-key="' + escapeHtmlSafe(req.fromKey) + '">Từ chối</button>' +
+                  '  </div>' +
+                  '</div>';
+              }).join("") + '</div>'
+            : "";
+
           const frList = socialState.friends || [];
           if (!frList.length) {
-            subBody.innerHTML = '<p class="haha-mod-sub">Bạn chưa kết bạn với ai — bấm sang tab <b>🔍 Tìm bạn</b> để kết nối cùng người thân nhé ♥</p>';
+            subBody.innerHTML = incBannerHtml + '<p class="haha-mod-sub">Bạn chưa kết bạn với ai — bấm sang tab <b>🔍 Tìm bạn</b> để kết nối cùng người thân nhé ♥</p>';
           } else {
-            subBody.innerHTML = '<div class="haha-social-list">' + frList.map(function (f) {
+            subBody.innerHTML = incBannerHtml + '<div class="haha-social-list">' + frList.map(function (f) {
               const rkCls = f.rankId ? (" lol-frame-" + f.rankId) : "";
+              const fSt = resolveUserPublicStatus(f.userKey, false);
               const av = f.avatar
-                ? '<span class="haha-lb-av' + rkCls + '"><img src="' + escapeHtmlSafe(f.avatar) + '" referrerpolicy="no-referrer" alt=""></span>'
-                : '<span class="haha-lb-av' + rkCls + '">' + escapeHtmlSafe(String(f.name || "H").slice(0, 1).toUpperCase()) + '</span>';
+                ? '<span class="haha-lb-av' + rkCls + '"><img src="' + escapeHtmlSafe(f.avatar) + '" referrerpolicy="no-referrer" alt="">' + buildDiscordDotHtml(fSt.id) + '</span>'
+                : '<span class="haha-lb-av' + rkCls + '">' + escapeHtmlSafe(String(f.name || "H").slice(0, 1).toUpperCase()) + buildDiscordDotHtml(fSt.id) + '</span>';
               return '<div class="haha-social-row">' +
-                '  <div class="haha-social-user">' + av + '<div><strong>' + escapeHtmlSafe(f.name) + '</strong></div></div>' +
-                '  <button type="button" class="haha-mod-btn haha-mod-btn-primary" data-chat-key="' + escapeHtmlSafe(f.userKey) + '">Nhắn tin</button>' +
+                '  <div class="haha-social-user">' + av +
+                '    <div class="haha-social-user-meta"><strong>' + escapeHtmlSafe(f.name) + '</strong><span class="haha-dc-inline-tag">' + escapeHtmlSafe(fSt.icon + " " + fSt.short) + '</span></div>' +
+                '  </div>' +
+                '  <div class="haha-social-btns">' +
+                '    <button type="button" class="haha-mod-btn haha-mod-btn-primary" data-chat-key="' + escapeHtmlSafe(f.userKey) + '">💬 Nhắn</button>' +
+                '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" data-xo-inv-key="' + escapeHtmlSafe(f.userKey) + '" data-xo-inv-name="' + escapeHtmlSafe(f.name) + '" title="Mời chơi Cờ Caro XO trực tuyến">❌⭕ XO</button>' +
+                '  </div>' +
                 '</div>';
             }).join("") + '</div>';
             subBody.querySelectorAll("[data-chat-key]").forEach(function (btn) {
@@ -21670,7 +22008,68 @@
                 renderMessagesScreen();
               });
             });
+            subBody.querySelectorAll("[data-xo-inv-key]").forEach(function (xBtn) {
+              xBtn.addEventListener("click", function () {
+                const gKey = xBtn.dataset.xoInvKey;
+                const gName = xBtn.dataset.xoInvName || "Bạn bè";
+                const apiUrl = getUserApiUrl();
+                if (!apiUrl || typeof fetch !== "function") return;
+                xBtn.disabled = true;
+                fetch(apiUrl, {
+                  method: "POST",
+                  headers: { "Content-Type": "text/plain;charset=utf-8" },
+                  body: JSON.stringify({
+                    type: "xo_create",
+                    hostKey: currentUser.userKey,
+                    hostName: currentUser.name,
+                    guestKey: gKey,
+                    guestName: gName,
+                    size: 5,
+                  }),
+                })
+                  .then(function (r) { return r.json(); })
+                  .then(function (res) {
+                    xBtn.disabled = false;
+                    if (res && res.ok && res.room && res.room.roomId) {
+                      closeAcc();
+                      magicToast.show("⚔️ Đã gửi lời mời đấu XO 5×5 tới " + gName + "!", 2800);
+                      if (typeof window.__hahaJoinXoRoom === "function") {
+                        window.__hahaJoinXoRoom(res.room.roomId);
+                      }
+                    } else {
+                      magicToast.show("Không tạo được phòng XO lúc này, thử lại sau nhé.", 2600);
+                    }
+                  })
+                  .catch(function () { xBtn.disabled = false; });
+              });
+            });
           }
+          subBody.querySelectorAll("[data-dm-fr-act]").forEach(function (fb) {
+            fb.addEventListener("click", function () {
+              const act = fb.dataset.dmFrAct;
+              const fromKey = fb.dataset.dmFrKey;
+              fb.disabled = true;
+              fetch(getUserApiUrl(), {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                  type: "friend_respond",
+                  userKey: currentUser.userKey,
+                  fromKey: fromKey,
+                  decision: act,
+                }),
+              })
+                .then(function (r) { return r.json(); })
+                .then(function () {
+                  magicToast.show(act === "accept" ? "🤝 Đã kết bạn! Cả 2 giờ có thể Nhắn tin & Đấu XO cùng nhau ♥" : "Đã từ chối lời mời kết bạn.", 2600);
+                  fetchSocialInbox(function () {
+                    updateHeadButtons();
+                    renderMessagesScreen();
+                  });
+                })
+                .catch(function () { fb.disabled = false; });
+            });
+          });
         } else {
           subBody.innerHTML =
             '<input type="text" id="haha-member-search-inp" placeholder="Gõ tên thành viên muốn tìm..." class="haha-mod-input" style="margin-bottom:8px;">' +
@@ -21693,16 +22092,20 @@
             dirHost.innerHTML = list.map(function (m) {
               const isFr = friendKeys.indexOf(m.userKey) !== -1;
               const isSent = outKeys.indexOf(m.userKey) !== -1;
+              const isInc = (socialState.incoming || []).some(function (r) { return r.fromKey === m.userKey; });
               const rkCls = m.rankId ? (" lol-frame-" + m.rankId) : "";
+              const mSt = resolveUserPublicStatus(m.userKey, false);
               const av = m.avatar
-                ? '<span class="haha-lb-av' + rkCls + '"><img src="' + escapeHtmlSafe(m.avatar) + '" referrerpolicy="no-referrer" alt=""></span>'
-                : '<span class="haha-lb-av' + rkCls + '">' + escapeHtmlSafe(String(m.name || "H").slice(0, 1).toUpperCase()) + '</span>';
+                ? '<span class="haha-lb-av' + rkCls + '"><img src="' + escapeHtmlSafe(m.avatar) + '" referrerpolicy="no-referrer" alt="">' + buildDiscordDotHtml(mSt.id) + '</span>'
+                : '<span class="haha-lb-av' + rkCls + '">' + escapeHtmlSafe(String(m.name || "H").slice(0, 1).toUpperCase()) + buildDiscordDotHtml(mSt.id) + '</span>';
               const actionHtml = isFr
                 ? '<span class="haha-mod-sub">✓ Bạn bè</span>'
+                : isInc
+                ? '<span class="haha-mod-sub">Đã mời bạn · Xem tab Bạn bè</span>'
                 : isSent
-                ? '<span class="haha-mod-sub">Đã gửi lời mời</span>'
+                ? '<span class="haha-mod-sub">⏳ Đã gửi lời mời</span>'
                 : '<button type="button" class="haha-mod-btn haha-mod-btn-primary" data-add-fr="' + escapeHtmlSafe(m.userKey) + '" data-add-nm="' + escapeHtmlSafe(m.name) + '">➕ Kết bạn</button>';
-              return '<div class="haha-social-row"><div class="haha-social-user">' + av + '<strong>' + escapeHtmlSafe(m.name) + '</strong></div>' + actionHtml + '</div>';
+              return '<div class="haha-social-row"><div class="haha-social-user">' + av + '<div class="haha-social-user-meta"><strong>' + escapeHtmlSafe(m.name) + '</strong><span class="haha-dc-inline-tag">' + escapeHtmlSafe(mSt.icon + " " + mSt.short) + '</span></div></div>' + actionHtml + '</div>';
             }).join("");
             dirHost.querySelectorAll("[data-add-fr]").forEach(function (b) {
               b.addEventListener("click", function () {
@@ -21875,6 +22278,17 @@
           const doneThemesCnt = COLLECTION_THEMES.filter(function (t) {
             return t.items.every(function (it) { return !!userProgress.collected[t.id + ":" + it.k]; });
           }).length;
+          const ovDetMap = (userProgress.reactions && userProgress.reactions.byDetail) || {};
+          const ovDetKeys = Object.keys(ovDetMap);
+          const ovReactPreview = ovDetKeys.length
+            ? ovDetKeys.map(function (dk) {
+                const it = ovDetMap[dk] || {};
+                return '<span class="haha-react-chip-stat">' + escapeHtmlSafe((it.emoji || "❤️") + " " + (it.label || dk)) + ' <b>×' + Number(it.count || 0) + '</b></span>';
+              }).join("")
+            : Object.keys((userProgress.reactions && userProgress.reactions.byType) || {}).map(function (rkKey) {
+                const fb = REACTION_LABEL_FALLBACK[rkKey] || { emoji: "❤️", label: rkKey };
+                return '<span class="haha-react-chip-stat">' + escapeHtmlSafe(fb.emoji + " " + fb.label) + ' <b>×' + Number(userProgress.reactions.byType[rkKey] || 0) + '</b></span>';
+              }).join("");
           bodyHost.innerHTML =
             '<div class="haha-rank-card lol-card-' + rk.id + '">' +
             '  <div class="haha-rank-card-top">' +
@@ -21892,6 +22306,9 @@
             '  <div class="haha-stat-tile"><strong>' + Number((userProgress.reactions && userProgress.reactions.total) || 0) + '</strong><span>Cảm xúc đã thả</span></div>' +
             '  <div class="haha-stat-tile"><strong>' + doneThemesCnt + '/' + COLLECTION_THEMES.length + '</strong><span>Chủ đề trọn bộ</span></div>' +
             '</div>' +
+            (ovReactPreview
+              ? '<div class="haha-hist-sec" style="margin-top:8px;"><h4>✨ Chi tiết biểu cảm đã thả</h4><div class="haha-react-breakdown">' + ovReactPreview + '</div></div>'
+              : "") +
             '<div class="haha-lol-tiers-strip">' +
             LOL_RANKS.map(function (r) {
               const reached = userProgress.exp >= r.minExp;
@@ -21981,10 +22398,22 @@
               }).join("")
             : '<p class="haha-mod-sub">Chưa có lịch sử thắng ván nào — thử chơi mini-game ngay nhé!</p>';
 
-          const reactByType = (userProgress.reactions && userProgress.reactions.byType) || {};
-          const reactChips = Object.keys(reactByType).map(function (rkKey) {
-            return '<span class="haha-react-chip-stat">' + escapeHtmlSafe(rkKey) + ': ×' + reactByType[rkKey] + '</span>';
-          }).join("") || '<span class="haha-mod-sub">Chưa thả cảm xúc nào.</span>';
+          const reactByDetail = (userProgress.reactions && userProgress.reactions.byDetail) || {};
+          const detailKeys = Object.keys(reactByDetail);
+          let reactChips = "";
+          if (detailKeys.length) {
+            reactChips = detailKeys.map(function (dk) {
+              const it = reactByDetail[dk] || {};
+              return '<span class="haha-react-chip-stat">' + escapeHtmlSafe((it.emoji || "❤️") + " " + (it.label || dk)) + ' <b>×' + Number(it.count || 0) + '</b></span>';
+            }).join("");
+          } else {
+            const reactByType = (userProgress.reactions && userProgress.reactions.byType) || {};
+            reactChips = Object.keys(reactByType).map(function (rkKey) {
+              const fb = REACTION_LABEL_FALLBACK[rkKey] || { emoji: "❤️", label: rkKey };
+              return '<span class="haha-react-chip-stat">' + escapeHtmlSafe(fb.emoji + " " + fb.label) + ' <b>×' + Number(reactByType[rkKey] || 0) + '</b></span>';
+            }).join("");
+          }
+          if (!reactChips) reactChips = '<span class="haha-mod-sub">Chưa thả cảm xúc nào.</span>';
 
           const cmtRowsHtml = (userProgress.comments || []).length
             ? userProgress.comments.slice(0, 8).map(function (c) {
@@ -22189,11 +22618,12 @@
               : currentUser.provider === "facebook"
               ? "Facebook"
               : "Tài khoản khách";
+          const mySt = getDiscordStatusMeta(currentUser.status || "online");
           const avHtml = currentUser.avatar
-            ? '<button type="button" class="haha-auth-avatar-wrap lol-frame-' + rk.id + ' haha-av-edit-btn" id="haha-banner-av-btn" title="Đổi ảnh đại diện"><img class="haha-auth-avatar-lg" src="' + escapeHtmlSafe(currentUser.avatar) + '" referrerpolicy="no-referrer" alt=""><span class="haha-av-cam-badge">📷</span></button>'
+            ? '<button type="button" class="haha-auth-avatar-wrap lol-frame-' + rk.id + ' haha-av-edit-btn" id="haha-banner-av-btn" title="Đổi ảnh đại diện"><img class="haha-auth-avatar-lg" src="' + escapeHtmlSafe(currentUser.avatar) + '" referrerpolicy="no-referrer" alt=""><span class="haha-av-cam-badge">📷</span>' + buildDiscordDotHtml(mySt.id, "is-banner-dot") + '</button>'
             : '<button type="button" class="haha-auth-avatar-wrap lol-frame-' + rk.id + ' haha-av-edit-btn" id="haha-banner-av-btn" title="Đổi ảnh đại diện"><div class="haha-auth-avatar-lg">' +
               escapeHtmlSafe(String(currentUser.name).trim().slice(0, 2).toUpperCase()) +
-              '</div><span class="haha-av-cam-badge">📷</span></button>';
+              '</div><span class="haha-av-cam-badge">📷</span>' + buildDiscordDotHtml(mySt.id, "is-banner-dot") + '</button>';
           loggedView.innerHTML =
             '<div class="haha-auth-profile-banner">' +
             avHtml +
@@ -22203,7 +22633,23 @@
             '    </div>' +
             '    <div class="haha-profile-sub-row">' +
             '      <span class="haha-mod-sub">' + providerLabel + ' · ' + rk.exp + ' EXP</span>' +
-            '      <button type="button" class="haha-quick-logout-btn" id="haha-banner-logout-btn">Đăng xuất</button>' +
+            '    </div>' +
+            '    <div class="haha-dc-status-picker">' +
+            '      <button type="button" class="haha-dc-status-trigger" id="haha-dc-status-trigger" aria-expanded="false">' +
+            '        ' + buildDiscordDotHtml(mySt.id, "is-trigger-dot") +
+            '        <span class="haha-dc-trigger-label">' + escapeHtmlSafe(mySt.label) + '</span>' +
+            '        <span class="haha-toc-trigger-arrow" aria-hidden="true">▾</span>' +
+            '      </button>' +
+            '      <div class="haha-dc-status-panel" id="haha-dc-status-panel" hidden>' +
+            DISCORD_STATUSES.map(function (st) {
+              const isNow = st.id === mySt.id;
+              return '<button type="button" class="haha-dc-status-opt' + (isNow ? ' is-current' : '') + '" data-dc-status="' + st.id + '">' +
+                buildDiscordDotHtml(st.id, "is-opt-dot") +
+                '<span class="haha-dc-opt-text"><strong>' + escapeHtmlSafe(st.label) + '</strong><small>' + escapeHtmlSafe(st.desc) + '</small></span>' +
+                (isNow ? '<span class="haha-dc-opt-check">✓</span>' : '') +
+                '</button>';
+            }).join("") +
+            '      </div>' +
             '    </div>' +
             ownerTag +
             '  </div>' +
@@ -22218,13 +22664,26 @@
 
           const avBannerBtn = loggedView.querySelector("#haha-banner-av-btn");
           if (avBannerBtn) avBannerBtn.addEventListener("click", triggerAvatarUploadPicker);
-          const quickLogout = loggedView.querySelector("#haha-banner-logout-btn");
-          if (quickLogout) {
-            quickLogout.addEventListener("click", function () {
-              saveUser(null);
-              activeModalScreen = "main";
-              renderModalState();
-              magicToast.show("Đã đăng xuất tài khoản.", 2400);
+          const dcTrig = loggedView.querySelector("#haha-dc-status-trigger");
+          const dcPanel = loggedView.querySelector("#haha-dc-status-panel");
+          if (dcTrig && dcPanel) {
+            dcTrig.addEventListener("click", function () {
+              const willOpen = dcPanel.hidden;
+              dcPanel.hidden = !willOpen;
+              dcTrig.setAttribute("aria-expanded", willOpen ? "true" : "false");
+              dcTrig.classList.toggle("is-open", willOpen);
+              if (willOpen) {
+                requestAnimationFrame(function () {
+                  try { dcPanel.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+                });
+              }
+            });
+            dcPanel.querySelectorAll("[data-dc-status]").forEach(function (optBtn) {
+              optBtn.addEventListener("click", function () {
+                const nextSt = optBtn.dataset.dcStatus;
+                updateMyDiscordStatus(nextSt);
+                renderModalState();
+              });
             });
           }
 
@@ -22262,6 +22721,12 @@
           .then(function (r) { return r.json(); })
           .then(function (res) {
             if (res && res.ok) {
+              if (res.status && currentUser) {
+                currentUser.status = String(res.status);
+                try { localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(currentUser)); } catch (e) {}
+                window.__hahaUserStatuses[String(currentUser.userKey || "").toLowerCase()] = currentUser.status === "invisible" ? "offline" : currentUser.status;
+                renderToggleIcon();
+              }
               if (typeof window.__hahaUpdateUserScore === "function") {
                 window.__hahaUpdateUserScore(res.totalScore || 0, res.wins || 0);
               }
@@ -22305,6 +22770,7 @@
               name: nameVal,
               email: "",
               avatar: (res && res.avatar) ? String(res.avatar) : "",
+              status: (res && res.status) ? String(res.status) : "online",
               provider: "guest",
               totalScore: Number((res && res.totalScore) || 0),
               wins: Number((res && res.wins) || 0),
@@ -22507,6 +22973,17 @@
       ensureDailyQuestNotification();
       setTimeout(function () { fetchSocialInbox(); }, 1800);
     }
+    // Tự động kiểm tra lời mời kết bạn, tin nhắn mới, lời mời XO & trạng thái bạn bè mỗi 30 giây khi tab đang mở
+    setInterval(function () {
+      if (document.hidden || !currentUser || !currentUser.userKey) return;
+      fetchSocialInbox(function () {
+        if (accountModal && !accountModal.hidden && typeof accountModal.__refresh === "function") {
+          if (activeModalScreen === "notifications" || (activeModalScreen === "messages" && !activeChatFriend)) {
+            accountModal.__refresh();
+          }
+        }
+      });
+    }, 30000);
     renderToggleIcon();
     if (currentUser) {
       setTimeout(function () {
@@ -23737,6 +24214,9 @@
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (data && data.ok && data.isBootstrap) {
+            if (data.userStatuses && typeof data.userStatuses === "object") {
+              window.__hahaUserStatuses = Object.assign(window.__hahaUserStatuses || {}, data.userStatuses);
+            }
             try { localStorage.setItem(SWR_KEY, JSON.stringify(data)); } catch (e) {}
             return data;
           }
