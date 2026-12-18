@@ -5154,6 +5154,7 @@
           '    <div><h3 class="haha-mod-title">❤️ Mọi người đã thả cảm xúc</h3></div>' +
           '    <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
           '  </div>' +
+          '  <div class="haha-react-quickbar" id="haha-react-who-quickbar"></div>' +
           '  <div class="haha-react-breakdown" id="haha-react-who-breakdown"></div>' +
           '  <div class="haha-react-who-list" id="haha-react-who-list"></div>' +
           '</div>';
@@ -5161,9 +5162,28 @@
         modal.querySelector(".haha-mod-backdrop").addEventListener("click", function () { modal.hidden = true; });
         modal.querySelector(".haha-mod-close").addEventListener("click", function () { modal.hidden = true; });
       }
+      const quickBarEl = modal.querySelector("#haha-react-who-quickbar");
       const breakdownEl = modal.querySelector("#haha-react-who-breakdown");
       const host = modal.querySelector("#haha-react-who-list");
       const opts = getActiveOptions();
+      if (quickBarEl) {
+        quickBarEl.innerHTML = "";
+        const qLbl = el("span", "haha-react-quick-lbl", "Thả thêm:");
+        quickBarEl.appendChild(qLbl);
+        opts.forEach(function (opt) {
+          const qb = el("button", "haha-react-quick-btn", opt.emoji);
+          qb.type = "button";
+          qb.title = opt.label;
+          qb.setAttribute("aria-label", "Thả " + opt.label);
+          qb.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            const pos = getEventCoords(ev, qb);
+            toggleReaction(key, opt.key, pos.x, pos.y, true);
+            openWhoReactedModal(key);
+          });
+          quickBarEl.appendChild(qb);
+        });
+      }
       let totalPhotoReacts = 0;
       if (breakdownEl) {
         breakdownEl.innerHTML = "";
@@ -9056,10 +9076,15 @@
 
     const SEASON_GAMES = {
       winter: {
-        mode: "puzzle",
-        title: "Ghép mảnh kỷ niệm Giáng Sinh",
-        subtitle: "Chạm hoặc vuốt mảnh ảnh để ghép trọn khoảnh khắc Noel của Haha!",
-        hint: "Gợi ý: chạm hoặc vuốt mảnh cạnh ô trống",
+        mode: "snake",
+        foodEmoji: "🎁",
+        foodItems: ["🍬", "🧦", "🎁", "🎄"],
+        foodName: "quà Giáng Sinh",
+        snakeHead: "#FFE066",
+        snakeBody: "#1F8A5B",
+        title: "Rắn Săn Quà Giáng Sinh",
+        subtitle: "Dẫn chú rắn ăn đủ kẹo gậy, tất và quà Noel để mở thiệp Giáng Sinh!",
+        hint: "Vuốt hoặc bấm mũi tên dẫn rắn ăn kẹo, tất & quà Noel",
         badge: "✦ Chứng nhận Giáng Sinh · Bé Haha ✦",
         prizeTitle: "Quà Giáng Sinh Ấm Áp từ Haha 🎄",
         prizeMsg: "Cảm ơn ông bà và cả nhà đã hoàn thành trò chơi! Chúc cả nhà mùa Giáng Sinh an lành và ngập tràn tiếng cười bên Haha! ♥",
@@ -9067,18 +9092,18 @@
       spring: {
         mode: "memory",
         cardBack: "🧧",
-        title: "Lật Bao Lì Xì Tìm Ảnh Haha",
-        subtitle: "Lật mở các phong lì xì đỏ để tìm 6 cặp ảnh giống nhau của Haha nhé!",
-        hint: "Gợi ý: chạm 2 bao lì xì giống nhau để nhận lộc",
+        title: "Lật Bao Lì Xì Tết Xuân",
+        subtitle: "Lật mở các phong lì xì đỏ để tìm trọn cặp ảnh giống nhau của Haha nhé!",
+        hint: "Chạm 2 bao lì xì giống nhau để nhận lộc xuân",
         badge: "✦ Chứng nhận Khai Xuân · Tết Nhà Haha ✦",
         prizeTitle: "Lộc Xuân An Khang & May Mắn 🧧",
         prizeMsg: "Chúc Mừng Năm Mới! Chúc ông bà và gia đình vạn sự như ý, dồi dào sức khỏe và đón mùa Xuân rực rỡ bên Haha! 🌸",
       },
       liberation: {
-        mode: "wheel",
-        title: "Vòng Quay Đại Lễ 30/4 · 1/5",
-        subtitle: "Bấm Quay để nhận quà may mắn & lời chúc rạng rỡ từ bé Haha!",
-        hint: "Gợi ý: chạm nút QUAY ở tâm vòng quay sao vàng",
+        mode: "puzzle",
+        title: "Ghép Mảnh Đại Lễ 30/4",
+        subtitle: "Chạm hoặc vuốt mảnh ảnh để ghép trọn khoảnh khắc Đại Lễ của Haha!",
+        hint: "Chạm hoặc vuốt mảnh cạnh ô trống để ghép trọn ảnh",
         badge: "✦ Chứng nhận Đại Lễ 30/4 · Công Dân Nhí Haha ✦",
         prizeTitle: "Quà Tự Hào Đại Lễ 30/4 · 1/5 🇻🇳",
         prizeMsg: "Chúc đại gia đình kỳ nghỉ lễ 30/4 – 1/5 thật vui vẻ, bình an và đầy ắp khoảnh khắc sum vầy bên Haha! ★",
@@ -9087,26 +9112,26 @@
         mode: "catch",
         targetEmoji: "🫧",
         title: "Chạm Bắt Bong Bóng 1/6",
-        subtitle: "Chạm thật nhanh vào 8 bong bóng có mặt bé Haha để mở quà Thiếu Nhi!",
-        hint: "Gợi ý: chạm nhanh vào các bong bóng bay lên",
+        subtitle: "Chạm thật nhanh vào các bong bóng có mặt bé Haha để mở quà Thiếu Nhi!",
+        hint: "Chạm nhanh vào các bong bóng bay lên (Khó: né bom phạt 💣)",
         badge: "✦ Chứng nhận Thiếu Nhi 1/6 · Nắng Hè Haha ✦",
         prizeTitle: "Hộp Kẹo Ngọt & Bóng Bay 1/6 🍬",
         prizeMsg: "Chúc bé Haha và cả nhà mùa hè rực rỡ nắng vàng, tươi vui hồn nhiên và khỏe mạnh mỗi ngày nhé! ☀️",
       },
       gratitude: {
         mode: "xo",
-        title: "Cờ Caro XO Sen Bình An 🪷",
-        subtitle: "Chơi XO cùng người bạn trong nhà Haha hoặc đấu vui cùng nhân vật thân thiện!",
-        hint: "Gợi ý: xếp đủ hàng ngang, dọc hoặc chéo để chiến thắng",
+        title: "Cờ Caro XO Sen Bình An",
+        subtitle: "Đấu Caro XO cùng người bạn trong nhà Haha hoặc nhân vật thân thiện!",
+        hint: "Dễ: bàn 5×5 (4 ô thắng) · Khó: bàn 7×7 (5 ô thắng)",
         badge: "✦ Chứng nhận Bình An & Tri Ân 27/7 ✦",
         prizeTitle: "Thiệp Hoa Sen Bình An & Yêu Thương 🪷",
         prizeMsg: "Gửi trọn lòng biết ơn và lời chúc sức khỏe, bình yên nhất tới ông bà, bố mẹ và thiên thần nhỏ Haha! ♥",
       },
       national: {
-        mode: "wheel",
-        title: "Vòng Quay Quốc Khánh 2/9",
-        subtitle: "Quay Vòng Quay Sao Vàng để nhận thiệp mừng Tết Độc Lập cùng Haha!",
-        hint: "Gợi ý: chạm nút QUAY ở giữa vòng quay may mắn",
+        mode: "puzzle",
+        title: "Ghép Mảnh Quốc Khánh 2/9",
+        subtitle: "Ghép trọn bức ảnh rạng rỡ mừng Tết Độc Lập cùng công dân nhí Haha!",
+        hint: "Chạm hoặc vuốt mảnh ảnh về đúng vị trí",
         badge: "✦ Chứng nhận Quốc Khánh 2/9 · Bé Haha ✦",
         prizeTitle: "Thiệp Vàng Mừng Tết Độc Lập 2/9 🇻🇳",
         prizeMsg: "Chúc cả nhà ngày Quốc Khánh 2/9 thật rạng rỡ, tự hào và ngập tràn niềm vui bên công dân nhí Haha! ★",
@@ -9114,18 +9139,18 @@
       autumn: {
         mode: "catch",
         targetEmoji: "🏮",
-        title: "Bắt Đèn Lồng Đêm Trăng Rằm",
-        subtitle: "Chạm bắt nhanh 8 chiếc đèn lồng Haha để mở mâm cỗ Trung Thu nhé!",
-        hint: "Gợi ý: chạm nhanh đèn lồng lung linh đang bay",
+        title: "Bắt Đèn Lồng Trung Thu",
+        subtitle: "Chạm bắt nhanh những chiếc đèn lồng Haha để mở mâm cỗ Trung Thu nhé!",
+        hint: "Chạm nhanh đèn lồng lung linh đang bay lên",
         badge: "✦ Chứng nhận Đêm Hội Trăng Rằm · Haha ✦",
         prizeTitle: "Mâm Cỗ Trăng Rằm & Đèn Ông Sao 🥮",
         prizeMsg: "Trung Thu đoàn viên viên mãn — chúc ông bà, bố mẹ và chú thỏ nhỏ Haha phá cỗ thật vui dưới ánh trăng rằm! 🌕",
       },
       culture: {
         mode: "2048",
-        title: "Ghép Số 2048 Di Sản Ký Ức 🏛️",
+        title: "Ghép Số 2048 Di Sản",
         subtitle: "Vuốt gộp các ô số cùng bậc theo tông Di Sản để chinh phục ô mục tiêu!",
-        hint: "Gợi ý: vuốt 4 hướng hoặc bấm mũi tên để gộp các ô giống nhau",
+        hint: "Vuốt 4 hướng hoặc bấm phím mũi tên để gộp các ô giống nhau",
         badge: "✦ Chứng nhận Di Sản Văn Hóa 23/11 · Haha ✦",
         prizeTitle: "Bức Tranh Di Sản Ký Ức Gia Đình 🏛️",
         prizeMsg: "Mỗi nụ cười của Haha là di sản vô giá của cả nhà — chúc con lớn lên nhân ái, hạnh phúc và bình an! ✦",
@@ -9134,8 +9159,8 @@
         mode: "tetris",
         blockColors: ["#F2BA36", "#E04848", "#3FA3E6", "#4AC29A", "#C084FC", "#FB923C"],
         title: "Xếp Khối Tetris Năm Mới",
-        subtitle: "Xếp kín 3 hàng khối lấp lánh để mở lộc Năm Mới 1/1!",
-        hint: "Gợi ý: bấm ◀ ▼ ▶ di chuyển, chạm vào khối để xoay",
+        subtitle: "Xếp kín các hàng khối lấp lánh để mở lộc Năm Mới 1/1!",
+        hint: "Bấm ◀ ↻ ▼ ▶ để di chuyển, xoay khối và thả nhanh",
         badge: "✦ Chứng nhận Khởi Đầu Năm Mới · Haha ✦",
         prizeTitle: "Lộc Khởi Đầu Năm Mới Rực Rỡ 🎆",
         prizeMsg: "Happy New Year! Chúc đại gia đình năm mới dồi dào sức khỏe, vạn sự hanh thông và luôn rộn ràng tiếng cười bên Haha! ✨",
@@ -9143,32 +9168,27 @@
       womensday: {
         mode: "memory",
         cardBack: "💐",
-        title: "Lật Hoa Hồng Tặng Bà & Mẹ 8/3",
-        subtitle: "Lật mở các đóa hồng tìm 6 cặp ảnh Haha siêu cưng mừng ngày 8/3 nhé!",
-        hint: "Gợi ý: chạm tìm 2 đóa hồng có ảnh Haha giống nhau",
+        title: "Lật Hoa Hồng 8/3 Tặng Mẹ",
+        subtitle: "Lật mở các đóa hồng tìm trọn cặp ảnh Haha siêu cưng mừng ngày 8/3 nhé!",
+        hint: "Chạm tìm 2 đóa hồng có ảnh Haha giống nhau",
         badge: "✦ Chứng nhận Hoa Hồng 8/3 · Bé Haha ✦",
         prizeTitle: "Bó Hoa Hồng 8/3 Tặng Bà & Mẹ 💐",
         prizeMsg: "Chúc Mẹ Ngọc, Bà nội, Bà ngoại và các cô dì luôn rạng rỡ, trẻ đẹp và ngập tràn hạnh phúc bên bé Haha! 🌹",
       },
       hungkings: {
-        mode: "snake",
-        foodEmoji: "🥮",
-        foodName: "bánh Lạc Hồng",
-        snakeHead: "#F4CF74",
-        snakeBody: "#D93829",
-        title: "Rắn Săn Quà Lạc Hồng 10/3",
-        subtitle: "Dẫn chú rắn nhỏ ăn đủ 8 bánh lễ vật (xuyên tường an toàn) để nhận thiệp Giỗ Tổ!",
-        hint: "Gợi ý: bấm mũi tên hoặc vuốt màn hình điều khiển chú rắn",
+        mode: "2048",
+        title: "Ghép Số 2048 Lạc Hồng",
+        subtitle: "Gộp các ô số Cội Nguồn Lạc Hồng để chinh phục mốc điểm Giỗ Tổ 10/3!",
+        hint: "Vuốt 4 hướng hoặc bấm mũi tên để gộp ô số đạt mốc mục tiêu",
         badge: "✦ Chứng nhận Giỗ Tổ Hùng Vương 10/3 ÂL ✦",
         prizeTitle: "Thiệp Vàng Cội Nguồn Lạc Hồng 🏛️",
         prizeMsg: "Dù ai đi ngược về xuôi — chúc đại gia đình mình luôn sum vầy, bình an và tự hào bên công dân nhí Haha! 🥁",
       },
       vnwomen: {
-        mode: "catch",
-        targetEmoji: "🌹",
-        title: "Hái Hoa Hồng 20/10 Tặng Mẹ & Bà",
-        subtitle: "Chạm thật nhanh 8 đóa hoa hồng Haha để kết bó hoa siêu đẹp mừng 20/10!",
-        hint: "Gợi ý: chạm nhanh vào các đóa hồng đang bay lên",
+        mode: "xo",
+        title: "Cờ Caro XO Hoa Hồng 20/10",
+        subtitle: "Đấu Caro XO vui nhộn cùng bạn bè nhà Haha hoặc đối thủ thân thiện mừng 20/10!",
+        hint: "Dễ: bàn 5×5 (4 ô thắng) · Khó: bàn 7×7 (5 ô thắng)",
         badge: "✦ Chứng nhận Hoa Hồng 20/10 · Bé Haha ✦",
         prizeTitle: "Bó Hồng Nhung 20/10 Tặng Bà & Mẹ 🌹",
         prizeMsg: "Chúc mừng Ngày Phụ Nữ Việt Nam 20/10! Gửi trọn yêu thương và ngàn nụ cười của Haha tới Bà và Mẹ! 💖",
@@ -9176,12 +9196,13 @@
       halloween: {
         mode: "snake",
         foodEmoji: "🎃",
-        foodName: "kẹo bí ngô",
+        foodItems: ["🎃", "👻", "🍬", "🧙"],
+        foodName: "kẹo bí ngô Halloween",
         snakeHead: "#FFE066",
         snakeBody: "#F2882E",
-        title: "Rắn Săn Kẹo Bí Ngô Haha",
-        subtitle: "Dẫn chú rắn đáng yêu ăn đủ 8 quả bí ngô kẹo ngọt để mở giỏ quà Halloween!",
-        hint: "Gợi ý: bấm mũi tên hoặc vuốt 4 hướng săn kẹo bí ngô",
+        title: "Rắn Săn Kẹo Bí Ngô",
+        subtitle: "Dẫn chú rắn ăn đủ bí ngô, kẹo ma và mũ phù thủy để mở giỏ quà Halloween!",
+        hint: "Vuốt hoặc bấm mũi tên săn kẹo bí ngô & quà Halloween",
         badge: "✦ Chứng nhận Halloween Cổ Tích · Haha ✦",
         prizeTitle: "Giỏ Kẹo Ngọt Bí Ngô Halloween 🎃",
         prizeMsg: "Trick or Treat! Chúc cả nhà một đêm Halloween thật vui tươi, ấm áp và ngọt lịm tiếng cười bên chú bí ngô nhỏ Haha! 🍬",
@@ -9189,9 +9210,9 @@
       teachersday: {
         mode: "tetris",
         blockColors: ["#F5B731", "#4A90D9", "#52C49A", "#E86D6D", "#A78BFA", "#F59E0B"],
-        title: "Xếp Khối Tetris Tri Ân 20/11",
-        subtitle: "Xếp đầy 3 hàng khối sắc màu để mở bó hoa hướng dương tri ân 20/11!",
-        hint: "Gợi ý: bấm ◀ ▼ ▶ di chuyển, chạm vào khối để xoay",
+        title: "Xếp Khối Tetris 20/11",
+        subtitle: "Xếp đầy các hàng khối sắc màu để mở bó hoa hướng dương tri ân 20/11!",
+        hint: "Bấm ◀ ↻ ▼ ▶ để di chuyển, xoay khối và thả nhanh",
         badge: "✦ Chứng nhận Tri Ân 20/11 · Bé Haha ✦",
         prizeTitle: "Bó Hoa Hướng Dương Tri Ân 20/11 📖",
         prizeMsg: "Mừng Ngày Nhà Giáo Việt Nam 20/11! Chúc các thầy cô cùng ông bà, bố mẹ luôn khỏe mạnh, rạng rỡ niềm vui! 🌻",
@@ -9336,7 +9357,6 @@
       all: "Tổng tất cả trò",
       puzzle: "Ghép mảnh",
       memory: "Lật thẻ",
-      wheel: "Vòng quay",
       catch: "Chạm bắt",
       tetris: "Tetris",
       snake: "Rắn săn mồi",
@@ -9346,12 +9366,11 @@
     const GAME_SHORT_GUIDES = {
       puzzle: "Chạm hoặc vuốt mảnh cạnh ô trống để xếp trọn ảnh Haha (Dễ: 3×3 · Khó: 4×4).",
       memory: "Lật mở 2 thẻ giống nhau để tìm trọn các cặp ảnh đáng yêu của Haha (Dễ: 6 cặp · Khó: 8 cặp).",
-      wheel: "Bấm quay vòng quay lễ hội để nhận thiệp chứng nhận & điểm thưởng may mắn.",
       catch: "Chạm thật nhanh vào các bong bóng/quà bay lên (Khó: bay nhanh + né bom phạt 💣).",
-      tetris: "Bấm ◀ ▼ ▶ di chuyển và chạm vào khối để xoay, xếp kín hàng để ăn điểm.",
-      snake: "Vuốt hoặc bấm mũi tên dẫn chú rắn ăn đủ quà (Khó: có tường chướng ngại & nhanh hơn).",
+      tetris: "Bấm ◀ ↻ ▼ ▶ để di chuyển, xoay khối và thả nhanh, xếp kín hàng để ăn điểm.",
+      snake: "Vuốt hoặc bấm mũi tên dẫn chú rắn ăn đủ quà chủ đề (Khó: có tường đá & nhanh hơn).",
       2048: "Vuốt 4 hướng gộp các ô giống nhau để chạm mốc 256 (Dễ) hoặc 512 (Khó).",
-      xo: "Đấu Caro XO cùng người bạn online trong nhà Haha hoặc đấu vui cùng nhân vật thân thiện!",
+      xo: "Đấu Caro XO cùng bạn online trong nhà Haha hoặc nhân vật thân thiện (Dễ: 5×5 · Khó: 7×7).",
     };
     let activeLbFilterMode = "all";
     let cachedLeaderboardsByMode = {};
@@ -9414,7 +9433,7 @@
         syncGameLeaderboard(true);
       });
       const tabsEl = m.querySelector("#haha-lb-mode-tabs");
-      ["puzzle", "memory", "wheel", "catch", "tetris", "snake", "2048", "xo", "all"].forEach(function (mk) {
+      ["puzzle", "memory", "catch", "tetris", "snake", "2048", "xo", "all"].forEach(function (mk) {
         const b = el("button", "haha-admin-tab", GAME_MODE_LABELS[mk]);
         b.type = "button";
         b.dataset.lbMode = mk;
@@ -9726,7 +9745,7 @@
         window.__hahaUpdateUserScore(nextLocalTotal, nextLocalWins);
       }
       try {
-        window.dispatchEvent(new CustomEvent("haha:game-won", { detail: { score: safeDelta, gameMode: modeKey, gameName: GAME_MODE_LABELS[modeKey] || gameName || "Mini-game", difficulty: activeDifficulty } }));
+        window.dispatchEvent(new CustomEvent("haha:game-won", { detail: { score: safeDelta, gameMode: modeKey, gameName: GAME_MODE_LABELS[modeKey] || gameName || "Mini-game", difficulty: activeDifficulty, season: activeGameSeason } }));
       } catch (e) {}
       rewardScorePill.textContent =
         "+" + safeDelta + " điểm (" + (GAME_MODE_LABELS[modeKey] || "Trò chơi") + ") · 🏆 Tổng: " + nextLocalTotal + " điểm";
@@ -9769,8 +9788,8 @@
       lbPrompt.hidden = true;
     }
 
-    lbToggleBtn.addEventListener("click", function () { openLeaderboardModal(getCurrentGameMode()); });
-    rewardViewLbBtn.addEventListener("click", function () { openLeaderboardModal(getCurrentGameMode()); });
+    lbToggleBtn.addEventListener("click", function () { toggleArenaLbDrawer(); });
+    rewardViewLbBtn.addEventListener("click", function () { toggleArenaLbDrawer(true); });
     rewardShareRecBtn.addEventListener("click", shareRecordImageCard);
     window.addEventListener("haha:user-changed", function (ev) {
       const u = ev && ev.detail ? ev.detail : null;
@@ -9782,17 +9801,19 @@
     });
     setTimeout(function () { syncGameLeaderboard(false); }, 600);
 
-    // 1. Thẻ khởi động tối giản ngay trên trang (Nút Chơi Ngay + tên trò + ghi chú cách chơi ngắn gọn)
+    // 1. Thẻ khởi động Playgame nổi bật ngay trên trang (Nền Playgame + Nút Chơi Ngay + Tên trò + Hướng dẫn)
     const launcherCard = el("div", "haha-game-launcher reveal");
-    const launcherPlayBtn = el("button", "haha-launcher-play-btn", "▶ Chơi Ngay");
+    const launcherBadgeEl = el("span", "haha-launcher-badge", "✦ PLAYGAME · CHỦ ĐỀ HÔM NAY ✦");
+    const launcherPlayBtn = el("button", "haha-launcher-play-btn", "▶ CHƠI NGAY");
     launcherPlayBtn.type = "button";
     const launcherTitleEl = el("h3", "haha-launcher-title", cfg.title);
-    const launcherGuideEl = el("p", "haha-launcher-guide", GAME_SHORT_GUIDES.puzzle);
+    const launcherGuideEl = el("p", "haha-launcher-guide", GAME_SHORT_GUIDES.snake);
     const launcherFoot = el("div", "haha-launcher-foot");
-    const launcherLbBtn = el("button", "haha-mod-btn haha-mod-btn-ghost", "🏆 Bảng Xếp Hạng");
+    const launcherLbBtn = el("button", "haha-mod-btn haha-launcher-lb-btn", "🏆 Bảng Xếp Hạng");
     launcherLbBtn.type = "button";
     launcherLbBtn.addEventListener("click", function () { openLeaderboardModal(getCurrentGameMode()); });
     launcherFoot.appendChild(launcherLbBtn);
+    launcherCard.appendChild(launcherBadgeEl);
     launcherCard.appendChild(launcherPlayBtn);
     launcherCard.appendChild(launcherTitleEl);
     launcherCard.appendChild(launcherGuideEl);
@@ -9800,7 +9821,7 @@
     wrap.appendChild(launcherCard);
     section.appendChild(wrap);
 
-    // 2. Cửa sổ Không Gian Chơi Mở Rộng (Fullscreen Arena Modal)
+    // 2. Cửa sổ Không Gian Chơi Mở Rộng (Fullscreen Arena Modal — mỗi chủ đề tập trung ĐÚNG 1 trò)
     const arenaModal = el("div", "haha-mod-modal haha-arena-modal");
     arenaModal.id = "haha-game-arena";
     arenaModal.setAttribute("role", "dialog");
@@ -9815,36 +9836,46 @@
       '  </div>' +
       '  <button type="button" class="haha-mod-close" id="haha-arena-close" aria-label="Đóng trò chơi">✕</button>' +
       '</div>' +
-      '<div class="haha-arena-mode-bar" id="haha-arena-mode-bar"></div>' +
       '<div class="haha-arena-diff-bar">' +
       '  <span class="haha-diff-label">Độ khó:</span>' +
       '  <button type="button" class="haha-diff-btn is-active" data-diff="easy">🌱 Dễ</button>' +
       '  <button type="button" class="haha-diff-btn" data-diff="hard">🔥 Khó (×1.5 đ)</button>' +
       '</div>' +
-      '<div class="haha-arena-body" id="haha-arena-body"></div>';
+      '<div class="haha-arena-body" id="haha-arena-body"></div>' +
+      '<div class="haha-arena-lb-drawer" id="haha-arena-lb-drawer" hidden>' +
+      '  <div class="haha-arena-lb-head">' +
+      '    <strong id="haha-arena-lb-title">🏆 Bảng Xếp Hạng</strong>' +
+      '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-arena-lb-close" style="min-height:28px;padding:3px 10px;font-size:0.74rem;">Thu gọn ▴</button>' +
+      '  </div>' +
+      '  <div class="haha-game-lb-list" id="haha-arena-lb-list"></div>' +
+      '</div>';
     arenaModal.appendChild(arenaBackdrop);
     arenaModal.appendChild(arenaCard);
     document.body.appendChild(arenaModal);
 
     const arenaTitleEl = arenaCard.querySelector("#haha-arena-title");
-    const arenaModeBar = arenaCard.querySelector("#haha-arena-mode-bar");
     const arenaBody = arenaCard.querySelector("#haha-arena-body");
+    const arenaLbDrawer = arenaCard.querySelector("#haha-arena-lb-drawer");
+    const arenaLbTitle = arenaCard.querySelector("#haha-arena-lb-title");
+    const arenaLbList = arenaCard.querySelector("#haha-arena-lb-list");
     arenaBody.appendChild(shell);
 
-    ["puzzle", "memory", "catch", "tetris", "snake", "2048", "xo", "wheel"].forEach(function (mk) {
-      const mb = el("button", "haha-admin-tab", GAME_MODE_LABELS[mk]);
-      mb.type = "button";
-      mb.dataset.arenaMode = mk;
-      mb.addEventListener("click", function () {
-        activeGameModeOverride = mk;
-        pendingJoinXoRoomId = "";
-        mountSeasonMiniGame(activeGameSeason, true);
-        if (!arenaModal.hidden && festiveAudio && typeof festiveAudio.startGameBgm === "function") {
-          festiveAudio.startGameBgm(getCurrentGameMode(), activeGameSeason);
-        }
-      });
-      arenaModeBar.appendChild(mb);
-    });
+    function toggleArenaLbDrawer(forceOpen) {
+      if (!arenaLbDrawer) return;
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : arenaLbDrawer.hidden;
+      arenaLbDrawer.hidden = !shouldOpen;
+      if (shouldOpen) {
+        const curMode = getCurrentGameMode();
+        if (arenaLbTitle) arenaLbTitle.textContent = "🏆 BXH · " + (GAME_MODE_LABELS[curMode] || "Trò chơi");
+        populateLeaderboardList(arenaLbList, getRowsForMode(curMode), 10, GAME_MODE_LABELS[curMode]);
+        syncGameLeaderboard(false);
+        setTimeout(function () {
+          try { arenaLbDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }, 60);
+      }
+    }
+    const arenaLbCloseBtn = arenaCard.querySelector("#haha-arena-lb-close");
+    if (arenaLbCloseBtn) arenaLbCloseBtn.addEventListener("click", function () { toggleArenaLbDrawer(false); });
 
     arenaCard.querySelectorAll("[data-diff]").forEach(function (db) {
       db.addEventListener("click", function () {
@@ -9859,8 +9890,9 @@
     });
 
     function openGameArena(forceMode, joinRoomId) {
-      if (forceMode) activeGameModeOverride = forceMode;
+      activeGameModeOverride = forceMode || "";
       pendingJoinXoRoomId = joinRoomId || "";
+      if (arenaLbDrawer) arenaLbDrawer.hidden = true;
       arenaModal.hidden = false;
       document.body.classList.add("no-scroll");
       mountSeasonMiniGame(activeGameSeason, true);
@@ -9877,6 +9909,7 @@
         activeGameCleanup = null;
       }
       if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+      if (arenaLbDrawer) arenaLbDrawer.hidden = true;
       arenaModal.hidden = true;
       document.body.classList.remove("no-scroll");
       if (festiveAudio && typeof festiveAudio.stopGameBgm === "function") {
@@ -10726,15 +10759,18 @@
       stage.appendChild(overlay);
       wrapGame.appendChild(stage);
 
-      const ctrlRow = el("div", "mg-ctrl-row");
+      const ctrlRow = el("div", "mg-ctrl-row mg-tetris-ctrl");
       const btnLeft = el("button", "mg-ctrl-btn", "◀");
+      const btnRotate = el("button", "mg-ctrl-btn mg-ctrl-rotate", "↻");
       const btnDown = el("button", "mg-ctrl-btn", "▼");
       const btnRight = el("button", "mg-ctrl-btn", "▶");
-      [btnLeft, btnDown, btnRight].forEach(function (b) { b.type = "button"; });
+      [btnLeft, btnRotate, btnDown, btnRight].forEach(function (b) { b.type = "button"; });
       btnLeft.setAttribute("aria-label", "Sang trái");
+      btnRotate.setAttribute("aria-label", "Xoay khối");
       btnDown.setAttribute("aria-label", "Thả nhanh");
       btnRight.setAttribute("aria-label", "Sang phải");
       ctrlRow.appendChild(btnLeft);
+      ctrlRow.appendChild(btnRotate);
       ctrlRow.appendChild(btnDown);
       ctrlRow.appendChild(btnRight);
       wrapGame.appendChild(ctrlRow);
@@ -10944,6 +10980,7 @@
         startTetris();
       });
       btnLeft.addEventListener("click", function () { moveX(-1); });
+      btnRotate.addEventListener("click", function () { rotatePiece(); });
       btnRight.addEventListener("click", function () { moveX(1); });
       btnDown.addEventListener("click", stepDown);
 
@@ -11003,7 +11040,8 @@
       const obstacles = isHard
         ? [{ x: 3, y: 3 }, { x: 4, y: 3 }, { x: 10, y: 3 }, { x: 3, y: 10 }, { x: 9, y: 10 }, { x: 10, y: 10 }]
         : [];
-      const foodEmoji = gCfg.foodEmoji || "🎁";
+      const foodPool = Array.isArray(gCfg.foodItems) && gCfg.foodItems.length ? gCfg.foodItems : [gCfg.foodEmoji || "🎁"];
+      let currentFoodEmoji = foodPool[0];
       const rootCss = getComputedStyle(document.documentElement);
       const themeGold = (rootCss.getPropertyValue("--gold-bright") || "").trim();
       const themePine = (rootCss.getPropertyValue("--pine") || "").trim();
@@ -11059,10 +11097,11 @@
         movesText.innerHTML =
           eaten >= GOAL
             ? '<strong class="puzzle-moves-num">' + GOAL + '/' + GOAL + ' ✦</strong><span class="puzzle-moves-unit">Xuất sắc!</span>'
-            : '<strong class="puzzle-moves-num">' + eaten + '/' + GOAL + '</strong><span class="puzzle-moves-unit">' + foodEmoji + '</span>';
+            : '<strong class="puzzle-moves-num">' + eaten + '/' + GOAL + '</strong><span class="puzzle-moves-unit">' + currentFoodEmoji + '</span>';
       }
 
       function placeFood() {
+        currentFoodEmoji = foodPool[eaten % foodPool.length];
         const free = [];
         for (let y = 0; y < GRID; y += 1) {
           for (let x = 0; x < GRID; x += 1) {
@@ -11114,7 +11153,7 @@
         ctx.font = "16px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(foodEmoji, fx, fy + 1);
+        ctx.fillText(currentFoodEmoji, fx, fy + 1);
 
         // Vẽ thân chú rắn tròn mượt đáng yêu
         for (let i = snake.length - 1; i >= 0; i -= 1) {
@@ -11456,8 +11495,8 @@
       ];
       const rival = HUMAN_RIVALS[Math.floor(Math.random() * HUMAN_RIVALS.length)];
       const isHard = activeDifficulty === "hard";
-      let size = isHard ? 5 : 3;
-      let winLen = isHard ? 4 : 3;
+      let size = isHard ? 7 : 5;
+      let winLen = isHard ? 5 : 4;
       let boardCells = new Array(size * size).fill("");
       let onlineRoomId = joinRoomId || "";
       let mySymbol = "X";
@@ -11516,19 +11555,42 @@
           if (checkWinner(boardCells, size, winLen) === "O") { boardCells[idx] = ""; return idx; }
           boardCells[idx] = "";
         }
-        // 2. Chặn nước thắng ngay của người chơi ("X") — mức Khó chặn 100%, mức Dễ chặn 65%
-        if (isHard || Math.random() < 0.65) {
-          for (let j = 0; j < empties.length; j += 1) {
-            const idx2 = empties[j];
-            boardCells[idx2] = "X";
-            if (checkWinner(boardCells, size, winLen) === "X") { boardCells[idx2] = ""; return idx2; }
-            boardCells[idx2] = "";
-          }
+        // 2. Chặn nước thắng ngay của người chơi ("X")
+        for (let j = 0; j < empties.length; j += 1) {
+          const idx2 = empties[j];
+          boardCells[idx2] = "X";
+          if (checkWinner(boardCells, size, winLen) === "X") { boardCells[idx2] = ""; return idx2; }
+          boardCells[idx2] = "";
         }
-        // 3. Ưu tiên ô giữa
-        const center = Math.floor((size * size) / 2);
-        if (!boardCells[center] && (isHard || Math.random() < 0.5)) return center;
-        return empties[Math.floor(Math.random() * empties.length)];
+        // 3. Đánh giá điểm chiến thuật gần các quân đã đi (tối ưu cho bàn 5x5 & 7x7)
+        const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        let bestIdx = empties[0];
+        let bestScore = -1;
+        const mid = (size - 1) / 2;
+        empties.forEach(function (idx) {
+          const r = Math.floor(idx / size);
+          const c = idx % size;
+          let sc = Math.max(0, 6 - (Math.abs(r - mid) + Math.abs(c - mid)));
+          dirs.forEach(function (d) {
+            let ownRun = 0, oppRun = 0;
+            for (let s = 1; s < winLen; s += 1) {
+              const nr = r + d[0] * s, nc = c + d[1] * s;
+              if (nr < 0 || nr >= size || nc < 0 || nc >= size) break;
+              const v = boardCells[nr * size + nc];
+              if (v === "O") ownRun += 1; else if (v === "X") oppRun += 1; else break;
+            }
+            for (let s2 = 1; s2 < winLen; s2 += 1) {
+              const nr2 = r - d[0] * s2, nc2 = c - d[1] * s2;
+              if (nr2 < 0 || nr2 >= size || nc2 < 0 || nc2 >= size) break;
+              const v2 = boardCells[nr2 * size + nc2];
+              if (v2 === "O") ownRun += 1; else if (v2 === "X") oppRun += 1; else break;
+            }
+            sc += ownRun * ownRun * (isHard ? 14 : 9) + oppRun * oppRun * (isHard ? 16 : 8);
+          });
+          sc += Math.random() * (isHard ? 2.5 : 8);
+          if (sc > bestScore) { bestScore = sc; bestIdx = idx; }
+        });
+        return bestIdx;
       }
 
       function renderXo() {
@@ -11606,8 +11668,8 @@
         if (!rm) return;
         const curU = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
         const myK = curU ? String(curU.userKey || "").toLowerCase() : "";
-        size = Number(rm.size || 3);
-        winLen = size >= 5 ? 4 : 3;
+        size = Number(rm.size || 5);
+        winLen = size >= 7 ? 5 : size >= 5 ? 4 : 3;
         boardCells = Array.isArray(rm.board) ? rm.board : new Array(size * size).fill("");
         mySymbol = (String(rm.hostKey || "").toLowerCase() === myK) ? "X" : "O";
         peerName = mySymbol === "X" ? (rm.guestName || "Bạn bè") : (rm.hostName || "Bạn bè");
@@ -11723,13 +11785,16 @@
 
       heading.textContent = gCfg.title;
       if (subtitleEl) subtitleEl.textContent = gCfg.subtitle;
+      const metaNow = SEASON_META[activeGameSeason];
+      if (launcherBadgeEl) launcherBadgeEl.textContent = "✦ PLAYGAME · " + (metaNow ? metaNow.shortName.toUpperCase() : "NHÀ HAHA") + " ✦";
       launcherTitleEl.textContent = gCfg.title;
       launcherGuideEl.textContent = GAME_SHORT_GUIDES[gCfg.mode] || gCfg.subtitle || "";
-      if (arenaTitleEl) arenaTitleEl.textContent = "🎮 " + modeTitle;
-      arenaModeBar.querySelectorAll("[data-arena-mode]").forEach(function (b) {
-        b.classList.toggle("is-active", b.dataset.arenaMode === curMode);
-      });
-      hintText.textContent = GAME_SHORT_GUIDES[curMode] || gCfg.hint;
+      if (arenaTitleEl) arenaTitleEl.textContent = modeTitle;
+      if (arenaLbDrawer && !arenaLbDrawer.hidden) {
+        if (arenaLbTitle) arenaLbTitle.textContent = "🏆 BXH · " + (GAME_MODE_LABELS[curMode] || "Trò chơi");
+        populateLeaderboardList(arenaLbList, getRowsForMode(curMode), 10, GAME_MODE_LABELS[curMode]);
+      }
+      hintText.textContent = gCfg.hint || GAME_SHORT_GUIDES[curMode] || "";
       reward.hidden = true;
 
       // Chỉ dựng bàn cờ thật sự khi cửa sổ Arena đang mở (khi đóng ngoài trang sẽ nhẹ 0% CPU/RAM!)
@@ -11762,11 +11827,10 @@
         nextPhotoBtn.hidden = curMode !== "puzzle";
         solveBtn.hidden = true;
         const sLbl2 = shuffleBtn.querySelector(".puzzle-lbl");
-        if (sLbl2) sLbl2.textContent = curMode === "wheel" ? "Mới" : "Chơi lại";
+        if (sLbl2) sLbl2.textContent = "Chơi lại";
         if (curMode === "puzzle") buildPuzzle4x4Game(gCfg);
         else if (curMode === "memory") buildMemoryGame(gCfg);
         else if (curMode === "catch") buildCatchGame(gCfg);
-        else if (curMode === "wheel") buildWheelGame(gCfg);
         else if (curMode === "tetris") buildTetrisGame(gCfg);
         else if (curMode === "snake") buildSnakeGame(gCfg);
         else if (curMode === "2048") build2048Game(gCfg);
@@ -12607,7 +12671,73 @@
     scratchCanvas.className = "fortune-scratch-canvas";
     scratchCanvas.setAttribute("aria-label", "Cào lớp nhũ vàng để mở quẻ từ Haha");
     stage.appendChild(scratchCanvas);
+
+    // Chế độ Vòng Quay Quà Tặng xen kẽ 7/14 chủ đề (7 Cào quẻ · 7 Vòng quay)
+    const WHEEL_FORTUNE_SEASONS = {
+      newyear: true,
+      hungkings: true,
+      liberation: true,
+      gratitude: true,
+      national: true,
+      vnwomen: true,
+      teachersday: true,
+    };
+    const wheelLayer = el("div", "fortune-wheel-layer");
+    wheelLayer.hidden = true;
+    const wheelPointer = el("div", "fortune-wheel-pointer", "▼");
+    const wheelDisc = el("div", "fortune-wheel-disc");
+    const wheelIcons = ["🎁", "✨", "💖", "🍀", "🌟", "🎀"];
+    wheelIcons.forEach(function (ic, idx) {
+      const sp = el("span", "fortune-wheel-slice-ico", ic);
+      sp.style.setProperty("--slice-deg", idx * 60 + 30 + "deg");
+      wheelDisc.appendChild(sp);
+    });
+    const wheelSpinBtn = el("button", "fortune-wheel-center-btn", "QUAY");
+    wheelSpinBtn.type = "button";
+    wheelLayer.appendChild(wheelPointer);
+    wheelLayer.appendChild(wheelDisc);
+    wheelLayer.appendChild(wheelSpinBtn);
+    stage.appendChild(wheelLayer);
     shell.appendChild(stage);
+
+    let wheelAngle = 0;
+    let wheelSpinning = false;
+    function isWheelSeasonNow() {
+      const s = typeof activeSeasonMode !== "undefined" ? resolveSeasonName(activeSeasonMode) : "winter";
+      return !!WHEEL_FORTUNE_SEASONS[s];
+    }
+    function applyFortuneModeUI() {
+      const useWheel = isWheelSeasonNow();
+      if (useWheel) {
+        scratchCanvas.hidden = true;
+        wheelLayer.hidden = isCleared;
+        wheelSpinBtn.disabled = false;
+        quickRevealBtn.textContent = "🎡 Quay vòng quà";
+        redrawBtn.textContent = "↻ Quay lượt khác";
+      } else {
+        wheelLayer.hidden = true;
+        scratchCanvas.hidden = false;
+        quickRevealBtn.textContent = "✦ Mở nhanh quẻ";
+        redrawBtn.textContent = "↻ Rút quẻ khác";
+      }
+    }
+    function triggerFortuneWheelSpin(originEl) {
+      if (wheelSpinning || isCleared) return;
+      wheelSpinning = true;
+      wheelSpinBtn.disabled = true;
+      quickRevealBtn.disabled = true;
+      hapticTap(12);
+      festiveAudio.playSparkle();
+      wheelAngle += 1080 + Math.floor(Math.random() * 360);
+      wheelDisc.style.transform = "rotate(" + wheelAngle + "deg)";
+      setTimeout(function () {
+        wheelSpinning = false;
+        quickRevealBtn.disabled = false;
+        const pos = getEventCoords(null, originEl || wheelSpinBtn);
+        revealFortune(pos.x, pos.y);
+      }, 2250);
+    }
+    wheelSpinBtn.addEventListener("click", function () { triggerFortuneWheelSpin(wheelSpinBtn); });
 
     const actions = el("div", "fortune-actions");
     const quickRevealBtn = el("button", "fortune-btn", "✦ Mở nhanh quẻ");
@@ -12864,8 +12994,16 @@
       const seasonChanged = curSeason !== lastFortuneSeason;
       if (seasonChanged) {
         lastFortuneSeason = curSeason;
+        isCleared = false;
+        wheelSpinning = false;
+        scratchCanvas.classList.remove("is-cleared");
+        quickRevealBtn.hidden = false;
+        saveCardBtn.hidden = true;
+        redrawBtn.hidden = true;
         pickFortune(true);
       }
+      applyFortuneModeUI();
+      if (isWheelSeasonNow()) return;
       if (isCleared && !seasonChanged) return;
       const cw = Math.round(stage.clientWidth || 0);
       if (cw >= 200 && (force || seasonChanged || Math.abs(cw - lastPaintedW) > 6)) {
@@ -12888,6 +13026,7 @@
       if (isCleared) return;
       isCleared = true;
       scratchCanvas.classList.add("is-cleared");
+      wheelLayer.hidden = true;
       quickRevealBtn.hidden = true;
       saveCardBtn.hidden = false;
       redrawBtn.hidden = false;
@@ -12988,13 +13127,24 @@
     window.addEventListener("pointercancel", endScratchGesture);
 
     quickRevealBtn.addEventListener("click", function (e) {
+      if (isWheelSeasonNow()) {
+        triggerFortuneWheelSpin(quickRevealBtn);
+        return;
+      }
       const pos = getEventCoords(e, quickRevealBtn);
       revealFortune(pos.x, pos.y);
     });
 
     redrawBtn.addEventListener("click", function () {
+      isCleared = false;
+      wheelSpinning = false;
+      scratchCanvas.classList.remove("is-cleared");
+      quickRevealBtn.hidden = false;
+      saveCardBtn.hidden = true;
+      redrawBtn.hidden = true;
       pickFortune(false);
-      paintGoldFoil();
+      applyFortuneModeUI();
+      if (!isWheelSeasonNow()) paintGoldFoil();
       festiveAudio.playSparkle();
     });
 
@@ -13013,7 +13163,10 @@
     });
 
     pickFortune(true);
-    requestAnimationFrame(paintGoldFoil);
+    applyFortuneModeUI();
+    requestAnimationFrame(function () {
+      if (!isWheelSeasonNow()) paintGoldFoil();
+    });
   }
 
   /* --------------------------------------------------------------------------
@@ -18654,6 +18807,7 @@
       // Luôn chọn sinh vật/biểu tượng KHÁC với những con đang bay trên màn hình; định kỳ thả Quả cầu Bí ẩn 3D (?) to & bay chậm quý phái!
       let cfg = null;
       let actorKey = "";
+      let chosenCritterIdx = 0;
       const wantMystery = !activeKeys.has("mystery") && (totalSpawnCounter % 3 === 2 || (activeActors.size >= 1 && Math.random() < 0.24));
       if (wantMystery) {
         actorKey = "mystery";
@@ -18675,6 +18829,7 @@
         const pickPool = candidates.length ? candidates : [{ idx: Math.floor(Math.random() * list.length), key: season + ":fallback" }];
         const chosen = pickPool[Math.floor(Math.random() * pickPool.length)];
         actorKey = chosen.key;
+        chosenCritterIdx = chosen.idx % 3;
         cfg = list[chosen.idx];
       }
       activeKeys.add(actorKey);
@@ -19010,8 +19165,7 @@
           if (cfg.react === "mystery-open") {
             window.dispatchEvent(new CustomEvent("haha:collect-discover", { detail: { kind: "mystery", season: hitSeason } }));
           } else {
-            const cIdx = typeof actorKey === "string" && actorKey.indexOf(":") !== -1 ? Number(actorKey.split(":")[1]) : 0;
-            window.dispatchEvent(new CustomEvent("haha:collect-discover", { detail: { kind: "critter", season: hitSeason, index: isNaN(cIdx) ? 0 : cIdx } }));
+            window.dispatchEvent(new CustomEvent("haha:collect-discover", { detail: { kind: "critter", season: hitSeason, index: chosenCritterIdx } }));
           }
         } catch (e) {}
         const cx = x + 22;
@@ -19945,19 +20099,23 @@
     const ownerEmail = String(authCfg.ownerEmail || "vanthaiphammm@gmail.com").trim().toLowerCase();
     let currentUser = null;
 
-    // 10 Bậc Rank Liên Minh Huyền Thoại (Sắt -> Thách Đấu) theo mốc EXP công bằng & đơn điệu tăng
+    // 10 Bậc Rank Liên Minh Huyền Thoại (Sắt -> Thách Đấu) kèm ảnh huy hiệu Nano Banana sắc nét
     const LOL_RANKS = [
-      { id: "iron", name: "Sắt", minExp: 0, icon: "⚙️", color: "#767378" },
-      { id: "bronze", name: "Đồng", minExp: 60, icon: "🛡️", color: "#A46441" },
-      { id: "silver", name: "Bạc", minExp: 150, icon: "⚔️", color: "#8EA4B5" },
-      { id: "gold", name: "Vàng", minExp: 280, icon: "👑", color: "#D9A438" },
-      { id: "platinum", name: "Bạch Kim", minExp: 460, icon: "💠", color: "#2DA5A3" },
-      { id: "emerald", name: "Lục Bảo", minExp: 700, icon: "❇️", color: "#1FA666" },
-      { id: "diamond", name: "Kim Cương", minExp: 1000, icon: "💎", color: "#4D7BF3" },
-      { id: "master", name: "Cao Thủ", minExp: 1400, icon: "🔮", color: "#9C4CE0" },
-      { id: "grandmaster", name: "Đại Cao Thủ", minExp: 1900, icon: "🔥", color: "#D63447" },
-      { id: "challenger", name: "Thách Đấu", minExp: 2500, icon: "🏆", color: "#F2C14E" },
+      { id: "iron", name: "Sắt", minExp: 0, icon: "assets/ranks/iron.png", color: "#767378" },
+      { id: "bronze", name: "Đồng", minExp: 60, icon: "assets/ranks/bronze.png", color: "#A46441" },
+      { id: "silver", name: "Bạc", minExp: 150, icon: "assets/ranks/silver.png", color: "#8EA4B5" },
+      { id: "gold", name: "Vàng", minExp: 280, icon: "assets/ranks/gold.png", color: "#D9A438" },
+      { id: "platinum", name: "Bạch Kim", minExp: 460, icon: "assets/ranks/platinum.png", color: "#2DA5A3" },
+      { id: "emerald", name: "Lục Bảo", minExp: 700, icon: "assets/ranks/emerald.png", color: "#1FA666" },
+      { id: "diamond", name: "Kim Cương", minExp: 1000, icon: "assets/ranks/diamond.png", color: "#4D7BF3" },
+      { id: "master", name: "Cao Thủ", minExp: 1400, icon: "assets/ranks/master.png", color: "#9C4CE0" },
+      { id: "grandmaster", name: "Đại Cao Thủ", minExp: 1900, icon: "assets/ranks/grandmaster.png", color: "#D63447" },
+      { id: "challenger", name: "Thách Đấu", minExp: 2500, icon: "assets/ranks/challenger.png", color: "#F2C14E" },
     ];
+    function rankImgHtml(rkObj, cls) {
+      const r = rkObj || LOL_RANKS[0];
+      return '<img class="' + (cls || "lol-rank-emblem-img") + '" src="' + r.icon + '" alt="' + escapeHtmlSafe(r.name) + '" loading="lazy" decoding="async">';
+    }
 
     const GUEST_READ_NOTIFS_KEY = "haha_guest_read_notifs_v1";
     const PUBLIC_UPDATES = [
@@ -20106,6 +20264,27 @@
         { k: "gift", icon: "🎁", title: "Hộp quà 23/11", hint: "Mở hộp quà ở chủ đề Di Sản" },
       ]},
     ];
+    // Bổ sung ô thứ 8: Chiến tích Trò chơi riêng theo từng chủ đề (14 chủ đề × 8 ô = 112 ô!)
+    const SEASON_GAME_COLLECTIBLES = {
+      winter: { icon: "🐍", title: "Rắn săn quà Noel", hint: "Thắng Rắn săn quà ở chủ đề Giáng Sinh" },
+      newyear: { icon: "🧱", title: "Khối lộc Năm Mới", hint: "Thắng Tetris ở chủ đề Năm Mới 1/1" },
+      spring: { icon: "🧧", title: "Lật lì xì Tết Xuân", hint: "Thắng Lật lì xì ở chủ đề Tết Xuân" },
+      womensday: { icon: "💐", title: "Đóa hồng 8/3", hint: "Thắng Lật hoa hồng ở chủ đề 8/3" },
+      hungkings: { icon: "🏛️", title: "Đỉnh cao 2048 Lạc Hồng", hint: "Thắng 2048 ở chủ đề Giỗ Tổ 10/3" },
+      liberation: { icon: "🧩", title: "Mảnh ghép Đại Lễ", hint: "Thắng Ghép mảnh ở chủ đề 30/4" },
+      summer: { icon: "🫧", title: "Bong bóng 1/6", hint: "Thắng Bắt bong bóng ở chủ đề 1/6" },
+      gratitude: { icon: "🪷", title: "Kỳ thủ Caro Sen", hint: "Thắng Cờ Caro XO ở chủ đề 27/7" },
+      national: { icon: "🇻🇳", title: "Mảnh ghép Độc Lập", hint: "Thắng Ghép mảnh ở chủ đề 2/9" },
+      autumn: { icon: "🏮", title: "Đèn lồng Trăng Rằm", hint: "Thắng Bắt đèn lồng ở chủ đề Trung Thu" },
+      vnwomen: { icon: "🌹", title: "Kỳ thủ Caro 20/10", hint: "Thắng Cờ Caro XO ở chủ đề 20/10" },
+      halloween: { icon: "🎃", title: "Rắn săn kẹo bí ngô", hint: "Thắng Rắn săn bí ngô ở chủ đề Halloween" },
+      teachersday: { icon: "📖", title: "Khối tri ân 20/11", hint: "Thắng Tetris ở chủ đề Nhà Giáo 20/11" },
+      culture: { icon: "🥁", title: "Đỉnh cao 2048 Di Sản", hint: "Thắng 2048 ở chủ đề Di Sản 23/11" },
+    };
+    COLLECTION_THEMES.forEach(function (t) {
+      const gm = SEASON_GAME_COLLECTIBLES[t.id];
+      if (gm) t.items.push({ k: "game", icon: gm.icon, title: gm.title, hint: gm.hint });
+    });
     const TOTAL_COLLECTIBLES = COLLECTION_THEMES.reduce(function (acc, t) { return acc + t.items.length; }, 0);
 
     function createEmptyProgress() {
@@ -20385,7 +20564,8 @@
     };
     window.__hahaGetRankBadgeEl = function (rankId) {
       const found = LOL_RANKS.find(function (r) { return r.id === rankId; }) || LOL_RANKS[0];
-      const tag = el("span", "lol-rank-pill lol-rank-" + found.id, found.icon + " " + found.name);
+      const tag = el("span", "lol-rank-pill lol-rank-" + found.id);
+      tag.innerHTML = rankImgHtml(found, "lol-rank-emblem-sm") + '<span>' + escapeHtmlSafe(found.name) + '</span>';
       tag.title = "Bậc hạng: " + found.name;
       return tag;
     };
@@ -20526,7 +20706,7 @@
       if (!currentUser || !ev || !ev.detail) return;
       const d = ev.detail;
       const mk = String(d.gameMode || "puzzle");
-      const sc = Math.max(0, Math.min(200, Number(d.score || 0)));
+      const sc = Math.max(0, Math.min(280, Number(d.score || 0)));
       if (!userProgress.games[mk]) userProgress.games[mk] = { wins: 0, totalScore: 0, best: 0, name: d.gameName || mk };
       userProgress.games[mk].wins += 1;
       userProgress.games[mk].totalScore += sc;
@@ -20534,6 +20714,11 @@
       const baseGExp = GAME_EXP_BY_MODE[mk] || 30;
       const hardBonus = d.difficulty === "hard" ? 20 : 0;
       addExpAndCheckLevelUp(baseGExp + hardBonus);
+      // Mở khóa ô Chiến tích Trò chơi riêng của chủ đề hiện tại trong Bộ Sưu Tập!
+      const gSeason = String(d.season || resolveSeasonName(activeSeasonMode) || "winter");
+      try {
+        window.dispatchEvent(new CustomEvent("haha:collect-discover", { detail: { kind: "game", season: gSeason } }));
+      } catch (e) {}
       if (
         userProgress.activeQuest &&
         !userProgress.activeQuest.done &&
@@ -20726,7 +20911,7 @@
         '    <form class="haha-mod-form haha-guest-login-form" id="haha-guest-pin-form">' +
         '      <div class="haha-guest-row">' +
         '        <input type="text" id="haha-guest-name" maxlength="16" required placeholder="Tên đăng nhập (≤16 ký tự)" class="haha-mod-input" autocomplete="username">' +
-        '        <input type="password" id="haha-guest-pin" inputmode="numeric" maxlength="6" minlength="4" required placeholder="Mã PIN (4–6 số)" class="haha-mod-input" autocomplete="current-password">' +
+        '        <input type="password" id="haha-guest-pin" maxlength="16" minlength="4" required placeholder="Mật khẩu (4–16 ký tự)" class="haha-mod-input" autocomplete="current-password">' +
         '      </div>' +
         '      <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-guest-submit">Vào tài khoản</button>' +
         '    </form>' +
@@ -20836,7 +21021,7 @@
           userProgress.pendingLevelUp = null;
           saveProgressForUser(false);
           levelUpFlashEl.innerHTML =
-            '<div class="haha-lu-emblem">' + lu.icon + '</div>' +
+            '<div class="haha-lu-emblem">' + rankImgHtml(lu, "lol-rank-emblem-xl") + '</div>' +
             '<strong>🎉 Chúc Mừng Thăng Hạng!</strong>' +
             '<p>Bạn vừa đạt <b>Bậc ' + escapeHtmlSafe(lu.name) + '</b> (' + Number(lu.exp || 0) + ' EXP) và mở khóa khung đại diện mới!</p>' +
             '<button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-lu-skip">Xem bảng thông báo →</button>';
@@ -21211,10 +21396,16 @@
       }
       if (dmBtn) {
         dmBtn.addEventListener("click", function () {
+          if (!(currentUser && currentUser.name)) return;
           activeChatFriend = null;
           activeModalScreen = activeModalScreen === "messages" ? "main" : "messages";
-          if (activeModalScreen === "messages") fetchSocialInbox(function () { renderModalState(); });
-          else renderModalState();
+          // Mở tức thì 0ms để không bao giờ gây cảm giác đơ/delay, sau đó cập nhật nền!
+          renderModalState();
+          if (activeModalScreen === "messages") {
+            fetchSocialInbox(function () {
+              if (activeModalScreen === "messages") renderModalState();
+            });
+          }
         });
       }
 
@@ -21337,7 +21528,7 @@
           bodyHost.innerHTML =
             '<div class="haha-rank-card lol-card-' + rk.id + '">' +
             '  <div class="haha-rank-card-top">' +
-            '    <span class="haha-rank-emblem">' + rk.icon + '</span>' +
+            '    <span class="haha-rank-emblem">' + rankImgHtml(rk, "lol-rank-emblem-lg") + '</span>' +
             '    <div class="haha-rank-meta">' +
             '      <strong>Hạng ' + escapeHtmlSafe(rk.name) + '</strong>' +
             '      <span>' + rk.exp + ' EXP' + (rk.nextExp > rk.exp ? ' · Cần ' + (rk.nextExp - rk.exp) + ' EXP lên ' + escapeHtmlSafe(rk.nextName) : ' · Đỉnh cao tối thượng ✦') + '</span>' +
@@ -21354,7 +21545,7 @@
             '<div class="haha-lol-tiers-strip">' +
             LOL_RANKS.map(function (r) {
               const reached = userProgress.exp >= r.minExp;
-              return '<span class="haha-tier-dot' + (r.id === rk.id ? ' is-now' : reached ? ' is-done' : '') + '" title="' + r.name + ' (' + r.minExp + ' EXP)">' + r.icon + '</span>';
+              return '<span class="haha-tier-dot' + (r.id === rk.id ? ' is-now' : reached ? ' is-done' : '') + '" title="' + r.name + ' (' + r.minExp + ' EXP)">' + rankImgHtml(r, "lol-rank-emblem-xs") + '</span>';
             }).join("") +
             '</div>';
         } else if (activeProfileTab === "collection") {
@@ -21370,13 +21561,16 @@
                 '  <span>🌌 Đã mở khóa 100% Bộ Sưu Tập (' + TOTAL_COLLECTIBLES + '/' + TOTAL_COLLECTIBLES + ')!</span>' +
                 '  <button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-open-cosmic-btn">❓ Mở Dấu Hỏi Vũ Trụ</button>' +
                 '</div>'
-              : '<div class="haha-collect-progress-head"><span>Tiến độ khám phá toàn trang: <b>' + collectedCount + '/' + TOTAL_COLLECTIBLES + '</b> (' + collectPct + '%)</span><span>🔒 Đủ 100% mở khóa Quà Vũ Trụ ❓</span></div>') +
-            '<div class="haha-collect-themes" id="haha-collect-theme-pills">' +
+              : '<div class="haha-collect-progress-head"><span>Tiến độ khám phá: <b>' + collectedCount + '/' + TOTAL_COLLECTIBLES + '</b> (' + collectPct + '%)</span><span>🔒 Đủ 100% mở Quà Vũ Trụ ❓</span></div>') +
+            '<div class="haha-collect-select-wrap">' +
+            '  <label class="haha-collect-select-lbl" for="haha-collect-theme-select">Chủ đề:</label>' +
+            '  <select class="haha-mod-input haha-collect-select" id="haha-collect-theme-select">' +
             COLLECTION_THEMES.map(function (t) {
               const cnt = t.items.filter(function (it) { return !!userProgress.collected[t.id + ":" + it.k]; }).length;
-              return '<button type="button" class="haha-admin-tab' + (t.id === activeThemeObj.id ? ' is-active' : '') + '" data-col-theme="' + t.id + '">' +
-                escapeHtmlSafe(t.name) + ' (' + cnt + '/' + t.items.length + ')</button>';
+              return '<option value="' + t.id + '"' + (t.id === activeThemeObj.id ? ' selected' : '') + '>' +
+                escapeHtmlSafe(t.name) + ' · ' + cnt + '/' + t.items.length + '</option>';
             }).join("") +
+            '  </select>' +
             '</div>' +
             '<div class="haha-collect-sub">Chủ đề <b>' + escapeHtmlSafe(activeThemeObj.name) + '</b>: đã mở ' + themeUnlocked + '/' + activeThemeObj.items.length + ' ô</div>' +
             '<div class="haha-collect-grid">' +
@@ -21390,12 +21584,13 @@
             }).join("") +
             '</div>';
 
-          bodyHost.querySelectorAll("[data-col-theme]").forEach(function (b) {
-            b.addEventListener("click", function () {
-              activeCollectionFilter = b.dataset.colTheme;
+          const colSel = bodyHost.querySelector("#haha-collect-theme-select");
+          if (colSel) {
+            colSel.addEventListener("change", function () {
+              activeCollectionFilter = colSel.value;
               renderProfileBody();
             });
-          });
+          }
           const cosmicBtn = bodyHost.querySelector("#haha-open-cosmic-btn");
           if (cosmicBtn) cosmicBtn.addEventListener("click", openCosmicRewardDialog);
         } else if (activeProfileTab === "history") {
@@ -21432,15 +21627,22 @@
         } else if (activeProfileTab === "settings") {
           const isGuestAcc = currentUser.provider === "guest" || currentUser.provider === "local";
           bodyHost.innerHTML =
+            '<div class="haha-hist-sec">' +
+            '  <h4>🖼️ Đổi Ảnh Đại Diện (Đồng bộ toàn web)</h4>' +
+            '  <div class="haha-avatar-upload-row">' +
+            '    <button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-pick-avatar-btn">📷 Chọn ảnh mới từ máy</button>' +
+            '    <span class="haha-mod-sub" id="haha-avatar-upload-status">Hiển thị tại Hồ sơ, BXH, Bình luận & Biểu cảm.</span>' +
+            '  </div>' +
+            '</div>' +
             (isGuestAcc
               ? '<div class="haha-hist-sec">' +
-                '  <h4>🔐 Đổi Mã PIN đăng nhập nhanh</h4>' +
+                '  <h4>🔐 Đổi Mật Khẩu / Mã PIN (4–16 ký tự)</h4>' +
                 '  <form class="haha-mod-form" id="haha-change-pin-form">' +
-                '    <input type="password" id="haha-old-pin" inputmode="numeric" minlength="4" maxlength="6" required placeholder="Mã PIN hiện tại" class="haha-mod-input">' +
-                '    <input type="password" id="haha-new-pin" inputmode="numeric" minlength="4" maxlength="6" required placeholder="Mã PIN mới (4–6 số)" class="haha-mod-input">' +
-                '    <input type="password" id="haha-confirm-pin" inputmode="numeric" minlength="4" maxlength="6" required placeholder="Nhập lại Mã PIN mới" class="haha-mod-input">' +
+                '    <input type="password" id="haha-old-pin" minlength="4" maxlength="16" required placeholder="Mật khẩu hiện tại" class="haha-mod-input">' +
+                '    <input type="password" id="haha-new-pin" minlength="4" maxlength="16" required placeholder="Mật khẩu mới (4–16 ký tự, chữ hoặc số)" class="haha-mod-input">' +
+                '    <input type="password" id="haha-confirm-pin" minlength="4" maxlength="16" required placeholder="Nhập lại mật khẩu mới" class="haha-mod-input">' +
                 '    <div class="haha-mod-status" id="haha-pin-change-status"></div>' +
-                '    <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-pin-change-btn">Cập nhật Mã PIN</button>' +
+                '    <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-pin-change-btn">Cập nhật mật khẩu</button>' +
                 '  </form>' +
                 '</div>'
               : '<p class="haha-mod-sub">Tài khoản đăng nhập trực tiếp qua <b>' + escapeHtmlSafe(currentUser.provider) + '</b> — mật khẩu được bảo vệ bởi máy chủ ' + escapeHtmlSafe(currentUser.provider) + '.</p>') +
@@ -21448,8 +21650,11 @@
             (isOwnerAccount(currentUser)
               ? '<button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-open-owner-panel">🛡️ Mở Quản trị Owner</button>'
               : "") +
-            '  <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-user-logout-btn">Đăng xuất</button>' +
+            '  <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-user-logout-btn">🚪 Đăng xuất</button>' +
             '</div>';
+
+          const pickAvBtn = bodyHost.querySelector("#haha-pick-avatar-btn");
+          if (pickAvBtn) pickAvBtn.addEventListener("click", triggerAvatarUploadPicker);
 
           const pinForm = bodyHost.querySelector("#haha-change-pin-form");
           if (pinForm) {
@@ -21460,13 +21665,13 @@
               const cfP = (bodyHost.querySelector("#haha-confirm-pin").value || "").trim();
               const stEl = bodyHost.querySelector("#haha-pin-change-status");
               const btnEl = bodyHost.querySelector("#haha-pin-change-btn");
-              if (newP.length < 4 || newP !== cfP) {
-                stEl.textContent = "Mã PIN mới phải từ 4–6 số và trùng khớp cả 2 ô.";
+              if (newP.length < 4 || newP.length > 16 || newP !== cfP) {
+                stEl.textContent = "Mật khẩu mới phải từ 4–16 ký tự và trùng khớp cả 2 ô.";
                 return;
               }
               const apiUrl = getUserApiUrl();
               btnEl.disabled = true;
-              stEl.textContent = "Đang xác thực & đổi Mã PIN...";
+              stEl.textContent = "Đang xác thực & đổi mật khẩu...";
               fetch(apiUrl, {
                 method: "POST",
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -21517,6 +21722,72 @@
         }
       }
 
+      function triggerAvatarUploadPicker() {
+        if (!currentUser || !currentUser.userKey) return;
+        const inp = document.createElement("input");
+        inp.type = "file";
+        inp.accept = "image/*";
+        inp.addEventListener("change", function () {
+          const f = inp.files && inp.files[0];
+          if (!f || !/^image\//i.test(f.type || "")) {
+            magicToast.show("Vui lòng chọn đúng tệp hình ảnh nhé!", 2400);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = function () {
+            const img = new Image();
+            img.onload = function () {
+              try {
+                const sz = 128;
+                const cvs = document.createElement("canvas");
+                cvs.width = sz;
+                cvs.height = sz;
+                const c2 = cvs.getContext("2d");
+                const minSide = Math.min(img.width, img.height);
+                const sx = (img.width - minSide) / 2;
+                const sy = (img.height - minSide) / 2;
+                c2.drawImage(img, sx, sy, minSide, minSide, 0, 0, sz, sz);
+                const dataUrl = cvs.toDataURL("image/jpeg", 0.78);
+                const b64 = dataUrl.split(",")[1] || "";
+                // Cập nhật tức thì trên máy để thấy ngay
+                currentUser.avatar = dataUrl;
+                saveUser(currentUser);
+                renderModalState();
+                magicToast.show("📷 Đang đồng bộ ảnh đại diện mới lên toàn web...", 2600);
+                const apiUrl = getUserApiUrl();
+                if (apiUrl && typeof fetch === "function" && b64) {
+                  fetch(apiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                      type: "user_update_avatar",
+                      userKey: currentUser.userKey,
+                      name: currentUser.name,
+                      dataBase64: b64,
+                    }),
+                  })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                      if (res && res.ok && res.avatarUrl) {
+                        currentUser.avatar = res.avatarUrl;
+                        saveUser(currentUser);
+                        renderModalState();
+                        magicToast.show("✨ Đã lưu ảnh đại diện mới đồng bộ toàn web ♥", 2800);
+                      }
+                    })
+                    .catch(function () {});
+                }
+              } catch (e) {
+                magicToast.show("Không thể xử lý ảnh này, bạn thử ảnh khác nhé.", 2400);
+              }
+            };
+            img.src = String(reader.result || "");
+          };
+          reader.readAsDataURL(f);
+        });
+        inp.click();
+      }
+
       function renderModalState() {
         updateHeadButtons();
         if (activeModalScreen === "notifications") {
@@ -21547,18 +21818,21 @@
               ? "Facebook"
               : "Tài khoản khách";
           const avHtml = currentUser.avatar
-            ? '<div class="haha-auth-avatar-wrap lol-frame-' + rk.id + '"><img class="haha-auth-avatar-lg" src="' + escapeHtmlSafe(currentUser.avatar) + '" referrerpolicy="no-referrer" alt=""></div>'
-            : '<div class="haha-auth-avatar-wrap lol-frame-' + rk.id + '"><div class="haha-auth-avatar-lg">' +
+            ? '<button type="button" class="haha-auth-avatar-wrap lol-frame-' + rk.id + ' haha-av-edit-btn" id="haha-banner-av-btn" title="Đổi ảnh đại diện"><img class="haha-auth-avatar-lg" src="' + escapeHtmlSafe(currentUser.avatar) + '" referrerpolicy="no-referrer" alt=""><span class="haha-av-cam-badge">📷</span></button>'
+            : '<button type="button" class="haha-auth-avatar-wrap lol-frame-' + rk.id + ' haha-av-edit-btn" id="haha-banner-av-btn" title="Đổi ảnh đại diện"><div class="haha-auth-avatar-lg">' +
               escapeHtmlSafe(String(currentUser.name).trim().slice(0, 2).toUpperCase()) +
-              "</div></div>";
+              '</div><span class="haha-av-cam-badge">📷</span></button>';
           loggedView.innerHTML =
             '<div class="haha-auth-profile-banner">' +
             avHtml +
             '  <div class="haha-profile-head-meta">' +
             '    <div class="haha-profile-name-row"><strong>' + escapeHtmlSafe(currentUser.name) + '</strong>' +
-            '      <span class="lol-rank-pill lol-rank-' + rk.id + '">' + rk.icon + ' ' + escapeHtmlSafe(rk.name) + '</span>' +
+            '      <span class="lol-rank-pill lol-rank-' + rk.id + '">' + rankImgHtml(rk, "lol-rank-emblem-sm") + '<span>' + escapeHtmlSafe(rk.name) + '</span></span>' +
             '    </div>' +
-            '    <div class="haha-mod-sub">' + providerLabel + ' · ' + rk.exp + ' EXP</div>' +
+            '    <div class="haha-profile-sub-row">' +
+            '      <span class="haha-mod-sub">' + providerLabel + ' · ' + rk.exp + ' EXP</span>' +
+            '      <button type="button" class="haha-quick-logout-btn" id="haha-banner-logout-btn">Đăng xuất</button>' +
+            '    </div>' +
             ownerTag +
             '  </div>' +
             '</div>' +
@@ -21569,6 +21843,18 @@
             '  <button type="button" class="haha-admin-tab' + (activeProfileTab === "settings" ? " is-active" : "") + '" data-ptab="settings">⚙️ Tài khoản</button>' +
             '</div>' +
             '<div id="haha-profile-tab-body"></div>';
+
+          const avBannerBtn = loggedView.querySelector("#haha-banner-av-btn");
+          if (avBannerBtn) avBannerBtn.addEventListener("click", triggerAvatarUploadPicker);
+          const quickLogout = loggedView.querySelector("#haha-banner-logout-btn");
+          if (quickLogout) {
+            quickLogout.addEventListener("click", function () {
+              saveUser(null);
+              activeModalScreen = "main";
+              renderModalState();
+              magicToast.show("Đã đăng xuất tài khoản.", 2400);
+            });
+          }
 
           loggedView.querySelectorAll("[data-ptab]").forEach(function (tb) {
             tb.addEventListener("click", function () {
@@ -21632,8 +21918,8 @@
             authStatusEl.textContent = "Vui lòng nhập tên đăng nhập (tối đa 16 ký tự).";
             return;
           }
-          if (!/^\d{4,6}$/.test(pinVal)) {
-            authStatusEl.textContent = "Mã PIN cần gồm 4 đến 6 chữ số để bảo vệ tài khoản của bạn.";
+          if (pinVal.length < 4 || pinVal.length > 16) {
+            authStatusEl.textContent = "Mật khẩu cần từ 4 đến 16 ký tự (chữ, số hoặc ký tự thường).";
             return;
           }
           const userKey = "guest_" + nameVal.toLowerCase().replace(/\s+/g, "_");
@@ -21646,7 +21932,7 @@
               userKey: userKey,
               name: nameVal,
               email: "",
-              avatar: "",
+              avatar: (res && res.avatar) ? String(res.avatar) : "",
               provider: "guest",
               totalScore: Number((res && res.totalScore) || 0),
               wins: Number((res && res.wins) || 0),
