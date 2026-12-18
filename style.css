@@ -4389,20 +4389,27 @@ html[data-season] .chapter-special::before {
 
 .puzzle-reward-badge {
   display: inline-block;
-  font-size: 0.84rem;
+  max-width: 100%;
+  font-size: clamp(0.72rem, 2.9vw, 0.84rem);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--berry);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .puzzle-reward-title {
   font-family: var(--font-script);
-  font-size: clamp(2rem, 7.5vw, 2.5rem);
+  font-size: clamp(1.22rem, 4.9vw, 1.88rem);
   font-weight: 400;
   color: var(--pine);
-  margin: 0 0 10px;
-  line-height: 1.2;
+  margin: 0 0 8px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .puzzle-reward-msg {
@@ -5188,16 +5195,7 @@ html[data-season] .closing-forest {
 }
 
 .playlist-theme-dot {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--berry);
-  border: 1.5px solid #FFFDF9;
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
-  transition: background-color 0.45s ease, transform 0.35s ease;
+  display: none !important;
 }
 
 body.sound-is-playing .playlist-toggle {
@@ -5305,7 +5303,7 @@ body.sound-is-playing .playlist-toggle {
   justify-content: center;
   padding: 20px 16px;
   opacity: 0;
-  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.18s ease-out;
 }
 
 .playlist-modal.is-open {
@@ -5316,11 +5314,9 @@ body.sound-is-playing .playlist-toggle {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 24%, rgba(223, 186, 112, 0.24), transparent 46%),
-    radial-gradient(circle at 18% 82%, rgba(142, 41, 51, 0.24), transparent 48%),
-    rgba(12, 18, 22, 0.86);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+    radial-gradient(circle at 50% 24%, rgba(223, 186, 112, 0.2), transparent 46%),
+    radial-gradient(circle at 18% 82%, rgba(142, 41, 51, 0.2), transparent 48%),
+    rgba(12, 18, 22, 0.88);
 }
 
 .playlist-stage {
@@ -13810,8 +13806,11 @@ summary,
 }
 
 .haha-vic-hero .puzzle-reward-title {
-  font-size: clamp(1.55rem, 6vw, 2.05rem);
+  font-size: clamp(1.16rem, 4.6vw, 1.62rem);
   margin: 4px 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .haha-vic-msg {
@@ -14009,4 +14008,1045 @@ summary,
   font-size: 0.84rem;
   color: #5b4637;
   margin-top: 4px;
+}
+
+/* ==========================================================================
+   CHỐNG ZOOM MOBILE + ĐĂNG NHẬP KHÁCH + KHUNG RANK LMHT (10 BẬC) +
+   TRUNG TÂM HỒ SƠ & BỘ SƯU TẬP 14 CHỦ ĐỀ + QUÀ VŨ TRỤ
+   ========================================================================== */
+@media (max-width: 768px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+.haha-profile-hub-card {
+  max-width: 560px;
+}
+
+.haha-guest-login-form {
+  margin-bottom: 10px;
+}
+
+.haha-guest-row {
+  display: grid;
+  grid-template-columns: 1.25fr 0.85fr;
+  gap: 8px;
+}
+
+@media (max-width: 440px) {
+  .haha-guest-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.haha-lb-mode-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.haha-lb-mode-tabs .haha-admin-tab {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  padding: 5px 11px;
+}
+
+/* --- 10 BẬC KHUNG AVATAR & HUY HIỆU LIÊN MINH HUYỀN THOẠI (LMHT) --- */
+.haha-auth-avatar-wrap {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  padding: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.haha-auth-avatar-wrap .haha-auth-avatar-lg {
+  width: 100%;
+  height: 100%;
+}
+
+.lol-frame-iron {
+  border: 2.5px solid #6e6c72 !important;
+  box-shadow: 0 0 0 2px #3b393e, 0 3px 8px rgba(59, 57, 62, 0.35) !important;
+}
+.lol-frame-bronze {
+  border: 2.5px solid #b56f45 !important;
+  box-shadow: 0 0 0 2px #6b3b20, 0 3px 10px rgba(164, 100, 65, 0.4) !important;
+}
+.lol-frame-silver {
+  border: 2.5px solid #b4c8d8 !important;
+  box-shadow: 0 0 0 2px #627a8c, 0 3px 10px rgba(142, 164, 181, 0.45) !important;
+}
+.lol-frame-gold {
+  border: 2.5px solid #f4c856 !important;
+  box-shadow: 0 0 0 2px #9e6f18, 0 0 12px rgba(244, 200, 86, 0.55) !important;
+}
+.lol-frame-platinum {
+  border: 2.5px solid #48d6cc !important;
+  box-shadow: 0 0 0 2px #146e6b, 0 0 12px rgba(45, 165, 163, 0.55) !important;
+}
+.lol-frame-emerald {
+  border: 2.5px solid #35dc8a !important;
+  box-shadow: 0 0 0 2px #0f683c, 0 0 14px rgba(31, 166, 102, 0.55) !important;
+}
+.lol-frame-diamond {
+  border: 2.5px solid #6fa3ff !important;
+  box-shadow: 0 0 0 2px #24499e, 0 0 14px rgba(77, 123, 243, 0.62) !important;
+}
+.lol-frame-master {
+  border: 2.5px solid #c67eff !important;
+  box-shadow: 0 0 0 2px #5c1e96, 0 0 16px rgba(156, 76, 224, 0.65) !important;
+}
+.lol-frame-grandmaster {
+  border: 2.5px solid #ff5c6c !important;
+  box-shadow: 0 0 0 2px #8a1422, 0 0 16px rgba(214, 52, 71, 0.68) !important;
+}
+.lol-frame-challenger {
+  border: 2.5px solid #ffe47a !important;
+  box-shadow: 0 0 0 2px #1e88e5, 0 0 18px rgba(242, 193, 78, 0.85) !important;
+}
+
+.lol-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.lol-rank-iron { background: #ecebef; color: #4d4a52; border: 1px solid #a29fa8; }
+.lol-rank-bronze { background: #f7e6dc; color: #7a4424; border: 1px solid #c4845d; }
+.lol-rank-silver { background: #eaf0f5; color: #425a6b; border: 1px solid #9ab0c1; }
+.lol-rank-gold { background: #fff5d6; color: #8c5e08; border: 1px solid #e5b842; }
+.lol-rank-platinum { background: #dff7f6; color: #0e6361; border: 1px solid #3ec4bc; }
+.lol-rank-emerald { background: #ddf7ea; color: #0c6438; border: 1px solid #2cc77b; }
+.lol-rank-diamond { background: #e3ecff; color: #1f4599; border: 1px solid #5e8ff7; }
+.lol-rank-master { background: #f2e4ff; color: #631e9e; border: 1px solid #b067f0; }
+.lol-rank-grandmaster { background: #ffe4e8; color: #9c1625; border: 1px solid #e64959; }
+.lol-rank-challenger { background: linear-gradient(135deg, #fff3bf, #d4efff); color: #7a4e00; border: 1px solid #e8b931; }
+
+.haha-profile-head-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.haha-profile-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.haha-profile-tabs {
+  margin-bottom: 12px;
+}
+
+.haha-rank-card {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #ffffff, #faf2e6);
+  border: 1.5px solid rgba(198, 155, 75, 0.42);
+  margin-bottom: 12px;
+}
+
+.haha-rank-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.haha-rank-emblem {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.haha-rank-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.haha-rank-meta strong {
+  font-size: 1rem;
+  color: #36271d;
+}
+
+.haha-rank-meta span {
+  font-size: 0.78rem;
+  color: #6b5545;
+}
+
+.haha-rank-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(66, 48, 36, 0.12);
+  overflow: hidden;
+}
+
+.haha-rank-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.haha-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.haha-stat-tile {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(66, 48, 36, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.haha-stat-tile strong {
+  font-size: 1.15rem;
+  color: var(--pine, #2c553b);
+}
+
+.haha-stat-tile span {
+  font-size: 0.76rem;
+  color: #6b5545;
+}
+
+.haha-lol-tiers-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(66, 48, 36, 0.08);
+}
+
+.haha-tier-dot {
+  font-size: 1rem;
+  opacity: 0.32;
+  transition: transform 0.2s ease;
+}
+
+.haha-tier-dot.is-done {
+  opacity: 0.82;
+}
+
+.haha-tier-dot.is-now {
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+/* --- BỘ SƯU TẬP 14 CHỦ ĐỀ (Ô KHÓA -> MỞ KHÓA) --- */
+.haha-collect-progress-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #5b4637;
+  margin-bottom: 8px;
+}
+
+.haha-collect-themes {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.haha-collect-themes .haha-admin-tab {
+  flex-shrink: 0;
+  font-size: 0.76rem;
+  padding: 5px 10px;
+}
+
+.haha-collect-sub {
+  font-size: 0.82rem;
+  color: #5b4637;
+  margin-bottom: 8px;
+}
+
+.haha-collect-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.haha-collect-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(66, 48, 36, 0.12);
+}
+
+.haha-collect-slot.is-locked {
+  background: rgba(66, 48, 36, 0.06);
+  border-style: dashed;
+  opacity: 0.82;
+}
+
+.haha-collect-slot.is-unlocked {
+  background: linear-gradient(180deg, #ffffff, #fff7e6);
+  border-color: var(--gold-bright, #c69b4b);
+}
+
+.haha-slot-ico {
+  font-size: 1.55rem;
+  line-height: 1.1;
+}
+
+.haha-slot-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #36271d;
+}
+
+.haha-slot-hint {
+  font-size: 0.7rem;
+  color: #6b5545;
+  line-height: 1.3;
+}
+
+.haha-cosmic-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1b1738, #3d2163);
+  color: #fff6dc;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.haha-cosmic-card {
+  background: radial-gradient(circle at 50% 15%, #2e1d5c 0%, #110d24 100%);
+  color: #fff8ea;
+  border: 2px solid #f4d795;
+  text-align: center;
+}
+
+.haha-cosmic-orb {
+  width: 82px;
+  height: 82px;
+  margin: 8px auto 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe89e, #c6862e 55%, #5b2c90 100%);
+  color: #ffffff;
+  font-size: 2.6rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0 28px rgba(244, 215, 149, 0.75);
+  transition: transform 0.35s ease;
+}
+
+.haha-cosmic-orb.is-burst {
+  transform: scale(1.18) rotate(360deg);
+}
+
+.haha-cosmic-title {
+  margin: 0 0 8px;
+  font-size: 1.08rem;
+  color: #ffe89e;
+}
+
+.haha-cosmic-sub {
+  margin: 0 0 14px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #ede6ff;
+}
+
+.haha-hist-sec {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(66, 48, 36, 0.1);
+  margin-bottom: 10px;
+}
+
+.haha-hist-sec h4 {
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+  color: var(--pine, #2c553b);
+}
+
+.haha-hist-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(66, 48, 36, 0.1);
+  font-size: 0.82rem;
+}
+
+.haha-hist-row:last-child {
+  border-bottom: none;
+}
+
+/* ==========================================================================
+   CHUÔNG THÔNG BÁO, HUY HIỆU SỐ RUNG TỎA SÁNG & BẠN BÈ / TIN NHẮN 1-1
+   ========================================================================== */
+.account-toggle {
+  overflow: visible !important;
+}
+
+.account-notif-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #d62839;
+  color: #ffffff;
+  border: 1.5px solid #fffdf8;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 15px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.account-toggle.has-unread-notif::before,
+.account-toggle.has-unread-notif::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-bright, #dfba70);
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+}
+
+.account-toggle.has-unread-notif.is-shimmer-pulse {
+  animation: playlistWiggleZoom 1.65s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.account-toggle.has-unread-notif.is-shimmer-pulse::before {
+  animation: playlistGlowWaveOuter 1.65s ease-out 1;
+}
+
+.account-toggle.has-unread-notif.is-shimmer-pulse::after {
+  animation: playlistSoftPulseOnce 1.4s ease-out 1;
+}
+
+.haha-head-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.haha-head-icon-btn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(66, 48, 36, 0.16);
+  background: #ffffff;
+  color: #423024;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.96rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.haha-head-icon-btn.is-active {
+  background: var(--pine, #4e7c5d);
+  border-color: var(--pine, #4e7c5d);
+  color: #ffffff;
+}
+
+.haha-head-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #d62839;
+  color: #ffffff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+}
+
+.haha-levelup-flash {
+  padding: 20px 14px;
+  border-radius: 18px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 10%, rgba(255, 224, 130, 0.55), #fff9eb 75%);
+  border: 2px solid var(--gold-bright, #d9a438);
+  margin-bottom: 10px;
+}
+
+.haha-lu-emblem {
+  font-size: 2.8rem;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.haha-levelup-flash strong {
+  display: block;
+  font-size: 1.12rem;
+  color: var(--berry, #8e2933);
+  margin-bottom: 6px;
+}
+
+.haha-levelup-flash p {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  color: #4a372a;
+}
+
+.haha-subscreen-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.haha-subscreen-bar .haha-mod-btn {
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: 0.8rem;
+}
+
+.haha-notif-list,
+.haha-social-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 52vh;
+  overflow-y: auto;
+}
+
+.haha-notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(66, 48, 36, 0.1);
+}
+
+.haha-notif-item.is-unread {
+  background: #fffaf0;
+  border-color: rgba(198, 155, 75, 0.55);
+}
+
+.haha-notif-item.is-levelup {
+  background: linear-gradient(135deg, #fff5d6, #ffffff);
+  border-color: #e5b842;
+}
+
+.haha-notif-ico {
+  font-size: 1.35rem;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+
+.haha-notif-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.haha-notif-body strong {
+  display: block;
+  font-size: 0.88rem;
+  color: #36271d;
+  margin-bottom: 3px;
+}
+
+.haha-notif-body p {
+  margin: 0 0 4px;
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: #5b4637;
+}
+
+.haha-notif-body small {
+  font-size: 0.72rem;
+  color: #8a7565;
+}
+
+.haha-notif-btns {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.haha-notif-btns .haha-mod-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+}
+
+.haha-social-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(66, 48, 36, 0.1);
+}
+
+.haha-social-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.86rem;
+}
+
+.haha-social-row .haha-mod-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+.haha-dm-peer-name {
+  font-size: 0.92rem;
+  color: var(--pine, #2c553b);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.haha-dm-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 180px;
+  max-height: 44vh;
+  overflow-y: auto;
+  padding: 10px;
+  border-radius: 14px;
+  background: #faf5ec;
+  border: 1px solid rgba(66, 48, 36, 0.1);
+  margin-bottom: 10px;
+}
+
+.haha-dm-bubble {
+  align-self: flex-start;
+  max-width: 82%;
+  padding: 8px 11px;
+  border-radius: 14px 14px 14px 4px;
+  background: #ffffff;
+  border: 1px solid rgba(66, 48, 36, 0.12);
+  font-size: 0.86rem;
+  color: #36271d;
+}
+
+.haha-dm-bubble.is-mine {
+  align-self: flex-end;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--pine, #4e7c5d);
+  border-color: var(--pine, #4e7c5d);
+  color: #fffdf8;
+}
+
+.haha-dm-bubble small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.68rem;
+  opacity: 0.72;
+}
+
+.haha-dm-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.haha-dm-form .haha-mod-input {
+  flex: 1;
+}
+
+/* ==========================================================================
+   THẺ KHỞI ĐỘNG MINI-GAME TỐI GIẢN + FULLSCREEN GAME ARENA + 4x4 / 2048 / XO
+   ========================================================================== */
+.haha-game-launcher {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 24px 20px 20px;
+  border-radius: 24px;
+  text-align: center;
+  background: linear-gradient(180deg, #fffdf9 0%, #f9f0e3 100%);
+  border: 1.5px solid rgba(198, 155, 75, 0.5);
+  box-shadow: 0 14px 32px rgba(43, 31, 26, 0.1);
+}
+
+.haha-launcher-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 196px;
+  min-height: 52px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  border: 2px solid var(--gold-bright, #dfba70);
+  background: linear-gradient(135deg, var(--pine, #1e4635) 0%, var(--pine-deep, #122e22) 100%);
+  color: #fffdf8;
+  font-family: inherit;
+  font-size: 1.06rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 10px 24px rgba(30, 70, 53, 0.28);
+  transition: transform 0.18s ease;
+}
+
+.haha-launcher-play-btn:active {
+  transform: scale(0.97);
+}
+
+.haha-launcher-title {
+  margin: 14px 0 6px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--pine, #1e4635);
+}
+
+.haha-launcher-guide {
+  margin: 0 0 14px;
+  font-size: 0.84rem;
+  line-height: 1.52;
+  color: #655042;
+}
+
+.haha-launcher-foot {
+  display: flex;
+  justify-content: center;
+}
+
+.haha-arena-modal {
+  padding: 10px;
+  z-index: 9850;
+}
+
+.haha-arena-card {
+  max-width: 560px;
+  width: 100%;
+  max-height: 94dvh;
+  padding: 14px 14px 18px;
+  border-radius: 24px;
+  border: 2px solid var(--gold-bright, #dfba70);
+  background: #fffaf2;
+  display: flex;
+  flex-direction: column;
+}
+
+.haha-arena-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.haha-arena-head-title {
+  min-width: 0;
+  flex: 1;
+}
+
+.haha-arena-head .haha-mod-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.haha-arena-mode-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.haha-arena-mode-bar .haha-admin-tab {
+  flex-shrink: 0;
+  font-size: 0.76rem;
+  padding: 5px 10px;
+}
+
+.haha-arena-diff-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.haha-diff-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #5b4637;
+}
+
+.haha-diff-btn {
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(66, 48, 36, 0.18);
+  background: #ffffff;
+  color: #423024;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.haha-diff-btn.is-active {
+  background: var(--pine, #1e4635);
+  border-color: var(--gold-bright, #dfba70);
+  color: #fffdf8;
+}
+
+.haha-arena-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.haha-arena-body .puzzle-shell {
+  margin: 0;
+  padding: 10px 8px 12px;
+  box-shadow: none;
+  border: none;
+  background: transparent;
+}
+
+.haha-arena-body .puzzle-board {
+  max-width: min(86vw, 390px);
+}
+
+.mg-catch-stage.is-tall-stage {
+  height: 380px !important;
+}
+
+.mg-catch-target.is-penalty-bomb {
+  background: radial-gradient(circle, #3b1c22, #180c0f) !important;
+  border: 2px solid #ff5c6c !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mg-bomb-ico {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.mg-memory-grid.is-hard-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  max-width: 380px;
+}
+
+/* Ghép hình 4×4 (Mức Khó) */
+.mg-puzzle4-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  width: min(86vw, 390px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--pine-deep, #122e22);
+  border: 2px solid var(--gold-bright, #dfba70);
+}
+
+.mg-p4-tile {
+  border: none;
+  border-radius: 8px;
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mg-p4-tile.is-empty {
+  background: rgba(255, 255, 255, 0.08);
+  cursor: default;
+}
+
+/* Trò chơi 2048 */
+.mg-2048-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(86vw, 360px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  padding: 10px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--pine, #1e4635) 88%, #1a1410);
+  border: 2px solid var(--gold-bright, #dfba70);
+  touch-action: none;
+}
+
+.mg-2048-cell {
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(1.1rem, 4.8vw, 1.55rem);
+  font-weight: 900;
+  color: #3a2a1f;
+  user-select: none;
+}
+
+.mg-2048-cell.v-2 { background: #faf2e4; color: #544032; }
+.mg-2048-cell.v-4 { background: #f5e2c2; color: #544032; }
+.mg-2048-cell.v-8 { background: #f3b178; color: #ffffff; }
+.mg-2048-cell.v-16 { background: #ee8959; color: #ffffff; }
+.mg-2048-cell.v-32 { background: #e6614f; color: #ffffff; }
+.mg-2048-cell.v-64 { background: #d63a3a; color: #ffffff; }
+.mg-2048-cell.v-128 { background: #edd06b; color: #3a2a1f; }
+.mg-2048-cell.v-256 { background: #ecc54a; color: #3a2a1f; }
+.mg-2048-cell.v-512 { background: #e8b525; color: #ffffff; }
+.mg-2048-cell.v-1024,
+.mg-2048-cell.v-2048 { background: #8e2933; color: #ffe89e; }
+
+/* Trò chơi Cờ Caro XO */
+.mg-xo-wrap {
+  max-width: 390px;
+  margin: 0 auto;
+}
+
+.mg-xo-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mg-xo-vs {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--pine, #1e4635);
+}
+
+.mg-xo-inv-btn {
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: 0.78rem;
+}
+
+.mg-xo-invite-box {
+  padding: 10px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(198, 155, 75, 0.45);
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mg-xo-grid {
+  display: grid;
+  gap: 8px;
+  width: min(84vw, 350px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  padding: 10px;
+  border-radius: 18px;
+  background: rgba(255, 253, 249, 0.94);
+  border: 2px solid var(--gold-bright, #dfba70);
+}
+
+.mg-xo-grid.is-size-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mg-xo-grid.is-size-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.mg-xo-cell {
+  border-radius: 12px;
+  border: 1.5px solid rgba(66, 48, 36, 0.16);
+  background: #ffffff;
+  font-size: clamp(1.35rem, 6vw, 2.2rem);
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mg-xo-grid.is-size-5 .mg-xo-cell {
+  font-size: clamp(1rem, 4.4vw, 1.4rem);
+  border-radius: 9px;
+}
+
+.mg-xo-cell.is-x {
+  color: var(--berry, #8e2933);
+  background: #fff4f5;
+}
+
+.mg-xo-cell.is-o {
+  color: var(--pine, #1e4635);
+  background: #eef8f2;
 }
