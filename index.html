@@ -37,7 +37,7 @@
 
   <link rel="preload" as="image" href="assets/photos/cover.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/photos/bg-christmas-soft.jpg">
-  <link rel="stylesheet" href="style.css?v=20261219a">
+  <link rel="stylesheet" href="style.css?v=20261219b">
 </head>
 
 <body>
@@ -475,30 +475,15 @@
           <span id="gemini-avatar" class="gemini-avatar" aria-hidden="true">🧚</span>
           <div>
             <h3 id="gemini-modal-title" class="gemini-title">Tiên Tuyết Bông</h3>
-            <span id="gemini-status-pill" class="gemini-status-pill">● Tiên nhỏ gác cây thông nhà Haha · Hỏi đáp mọi chủ
-              đề ✦</span>
+            <span id="gemini-status-pill" class="gemini-status-pill" hidden></span>
           </div>
         </div>
         <div class="gemini-head-actions">
-          <button type="button" id="gemini-settings-btn" class="gemini-icon-btn"
-            aria-label="Tùy chọn kết nối AI nâng cao"
-            title="Tùy chọn nâng cao (không bắt buộc nhập API key)">⚙️</button>
-          <button type="button" id="gemini-close" class="gemini-icon-btn" aria-label="Đóng hộp trò chuyện">✕</button>
+          <button type="button" id="gemini-close" class="gemini-icon-btn" aria-label="Đóng hộp trò chuyện"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
       </div>
 
-      <div id="gemini-settings-box" class="gemini-settings-box" hidden>
-        <p class="gemini-settings-note">
-          <strong>Mặc định tự do (không cần API key):</strong> Người bạn trong nhà tự trả lời mọi câu hỏi về bé Haha,
-          lịch Âm, thời tiết &amp; kết nối thẳng <strong>AI miễn phí</strong> cho mọi chủ đề đời sống.<br>
-          Chỉ cần dán API key riêng bên dưới nếu bạn muốn dùng tài khoản Google AI Studio cá nhân:
-        </p>
-        <div class="gemini-settings-row">
-          <input type="password" id="gemini-key-input" class="gemini-key-input"
-            placeholder="Dán Gemini API Key (AIza...) vào đây" autocomplete="off">
-          <button type="button" id="gemini-key-save" class="gemini-key-save">Lưu</button>
-        </div>
-      </div>
+      <div id="gemini-settings-box" class="gemini-settings-box" hidden></div>
 
       <div id="gemini-messages" class="gemini-messages" aria-live="polite"></div>
 
@@ -581,8 +566,13 @@
           height="56">
         <div class="pwa-modal-meta">
           <h3 id="pwa-modal-title" class="pwa-modal-title">Cài App Bé Haha ♥</h3>
-          <p class="pwa-modal-sub">Mở toàn màn hình mượt như App thật · Tự cập nhật ảnh mới · 0 MB nặng máy</p>
+          <p class="pwa-modal-sub">Chọn thiết bị bên dưới · Mở toàn màn hình mượt như App thật · 0 MB nặng máy</p>
         </div>
+      </div>
+      <div class="pwa-platform-tabs" id="pwa-platform-tabs" role="tablist" aria-label="Chọn thiết bị cài App">
+        <button type="button" class="pwa-plat-btn is-active" data-pwa-plat="android" role="tab">🤖 Android</button>
+        <button type="button" class="pwa-plat-btn" data-pwa-plat="ios" role="tab">🍎 iPhone / iOS</button>
+        <button type="button" class="pwa-plat-btn" data-pwa-plat="desktop" role="tab">💻 Máy tính</button>
       </div>
       <div id="pwa-install-steps" class="pwa-install-steps"></div>
       <div class="pwa-modal-actions">
@@ -862,8 +852,8 @@
   <!-- Lớp sinh vật & bất ngờ tương tác ngẫu nhiên theo 14 dịp lễ (chỉ hiện ở trang chính / mục lục / thời tiết / nhạc, tự ẩn khi xem ảnh hoặc video) -->
   <div id="critter-layer" class="critter-layer" aria-hidden="true"></div>
 
-  <script src="content.js?v=20261219a" defer></script>
-  <script src="app.js?v=20261219a" defer></script>
+  <script src="content.js?v=20261219b" defer></script>
+  <script src="app.js?v=20261219b" defer></script>
 </body>
 
 </html>

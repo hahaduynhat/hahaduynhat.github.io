@@ -13,16 +13,17 @@
     document.addEventListener("gesturechange", function (e) { e.preventDefault(); }, { passive: false });
   } catch (e) { }
 
-  // Khóa cuộn trang nền tập trung cho mọi hộp thoại / drawer (chống lăn trang ngoài trên iOS & Android)
+  // Khóa cuộn trang nền & tạm dừng hoạt ảnh nền tập trung cho mọi hộp thoại / drawer / game
   function syncBodyScrollLock() {
     try {
       const hasOpenModal = Boolean(
         document.querySelector(
-          ".haha-mod-modal:not([hidden]), #lightbox:not([hidden]), #gemini-modal:not([hidden]), #badge-modal:not([hidden]), #toc-drawer:not([hidden]), #weather-drawer:not([hidden]), #playlist-modal:not([hidden]), #story-modal:not([hidden]), .lightbox:not([hidden])"
+          ".haha-mod-modal:not([hidden]), #lightbox:not([hidden]), #gemini-modal:not([hidden]), #badge-modal:not([hidden]), #toc-drawer:not([hidden]), #weather-drawer:not([hidden]), #playlist-modal:not([hidden]), #story-modal:not([hidden]), #pwa-install-modal:not([hidden]), #hero-cover-sheet:not([hidden]), #candle-modal:not([hidden]), #mystery-modal:not([hidden]), .lightbox:not([hidden])"
         )
       );
       document.documentElement.classList.toggle("no-scroll", hasOpenModal);
       document.body.classList.toggle("no-scroll", hasOpenModal);
+      document.body.classList.toggle("haha-overlay-open", hasOpenModal);
     } catch (e) { }
   }
   window.__hahaSyncScrollLock = syncBodyScrollLock;
@@ -32,7 +33,17 @@
     function (ev) {
       if (!document.body.classList.contains("no-scroll")) return;
       const t = ev.target;
-      if (t && t.closest && (t.closest(".haha-mod-backdrop") || t.closest(".lightbox-backdrop") || t.closest(".toc-backdrop") || t.closest(".gemini-backdrop"))) {
+      if (
+        t &&
+        t.closest &&
+        (t.closest(".haha-mod-backdrop") ||
+          t.closest(".lightbox-backdrop") ||
+          t.closest(".toc-backdrop") ||
+          t.closest(".gemini-backdrop") ||
+          t.closest(".playlist-modal-backdrop") ||
+          t.closest(".pwa-modal-backdrop") ||
+          t.closest(".weather-drawer-backdrop"))
+      ) {
         ev.preventDefault();
       }
     },
@@ -5348,7 +5359,7 @@
           '<div class="haha-mod-card">' +
           '  <div class="haha-mod-head">' +
           '    <div><h3 class="haha-mod-title">❤️ Mọi người đã thả cảm xúc</h3></div>' +
-          '    <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
+          '    <button type="button" class="haha-mod-close" aria-label="Đóng"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
           '  </div>' +
           '  <div class="haha-react-quickbar" id="haha-react-who-quickbar"></div>' +
           '  <div class="haha-react-breakdown" id="haha-react-who-breakdown"></div>' +
@@ -5498,7 +5509,7 @@
           '<div class="haha-mod-card haha-photo-cmt-card">' +
           '  <div class="haha-mod-head">' +
           '    <div><h3 class="haha-mod-title">💬 Bình luận về ảnh này</h3></div>' +
-          '    <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
+          '    <button type="button" class="haha-mod-close" aria-label="Đóng"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
           '  </div>' +
           '  <div class="haha-lb-comment-list" id="haha-photo-cmt-list"></div>' +
           '  <form class="haha-mod-form" id="haha-photo-cmt-form">' +
@@ -5960,7 +5971,7 @@
           '<div class="haha-mod-card">' +
           '  <div class="haha-mod-head">' +
           '    <div><h3 class="haha-mod-title">❤️ Tổng Cảm Xúc Toàn Trang</h3></div>' +
-          '    <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
+          '    <button type="button" class="haha-mod-close" aria-label="Đóng"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
           '  </div>' +
           '  <div class="haha-global-react-hero" id="haha-global-react-hero"></div>' +
           '  <div class="haha-react-who-list" id="haha-global-react-list"></div>' +
@@ -6601,7 +6612,7 @@
     logoWrap.appendChild(logoImg);
     nameHeading.appendChild(logoWrap);
 
-    // Nhấn đúp (2 lần nhanh) chữ HAHA -> đổi mượt Trời Sáng ↔ Trời Đêm · Chạm 5 lần liên tiếp -> Cơn mưa sticker Haha!
+    // Nhấn đúp (2 lần nhanh) chữ HAHA -> tung sticker + đổi mượt Trời Sáng ↔ Trời Đêm tức thì · Chạm 5 lần liên tiếp -> Cơn mưa sticker lớn!
     let logoTapCount = 0;
     let logoTapTimer = null;
     let logoDoubleTimer = null;
@@ -6621,22 +6632,24 @@
         return;
       }
       if (logoTapCount === 2) {
-        // Đợi 270ms để chắc chắn khách dừng ở 2 chạm (nhấn đúp) chứ không đang bấm tiếp lên 5 chạm
+        // Nhạy tức thì (180ms): vừa tung sticker Haha vui nhộn vừa chuyển mượt Trời Sáng ↔ Đêm!
         logoDoubleTimer = setTimeout(function () {
           if (logoTapCount === 2) {
             logoTapCount = 0;
+            hahaStickers.spawnBurst(pos.x, pos.y, 6);
+            spawnSnowBurst(pos.x, pos.y, 10);
             if (typeof window.__hahaToggleDayNight === "function") {
               window.__hahaToggleDayNight(true);
             }
           }
-        }, 270);
+        }, 180);
       } else {
         spawnSnowBurst(pos.x, pos.y, 6);
         festiveAudio.playSparkle();
       }
       logoTapTimer = setTimeout(function () {
         logoTapCount = 0;
-      }, 2400);
+      }, 2200);
     });
     inner.appendChild(nameHeading);
 
@@ -9707,7 +9720,7 @@
         '<div class="haha-mod-card">' +
         '  <div class="haha-mod-head">' +
         '    <div><h3 class="haha-mod-title" id="haha-lb-modal-title">🏆 Bảng Xếp Hạng</h3></div>' +
-        '    <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
+        '    <button type="button" class="haha-mod-close" aria-label="Đóng"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
         '  </div>' +
         '  <div class="haha-lb-mode-tabs" id="haha-lb-mode-tabs"></div>' +
         '  <div class="haha-game-lb-list" id="haha-lb-modal-list"></div>' +
@@ -9769,7 +9782,7 @@
         avWrap.textContent = String(r.name || "H").trim().slice(0, 1).toUpperCase();
       }
       if (typeof window.__hahaGetStatusDotEl === "function") {
-        const stKey = r.userKey || (isMe ? curKey : "");
+        const stKey = r.userKey || (isMe ? curUserKey : "");
         const stDot = window.__hahaGetStatusDotEl(stKey, isMe);
         if (stDot) avWrap.appendChild(stDot);
       }
@@ -10082,6 +10095,18 @@
               const byMode = (d.leaderboardsByMode && typeof d.leaderboardsByMode === "object") ? d.leaderboardsByMode : cachedLeaderboardsByMode;
               try { localStorage.setItem(LB_LOCAL_KEY, JSON.stringify({ all: d.leaderboard, byMode: byMode })); } catch (e) { }
               renderLeaderboardRows(d.leaderboard, byMode);
+              // Vinh danh chúc mừng khi người chơi đạt mốc TOP 1 bảng xếp hạng của trò chơi hoặc tổng BXH!
+              const myKeyLow = String(curU.userKey || curU.name || "").trim().toLowerCase();
+              const modeTop = Array.isArray(byMode && byMode[modeKey]) && byMode[modeKey][0];
+              const allTop = d.leaderboard[0];
+              const isModeTop1 = !!(modeTop && String(modeTop.userKey || modeTop.name || "").trim().toLowerCase() === myKeyLow);
+              const isAllTop1 = !!(allTop && String(allTop.userKey || allTop.name || "").trim().toLowerCase() === myKeyLow);
+              if (isModeTop1 || isAllTop1) {
+                const topLabel = isModeTop1 ? (GAME_MODE_LABELS[modeKey] || "trò chơi này") : "Toàn Nhà Haha";
+                confettiField.launchGrandCelebration();
+                festiveAudio.playCelebrationFanfare(true);
+                magicToast.show("👑 CHÚC MỪNG QUÁN QUÂN TOP 1! " + curU.name + " đang dẫn đầu BXH " + topLabel + " — quá đỉnh luôn ♥", 4800);
+              }
             }
           })
           .catch(function () { });
@@ -12861,18 +12886,30 @@
     const submitBtn = document.getElementById("song-send-submit");
 
     if (sendToggle && sendForm) {
+      const seasonBoxEl = document.getElementById("season-switcher");
+      const listBoxEl = document.getElementById("playlist-list");
+      const nowPlayEl = document.getElementById("playlist-now-playing");
+      function setSendSongMode(openSend) {
+        sendForm.hidden = !openSend;
+        sendToggle.setAttribute("aria-expanded", openSend ? "true" : "false");
+        sendToggle.innerHTML = openSend
+          ? '<span aria-hidden="true">←</span> Quay lại chọn chủ đề &amp; bài hát'
+          : '<span aria-hidden="true">♫</span> Gửi 1 bài hát tới bé Ha';
+        if (seasonBoxEl) seasonBoxEl.hidden = openSend;
+        if (listBoxEl) listBoxEl.hidden = openSend;
+        if (nowPlayEl) nowPlayEl.hidden = openSend;
+      }
       sendToggle.addEventListener("click", function () {
         const willOpen = sendForm.hidden;
-        sendForm.hidden = !willOpen;
-        sendToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        setSendSongMode(willOpen);
         if (willOpen) {
           setTimeout(function () {
-            try {
-              sendForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            } catch (e) { }
             if (titleInput) titleInput.focus({ preventScroll: true });
           }, 70);
         }
+      });
+      window.addEventListener("haha:playlist-closed", function () {
+        setSendSongMode(false);
       });
     }
 
@@ -12949,7 +12986,7 @@
       }
       renderList();
       modal.hidden = false;
-      document.body.classList.add("no-scroll");
+      syncBodyScrollLock();
       toggleBtn.setAttribute("aria-expanded", "true");
       festiveAudio.playSparkle();
       requestAnimationFrame(function () {
@@ -12964,10 +13001,30 @@
     function closeModal() {
       modal.classList.remove("is-open");
       toggleBtn.setAttribute("aria-expanded", "false");
-      document.body.classList.remove("no-scroll");
+      try { window.dispatchEvent(new CustomEvent("haha:playlist-closed")); } catch (e) { }
       closeTimer = setTimeout(function () {
         modal.hidden = true;
+        syncBodyScrollLock();
       }, 190);
+      syncBodyScrollLock();
+    }
+
+    // Hiệu ứng biểu tượng đặc trưng lặp nhẹ mỗi 8.5s trên nút Chọn Chủ đề & Nhạc (tự dừng khi mở hộp thoại)
+    if (toggleBtn && !prefersReducedMotion) {
+      if (!toggleBtn.querySelector(".playlist-fx-overlay")) {
+        const fxOverlay = el("span", "playlist-fx-overlay");
+        fxOverlay.setAttribute("aria-hidden", "true");
+        toggleBtn.appendChild(fxOverlay);
+      }
+      setInterval(function () {
+        if (document.hidden || document.body.classList.contains("haha-overlay-open")) return;
+        toggleBtn.classList.remove("is-theme-fx");
+        void toggleBtn.offsetWidth;
+        toggleBtn.classList.add("is-theme-fx");
+        setTimeout(function () {
+          toggleBtn.classList.remove("is-theme-fx");
+        }, 2100);
+      }, 8500);
     }
 
     toggleBtn.addEventListener("click", openModal);
@@ -17454,12 +17511,8 @@
       toggleBtn.title = "Trò chuyện cùng " + friend.name + " (" + friend.role + ")";
       inputEl.placeholder = "Nhắn hỏi " + friend.shortName + " về Haha hoặc bất cứ điều gì...";
       if (statusPill) {
-        const api = getApiConfig();
-        if (api.proxyUrl || api.apiKey) {
-          statusPill.textContent = "● " + friend.role + " · Gemini API riêng";
-        } else {
-          statusPill.textContent = "● " + friend.role + " · Hỏi đáp mọi chủ đề ✦";
-        }
+        statusPill.textContent = "";
+        statusPill.hidden = true;
       }
       document.querySelectorAll(".inline-gemini-btn").forEach(function (b) {
         const base = b.dataset.baseTopicLabel || "về mục này";
@@ -18062,9 +18115,8 @@
       loadUserGeminiHistory(false);
       modal.hidden = false;
       toggleBtn.setAttribute("aria-expanded", "true");
-      document.body.classList.add("no-scroll");
+      syncBodyScrollLock();
       updateStatusPill();
-      ensurePuterSdk();
       // Đảm bảo gợi ý luôn hiện rõ khi mở lên
       if (suggestionsEl && (!suggestionsEl.childElementCount || !skipWelcome)) {
         renderTopicChips(null);
@@ -20831,54 +20883,82 @@
       magicToast.show("🎉 Đã cài App Bé Haha ♥ lên màn hình chính thành công!", 3800);
     });
 
-    function buildStepsHtml() {
+    const platTabsWrap = document.getElementById("pwa-platform-tabs");
+    let activePwaPlat = "android";
+
+    function detectDefaultPwaPlatform() {
       const ua = navigator.userAgent || "";
-      const isInApp = /Zalo|FBAN|FBAV|Instagram|Line|MicroMessenger|Twitter/i.test(ua);
       const isIos = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const isAndroid = /Android/i.test(ua);
+      if (isIos) return "ios";
+      if (isAndroid) return "android";
+      return "desktop";
+    }
 
-      if (isInApp) {
+    function buildStepsHtml(plat) {
+      const ua = navigator.userAgent || "";
+      const isInApp = /Zalo|FBAN|FBAV|Instagram|Line|MicroMessenger|Twitter/i.test(ua);
+      const p = plat || detectDefaultPwaPlatform();
+
+      const inAppHint = isInApp
+        ? '<div class="pwa-step-item is-tip"><span class="pwa-step-num">!</span><span>Bạn đang mở trong <strong>Zalo / Facebook</strong>: hãy bấm <strong>⋯</strong> góc trên phải → chọn <strong>Mở bằng ' + (p === "ios" ? "Safari" : "Chrome") + '</strong> trước nhé!</span></div>'
+        : "";
+
+      if (p === "ios") {
         return (
-          '<div class="pwa-step-item"><span class="pwa-step-num">1</span><span>Bạn đang mở link trong <strong>Zalo / Facebook</strong>. Hãy chạm dấu <strong>⋯</strong> ở góc trên phải rồi chọn <strong>“Mở bằng Safari”</strong> (iPhone) hoặc <strong>“Mở bằng Chrome”</strong> (Android).</span></div>' +
-          '<div class="pwa-step-item"><span class="pwa-step-num">2</span><span>Sau khi mở sang Safari / Chrome, chạm lại nút <strong>📲 Cài App Bé Haha</strong> để thêm biểu tượng ra màn hình chính nhé!</span></div>'
+          inAppHint +
+          '<div class="pwa-step-item"><span class="pwa-step-num">1</span><span>Mở trang bằng trình duyệt <strong>Safari</strong> trên iPhone / iPad, chạm biểu tượng <strong>Chia sẻ (⬆️ trong ô vuông)</strong> ở thanh dưới cùng.</span></div>' +
+          '<div class="pwa-step-item"><span class="pwa-step-num">2</span><span>Kéo xuống chọn <strong>“Thêm vào MH chính”</strong> (Add to Home Screen) → bấm <strong>Thêm</strong> để cài App Bé Haha mượt 60fps!</span></div>'
         );
       }
-      if (isIos) {
+      if (p === "android") {
         return (
-          '<div class="pwa-step-item"><span class="pwa-step-num">1</span><span>Chạm vào biểu tượng <strong>Chia sẻ (⬆️ trong ô vuông)</strong> ở thanh dưới cùng trình duyệt Safari.</span></div>' +
-          '<div class="pwa-step-item"><span class="pwa-step-num">2</span><span>Kéo nhẹ xuống chọn <strong>“Thêm vào MH chính”</strong> (Add to Home Screen) → bấm <strong>Thêm</strong> là có ngay icon Bé Haha ngoài màn hình!</span></div>'
-        );
-      }
-      if (isAndroid) {
-        return (
-          '<div class="pwa-step-item"><span class="pwa-step-num">1</span><span>Bấm nút <strong>“📲 Cài đặt ngay (1 chạm)”</strong> bên dưới — hoặc chạm dấu <strong>⋮</strong> góc trên phải Chrome.</span></div>' +
-          '<div class="pwa-step-item"><span class="pwa-step-num">2</span><span>Chọn <strong>“Cài đặt ứng dụng”</strong> (Install app) → <strong>Cài đặt</strong> để đưa App Bé Haha ra màn hình chính nhé!</span></div>'
+          inAppHint +
+          '<div class="pwa-step-item"><span class="pwa-step-num">1</span><span>Trên <strong>Android (Chrome / Samsung Internet)</strong>: bấm nút <strong>“📲 Cài đặt ngay (1 chạm)”</strong> bên dưới — hoặc chạm dấu <strong>⋮</strong> ở góc trên phải trình duyệt.</span></div>' +
+          '<div class="pwa-step-item"><span class="pwa-step-num">2</span><span>Chọn <strong>“Cài đặt ứng dụng”</strong> (Install App) → <strong>Cài đặt</strong>. App tự cập nhật ảnh mới, mở toàn màn hình chuẩn như file APK mà không cần tải file nặng máy!</span></div>'
         );
       }
       return (
-        '<div class="pwa-step-item"><span class="pwa-step-num">1</span><span>Trên máy tính, bấm nút <strong>“📲 Cài đặt ngay”</strong> bên dưới hoặc biểu tượng <strong>⊕</strong> ở góc phải thanh địa chỉ Chrome / Edge.</span></div>' +
-        '<div class="pwa-step-item"><span class="pwa-step-num">2</span><span>Xác nhận <strong>Cài đặt</strong> để mở Nhật ký Bé Haha thành cửa sổ ứng dụng riêng cực gọn mượt!</span></div>'
+        '<div class="pwa-step-item"><span class="pwa-step-num">1</span><span>Trên <strong>Máy tính (Windows / macOS)</strong>: mở bằng <strong>Chrome hoặc Edge</strong>, bấm nút <strong>“📲 Cài đặt ngay”</strong> bên dưới hoặc biểu tượng <strong>⊕</strong> ở góc phải thanh địa chỉ.</span></div>' +
+        '<div class="pwa-step-item"><span class="pwa-step-num">2</span><span>Bấm <strong>Cài đặt</strong> để tạo biểu tượng App Bé Haha ngay trên màn hình Desktop — chạy cửa sổ riêng mượt mà đầy đủ hiệu ứng!</span></div>'
       );
+    }
+
+    function selectPwaPlatform(plat) {
+      activePwaPlat = plat || detectDefaultPwaPlatform();
+      if (platTabsWrap) {
+        platTabsWrap.querySelectorAll("[data-pwa-plat]").forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.dataset.pwaPlat === activePwaPlat);
+        });
+      }
+      if (stepsEl) stepsEl.innerHTML = buildStepsHtml(activePwaPlat);
+      if (nativeBtn) nativeBtn.hidden = !(deferredPrompt && activePwaPlat !== "ios");
+    }
+
+    if (platTabsWrap) {
+      platTabsWrap.querySelectorAll("[data-pwa-plat]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectPwaPlatform(btn.dataset.pwaPlat);
+        });
+      });
     }
 
     function openPwaModal() {
       if (!modal) return;
-      // Nếu đang mở Mục lục thì đóng lại cho gọn mắt
       const tocDrawer = document.getElementById("toc-drawer");
       if (tocDrawer && !tocDrawer.hidden) {
         const tocClose = document.getElementById("toc-close");
         if (tocClose) tocClose.click();
       }
-      if (stepsEl) stepsEl.innerHTML = buildStepsHtml();
-      if (nativeBtn) nativeBtn.hidden = !deferredPrompt;
+      selectPwaPlatform(detectDefaultPwaPlatform());
       modal.hidden = false;
-      document.body.classList.add("no-scroll");
+      syncBodyScrollLock();
     }
 
     function closePwaModal() {
       if (!modal || modal.hidden) return;
       modal.hidden = true;
-      document.body.classList.remove("no-scroll");
+      syncBodyScrollLock();
     }
 
     async function triggerInstallOrGuide() {
@@ -21456,11 +21536,12 @@
       clap: { emoji: "👏", label: "Tuyệt vời" },
     };
     window.__hahaUserStatuses = window.__hahaUserStatuses || {};
+    window.__hahaUserLastActive = window.__hahaUserLastActive || {};
 
     function getDiscordStatusMeta(statusId) {
-      const clean = String(statusId || "online").trim().toLowerCase();
-      if (clean === "offline") return DISCORD_STATUSES[5];
-      return DISCORD_STATUSES.find(function (s) { return s.id === clean; }) || DISCORD_STATUSES[0];
+      const clean = String(statusId || "offline").trim().toLowerCase();
+      if (clean === "offline" || clean === "invisible") return DISCORD_STATUSES[5];
+      return DISCORD_STATUSES.find(function (s) { return s.id === clean; }) || DISCORD_STATUSES[5];
     }
 
     function resolveUserPublicStatus(userKey, isSelf) {
@@ -21472,9 +21553,33 @@
         return getDiscordStatusMeta(currentUser.status || "online");
       }
       if (k && window.__hahaUserStatuses && window.__hahaUserStatuses[k]) {
-        return getDiscordStatusMeta(window.__hahaUserStatuses[k]);
+        const rawSt = String(window.__hahaUserStatuses[k]).trim().toLowerCase();
+        const lastTs = Number((window.__hahaUserLastActive && window.__hahaUserLastActive[k]) || 0);
+        // Nếu có mốc lastActiveAt quá 3 phút thì coi là ngoại tuyến (chấm xám)
+        if (lastTs > 0 && (Date.now() - lastTs) > 180000) {
+          return DISCORD_STATUSES[5];
+        }
+        return getDiscordStatusMeta(rawSt);
       }
-      return getDiscordStatusMeta("online");
+      // Mặc định: không đăng nhập / không có tín hiệu online thật -> Ngoại tuyến (chấm xám)
+      return DISCORD_STATUSES[5];
+    }
+
+    function formatLastActiveText(userKey, statusId) {
+      const st = getDiscordStatusMeta(statusId);
+      if (st.id !== "invisible" && st.id !== "offline") {
+        return st.id === "online" ? "Đang hoạt động" : st.label;
+      }
+      const k = String(userKey || "").trim().toLowerCase();
+      const ts = Number((window.__hahaUserLastActive && window.__hahaUserLastActive[k]) || 0);
+      if (!ts) return "Đang ngoại tuyến";
+      const diffMin = Math.max(1, Math.floor((Date.now() - ts) / 60000));
+      if (diffMin < 60) return "Hoạt động " + diffMin + " phút trước";
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return "Hoạt động " + diffHr + " giờ trước";
+      const diffDay = Math.floor(diffHr / 24);
+      if (diffDay === 1) return "Hoạt động hôm qua";
+      return "Hoạt động " + diffDay + " ngày trước";
     }
 
     function buildDiscordDotHtml(statusId, extraCls) {
@@ -21827,13 +21932,17 @@
             socialState.xoInvites = Array.isArray(d.xoInvites) ? d.xoInvites : [];
             socialState.unreadDmCount = Number(d.unreadDmCount || 0);
             socialState.members.forEach(function (m) {
-              if (m && m.userKey && m.status) {
-                window.__hahaUserStatuses[String(m.userKey).toLowerCase()] = m.status;
+              if (m && m.userKey) {
+                const mk = String(m.userKey).toLowerCase();
+                if (m.status) window.__hahaUserStatuses[mk] = m.status;
+                if (m.lastActiveAt) window.__hahaUserLastActive[mk] = Number(m.lastActiveAt);
               }
             });
             socialState.friends.forEach(function (f) {
-              if (f && f.userKey && f.status) {
-                window.__hahaUserStatuses[String(f.userKey).toLowerCase()] = f.status;
+              if (f && f.userKey) {
+                const fk = String(f.userKey).toLowerCase();
+                if (f.status) window.__hahaUserStatuses[fk] = f.status;
+                if (f.lastActiveAt) window.__hahaUserLastActive[fk] = Number(f.lastActiveAt);
               }
             });
             renderToggleIcon();
@@ -21891,7 +22000,7 @@
         '    <button type="button" class="haha-head-icon-btn" id="haha-btn-dm" aria-label="Tin nhắn bạn bè" title="Bạn bè & Tin nhắn" hidden>' +
         '      <span aria-hidden="true">💬</span><span class="haha-head-dot" id="haha-dm-dot" hidden></span>' +
         '    </button>' +
-        '    <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
+        '    <button type="button" class="haha-mod-close" aria-label="Đóng"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
         '  </div>' +
         '</div>' +
         '<div id="haha-levelup-flash" class="haha-levelup-flash" hidden></div>' +
@@ -22199,13 +22308,14 @@
         if (activeChatFriend) {
           const fr = activeChatFriend;
           const frSt = resolveUserPublicStatus(fr.userKey, false);
+          const frActiveText = formatLastActiveText(fr.userKey, frSt.id);
           const msgs = socialState.messagesByFriend[fr.userKey] || [];
           dmView.innerHTML =
             '<div class="haha-subscreen-bar">' +
             '  <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-dm-back-list">← Danh sách bạn</button>' +
             '  <div class="haha-dm-peer-head">' +
             '    <strong class="haha-dm-peer-name">' + escapeHtmlSafe(fr.name) + '</strong>' +
-            '    <span class="haha-dc-inline-tag">' + buildDiscordDotHtml(frSt.id, "is-inline") + ' ' + escapeHtmlSafe(frSt.short) + '</span>' +
+            '    <span class="haha-dc-inline-tag">' + buildDiscordDotHtml(frSt.id, "is-inline") + ' ' + escapeHtmlSafe(frActiveText) + '</span>' +
             '  </div>' +
             '</div>' +
             '<div class="haha-dm-thread" id="haha-dm-thread">' +
@@ -22337,6 +22447,8 @@
                     .then(function (d) {
                       if (d && Array.isArray(d.messages)) {
                         socialState.messagesByFriend[target.userKey] = d.messages;
+                        if (d.peerStatus) window.__hahaUserStatuses[String(target.userKey).toLowerCase()] = d.peerStatus;
+                        if (d.peerLastActiveAt) window.__hahaUserLastActive[String(target.userKey).toLowerCase()] = Number(d.peerLastActiveAt);
                         socialState.unreadDmCount = 0;
                         renderToggleIcon();
                         updateHeadButtons();
@@ -22441,11 +22553,12 @@
               const actionHtml = isFr
                 ? '<span class="haha-mod-sub">✓ Bạn bè</span>'
                 : isInc
-                  ? '<span class="haha-mod-sub">Đã mời bạn · Xem tab Bạn bè</span>'
+                  ? '<div class="haha-social-btns"><button type="button" class="haha-mod-btn haha-mod-btn-primary" data-dir-fr-act="accept" data-dir-fr-key="' + escapeHtmlSafe(m.userKey) + '">✓ Đồng ý</button><button type="button" class="haha-mod-btn haha-mod-btn-ghost" data-dir-fr-act="decline" data-dir-fr-key="' + escapeHtmlSafe(m.userKey) + '">Từ chối</button></div>'
                   : isSent
-                    ? '<span class="haha-mod-sub">⏳ Đã gửi lời mời</span>'
+                    ? '<button type="button" class="haha-mod-btn haha-mod-btn-ghost haha-cancel-fr-btn" data-cancel-fr="' + escapeHtmlSafe(m.userKey) + '" data-cancel-nm="' + escapeHtmlSafe(m.name) + '">✕ Hủy lời mời</button>'
                     : '<button type="button" class="haha-mod-btn haha-mod-btn-primary" data-add-fr="' + escapeHtmlSafe(m.userKey) + '" data-add-nm="' + escapeHtmlSafe(m.name) + '">➕ Kết bạn</button>';
-              return '<div class="haha-social-row"><div class="haha-social-user">' + av + '<div class="haha-social-user-meta"><strong>' + escapeHtmlSafe(m.name) + '</strong><span class="haha-dc-inline-tag">' + escapeHtmlSafe(mSt.icon + " " + mSt.short) + '</span></div></div>' + actionHtml + '</div>';
+              const activeTagTxt = formatLastActiveText(m.userKey, mSt.id);
+              return '<div class="haha-social-row"><div class="haha-social-user">' + av + '<div class="haha-social-user-meta"><strong>' + escapeHtmlSafe(m.name) + '</strong><span class="haha-dc-inline-tag">' + escapeHtmlSafe(activeTagTxt) + '</span></div></div>' + actionHtml + '</div>';
             }).join("");
             dirHost.querySelectorAll("[data-add-fr]").forEach(function (b) {
               b.addEventListener("click", function () {
@@ -22465,11 +22578,62 @@
                 })
                   .then(function (r) { return r.json(); })
                   .then(function () {
-                    socialState.outgoing.push({ toKey: toKey });
+                    socialState.outgoing.push({ toKey: toKey, name: toName });
                     magicToast.show("🤝 Đã gửi lời mời kết bạn tới " + toName + "!", 2600);
                     drawDir(searchInp.value);
                   })
                   .catch(function () { b.disabled = false; });
+              });
+            });
+            dirHost.querySelectorAll("[data-cancel-fr]").forEach(function (cb) {
+              cb.addEventListener("click", function () {
+                const toKey = cb.dataset.cancelFr;
+                const toName = cb.dataset.cancelNm || toKey;
+                cb.disabled = true;
+                fetch(getUserApiUrl(), {
+                  method: "POST",
+                  headers: { "Content-Type": "text/plain;charset=utf-8" },
+                  body: JSON.stringify({
+                    type: "friend_cancel",
+                    fromKey: currentUser.userKey,
+                    toKey: toKey,
+                  }),
+                })
+                  .then(function (r) { return r.json(); })
+                  .then(function () {
+                    socialState.outgoing = (socialState.outgoing || []).filter(function (o) {
+                      return String(o.toKey || "").toLowerCase() !== String(toKey || "").toLowerCase();
+                    });
+                    magicToast.show("Đã hủy lời mời kết bạn với " + toName + ".", 2400);
+                    drawDir(searchInp.value);
+                  })
+                  .catch(function () { cb.disabled = false; });
+              });
+            });
+            dirHost.querySelectorAll("[data-dir-fr-act]").forEach(function (fb) {
+              fb.addEventListener("click", function () {
+                const act = fb.dataset.dirFrAct;
+                const fromKey = fb.dataset.dirFrKey;
+                fb.disabled = true;
+                fetch(getUserApiUrl(), {
+                  method: "POST",
+                  headers: { "Content-Type": "text/plain;charset=utf-8" },
+                  body: JSON.stringify({
+                    type: "friend_respond",
+                    userKey: currentUser.userKey,
+                    fromKey: fromKey,
+                    decision: act,
+                  }),
+                })
+                  .then(function (r) { return r.json(); })
+                  .then(function () {
+                    magicToast.show(act === "accept" ? "🤝 Đã kết bạn! Cả 2 giờ có thể Nhắn tin & Đấu XO cùng nhau ♥" : "Đã từ chối lời mời kết bạn.", 2600);
+                    fetchSocialInbox(function () {
+                      updateHeadButtons();
+                      drawDir(searchInp.value);
+                    });
+                  })
+                  .catch(function () { fb.disabled = false; });
               });
             });
           }
@@ -22677,7 +22841,7 @@
             '<div class="haha-mod-card haha-inspect-card">' +
             '  <div class="haha-mod-head">' +
             '    <div><h3 class="haha-mod-title" id="haha-insp-head">✨ Chi tiết</h3></div>' +
-            '    <button type="button" class="haha-mod-close" aria-label="Đóng">✕</button>' +
+            '    <button type="button" class="haha-mod-close" aria-label="Đóng"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
             '  </div>' +
             '  <div id="haha-insp-body" class="haha-insp-body"></div>' +
             '</div>';
@@ -22986,12 +23150,183 @@
           const logoutBtn = bodyHost.querySelector("#haha-user-logout-btn");
           if (logoutBtn) {
             logoutBtn.addEventListener("click", function () {
+              const prevKey = currentUser && currentUser.userKey;
+              const apiUrl = getUserApiUrl();
+              if (prevKey) {
+                window.__hahaUserStatuses[String(prevKey).toLowerCase()] = "offline";
+                window.__hahaUserLastActive[String(prevKey).toLowerCase()] = Date.now();
+                if (apiUrl && typeof fetch === "function") {
+                  fetch(apiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ type: "user_logout_presence", userKey: prevKey }),
+                  }).catch(function () { });
+                }
+              }
               saveUser(null);
               renderModalState();
               magicToast.show("Đã đăng xuất tài khoản.", 2400);
             });
           }
         }
+      }
+
+      function openAvatarCropperModal(imgObj) {
+        let cm = document.getElementById("haha-avatar-crop-modal");
+        if (!cm) {
+          cm = el("div", "haha-mod-modal haha-crop-modal");
+          cm.id = "haha-avatar-crop-modal";
+          cm.style.zIndex = "9940";
+          cm.setAttribute("role", "dialog");
+          cm.setAttribute("aria-modal", "true");
+          cm.innerHTML =
+            '<div class="haha-mod-backdrop"></div>' +
+            '<div class="haha-mod-card haha-crop-card">' +
+            '  <div class="haha-mod-head">' +
+            '    <div><h3 class="haha-mod-title">📷 Căn chỉnh ảnh đại diện</h3></div>' +
+            '    <button type="button" class="haha-mod-close" aria-label="Đóng"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+            '  </div>' +
+            '  <p class="haha-mod-sub" style="margin:0 0 10px;text-align:center;">Kéo di chuyển ảnh &amp; trượt thanh phóng to để khớp đẹp vào vòng tròn</p>' +
+            '  <div class="haha-crop-stage-wrap"><canvas id="haha-crop-canvas" width="240" height="240" class="haha-crop-canvas"></canvas></div>' +
+            '  <div class="haha-crop-zoom-row"><span>🔍</span><input type="range" id="haha-crop-zoom" min="1" max="3" step="0.02" value="1"><span>3×</span></div>' +
+            '  <div class="haha-mod-actions" style="margin-top:12px;">' +
+            '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-crop-cancel">Hủy</button>' +
+            '    <button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-crop-save">✓ Lưu ảnh đại diện</button>' +
+            '  </div>' +
+            '</div>';
+          document.body.appendChild(cm);
+        }
+        const cvs = cm.querySelector("#haha-crop-canvas");
+        const zoomInp = cm.querySelector("#haha-crop-zoom");
+        const saveBtn = cm.querySelector("#haha-crop-save");
+        const cancelBtn = cm.querySelector("#haha-crop-cancel");
+        const closeBtn = cm.querySelector(".haha-mod-close");
+        const backdropEl = cm.querySelector(".haha-mod-backdrop");
+        const ctx = cvs.getContext("2d");
+        const S = 240;
+        const baseScale = Math.max(S / imgObj.width, S / imgObj.height);
+        let zoom = 1;
+        let offX = 0;
+        let offY = 0;
+        zoomInp.value = "1";
+
+        function clampOffsets() {
+          const dw = imgObj.width * baseScale * zoom;
+          const dh = imgObj.height * baseScale * zoom;
+          const maxX = Math.max(0, (dw - S) / 2);
+          const maxY = Math.max(0, (dh - S) / 2);
+          offX = Math.max(-maxX, Math.min(maxX, offX));
+          offY = Math.max(-maxY, Math.min(maxY, offY));
+        }
+
+        function drawPreview() {
+          clampOffsets();
+          ctx.clearRect(0, 0, S, S);
+          const dw = imgObj.width * baseScale * zoom;
+          const dh = imgObj.height * baseScale * zoom;
+          const dx = (S - dw) / 2 + offX;
+          const dy = (S - dh) / 2 + offY;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(S / 2, S / 2, S / 2 - 2, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(imgObj, dx, dy, dw, dh);
+          ctx.restore();
+          ctx.strokeStyle = "rgba(255,255,255,0.9)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(S / 2, S / 2, S / 2 - 2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        drawPreview();
+
+        let dragging = false;
+        let startX = 0, startY = 0, startOffX = 0, startOffY = 0;
+        const onStart = function (cx, cy) {
+          dragging = true;
+          startX = cx; startY = cy;
+          startOffX = offX; startOffY = offY;
+        };
+        const onMove = function (cx, cy) {
+          if (!dragging) return;
+          offX = startOffX + (cx - startX);
+          offY = startOffY + (cy - startY);
+          drawPreview();
+        };
+        const onEnd = function () { dragging = false; };
+
+        cvs.onpointerdown = function (ev) {
+          ev.preventDefault();
+          try { cvs.setPointerCapture(ev.pointerId); } catch (e) { }
+          onStart(ev.clientX, ev.clientY);
+        };
+        cvs.onpointermove = function (ev) { onMove(ev.clientX, ev.clientY); };
+        cvs.onpointerup = onEnd;
+        cvs.onpointercancel = onEnd;
+
+        zoomInp.oninput = function () {
+          zoom = parseFloat(zoomInp.value) || 1;
+          drawPreview();
+        };
+
+        const closeCrop = function () {
+          cm.hidden = true;
+          syncBodyScrollLock();
+        };
+        cancelBtn.onclick = closeCrop;
+        closeBtn.onclick = closeCrop;
+        backdropEl.onclick = closeCrop;
+
+        saveBtn.onclick = function () {
+          try {
+            const outSz = 160;
+            const outCvs = document.createElement("canvas");
+            outCvs.width = outSz;
+            outCvs.height = outSz;
+            const oc = outCvs.getContext("2d");
+            const ratio = outSz / S;
+            const dw = imgObj.width * baseScale * zoom * ratio;
+            const dh = imgObj.height * baseScale * zoom * ratio;
+            const dx = (outSz - dw) / 2 + offX * ratio;
+            const dy = (outSz - dh) / 2 + offY * ratio;
+            oc.drawImage(imgObj, dx, dy, dw, dh);
+            const dataUrl = outCvs.toDataURL("image/jpeg", 0.8);
+            const b64 = dataUrl.split(",")[1] || "";
+            closeCrop();
+            currentUser.avatar = dataUrl;
+            saveUser(currentUser);
+            renderModalState();
+            magicToast.show("📷 Đang đồng bộ ảnh đại diện mới lên toàn web...", 2600);
+            const apiUrl = getUserApiUrl();
+            if (apiUrl && typeof fetch === "function" && b64) {
+              fetch(apiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                  type: "user_update_avatar",
+                  userKey: currentUser.userKey,
+                  name: currentUser.name,
+                  dataBase64: b64,
+                }),
+              })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                  if (res && res.ok && res.avatarUrl) {
+                    currentUser.avatar = res.avatarUrl;
+                    saveUser(currentUser);
+                    renderModalState();
+                    magicToast.show("✨ Đã lưu ảnh đại diện mới đồng bộ toàn web ♥", 2800);
+                  }
+                })
+                .catch(function () { });
+            }
+          } catch (e) {
+            magicToast.show("Không thể xử lý ảnh này, bạn thử ảnh khác nhé.", 2400);
+          }
+        };
+
+        cm.hidden = false;
+        syncBodyScrollLock();
       }
 
       function triggerAvatarUploadPicker() {
@@ -23009,49 +23344,7 @@
           reader.onload = function () {
             const img = new Image();
             img.onload = function () {
-              try {
-                const sz = 128;
-                const cvs = document.createElement("canvas");
-                cvs.width = sz;
-                cvs.height = sz;
-                const c2 = cvs.getContext("2d");
-                const minSide = Math.min(img.width, img.height);
-                const sx = (img.width - minSide) / 2;
-                const sy = (img.height - minSide) / 2;
-                c2.drawImage(img, sx, sy, minSide, minSide, 0, 0, sz, sz);
-                const dataUrl = cvs.toDataURL("image/jpeg", 0.78);
-                const b64 = dataUrl.split(",")[1] || "";
-                // Cập nhật tức thì trên máy để thấy ngay
-                currentUser.avatar = dataUrl;
-                saveUser(currentUser);
-                renderModalState();
-                magicToast.show("📷 Đang đồng bộ ảnh đại diện mới lên toàn web...", 2600);
-                const apiUrl = getUserApiUrl();
-                if (apiUrl && typeof fetch === "function" && b64) {
-                  fetch(apiUrl, {
-                    method: "POST",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({
-                      type: "user_update_avatar",
-                      userKey: currentUser.userKey,
-                      name: currentUser.name,
-                      dataBase64: b64,
-                    }),
-                  })
-                    .then(function (r) { return r.json(); })
-                    .then(function (res) {
-                      if (res && res.ok && res.avatarUrl) {
-                        currentUser.avatar = res.avatarUrl;
-                        saveUser(currentUser);
-                        renderModalState();
-                        magicToast.show("✨ Đã lưu ảnh đại diện mới đồng bộ toàn web ♥", 2800);
-                      }
-                    })
-                    .catch(function () { });
-                }
-              } catch (e) {
-                magicToast.show("Không thể xử lý ảnh này, bạn thử ảnh khác nhé.", 2400);
-              }
+              openAvatarCropperModal(img);
             };
             img.src = String(reader.result || "");
           };
@@ -24688,6 +24981,9 @@
           if (data && data.ok && data.isBootstrap) {
             if (data.userStatuses && typeof data.userStatuses === "object") {
               window.__hahaUserStatuses = Object.assign(window.__hahaUserStatuses || {}, data.userStatuses);
+            }
+            if (data.userLastActive && typeof data.userLastActive === "object") {
+              window.__hahaUserLastActive = Object.assign(window.__hahaUserLastActive || {}, data.userLastActive);
             }
             try { localStorage.setItem(SWR_KEY, JSON.stringify(data)); } catch (e) { }
             return data;

@@ -12962,13 +12962,18 @@ html[data-season] .logo-snow-cap {
   color: #665042;
 }
 .haha-mod-close {
-  min-width: 44px;
-  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  min-width: 40px;
+  min-height: 40px;
   border-radius: 999px;
   border: 1px solid rgba(66, 48, 36, 0.16);
   background: #ffffff;
   color: #423024;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -13895,8 +13900,8 @@ summary,
 }
 
 .haha-lb-av {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: var(--pine, #4e7c5d);
   color: #fffdf8;
@@ -13905,14 +13910,17 @@ summary,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow: visible !important;
   flex-shrink: 0;
+  position: relative;
 }
 
 .haha-lb-av img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 50%;
+  display: block;
 }
 
 .haha-game-lb-name {
@@ -15804,18 +15812,19 @@ html[data-dayphase="night"] .haha-sky-moon {
   width: 100%;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 6px 11px;
+  padding: 7px 12px;
   border-radius: 11px;
-  border: 1px solid rgba(30, 70, 53, 0.16);
-  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(30, 70, 53, 0.18);
+  background: rgba(255, 255, 255, 0.85);
   color: var(--pine, #1E4635);
   font-family: var(--font-body);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
-  text-align: left;
+  text-align: center;
 }
 
 .haha-dc-status-trigger:active {
@@ -15828,23 +15837,24 @@ html[data-dayphase="night"] .haha-sky-moon {
 }
 
 .haha-dc-trigger-label {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-align: center;
 }
 
 .haha-dc-status-panel {
   margin-top: 6px;
-  padding: 5px;
+  padding: 6px;
   border-radius: 13px;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.97);
   border: 1px solid rgba(30, 70, 53, 0.14);
   box-shadow: 0 8px 22px rgba(20, 44, 34, 0.1);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   max-height: 300px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
@@ -15858,14 +15868,15 @@ html[data-dayphase="night"] .haha-sky-moon {
 .haha-dc-status-opt {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 9px;
   width: 100%;
-  padding: 7px 10px;
+  padding: 8px 10px;
   border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--pine, #1E4635);
-  text-align: left;
+  text-align: center;
   cursor: pointer;
   font-family: var(--font-body);
   transition: background-color 0.18s ease;
@@ -15880,8 +15891,10 @@ html[data-dayphase="night"] .haha-sky-moon {
 .haha-dc-opt-text {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   min-width: 0;
-  flex: 1;
+  flex: 0 1 auto;
 }
 
 .haha-dc-opt-text strong {
@@ -16454,4 +16467,245 @@ html[data-season="winter"][data-sky="day"] {
   --pine-deep: #133B2F;
   --gold-bright: #E4B95A;
   --paper: #FFFFFF;
+}
+
+/* ==========================================================================
+   BẢN NÂNG CẤP v20261219b: 5 BẢNG MÀU BÀI HÁT DAILY · AVATAR CROPPER ·
+   PWA 3 LỰA CHỌN · NÚT NHẠC 15 HIỆU ỨNG ĐẶC TRƯNG · TẠM DỪNG NỀN KHI MỞ MODAL
+   ========================================================================== */
+
+/* 1. 5 Bảng màu nhẹ nhàng khác nhau cho 5 bài hát trong "1 ngày bình thường" */
+html[data-season="daily"][data-theme="daily-dawn-gold"] {
+  --pine: #2B5E4C;
+  --pine-deep: #1C4033;
+  --gold-bright: #E8B84B;
+  --berry: #D47A4B;
+  --paper: #FFFDF7;
+}
+html[data-season="daily"][data-theme="daily-sky-breeze"] {
+  --pine: #1E5A7A;
+  --pine-deep: #123D54;
+  --gold-bright: #6CC6E8;
+  --berry: #3E8FB8;
+  --paper: #F7FCFF;
+}
+html[data-season="daily"][data-theme="daily-meadow-sage"] {
+  --pine: #2D6A4F;
+  --pine-deep: #1B4332;
+  --gold-bright: #95D5B2;
+  --berry: #52B788;
+  --paper: #F7FCF8;
+}
+html[data-season="daily"][data-theme="daily-peach-bloom"] {
+  --pine: #8B4A3E;
+  --pine-deep: #5E2E26;
+  --gold-bright: #F4A582;
+  --berry: #D9725B;
+  --paper: #FFF9F5;
+}
+html[data-season="daily"][data-theme="daily-lavender-mist"] {
+  --pine: #4E457A;
+  --pine-deep: #322B54;
+  --gold-bright: #C2A8F0;
+  --berry: #8470C4;
+  --paper: #FAF8FF;
+}
+
+/* 2. Đẩy chấm màu trạng thái Discord/Messenger ra ngoài mép hình tròn avatar mọi nơi */
+.haha-lb-av .haha-dc-dot {
+  right: -3px;
+  bottom: -3px;
+  width: 11px;
+  height: 11px;
+  border-width: 2px;
+  z-index: 6;
+}
+.haha-cancel-fr-btn {
+  color: #b4232c !important;
+  border-color: rgba(180, 35, 44, 0.28) !important;
+  font-size: 0.78rem !important;
+  padding: 5px 10px !important;
+}
+
+/* 3. Nút & icon Ghé thăm / Đã đặt chân cuối trang rõ nét nổi bật trên mọi chủ đề (Sáng & Đêm) */
+.closing-magic-btn {
+  background: rgba(255, 252, 245, 0.22) !important;
+  border: 1.5px solid rgba(255, 246, 224, 0.55) !important;
+  color: #FFFDF8 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+.closing-love-summary {
+  background: rgba(15, 24, 20, 0.46) !important;
+  border: 1px solid rgba(255, 244, 214, 0.34) !important;
+  color: #FFFDF8 !important;
+}
+.closing-stat-val,
+.closing-stat-lbl {
+  color: #FFFDF8 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* 4. Avatar Cropper tròn kéo & phóng to tự do */
+.haha-crop-stage-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 12px;
+}
+.haha-crop-canvas {
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: #1a2420;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  cursor: grab;
+  touch-action: none;
+}
+.haha-crop-canvas:active {
+  cursor: grabbing;
+}
+.haha-crop-zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--pine, #1E4635);
+}
+.haha-crop-zoom-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--pine, #1E4635);
+}
+
+/* 5. Hộp thoại Cài App PWA 3 lựa chọn (Android / iPhone / Máy tính) */
+.pwa-platform-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0 10px;
+}
+.pwa-plat-btn {
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(30, 70, 53, 0.18);
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--pine, #1E4635);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+.pwa-plat-btn.is-active {
+  background: var(--pine, #1E4635);
+  border-color: var(--gold-bright, #DFBA70);
+  color: #FFFDF8;
+  box-shadow: 0 4px 12px rgba(20, 44, 34, 0.2);
+}
+
+/* 6. Tiêu đề & Font mục Chọn Chủ đề & Nhạc hiện đại, to rõ, ấn tượng hơn */
+.playlist-title {
+  font-family: var(--font-heading) !important;
+  font-size: clamp(1.38rem, 5.2vw, 1.85rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+}
+.playlist-ornament {
+  font-size: 0.86rem !important;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.season-picker-label {
+  font-family: var(--font-heading);
+  font-size: 0.98rem !important;
+  font-weight: 800 !important;
+}
+
+/* 7. Nút Chọn Chủ đề & Nhạc (#playlist-toggle): Light-leak chậm + 15 hiệu ứng chủ đề mỗi 8.5s */
+.playlist-toggle {
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--gold-bright, #E6C67D) 85%, #ffffff) !important;
+  box-shadow: 0 8px 22px rgba(15, 28, 22, 0.34), 0 0 16px color-mix(in srgb, var(--gold-bright, #E6C67D) 45%, transparent) !important;
+}
+.playlist-toggle::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(120deg, transparent 32%, rgba(255, 255, 255, 0.42) 50%, transparent 68%);
+  transform: translateX(-120%) rotate(22deg);
+  animation: hahaPlaylistLightLeak 7.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes hahaPlaylistLightLeak {
+  0%, 62% { transform: translateX(-125%) rotate(22deg); opacity: 0; }
+  74% { opacity: 0.85; }
+  100% { transform: translateX(125%) rotate(22deg); opacity: 0; }
+}
+.playlist-fx-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  z-index: 3;
+}
+.playlist-toggle.is-theme-fx .playlist-fx-overlay {
+  animation: hahaThemeFxWrapBurst 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes hahaThemeFxWrapBurst {
+  0% { opacity: 0; transform: scale(0.55) rotate(-14deg); }
+  28% { opacity: 0.96; transform: scale(1.04) rotate(0deg); }
+  58% { opacity: 0.92; transform: scale(1.08) rotate(6deg); }
+  100% { opacity: 0; transform: scale(1.55) rotate(18deg); }
+}
+/* 15 biểu tượng đặc trưng cho từng chủ đề */
+html[data-season="winter"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(210, 244, 255, 0.88), rgba(118, 198, 240, 0.65)); }
+html[data-season="winter"] .playlist-fx-overlay::after { content: "❄️"; }
+html[data-season="summer"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 255, 255, 0.82), rgba(112, 214, 255, 0.55)); border: 2px solid rgba(255,255,255,0.9); }
+html[data-season="summer"] .playlist-fx-overlay::after { content: "🫧"; }
+html[data-season="liberation"] .playlist-fx-overlay,
+html[data-season="national"] .playlist-fx-overlay { background: linear-gradient(135deg, rgba(218, 37, 29, 0.92), rgba(255, 210, 56, 0.82)); }
+html[data-season="liberation"] .playlist-fx-overlay::after,
+html[data-season="national"] .playlist-fx-overlay::after { content: "★"; color: #FFEA5A; font-size: 1.3rem; }
+html[data-season="gratitude"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 214, 232, 0.9), rgba(235, 130, 174, 0.65)); }
+html[data-season="gratitude"] .playlist-fx-overlay::after { content: "🪷"; }
+html[data-season="daily"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(220, 248, 224, 0.9), rgba(128, 206, 148, 0.62)); }
+html[data-season="daily"] .playlist-fx-overlay::after { content: "🍃"; }
+html[data-season="spring"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 224, 232, 0.92), rgba(242, 140, 166, 0.68)); }
+html[data-season="spring"] .playlist-fx-overlay::after { content: "🌸"; }
+html[data-season="newyear"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 240, 170, 0.92), rgba(214, 152, 46, 0.72)); }
+html[data-season="newyear"] .playlist-fx-overlay::after { content: "🎆"; }
+html[data-season="womensday"] .playlist-fx-overlay,
+html[data-season="vnwomen"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 220, 236, 0.9), rgba(228, 108, 156, 0.66)); }
+html[data-season="womensday"] .playlist-fx-overlay::after { content: "💐"; }
+html[data-season="vnwomen"] .playlist-fx-overlay::after { content: "🌹"; }
+html[data-season="hungkings"] .playlist-fx-overlay,
+html[data-season="culture"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(252, 224, 156, 0.9), rgba(168, 106, 36, 0.72)); }
+html[data-season="hungkings"] .playlist-fx-overlay::after { content: "🏛️"; }
+html[data-season="culture"] .playlist-fx-overlay::after { content: "🥁"; }
+html[data-season="autumn"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 238, 164, 0.92), rgba(214, 128, 38, 0.72)); }
+html[data-season="autumn"] .playlist-fx-overlay::after { content: "🌕"; }
+html[data-season="halloween"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 174, 68, 0.92), rgba(110, 48, 158, 0.78)); }
+html[data-season="halloween"] .playlist-fx-overlay::after { content: "🎃"; }
+html[data-season="teachersday"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 232, 152, 0.92), rgba(52, 102, 176, 0.72)); }
+html[data-season="teachersday"] .playlist-fx-overlay::after { content: "🌻"; }
+
+/* 8. Tạm dừng hoạt ảnh nền ngoài khi đang mở màn chơi, Hồ sơ hoặc modal chuyên sâu (giữ nguyên DOM -> nhẹ & mượt!) */
+body.haha-overlay-open .hero-lights *,
+body.haha-overlay-open .critter-actor,
+body.haha-overlay-open .hint-ticker-track,
+body.haha-overlay-open .playlist-toggle::before,
+body.haha-overlay-open .account-toggle.has-notif-alert {
+  animation-play-state: paused !important;
+}
+body.haha-overlay-open .snow-canvas,
+body.haha-overlay-open #critter-layer {
+  opacity: 0.18;
+  pointer-events: none !important;
 }

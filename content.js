@@ -359,7 +359,7 @@ const CONFIG = {
       title: "Bình Minh Nhẹ Nhàng · Carefree 🌅",
       artist: "Kevin MacLeod · Không lời Acoustic (Audio Library)",
       youtubeId: "owrhKIN3Y90",
-      themeId: "nordic-pine",
+      themeId: "daily-dawn-gold",
       season: "daily",
       isDefault: true,
     },
@@ -368,7 +368,7 @@ const CONFIG = {
       title: "Ánh Nắng Bình Minh · Morning Mood ☀️",
       artist: "Edvard Grieg · Hòa tấu Sáng Sớm (Audio Library)",
       youtubeId: "rDdmG0drbJk",
-      themeId: "nordic-pine",
+      themeId: "daily-sky-breeze",
       season: "daily",
     },
     {
@@ -376,7 +376,7 @@ const CONFIG = {
       title: "Dạo Bước Ngày Mới · Morning Stroll 🌿",
       artist: "Josh Kirsch · Guitar & Piano Không lời (Audio Library)",
       youtubeId: "Jt5YsCsv9Sc",
-      themeId: "nordic-pine",
+      themeId: "daily-meadow-sage",
       season: "daily",
     },
     {
@@ -384,7 +384,7 @@ const CONFIG = {
       title: "Bước Chân Yêu Đời · Spring In My Step ✨",
       artist: "Silent Partner · Không lời Tươi Sáng (Audio Library)",
       youtubeId: "UpSWgWR6LBo",
-      themeId: "nordic-pine",
+      themeId: "daily-peach-bloom",
       season: "daily",
     },
     {
@@ -392,7 +392,7 @@ const CONFIG = {
       title: "Sắc Hoa Đón Nắng · Daisy 🌼",
       artist: "Sakura Girl · Nhạc Không Lời Trong Trẻo (Audio Library)",
       youtubeId: "XdmAm2jFHI8",
-      themeId: "nordic-pine",
+      themeId: "daily-lavender-mist",
       season: "daily",
     },
 
