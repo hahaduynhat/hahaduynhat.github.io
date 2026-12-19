@@ -16606,30 +16606,42 @@ html[data-season="daily"][data-theme="daily-lavender-mist"] {
   accent-color: var(--pine, #1E4635);
 }
 
-/* 5. Hộp thoại Cài App PWA 3 lựa chọn (Android / iPhone / Máy tính) */
+/* 5. Hộp thoại Cài App PWA 3 lựa chọn (Chỉ biểu tượng chuẩn Android / Apple / Windows — không chữ) */
 .pwa-platform-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin: 12px 0 10px;
+  gap: 10px;
+  margin: 12px 0 12px;
 }
 .pwa-plat-btn {
-  padding: 8px 6px;
-  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  padding: 8px;
+  border-radius: 16px;
   border: 1.5px solid rgba(30, 70, 53, 0.18);
-  background: rgba(255, 255, 255, 0.82);
-  color: var(--pine, #1E4635);
-  font-family: var(--font-body);
-  font-size: 0.78rem;
-  font-weight: 700;
+  background: rgba(255, 255, 255, 0.94);
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+}
+.pwa-plat-btn:hover {
+  transform: translateY(-1px);
+  background: #FFFFFF;
 }
 .pwa-plat-btn.is-active {
-  background: var(--pine, #1E4635);
-  border-color: var(--gold-bright, #DFBA70);
-  color: #FFFDF8;
-  box-shadow: 0 4px 12px rgba(20, 44, 34, 0.2);
+  background: #FFFFFF;
+  border: 2px solid var(--gold-bright, #DFBA70);
+  box-shadow: 0 6px 18px rgba(20, 44, 34, 0.18), 0 0 0 3px color-mix(in srgb, var(--pine, #1E4635) 22%, transparent);
+  transform: translateY(-1px);
+}
+.pwa-plat-icon {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
 }
 
 /* 6. Tiêu đề & Font mục Chọn Chủ đề & Nhạc hiện đại, to rõ, ấn tượng hơn */
@@ -16670,12 +16682,133 @@ body.is-chrome-hidden .playlist-toggle {
   opacity: 0 !important;
 }
 .playlist-stage.is-send-mode {
-  justify-content: center;
-  padding-top: 44px;
+  justify-content: flex-start;
+  padding-top: 52px;
+}
+.playlist-stage.is-send-mode .playlist-header,
+.playlist-stage.is-send-mode .season-picker-box,
+.playlist-stage.is-send-mode .playlist-list,
+.playlist-stage.is-send-mode .playlist-now-playing {
+  display: none !important;
 }
 .playlist-stage.is-send-mode .playlist-footer {
   margin-top: 0;
   width: 100%;
+}
+
+/* 8. Hộp Thông báo: bấm đọc chi tiết từng thư, chấm báo mới & thanh chú thích 100 mục */
+.haha-notif-btn-item {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  align-items: center;
+  transition: transform 0.16s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.haha-notif-btn-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(54, 39, 29, 0.08);
+}
+.haha-notif-btn-item:active {
+  transform: scale(0.99);
+}
+.haha-notif-unread-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #E04848;
+  margin-right: 6px;
+  vertical-align: middle;
+  box-shadow: 0 0 0 2px rgba(224, 72, 72, 0.2);
+}
+.haha-notif-chevron {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: rgba(91, 70, 55, 0.55);
+  flex-shrink: 0;
+  padding-left: 2px;
+}
+.haha-notif-foot-note {
+  margin: 10px 2px 2px;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: #7c6758;
+  text-align: center;
+}
+.haha-notif-read-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #1f6b47;
+  background: rgba(35, 165, 90, 0.14);
+}
+.haha-notif-detail-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(198, 155, 75, 0.35);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 6px 18px rgba(54, 39, 29, 0.06);
+}
+.haha-notif-detail-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(198, 155, 75, 0.38);
+}
+.haha-notif-ico-lg {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  font-size: 1.65rem;
+  background: rgba(255, 248, 232, 0.9);
+  border: 1px solid rgba(198, 155, 75, 0.3);
+}
+.haha-notif-detail-meta {
+  min-width: 0;
+  flex: 1;
+}
+.haha-notif-kind-chip {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #8c5a18;
+  background: rgba(223, 186, 112, 0.24);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 5px;
+}
+.haha-notif-detail-meta h4 {
+  margin: 0 0 4px;
+  font-size: 0.96rem;
+  line-height: 1.38;
+  color: #2f2118;
+}
+.haha-notif-detail-meta small {
+  font-size: 0.74rem;
+  color: #8a7565;
+}
+.haha-notif-detail-body {
+  padding-top: 10px;
+}
+.haha-notif-detail-body p {
+  margin: 0 0 8px;
+  font-size: 0.86rem;
+  line-height: 1.58;
+  color: #463529;
+}
+.haha-notif-detail-body p:last-child {
+  margin-bottom: 0;
+}
+.haha-notif-detail-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 /* Màng hiệu ứng tinh tế bên trong nút (khớp 100% hình tròn ở mọi màn hình & lắc đồng bộ theo nút) */

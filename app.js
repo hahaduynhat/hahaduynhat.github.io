@@ -12910,6 +12910,7 @@
     const statusEl = document.getElementById("song-send-status");
     const submitBtn = document.getElementById("song-send-submit");
 
+    let setSendSongModeFn = null;
     if (sendToggle && sendForm) {
       const stageEl = modal.querySelector(".playlist-stage");
       const headerBoxEl = modal.querySelector(".playlist-header");
@@ -12917,17 +12918,22 @@
       const listBoxEl = document.getElementById("playlist-list");
       const nowPlayEl = document.getElementById("playlist-now-playing");
       function setSendSongMode(openSend) {
-        sendForm.hidden = !openSend;
-        if (stageEl) stageEl.classList.toggle("is-send-mode", openSend);
-        sendToggle.setAttribute("aria-expanded", openSend ? "true" : "false");
-        sendToggle.innerHTML = openSend
+        const isOpen = Boolean(openSend);
+        sendForm.hidden = !isOpen;
+        if (stageEl) {
+          stageEl.classList.toggle("is-send-mode", isOpen);
+          stageEl.scrollTop = 0;
+        }
+        sendToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        sendToggle.innerHTML = isOpen
           ? '<span aria-hidden="true">←</span> Quay lại chọn chủ đề &amp; bài hát'
           : '<span aria-hidden="true">♫</span> Gửi 1 bài hát tới bé Ha';
-        if (headerBoxEl) headerBoxEl.hidden = openSend;
-        if (seasonBoxEl) seasonBoxEl.hidden = openSend;
-        if (listBoxEl) listBoxEl.hidden = openSend;
-        if (nowPlayEl) nowPlayEl.hidden = openSend;
+        if (headerBoxEl) headerBoxEl.hidden = isOpen;
+        if (seasonBoxEl) seasonBoxEl.hidden = isOpen;
+        if (listBoxEl) listBoxEl.hidden = isOpen;
+        if (nowPlayEl) nowPlayEl.hidden = isOpen;
       }
+      setSendSongModeFn = setSendSongMode;
       sendToggle.addEventListener("click", function () {
         const willOpen = sendForm.hidden;
         setSendSongMode(willOpen);
@@ -13000,8 +13006,12 @@
             if (fileInput) fileInput.value = "";
             if (fileNameEl) fileNameEl.textContent = "Chọn file âm thanh từ máy (.mp3, .m4a, .wav...)";
             if (statusEl) statusEl.textContent = "Đã gửi tặng bé Ha & đang phát ngay ✦";
-            sendForm.hidden = true;
-            if (sendToggle) sendToggle.setAttribute("aria-expanded", "false");
+            if (typeof setSendSongModeFn === "function") {
+              setSendSongModeFn(false);
+            } else {
+              sendForm.hidden = true;
+              if (sendToggle) sendToggle.setAttribute("aria-expanded", "false");
+            }
             renderList();
             setTimeout(closeModal, 360);
           });
@@ -13013,6 +13023,7 @@
         clearTimeout(closeTimer);
         closeTimer = null;
       }
+      if (typeof setSendSongModeFn === "function") setSendSongModeFn(false);
       renderList();
       modal.hidden = false;
       syncBodyScrollLock();
@@ -15531,14 +15542,23 @@
       window.dispatchEvent(new CustomEvent("haha:theme-changed"));
     } catch (e) { }
     if (announce) {
-      // 1. Đóng ngay hộp nhạc & mọi bảng đang mở, đưa toàn bộ vị trí các mục về ban đầu & cuộn lên Bìa thư chủ đề mới!
-      ["playlist-modal", "toc-drawer", "weather-drawer", "gemini-modal", "badge-modal", "candle-modal", "hero-cover-sheet", "story-modal", "lightbox"].forEach(function (id) {
+      // 1. Luôn đặt lại mốc cuộn khóa = 0 TRƯỚC khi mở khóa Body-Fixed Lock -> đảm bảo đổi sang BẤT KỲ chủ đề nào (kể cả 1 ngày bình thường) cũng đẩy thẳng lên đầu trang!
+      lockedScrollY = 0;
+      if (isBodyScrollLocked) {
+        document.body.style.top = "0px";
+      }
+      ["playlist-modal", "toc-drawer", "weather-drawer", "gemini-modal", "badge-modal", "candle-modal", "hero-cover-sheet", "story-modal", "lightbox", "pwa-install-modal", "mystery-modal", "gift-cinema"].forEach(function (id) {
         const node = document.getElementById(id);
         if (node && !node.hidden) {
           node.classList.remove("is-open");
           node.hidden = true;
         }
       });
+      document.querySelectorAll(".haha-mod-modal:not([hidden])").forEach(function (mNode) {
+        mNode.classList.remove("is-open");
+        mNode.hidden = true;
+      });
+      try { window.dispatchEvent(new CustomEvent("haha:playlist-closed")); } catch (e) { }
       syncBodyScrollLock();
       ["toc-toggle", "playlist-toggle", "weather-edge-tab", "gemini-toggle"].forEach(function (id) {
         const b = document.getElementById(id);
@@ -15549,9 +15569,19 @@
           try { fn(); } catch (e) { }
         });
       }
-      try {
-        window.scrollTo({ top: 0, behavior: "auto" });
-      } catch (e) { }
+      const forceTopNow = function () {
+        lockedScrollY = 0;
+        try {
+          window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+        } catch (e) {
+          window.scrollTo(0, 0);
+        }
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+      };
+      forceTopNow();
+      requestAnimationFrame(forceTopNow);
+      setTimeout(forceTopNow, 220);
       if (typeof window.__setActiveTocSection === "function") {
         window.__setActiveTocSection("hero");
       }
@@ -21075,22 +21105,37 @@
     }
 
     const GUEST_READ_NOTIFS_KEY = "haha_guest_read_notifs_v1";
+    const MAX_NOTIFS_STORE = 100;
+    // Luôn sắp xếp MỚI NHẤT ở đầu mảng (index 0): Khách chưa đăng nhập chỉ thấy bản mới nhất [0]; Thành viên đã đăng nhập lưu & xem liên tục mới → cũ (tối đa 100 mục, tự xóa từ mục 101).
     const PUBLIC_UPDATES = [
+      {
+        id: "upd_20261219_notif_smooth",
+        icon: "✨",
+        title: "Đọc chi tiết Thông báo, Đổi chủ đề lên đầu trang & Cài App chuẩn 3 nền tảng!",
+        body: "Bấm vào từng thông báo để đọc chi tiết và đánh dấu đã xem, đổi chủ đề luôn tự lên đầu trang bìa, cùng bộ biểu tượng Cài App mới cực sắc nét ♥",
+        detail: "Ngôi nhà bé Haha vừa được nâng cấp mượt mà hơn:\n• Hộp Thông báo thông minh: Bấm trực tiếp vào từng thư để đọc đầy đủ chi tiết & tự động đánh dấu đã xem; nút Đánh dấu tất cả đã xem cập nhật ngay tức thì; hệ thống tự động xóa gọn từ thông báo thứ 101 trở đi để web luôn nhẹ.\n• Khi chuyển sang bất kỳ chủ đề mới nào, trang luôn tự đưa lên đầu bìa thư gọn gàng.\n• Mở mục Gửi 1 bài hát tới bé Ha sẽ tự thu gọn phần chọn chủ đề & danh sách bài hát cho thoáng mắt.\n• Cửa sổ Cài App đã cập nhật bộ biểu tượng chuẩn cho Apple, Android và Windows!",
+        time: "19/12/2026",
+      },
       {
         id: "upd_20261218_collection",
         icon: "🎁",
-        title: "Ngôi nhà bé Haha có thêm Bộ Sưu Tập 14 Chủ Đề!",
+        title: "Ngôi nhà bé Haha có thêm Bộ Sưu Tập 15 Chủ Đề!",
         body: "Đăng nhập để lưu lại những bức thư, quẻ cào và món quà bạn khám phá được trong mỗi dịp lễ, lên bậc huy hiệu và nhận quà bất ngờ khi sưu tầm đủ nhé ♥",
-        time: "Mới cập nhật",
+        detail: "Mỗi dịp lễ cùng chủ đề 1 ngày bình thường đều có bộ bí mật riêng gồm linh vật bay, Quả cầu dấu hỏi ?, lá thư tay, quẻ năng lượng, hộp quà và chiến tích mini-game.\nHãy đăng nhập tài khoản để lưu lại hành trình khám phá, nhận EXP thăng hạng khung huy hiệu và mở khóa Dấu Hỏi Vũ Trụ khi sưu tầm đủ 100% nhé ♥",
+        time: "18/12/2026",
       },
       {
         id: "upd_20261218_voice",
         icon: "🎤",
-        title: "Nói chuyện bằng giọng nói với Tiên Tuyết Bông",
+        title: "Nói chuyện bằng giọng nói & Kết bạn cùng nhà Haha",
         body: "Ở khung trò chuyện góc trái, nay đã có nút Micro để bạn nói trực tiếp yêu cầu đổi chủ đề lễ hội, mở nhạc hay hỏi chuyện về bé Haha cực tiện lợi!",
-        time: "Mới cập nhật",
+        detail: "Bạn có thể bấm nút Micro trong hộp trò chuyện AI để nói trực tiếp yêu cầu đổi chủ đề lễ hội, mở nhạc hoặc hỏi chuyện về bé Haha.\nKhi đăng nhập thành viên, bạn còn có thể cài trạng thái hoạt động, kết bạn, nhắn tin trực tiếp và mời nhau so tài Cờ Caro XO trực tuyến!",
+        time: "18/12/2026",
       },
     ];
+    function getGuestVisibleUpdates() {
+      return PUBLIC_UPDATES.length ? [PUBLIC_UPDATES[0]] : [];
+    }
 
     // Danh mục cố định 15 Chủ đề (1 ngày bình thường + 14 Lễ hội) × 8 ô sưu tập = 120 ô (ID cố định, không bao giờ mất liên kết!)
     const COLLECTION_THEMES = [
@@ -21334,6 +21379,66 @@
       try { localStorage.setItem(GUEST_READ_NOTIFS_KEY, JSON.stringify(map || {})); } catch (e) { }
     }
 
+    function pruneNotificationsStore() {
+      if (!userProgress || typeof userProgress !== "object") return;
+      const rawList = Array.isArray(userProgress.notifs) ? userProgress.notifs : [];
+      const seen = {};
+      const cleaned = [];
+      for (let i = 0; i < rawList.length; i += 1) {
+        const item = rawList[i];
+        if (!item || typeof item !== "object") continue;
+        const nid = String(item.id || "").trim();
+        if (!nid || seen[nid]) continue;
+        seen[nid] = true;
+        cleaned.push(item);
+        // Invariant: giữ tối đa 100 thông báo mới nhất; từ thông báo thứ 101 trở đi tự động xóa khỏi hệ thống
+        if (cleaned.length >= MAX_NOTIFS_STORE) break;
+      }
+      userProgress.notifs = cleaned;
+      if (userProgress.readNotifIds && typeof userProgress.readNotifIds === "object") {
+        const keepIds = {};
+        cleaned.forEach(function (x) { keepIds[x.id] = true; });
+        PUBLIC_UPDATES.forEach(function (u) { if (u && u.id) keepIds[u.id] = true; });
+        const nextReadMap = {};
+        Object.keys(userProgress.readNotifIds).forEach(function (k) {
+          if (keepIds[k] && userProgress.readNotifIds[k]) nextReadMap[k] = true;
+        });
+        userProgress.readNotifIds = nextReadMap;
+      } else {
+        userProgress.readNotifIds = {};
+      }
+    }
+
+    function syncPublicUpdatesIntoMemberNotifs() {
+      if (!currentUser || !currentUser.userKey) return;
+      userProgress.notifs = Array.isArray(userProgress.notifs) ? userProgress.notifs : [];
+      const existingById = {};
+      userProgress.notifs.forEach(function (x) { if (x && x.id) existingById[x.id] = x; });
+      const missingUpdates = [];
+      PUBLIC_UPDATES.forEach(function (u) {
+        if (!u || !u.id) return;
+        if (existingById[u.id]) {
+          // Bổ sung trường detail cho dữ liệu cũ nếu chưa có
+          if (!existingById[u.id].detail && u.detail) existingById[u.id].detail = u.detail;
+          return;
+        }
+        missingUpdates.push({
+          id: u.id,
+          kind: "update",
+          icon: u.icon || "✨",
+          title: u.title,
+          body: u.body,
+          detail: u.detail || u.body,
+          time: u.time || "Mới cập nhật",
+        });
+      });
+      if (missingUpdates.length) {
+        // Đưa bản cập nhật mới nhất lên đầu luồng, giữ liên tục toàn bộ bản mới & cũ nhất
+        userProgress.notifs = missingUpdates.concat(userProgress.notifs);
+      }
+      pruneNotificationsStore();
+    }
+
     function pushMemberNotif(nObj) {
       if (!currentUser || !nObj || !nObj.id) return;
       userProgress.notifs = Array.isArray(userProgress.notifs) ? userProgress.notifs : [];
@@ -21341,7 +21446,7 @@
       userProgress.notifs.unshift(Object.assign({
         time: new Date().toLocaleDateString("vi-VN"),
       }, nObj));
-      if (userProgress.notifs.length > 40) userProgress.notifs = userProgress.notifs.slice(0, 40);
+      pruneNotificationsStore();
     }
 
     function ensureDailyQuestNotification() {
@@ -21452,15 +21557,15 @@
     function getUnreadNotificationsCount() {
       if (!currentUser) {
         const gMap = getGuestReadMap();
-        return PUBLIC_UPDATES.filter(function (u) { return !gMap[u.id]; }).length;
+        return getGuestVisibleUpdates().filter(function (u) { return u && u.id && !gMap[u.id]; }).length;
       }
+      syncPublicUpdatesIntoMemberNotifs();
       const rMap = userProgress.readNotifIds || {};
       const localUnread = (userProgress.notifs || []).filter(function (n) { return n && n.id && !rMap[n.id]; }).length;
-      const pubUnread = PUBLIC_UPDATES.filter(function (u) { return !rMap[u.id]; }).length;
       const incomingCount = (socialState.incoming || []).length;
       const xoCount = (socialState.xoInvites || []).length;
       const dmUnread = Number(socialState.unreadDmCount || 0);
-      return localUnread + pubUnread + incomingCount + xoCount + dmUnread;
+      return localUnread + incomingCount + xoCount + dmUnread;
     }
 
     function loadProgressForUser(u) {
@@ -21482,8 +21587,9 @@
             userProgress.reactions = Object.assign({ total: 0, byType: {}, dayKey: "", dayRewardedKeys: {} }, userProgress.reactions || {});
             userProgress.reactions.dayRewardedKeys = userProgress.reactions.dayRewardedKeys || {};
             userProgress.comments = Array.isArray(userProgress.comments) ? userProgress.comments.slice(0, 40) : [];
-            userProgress.notifs = Array.isArray(userProgress.notifs) ? userProgress.notifs.slice(0, 40) : [];
+            userProgress.notifs = Array.isArray(userProgress.notifs) ? userProgress.notifs.slice(0, MAX_NOTIFS_STORE) : [];
             userProgress.readNotifIds = userProgress.readNotifIds || {};
+            pruneNotificationsStore();
             // Anti-tamper check: kiểm tra chữ ký cục bộ
             const expectedSig = computeProgressIntegrity(u.userKey, userProgress);
             if (userProgress.sig && userProgress.sig !== expectedSig) {
@@ -21495,6 +21601,7 @@
       } catch (e) { }
       // Tài khoản mới hoàn toàn bắt đầu tại 0 EXP (chưa thể lên cấp khi chưa có hoạt động sưu tập / thành tích)
       userProgress = createEmptyProgress();
+      pruneNotificationsStore();
     }
 
     let profileSyncTimer = null;
@@ -22010,6 +22117,7 @@
     let activeCollectionFilter = "winter";
     let activeModalScreen = "main"; // "main" | "notifications" | "messages"
     let activeSocialSubTab = "friends"; // "friends" | "search"
+    let activeNotifDetailId = null;
 
     function ensureAccountModal() {
       if (accountModal) return accountModal;
@@ -22128,19 +22236,57 @@
         }
       }
 
-      function markAllNotificationsRead() {
+      function markSingleNotificationRead(notifId) {
+        const nid = String(notifId || "").trim();
+        if (!nid) return false;
         if (!currentUser) {
           const gMap = getGuestReadMap();
-          PUBLIC_UPDATES.forEach(function (u) { gMap[u.id] = true; });
+          const wasUnread = !gMap[nid];
+          gMap[nid] = true;
+          setGuestReadMap(gMap);
+          renderToggleIcon();
+          updateHeadButtons();
+          return wasUnread;
+        }
+        userProgress.readNotifIds = userProgress.readNotifIds || {};
+        const wasUnread = !userProgress.readNotifIds[nid];
+        userProgress.readNotifIds[nid] = true;
+        saveProgressForUser(false);
+        renderToggleIcon();
+        updateHeadButtons();
+        return wasUnread;
+      }
+
+      function markAllNotificationsRead() {
+        let markedCount = 0;
+        if (!currentUser) {
+          const gMap = getGuestReadMap();
+          getGuestVisibleUpdates().forEach(function (u) {
+            if (u && u.id && !gMap[u.id]) markedCount += 1;
+            if (u && u.id) gMap[u.id] = true;
+          });
           setGuestReadMap(gMap);
         } else {
+          syncPublicUpdatesIntoMemberNotifs();
           userProgress.readNotifIds = userProgress.readNotifIds || {};
-          PUBLIC_UPDATES.forEach(function (u) { userProgress.readNotifIds[u.id] = true; });
-          (userProgress.notifs || []).forEach(function (n) { if (n && n.id) userProgress.readNotifIds[n.id] = true; });
+          PUBLIC_UPDATES.forEach(function (u) {
+            if (u && u.id) {
+              if (!userProgress.readNotifIds[u.id]) markedCount += 1;
+              userProgress.readNotifIds[u.id] = true;
+            }
+          });
+          (userProgress.notifs || []).forEach(function (n) {
+            if (n && n.id) {
+              if (!userProgress.readNotifIds[n.id]) markedCount += 1;
+              userProgress.readNotifIds[n.id] = true;
+            }
+          });
+          pruneNotificationsStore();
           saveProgressForUser(false);
         }
         renderToggleIcon();
         updateHeadButtons();
+        return markedCount;
       }
 
       function renderNotificationsScreen() {
@@ -22181,7 +22327,84 @@
         }
 
         const isGuest = !(currentUser && currentUser.name);
+        if (!isGuest) {
+          syncPublicUpdatesIntoMemberNotifs();
+        }
+        const visibleNotifs = isGuest ? getGuestVisibleUpdates() : (userProgress.notifs || []);
         const rMap = isGuest ? getGuestReadMap() : (userProgress.readNotifIds || {});
+
+        // Màn đọc chi tiết khi người dùng bấm vào 1 thông báo cụ thể
+        if (activeNotifDetailId) {
+          const detailItem = visibleNotifs.find(function (x) { return x && x.id === activeNotifDetailId; }) ||
+            PUBLIC_UPDATES.find(function (u) { return u && u.id === activeNotifDetailId; });
+          if (detailItem) {
+            const kindLabelMap = {
+              update: "✨ Bản cập nhật mới",
+              quest: "🧭 Nhiệm vụ gợi ý",
+              levelup: "🏆 Thăng hạng mới",
+              reward: "🎁 Phần thưởng & Thành tích",
+            };
+            const kindLabel = kindLabelMap[detailItem.kind] || "✨ Thông báo nhà Haha";
+            const rawDetailText = String(detailItem.detail || detailItem.body || "").trim();
+            const paragraphsHtml = rawDetailText.split(/\n+/).map(function (line) {
+              return '<p>' + escapeHtmlSafe(line) + '</p>';
+            }).join("");
+            const actionBtnHtml =
+              detailItem.themeId && detailItem.themeId !== "all"
+                ? '<button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-notif-detail-go-theme" data-theme-id="' + escapeHtmlSafe(detailItem.themeId) + '">✨ Chuyển sang chủ đề này ngay</button>'
+                : (detailItem.kind === "reward" && !isGuest
+                  ? '<button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-notif-detail-go-col">🏅 Mở Bộ Sưu Tập</button>'
+                  : '');
+            notifView.innerHTML =
+              '<div class="haha-subscreen-bar">' +
+              '  <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-notif-detail-back">← Danh sách thông báo</button>' +
+              '  <span class="haha-notif-read-pill">✓ Đã xem</span>' +
+              '</div>' +
+              '<article class="haha-notif-detail-card">' +
+              '  <div class="haha-notif-detail-head">' +
+              '    <div class="haha-notif-ico haha-notif-ico-lg">' + renderNotifIconHtml(detailItem.icon) + '</div>' +
+              '    <div class="haha-notif-detail-meta">' +
+              '      <span class="haha-notif-kind-chip">' + kindLabel + '</span>' +
+              '      <h4>' + escapeHtmlSafe(detailItem.title || "Thông báo") + '</h4>' +
+              '      <small>' + escapeHtmlSafe(detailItem.time || "Mới cập nhật") + '</small>' +
+              '    </div>' +
+              '  </div>' +
+              '  <div class="haha-notif-detail-body">' + paragraphsHtml + '</div>' +
+              (actionBtnHtml ? ('  <div class="haha-notif-detail-actions">' + actionBtnHtml + '</div>') : '') +
+              '</article>';
+
+            const backDetailBtn = notifView.querySelector("#haha-notif-detail-back");
+            if (backDetailBtn) {
+              backDetailBtn.addEventListener("click", function () {
+                activeNotifDetailId = null;
+                renderNotificationsScreen();
+              });
+            }
+            const goThemeBtn = notifView.querySelector("#haha-notif-detail-go-theme");
+            if (goThemeBtn) {
+              goThemeBtn.addEventListener("click", function () {
+                const tid = goThemeBtn.dataset.themeId;
+                activeNotifDetailId = null;
+                closeAcc();
+                if (tid && typeof applySeasonAtmosphere === "function") {
+                  applySeasonAtmosphere(tid, true);
+                }
+              });
+            }
+            const goColBtn = notifView.querySelector("#haha-notif-detail-go-col");
+            if (goColBtn) {
+              goColBtn.addEventListener("click", function () {
+                activeNotifDetailId = null;
+                activeModalScreen = "main";
+                activeProfileTab = "collection";
+                renderModalState();
+              });
+            }
+            return;
+          }
+          activeNotifDetailId = null;
+        }
+
         const itemsHtml = [];
 
         // 1. Lời mời kết bạn đang chờ (nếu đã đăng nhập)
@@ -22233,57 +22456,65 @@
           );
         }
 
-        // 3. Thông báo cá nhân (nhiệm vụ ngày, thăng hạng, phần thưởng)
-        if (!isGuest) {
-          (userProgress.notifs || []).forEach(function (n) {
-            const unread = !rMap[n.id];
-            itemsHtml.push(
-              '<div class="haha-notif-item' + (unread ? ' is-unread' : '') + (n.kind === 'levelup' ? ' is-levelup' : '') + '">' +
-              '  <div class="haha-notif-ico">' + renderNotifIconHtml(n.icon) + '</div>' +
-              '  <div class="haha-notif-body">' +
-              '    <strong>' + escapeHtmlSafe(n.title) + '</strong>' +
-              '    <p>' + escapeHtmlSafe(n.body) + '</p>' +
-              '    <small>' + escapeHtmlSafe(n.time || '') + (unread ? ' · Mới' : ' · Đã xem') + '</small>' +
-              '  </div>' +
-              '</div>'
-            );
-          });
-        }
-
-        // 4. Tin cập nhật thân thiện của nhà Haha (hiển thị cho cả khách & thành viên)
-        PUBLIC_UPDATES.forEach(function (u) {
-          const unread = !rMap[u.id];
+        // 3. Danh sách thư thông báo (Khách: duy nhất lần update gần nhất · Thành viên: liên tục mới → cũ, tối đa 100 mục)
+        visibleNotifs.forEach(function (n) {
+          if (!n || !n.id) return;
+          const unread = !rMap[n.id];
           itemsHtml.push(
-            '<div class="haha-notif-item' + (unread ? ' is-unread' : '') + '">' +
-            '  <div class="haha-notif-ico">' + u.icon + '</div>' +
+            '<button type="button" class="haha-notif-item haha-notif-btn-item' + (unread ? ' is-unread' : '') + (n.kind === 'levelup' ? ' is-levelup' : '') + '" data-notif-open="' + escapeHtmlSafe(n.id) + '">' +
+            '  <div class="haha-notif-ico">' + renderNotifIconHtml(n.icon) + '</div>' +
             '  <div class="haha-notif-body">' +
-            '    <strong>' + escapeHtmlSafe(u.title) + '</strong>' +
-            '    <p>' + escapeHtmlSafe(u.body) + '</p>' +
-            '    <small>' + escapeHtmlSafe(u.time) + (unread ? ' · Mới' : ' · Đã xem') + '</small>' +
+            '    <strong>' + (unread ? '<span class="haha-notif-unread-dot" aria-hidden="true"></span>' : '') + escapeHtmlSafe(n.title) + '</strong>' +
+            '    <p>' + escapeHtmlSafe(n.body) + '</p>' +
+            '    <small>' + escapeHtmlSafe(n.time || 'Mới cập nhật') + (unread ? ' · Chưa xem · Bấm đọc chi tiết ›' : ' · ✓ Đã xem · Bấm xem lại ›') + '</small>' +
             '  </div>' +
-            '</div>'
+            '  <span class="haha-notif-chevron" aria-hidden="true">›</span>' +
+            '</button>'
           );
         });
+
+        const footerHintHtml = isGuest
+          ? '<p class="haha-notif-foot-note">💡 Khi chưa đăng nhập chỉ hiển thị lần cập nhật gần nhất. Đăng nhập để lưu trọn lịch sử cập nhật mới &amp; cũ nhé ♥</p>'
+          : '<p class="haha-notif-foot-note">Đang lưu ' + visibleNotifs.length + '/' + MAX_NOTIFS_STORE + ' thông báo · Hệ thống tự dọn gọn từ mục 101 trở đi</p>';
 
         notifView.innerHTML =
           '<div class="haha-subscreen-bar">' +
           '  <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-notif-back">← ' + (isGuest ? 'Đăng nhập' : 'Hồ sơ của tôi') + '</button>' +
-          '  <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-notif-mark-all">✓ Đánh dấu đã đọc</button>' +
+          '  <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-notif-mark-all">✓ Đánh dấu tất cả đã xem</button>' +
           '</div>' +
-          '<div class="haha-notif-list">' + (itemsHtml.join("") || '<p class="haha-mod-sub">Hiện chưa có thông báo mới nào.</p>') + '</div>';
+          '<div class="haha-notif-list">' + (itemsHtml.join("") || '<p class="haha-mod-sub">Hiện chưa có thông báo mới nào.</p>') + '</div>' +
+          footerHintHtml;
 
         notifView.querySelector("#haha-notif-back").addEventListener("click", function () {
-          markAllNotificationsRead();
+          activeNotifDetailId = null;
           activeModalScreen = "main";
           renderModalState();
         });
         notifView.querySelector("#haha-notif-mark-all").addEventListener("click", function () {
-          markAllNotificationsRead();
+          const markedCnt = markAllNotificationsRead();
           renderNotificationsScreen();
+          const hasPendingAction = !isGuest && (((socialState.incoming || []).length + (socialState.xoInvites || []).length) > 0);
+          if (hasPendingAction) {
+            magicToast.show("✓ Đã đánh dấu tất cả thông báo là đã xem! (Vẫn còn lời mời chờ phản hồi)", 2800);
+          } else if (markedCnt > 0) {
+            magicToast.show("✓ Đã đánh dấu tất cả thông báo là đã xem!", 2200);
+          } else {
+            magicToast.show("✓ Tất cả thông báo đều đã được xem rồi!", 2000);
+          }
+        });
+        notifView.querySelectorAll("[data-notif-open]").forEach(function (itemBtn) {
+          itemBtn.addEventListener("click", function () {
+            const nid = itemBtn.dataset.notifOpen;
+            if (!nid) return;
+            markSingleNotificationRead(nid);
+            activeNotifDetailId = nid;
+            renderNotificationsScreen();
+          });
         });
         const openDmB = notifView.querySelector("#haha-notif-open-dm");
         if (openDmB) {
           openDmB.addEventListener("click", function () {
+            activeNotifDetailId = null;
             activeModalScreen = "messages";
             renderModalState();
           });
@@ -22319,9 +22550,6 @@
               .catch(function () { btn.disabled = false; });
           });
         });
-
-        // Tự động đánh dấu các thông báo đã hiển thị là đã xem để lần mở sau không bị báo lặp
-        setTimeout(markAllNotificationsRead, 800);
       }
 
       function renderMessagesScreen() {
@@ -22676,6 +22904,7 @@
 
       if (bellBtn) {
         bellBtn.addEventListener("click", function () {
+          activeNotifDetailId = null;
           activeModalScreen = activeModalScreen === "notifications" ? "main" : "notifications";
           renderModalState();
         });
@@ -22683,6 +22912,7 @@
       if (dmBtn) {
         dmBtn.addEventListener("click", function () {
           if (!(currentUser && currentUser.name)) return;
+          activeNotifDetailId = null;
           activeChatFriend = null;
           activeModalScreen = activeModalScreen === "messages" ? "main" : "messages";
           // Mở tức thì 0ms để không bao giờ gây cảm giác đơ/delay, sau đó cập nhật nền!
@@ -23744,6 +23974,7 @@
       // Luôn đặt lại về trang ban đầu (Tổng quan / đầu cuộn) mỗi khi mở lại, giống mục Thời tiết!
       activeProfileTab = "overview";
       activeChatFriend = null;
+      activeNotifDetailId = null;
       activeSocialSubTab = "friends";
       const resolvedNow = resolveSeasonName(activeSeasonMode);
       activeCollectionFilter = COLLECTION_THEMES.some(function (t) { return t.id === resolvedNow; }) ? resolvedNow : "winter";
@@ -23756,13 +23987,14 @@
       if (cardScroll) cardScroll.scrollTop = 0;
       if (currentUser && currentUser.name) {
         fetchSocialInbox(function () {
-          if (!m.hidden && activeModalScreen === "notifications") m.__refresh();
+          if (!m.hidden && activeModalScreen === "notifications" && !activeNotifDetailId) m.__refresh();
         });
       }
     }
     window.addEventListener("haha:theme-changed", function () {
       activeProfileTab = "overview";
       activeChatFriend = null;
+      activeNotifDetailId = null;
       activeModalScreen = "main";
       if (accountModal && !accountModal.hidden) accountModal.hidden = true;
     });
@@ -23787,7 +24019,7 @@
       if (document.hidden || !currentUser || !currentUser.userKey) return;
       fetchSocialInbox(function () {
         if (accountModal && !accountModal.hidden && typeof accountModal.__refresh === "function") {
-          if (activeModalScreen === "notifications" || (activeModalScreen === "messages" && !activeChatFriend)) {
+          if ((activeModalScreen === "notifications" && !activeNotifDetailId) || (activeModalScreen === "messages" && !activeChatFriend)) {
             accountModal.__refresh();
           }
         }
