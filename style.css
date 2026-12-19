@@ -15436,10 +15436,14 @@ summary,
 
 .haha-mod-title,
 .haha-hist-sec h4,
-.quick-nav-title,
-.gemini-title {
+.quick-nav-title {
   font-family: var(--font-heading);
   color: var(--pine, #1e4635);
+}
+.gemini-head .gemini-title {
+  font-family: var(--font-heading);
+  color: #FFFDF8 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.34);
 }
 
 .haha-mod-btn-primary {
@@ -15816,9 +15820,9 @@ html[data-dayphase="night"] .haha-sky-moon {
   gap: 8px;
   padding: 7px 12px;
   border-radius: 11px;
-  border: 1px solid rgba(30, 70, 53, 0.18);
-  background: rgba(255, 255, 255, 0.85);
-  color: var(--pine, #1E4635);
+  border: 1.5px solid rgba(43, 45, 49, 0.16);
+  background: #FFFFFF !important;
+  color: #2B2D31 !important;
   font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 700;
@@ -15826,14 +15830,20 @@ html[data-dayphase="night"] .haha-sky-moon {
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
   text-align: center;
 }
+.haha-dc-status-trigger[data-status-id="online"]  { border-color: rgba(35, 165, 90, 0.55) !important; background: #F2FBF5 !important; }
+.haha-dc-status-trigger[data-status-id="idle"]    { border-color: rgba(240, 178, 50, 0.6) !important; background: #FFFAF0 !important; }
+.haha-dc-status-trigger[data-status-id="dnd"]     { border-color: rgba(242, 63, 67, 0.55) !important; background: #FFF4F4 !important; }
+.haha-dc-status-trigger[data-status-id="travel"]  { border-color: rgba(0, 168, 252, 0.55) !important; background: #F2FAFF !important; }
+.haha-dc-status-trigger[data-status-id="sleep"]   { border-color: rgba(155, 132, 236, 0.58) !important; background: #F7F5FF !important; }
+.haha-dc-status-trigger[data-status-id="invisible"],
+.haha-dc-status-trigger[data-status-id="offline"] { border-color: rgba(128, 132, 142, 0.5) !important; background: #F4F5F6 !important; }
 
 .haha-dc-status-trigger:active {
   transform: scale(0.985);
 }
 
 .haha-dc-status-trigger.is-open {
-  border-color: var(--pine, #1E4635);
-  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .haha-dc-trigger-label {
@@ -15843,15 +15853,16 @@ html[data-dayphase="night"] .haha-sky-moon {
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: center;
+  color: #2B2D31 !important;
 }
 
 .haha-dc-status-panel {
   margin-top: 6px;
   padding: 6px;
   border-radius: 13px;
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid rgba(30, 70, 53, 0.14);
-  box-shadow: 0 8px 22px rgba(20, 44, 34, 0.1);
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(43, 45, 49, 0.14) !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -15875,18 +15886,22 @@ html[data-dayphase="night"] .haha-sky-moon {
   border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--pine, #1E4635);
+  color: #2B2D31 !important;
   text-align: center;
   cursor: pointer;
   font-family: var(--font-body);
   transition: background-color 0.18s ease;
 }
 
-.haha-dc-status-opt:hover,
-.haha-dc-status-opt.is-current {
-  background: rgba(35, 165, 90, 0.1);
-  border-color: rgba(35, 165, 90, 0.24);
+.haha-dc-status-opt:hover {
+  background: #F2F3F5;
 }
+.haha-dc-status-opt[data-status-id="online"].is-current  { background: rgba(35, 165, 90, 0.12); border-color: rgba(35, 165, 90, 0.35); }
+.haha-dc-status-opt[data-status-id="idle"].is-current    { background: rgba(240, 178, 50, 0.14); border-color: rgba(240, 178, 50, 0.4); }
+.haha-dc-status-opt[data-status-id="dnd"].is-current     { background: rgba(242, 63, 67, 0.12); border-color: rgba(242, 63, 67, 0.35); }
+.haha-dc-status-opt[data-status-id="travel"].is-current  { background: rgba(0, 168, 252, 0.12); border-color: rgba(0, 168, 252, 0.35); }
+.haha-dc-status-opt[data-status-id="sleep"].is-current   { background: rgba(155, 132, 236, 0.14); border-color: rgba(155, 132, 236, 0.38); }
+.haha-dc-status-opt[data-status-id="invisible"].is-current { background: rgba(128, 132, 142, 0.14); border-color: rgba(128, 132, 142, 0.36); }
 
 .haha-dc-opt-text {
   display: flex;
@@ -15895,6 +15910,7 @@ html[data-dayphase="night"] .haha-sky-moon {
   text-align: center;
   min-width: 0;
   flex: 0 1 auto;
+  color: #2B2D31 !important;
 }
 
 .haha-dc-opt-text strong {
@@ -16623,84 +16639,145 @@ html[data-season="daily"][data-theme="daily-lavender-mist"] {
   font-weight: 800 !important;
 }
 
-/* 7. Nút Chọn Chủ đề & Nhạc (#playlist-toggle): Light-leak chậm + 15 hiệu ứng chủ đề mỗi 8.5s */
+/* 7. Nút Chọn Chủ đề & Nhạc (#playlist-toggle) + Lớp hiệu ứng sibling #playlist-fx-layer
+      (KHÔNG mờ theo nút khi is-chrome-dimmed 40% — chỉ ẩn hẳn khi nút ẩn 0%!) */
 .playlist-toggle {
   overflow: hidden;
   border: 2px solid color-mix(in srgb, var(--gold-bright, #E6C67D) 85%, #ffffff) !important;
   box-shadow: 0 8px 22px rgba(15, 28, 22, 0.34), 0 0 16px color-mix(in srgb, var(--gold-bright, #E6C67D) 45%, transparent) !important;
 }
-.playlist-toggle::before {
-  content: "";
-  position: absolute;
-  inset: -40%;
-  background: linear-gradient(120deg, transparent 32%, rgba(255, 255, 255, 0.42) 50%, transparent 68%);
-  transform: translateX(-120%) rotate(22deg);
-  animation: hahaPlaylistLightLeak 7.5s ease-in-out infinite;
-  pointer-events: none;
+.playlist-stage.is-send-mode {
+  justify-content: center;
+  padding-top: 44px;
 }
-@keyframes hahaPlaylistLightLeak {
-  0%, 62% { transform: translateX(-125%) rotate(22deg); opacity: 0; }
-  74% { opacity: 0.85; }
-  100% { transform: translateX(125%) rotate(22deg); opacity: 0; }
+.playlist-stage.is-send-mode .playlist-footer {
+  margin-top: 0;
+  width: 100%;
 }
-.playlist-fx-overlay {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
+
+.playlist-fx-layer {
+  position: fixed;
+  right: 16px;
+  bottom: 60px;
+  width: 40px;
+  height: 40px;
+  z-index: 922;
   pointer-events: none;
-  opacity: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.15rem;
-  z-index: 3;
+  opacity: 1;
+  transition: opacity 0.28s ease;
 }
-.playlist-toggle.is-theme-fx .playlist-fx-overlay {
+/* Khi nút mờ 40%, lớp hiệu ứng vẫn giữ sáng 100% rõ nét; chỉ khi nút ẩn hẳn mới ẩn theo! */
+body.is-chrome-dimmed .playlist-fx-layer {
+  opacity: 1 !important;
+}
+body.is-chrome-hidden .playlist-fx-layer,
+body.haha-overlay-open .playlist-fx-layer {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+.playlist-fx-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.playlist-fx-badge {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+.playlist-fx-layer.is-theme-fx .playlist-fx-badge {
   animation: hahaThemeFxWrapBurst 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.playlist-fx-layer.is-theme-fx .playlist-fx-ring {
+  animation: hahaThemeFxRingWave 1.85s ease-out forwards;
 }
 @keyframes hahaThemeFxWrapBurst {
   0% { opacity: 0; transform: scale(0.55) rotate(-14deg); }
-  28% { opacity: 0.96; transform: scale(1.04) rotate(0deg); }
-  58% { opacity: 0.92; transform: scale(1.08) rotate(6deg); }
-  100% { opacity: 0; transform: scale(1.55) rotate(18deg); }
+  25% { opacity: 1; transform: scale(1.08) rotate(0deg); }
+  58% { opacity: 0.96; transform: scale(1.12) rotate(6deg); }
+  100% { opacity: 0; transform: scale(1.62) rotate(18deg); }
 }
-/* 15 biểu tượng đặc trưng cho từng chủ đề */
-html[data-season="winter"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(210, 244, 255, 0.88), rgba(118, 198, 240, 0.65)); }
-html[data-season="winter"] .playlist-fx-overlay::after { content: "❄️"; }
-html[data-season="summer"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 255, 255, 0.82), rgba(112, 214, 255, 0.55)); border: 2px solid rgba(255,255,255,0.9); }
-html[data-season="summer"] .playlist-fx-overlay::after { content: "🫧"; }
-html[data-season="liberation"] .playlist-fx-overlay,
-html[data-season="national"] .playlist-fx-overlay { background: linear-gradient(135deg, rgba(218, 37, 29, 0.92), rgba(255, 210, 56, 0.82)); }
-html[data-season="liberation"] .playlist-fx-overlay::after,
-html[data-season="national"] .playlist-fx-overlay::after { content: "★"; color: #FFEA5A; font-size: 1.3rem; }
-html[data-season="gratitude"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 214, 232, 0.9), rgba(235, 130, 174, 0.65)); }
-html[data-season="gratitude"] .playlist-fx-overlay::after { content: "🪷"; }
-html[data-season="daily"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(220, 248, 224, 0.9), rgba(128, 206, 148, 0.62)); }
-html[data-season="daily"] .playlist-fx-overlay::after { content: "🍃"; }
-html[data-season="spring"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 224, 232, 0.92), rgba(242, 140, 166, 0.68)); }
-html[data-season="spring"] .playlist-fx-overlay::after { content: "🌸"; }
-html[data-season="newyear"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 240, 170, 0.92), rgba(214, 152, 46, 0.72)); }
-html[data-season="newyear"] .playlist-fx-overlay::after { content: "🎆"; }
-html[data-season="womensday"] .playlist-fx-overlay,
-html[data-season="vnwomen"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 220, 236, 0.9), rgba(228, 108, 156, 0.66)); }
-html[data-season="womensday"] .playlist-fx-overlay::after { content: "💐"; }
-html[data-season="vnwomen"] .playlist-fx-overlay::after { content: "🌹"; }
-html[data-season="hungkings"] .playlist-fx-overlay,
-html[data-season="culture"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(252, 224, 156, 0.9), rgba(168, 106, 36, 0.72)); }
-html[data-season="hungkings"] .playlist-fx-overlay::after { content: "🏛️"; }
-html[data-season="culture"] .playlist-fx-overlay::after { content: "🥁"; }
-html[data-season="autumn"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 238, 164, 0.92), rgba(214, 128, 38, 0.72)); }
-html[data-season="autumn"] .playlist-fx-overlay::after { content: "🌕"; }
-html[data-season="halloween"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 174, 68, 0.92), rgba(110, 48, 158, 0.78)); }
-html[data-season="halloween"] .playlist-fx-overlay::after { content: "🎃"; }
-html[data-season="teachersday"] .playlist-fx-overlay { background: radial-gradient(circle, rgba(255, 232, 152, 0.92), rgba(52, 102, 176, 0.72)); }
-html[data-season="teachersday"] .playlist-fx-overlay::after { content: "🌻"; }
+@keyframes hahaThemeFxRingWave {
+  0% { opacity: 0; transform: scale(0.85); }
+  30% { opacity: 0.9; transform: scale(1.25); }
+  100% { opacity: 0; transform: scale(1.75); }
+}
+
+/* Đủ 15 hiệu ứng rực rỡ, sắc nét riêng biệt cho từng chủ đề */
+html[data-season="winter"] .playlist-fx-badge { background: radial-gradient(circle, #E6F8FF, #76C6F0); border: 2px solid #FFFFFF; }
+html[data-season="winter"] .playlist-fx-badge::after { content: "❄️"; }
+html[data-season="winter"] .playlist-fx-ring { border: 2px solid #B7EAFF; }
+
+html[data-season="summer"] .playlist-fx-badge { background: radial-gradient(circle, rgba(255,255,255,0.92), #6FD6FF); border: 2px solid #FFFFFF; }
+html[data-season="summer"] .playlist-fx-badge::after { content: "🫧"; }
+html[data-season="summer"] .playlist-fx-ring { border: 2px solid #8CE2FF; }
+
+html[data-season="liberation"] .playlist-fx-badge,
+html[data-season="national"] .playlist-fx-badge { background: linear-gradient(135deg, #DA251D, #B51812); border: 2px solid #FFEA5A; }
+html[data-season="liberation"] .playlist-fx-badge::after,
+html[data-season="national"] .playlist-fx-badge::after { content: "★"; color: #FFEA5A; font-size: 1.38rem; }
+html[data-season="liberation"] .playlist-fx-ring,
+html[data-season="national"] .playlist-fx-ring { border: 2px solid #FFEA5A; }
+
+html[data-season="gratitude"] .playlist-fx-badge { background: radial-gradient(circle, #FFE6F0, #EB82AE); border: 2px solid #FFF8FB; }
+html[data-season="gratitude"] .playlist-fx-badge::after { content: "🪷"; }
+html[data-season="gratitude"] .playlist-fx-ring { border: 2px solid #F6B2CE; }
+
+html[data-season="daily"] .playlist-fx-badge { background: radial-gradient(circle, #E4FCE8, #7ECE94); border: 2px solid #FFFDF6; }
+html[data-season="daily"] .playlist-fx-badge::after { content: "🍃"; }
+html[data-season="daily"] .playlist-fx-ring { border: 2px solid #9AE0AD; }
+
+html[data-season="spring"] .playlist-fx-badge { background: radial-gradient(circle, #FFEAF0, #F28CA6); border: 2px solid #FFE28A; }
+html[data-season="spring"] .playlist-fx-badge::after { content: "🌸"; }
+html[data-season="spring"] .playlist-fx-ring { border: 2px solid #FFB3C6; }
+
+html[data-season="newyear"] .playlist-fx-badge { background: radial-gradient(circle, #FFF6C4, #D6982E); border: 2px solid #FFFFFF; }
+html[data-season="newyear"] .playlist-fx-badge::after { content: "🎆"; }
+html[data-season="newyear"] .playlist-fx-ring { border: 2px solid #FFD866; }
+
+html[data-season="womensday"] .playlist-fx-badge,
+html[data-season="vnwomen"] .playlist-fx-badge { background: radial-gradient(circle, #FFE8F2, #E46C9C); border: 2px solid #FFFFFF; }
+html[data-season="womensday"] .playlist-fx-badge::after { content: "💐"; }
+html[data-season="vnwomen"] .playlist-fx-badge::after { content: "🌹"; }
+html[data-season="womensday"] .playlist-fx-ring,
+html[data-season="vnwomen"] .playlist-fx-ring { border: 2px solid #FF9EC6; }
+
+html[data-season="hungkings"] .playlist-fx-badge,
+html[data-season="culture"] .playlist-fx-badge { background: radial-gradient(circle, #FFF0C2, #A86A24); border: 2px solid #FFE082; }
+html[data-season="hungkings"] .playlist-fx-badge::after { content: "🏛️"; }
+html[data-season="culture"] .playlist-fx-badge::after { content: "🥁"; }
+html[data-season="hungkings"] .playlist-fx-ring,
+html[data-season="culture"] .playlist-fx-ring { border: 2px solid #F2C363; }
+
+html[data-season="autumn"] .playlist-fx-badge { background: radial-gradient(circle, #FFF4C4, #D68026); border: 2px solid #FFE699; }
+html[data-season="autumn"] .playlist-fx-badge::after { content: "🌕"; }
+html[data-season="autumn"] .playlist-fx-ring { border: 2px solid #FFD56B; }
+
+html[data-season="halloween"] .playlist-fx-badge { background: radial-gradient(circle, #FFB85C, #6E309E); border: 2px solid #FFD178; }
+html[data-season="halloween"] .playlist-fx-badge::after { content: "🎃"; }
+html[data-season="halloween"] .playlist-fx-ring { border: 2px solid #FF9F40; }
+
+html[data-season="teachersday"] .playlist-fx-badge { background: radial-gradient(circle, #FFF2B8, #3466B0); border: 2px solid #FFFFFF; }
+html[data-season="teachersday"] .playlist-fx-badge::after { content: "🌻"; }
+html[data-season="teachersday"] .playlist-fx-ring { border: 2px solid #FFD866; }
 
 /* 8. Tạm dừng hoạt ảnh nền ngoài khi đang mở màn chơi, Hồ sơ hoặc modal chuyên sâu (giữ nguyên DOM -> nhẹ & mượt!) */
 body.haha-overlay-open .hero-lights *,
 body.haha-overlay-open .critter-actor,
 body.haha-overlay-open .hint-ticker-track,
-body.haha-overlay-open .playlist-toggle::before,
 body.haha-overlay-open .account-toggle.has-notif-alert {
   animation-play-state: paused !important;
 }

@@ -13,6 +13,25 @@
     document.addEventListener("gesturechange", function (e) { e.preventDefault(); }, { passive: false });
   } catch (e) { }
 
+  // Chặn cử chỉ kéo nền trên backdrop CHỈ KHI có modal đang mở (tránh passive:false làm lag cuộn 60fps ngoài trang!)
+  let touchBlockerAttached = false;
+  function onOverlayTouchMove(ev) {
+    const t = ev.target;
+    if (
+      t &&
+      t.closest &&
+      (t.closest(".haha-mod-backdrop") ||
+        t.closest(".lightbox-backdrop") ||
+        t.closest(".toc-backdrop") ||
+        t.closest(".gemini-backdrop") ||
+        t.closest(".playlist-modal-backdrop") ||
+        t.closest(".pwa-modal-backdrop") ||
+        t.closest(".weather-drawer-backdrop"))
+    ) {
+      ev.preventDefault();
+    }
+  }
+
   // Khóa cuộn trang nền & tạm dừng hoạt ảnh nền tập trung cho mọi hộp thoại / drawer / game
   function syncBodyScrollLock() {
     try {
@@ -24,31 +43,16 @@
       document.documentElement.classList.toggle("no-scroll", hasOpenModal);
       document.body.classList.toggle("no-scroll", hasOpenModal);
       document.body.classList.toggle("haha-overlay-open", hasOpenModal);
+      if (hasOpenModal && !touchBlockerAttached) {
+        document.addEventListener("touchmove", onOverlayTouchMove, { passive: false });
+        touchBlockerAttached = true;
+      } else if (!hasOpenModal && touchBlockerAttached) {
+        document.removeEventListener("touchmove", onOverlayTouchMove, { passive: false });
+        touchBlockerAttached = false;
+      }
     } catch (e) { }
   }
   window.__hahaSyncScrollLock = syncBodyScrollLock;
-  // Chặn tuyệt đối cử chỉ kéo nền khi chạm vào vùng tối backdrop của mọi hộp thoại
-  document.addEventListener(
-    "touchmove",
-    function (ev) {
-      if (!document.body.classList.contains("no-scroll")) return;
-      const t = ev.target;
-      if (
-        t &&
-        t.closest &&
-        (t.closest(".haha-mod-backdrop") ||
-          t.closest(".lightbox-backdrop") ||
-          t.closest(".toc-backdrop") ||
-          t.closest(".gemini-backdrop") ||
-          t.closest(".playlist-modal-backdrop") ||
-          t.closest(".pwa-modal-backdrop") ||
-          t.closest(".weather-drawer-backdrop"))
-      ) {
-        ev.preventDefault();
-      }
-    },
-    { passive: false }
-  );
 
   function escapeHtmlSafe(str) {
     return String(str == null ? "" : str)
@@ -12886,15 +12890,19 @@
     const submitBtn = document.getElementById("song-send-submit");
 
     if (sendToggle && sendForm) {
+      const stageEl = modal.querySelector(".playlist-stage");
+      const headerBoxEl = modal.querySelector(".playlist-header");
       const seasonBoxEl = document.getElementById("season-switcher");
       const listBoxEl = document.getElementById("playlist-list");
       const nowPlayEl = document.getElementById("playlist-now-playing");
       function setSendSongMode(openSend) {
         sendForm.hidden = !openSend;
+        if (stageEl) stageEl.classList.toggle("is-send-mode", openSend);
         sendToggle.setAttribute("aria-expanded", openSend ? "true" : "false");
         sendToggle.innerHTML = openSend
           ? '<span aria-hidden="true">←</span> Quay lại chọn chủ đề &amp; bài hát'
           : '<span aria-hidden="true">♫</span> Gửi 1 bài hát tới bé Ha';
+        if (headerBoxEl) headerBoxEl.hidden = openSend;
         if (seasonBoxEl) seasonBoxEl.hidden = openSend;
         if (listBoxEl) listBoxEl.hidden = openSend;
         if (nowPlayEl) nowPlayEl.hidden = openSend;
@@ -13009,22 +13017,36 @@
       syncBodyScrollLock();
     }
 
-    // Hiệu ứng biểu tượng đặc trưng lặp nhẹ mỗi 8.5s trên nút Chọn Chủ đề & Nhạc (tự dừng khi mở hộp thoại)
+    // Hiệu ứng biểu tượng đặc trưng lặp mỗi 8s trên lớp sibling #playlist-fx-layer (không mờ theo nút ở mức 40%, chỉ ẩn hẳn khi nút ẩn!)
     if (toggleBtn && !prefersReducedMotion) {
-      if (!toggleBtn.querySelector(".playlist-fx-overlay")) {
-        const fxOverlay = el("span", "playlist-fx-overlay");
-        fxOverlay.setAttribute("aria-hidden", "true");
-        toggleBtn.appendChild(fxOverlay);
+      let fxLayer = document.getElementById("playlist-fx-layer");
+      if (!fxLayer) {
+        fxLayer = document.createElement("div");
+        fxLayer.id = "playlist-fx-layer";
+        fxLayer.className = "playlist-fx-layer";
+        fxLayer.setAttribute("aria-hidden", "true");
+        fxLayer.innerHTML = '<span class="playlist-fx-ring"></span><span class="playlist-fx-badge"></span>';
+        document.body.appendChild(fxLayer);
       }
-      setInterval(function () {
-        if (document.hidden || document.body.classList.contains("haha-overlay-open")) return;
-        toggleBtn.classList.remove("is-theme-fx");
-        void toggleBtn.offsetWidth;
-        toggleBtn.classList.add("is-theme-fx");
+      function triggerPlaylistFxBurst() {
+        if (document.hidden || document.body.classList.contains("is-chrome-hidden") || document.body.classList.contains("haha-overlay-open")) return;
+        fxLayer.classList.remove("is-theme-fx");
+        toggleBtn.classList.remove("is-shimmer-pulse");
+        requestAnimationFrame(function () {
+          fxLayer.classList.add("is-theme-fx");
+          toggleBtn.classList.add("is-shimmer-pulse");
+        });
         setTimeout(function () {
-          toggleBtn.classList.remove("is-theme-fx");
+          fxLayer.classList.remove("is-theme-fx");
+          toggleBtn.classList.remove("is-shimmer-pulse");
         }, 2100);
-      }, 8500);
+      }
+      window.addEventListener("haha:theme-changed", function () {
+        fxLayer.classList.remove("is-theme-fx");
+        setTimeout(triggerPlaylistFxBurst, 260);
+      });
+      setTimeout(triggerPlaylistFxBurst, 2200);
+      setInterval(triggerPlaylistFxBurst, 8200);
     }
 
     toggleBtn.addEventListener("click", openModal);
@@ -15755,18 +15777,6 @@
       },
       { passive: true }
     );
-
-    // Nhịp tỏa sáng + rung nhẹ + zoom nhấn 1.7s mỗi 8.5s cho nút Nhạc & Chủ đề (100% GPU transform/opacity -> mượt 60fps!)
-    const plBtn = document.getElementById("playlist-toggle");
-    if (plBtn && !prefersReducedMotion) {
-      setInterval(function () {
-        if (document.hidden || document.body.classList.contains("is-chrome-hidden") || document.body.classList.contains("no-scroll")) return;
-        plBtn.classList.remove("is-shimmer-pulse");
-        void plBtn.offsetWidth;
-        plBtn.classList.add("is-shimmer-pulse");
-        setTimeout(function () { plBtn.classList.remove("is-shimmer-pulse"); }, 1800);
-      }, 8500);
-    }
 
     setTimeout(armDimTimer, 1800);
   }
@@ -19096,15 +19106,14 @@
     }
 
     if ("MutationObserver" in window) {
-      ["playlist-modal", "chapter-whisper-pill"].forEach(function (id) {
-        const elWatch = document.getElementById(id);
-        if (!elWatch) return;
+      const elWatch = document.getElementById("playlist-modal");
+      if (elWatch) {
         const mo = new MutationObserver(function () {
-          if (!isScanning) scheduleScan(180);
+          if (!isScanning && !elWatch.hidden) scheduleScan(180);
         });
         mo.observe(elWatch, { childList: true, subtree: true, characterData: true });
         observers.push(mo);
-      });
+      }
     }
 
     scheduleScan(350);
@@ -23399,7 +23408,7 @@
             '      <span class="haha-mod-sub">' + providerLabel + ' · ' + rk.exp + ' EXP</span>' +
             '    </div>' +
             '    <div class="haha-dc-status-picker">' +
-            '      <button type="button" class="haha-dc-status-trigger" id="haha-dc-status-trigger" aria-expanded="false">' +
+            '      <button type="button" class="haha-dc-status-trigger" id="haha-dc-status-trigger" data-status-id="' + escapeHtmlSafe(mySt.id) + '" aria-expanded="false">' +
             '        ' + buildDiscordDotHtml(mySt.id, "is-trigger-dot") +
             '        <span class="haha-dc-trigger-label">' + escapeHtmlSafe(mySt.label) + '</span>' +
             '        <span class="haha-toc-trigger-arrow" aria-hidden="true">▾</span>' +
@@ -23407,7 +23416,7 @@
             '      <div class="haha-dc-status-panel" id="haha-dc-status-panel" hidden>' +
             DISCORD_STATUSES.map(function (st) {
               const isNow = st.id === mySt.id;
-              return '<button type="button" class="haha-dc-status-opt' + (isNow ? ' is-current' : '') + '" data-dc-status="' + st.id + '">' +
+              return '<button type="button" class="haha-dc-status-opt' + (isNow ? ' is-current' : '') + '" data-dc-status="' + st.id + '" data-status-id="' + st.id + '">' +
                 buildDiscordDotHtml(st.id, "is-opt-dot") +
                 '<span class="haha-dc-opt-text"><strong>' + escapeHtmlSafe(st.label) + '</strong><small>' + escapeHtmlSafe(st.desc) + '</small></span>' +
                 (isNow ? '<span class="haha-dc-opt-check">✓</span>' : '') +
@@ -23438,7 +23447,19 @@
               dcTrig.classList.toggle("is-open", willOpen);
               if (willOpen) {
                 requestAnimationFrame(function () {
-                  try { dcPanel.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { }
+                  try {
+                    dcPanel.scrollIntoView({ behavior: "smooth", block: "end" });
+                    const cardHost = modal.querySelector(".haha-mod-card");
+                    if (cardHost) {
+                      setTimeout(function () {
+                        const rect = dcPanel.getBoundingClientRect();
+                        const cRect = cardHost.getBoundingClientRect();
+                        if (rect.bottom > cRect.bottom - 10) {
+                          cardHost.scrollBy({ top: (rect.bottom - cRect.bottom) + 28, behavior: "smooth" });
+                        }
+                      }, 120);
+                    }
+                  } catch (e) { }
                 });
               }
             });
