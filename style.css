@@ -183,8 +183,10 @@ body::after {
   z-index: 2;
 }
 
+html.no-scroll,
 body.no-scroll {
-  overflow: hidden;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
 }
 
 img,
@@ -12905,6 +12907,7 @@ html[data-season] .logo-snow-cap {
   align-items: center;
   justify-content: center;
   padding: 16px;
+  overscroll-behavior: contain;
 }
 .haha-mod-modal[hidden] {
   display: none !important;
@@ -12913,6 +12916,7 @@ html[data-season] .logo-snow-cap {
   position: absolute;
   inset: 0;
   background: rgba(32, 22, 16, 0.62);
+  touch-action: none;
 }
 .haha-mod-card {
   position: relative;
@@ -12921,6 +12925,8 @@ html[data-season] .logo-snow-cap {
   max-width: 480px;
   max-height: 88vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background: #fff8f0;
   color: #423024;
   border-radius: 22px;
@@ -13598,25 +13604,36 @@ summary,
   font-size: 0.9rem;
 }
 .haha-lb-comment-item {
-  padding: 9px 12px;
-  border-radius: 12px;
+  padding: 10px 13px;
+  border-radius: 14px;
   background: #ffffff;
-  border: 1px solid rgba(66, 48, 36, 0.12);
+  border: 1px solid rgba(66, 48, 36, 0.14);
+  box-shadow: 0 2px 8px rgba(40, 28, 18, 0.06);
 }
 .haha-lb-comment-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.8rem;
+  gap: 8px;
+  font-size: 0.82rem;
   font-weight: 700;
-  color: #365741;
-  margin-bottom: 3px;
+  color: var(--pine, #1e4635);
+  margin-bottom: 4px;
+}
+.haha-lb-comment-time {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #7c6859;
+  flex-shrink: 0;
 }
 .haha-lb-comment-text {
   margin: 0;
-  font-size: 0.9rem;
-  color: #423024;
-  line-height: 1.45;
+  font-size: 0.94rem;
+  color: #2f2219;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Trò chơi đồng bộ màu theo chủ đề (thuần CSS nhẹ, không color-mix/box-shadow nặng trên mobile) */
@@ -14953,31 +14970,48 @@ summary,
   max-width: 380px;
 }
 
-/* Ghép hình 4×4 (Mức Khó) */
+/* Ghép hình 4×4 (Mức Khó — 16 mảnh cố định trượt bằng GPU translate3d không chớp trắng) */
 .mg-puzzle4-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 3px;
+  position: relative;
   width: min(86vw, 390px);
   aspect-ratio: 1 / 1;
   margin: 0 auto;
-  padding: 4px;
   border-radius: 16px;
+  overflow: hidden;
   background: var(--pine-deep, #122e22);
-  border: 2px solid var(--gold-bright, #dfba70);
+  border: 2.5px solid var(--gold-bright, #dfba70);
+  touch-action: none;
+  user-select: none;
 }
 
 .mg-p4-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 25%;
+  height: 25%;
+  padding: 2.5px;
   border: none;
-  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.mg-p4-tile-inner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
   background-size: 400% 400%;
   background-repeat: no-repeat;
-  cursor: pointer;
-  touch-action: manipulation;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.38);
 }
 
 .mg-p4-tile.is-empty {
-  background: rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  pointer-events: none;
   cursor: default;
 }
 
@@ -15915,20 +15949,57 @@ html[data-dayphase="night"] .haha-sky-moon {
    BỘ SƯU TẬP & RANK ĐỘNG · THẺ GAME 4 PHONG CÁCH · CHUYỂN TRỜI SÁNG ↔ TRỜI ĐÊM
    ========================================================================== */
 
-/* 1. Header Hồ sơ: đẩy cụm Chuông + Tin nhắn + X sát góc phải để tiêu đề rộng rãi 1 dòng */
+/* 1. Header Hồ sơ: đẩy cụm Chuông + Tin nhắn + X sát hẳn góc phải & phóng lớn tiêu đề rõ nét */
 .haha-profile-hub-card .haha-mod-head {
-  gap: 6px;
+  gap: 8px;
   padding-right: 0;
+  align-items: center;
+}
+.haha-profile-hub-card .haha-mod-head > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.haha-profile-hub-card .haha-mod-title {
+  font-size: clamp(1.12rem, 4.4vw, 1.32rem) !important;
+  font-weight: 800;
+  line-height: 1.22;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .haha-profile-hub-card .haha-head-tools {
+  flex: 0 0 auto !important;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   margin-left: auto;
   gap: 5px;
-  margin-right: -4px;
+  margin-right: -6px;
 }
 .haha-profile-hub-card .haha-head-icon-btn,
 .haha-profile-hub-card .haha-mod-close {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+/* Tối ưu 60fps trên điện thoại: giảm GPU filter drop-shadow/blur & khóa overscroll ở mọi drawer */
+.toc-drawer,
+.weather-drawer,
+.gemini-messages {
+  overscroll-behavior: contain;
+}
+@media (max-width: 768px) {
+  .logo-seasonal-hat img,
+  .seasonal-corner-charm img,
+  .letter-bell-img,
+  .critter-actor img {
+    filter: none !important;
+  }
+  .haha-profile-hub-card .haha-auth-profile-banner {
+    box-shadow: 0 4px 12px rgba(30, 70, 53, 0.08);
+  }
 }
 
 /* 2. Mở rộng không gian Banner Avatar + Rank + Trạng thái & đẩy thoáng phần dưới */
