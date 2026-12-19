@@ -1144,7 +1144,8 @@ body.sound-is-playing .hint-ticker {
 
 .sound-toggle-icon svg,
 .playlist-toggle-icon svg,
-.back-to-top-fab svg {
+.back-to-top-fab svg,
+.next-section-fab svg {
   width: 18px;
   height: 18px;
 }
@@ -11515,32 +11516,33 @@ html[data-theme="candy-pumpkin"] .section { --sec-bg: rgba(255, 251, 245, 0.95);
   justify-content: center;
   gap: 10px;
   width: 100%;
-  max-width: 280px;
+  max-width: 340px;
 }
 
 .mg-dpad-grid {
   display: grid;
-  grid-template-columns: repeat(3, 52px);
-  grid-template-rows: repeat(2, 44px);
-  gap: 7px;
+  grid-template-columns: repeat(3, 74px);
+  grid-template-rows: repeat(2, 56px);
+  gap: 10px;
   justify-content: center;
+  margin-top: 10px;
 }
 
 .mg-ctrl-btn {
-  min-width: 48px;
-  height: 44px;
-  border-radius: 14px;
+  min-width: 60px;
+  height: 56px;
+  border-radius: 16px;
   border: 1.5px solid var(--gold-line);
   background: linear-gradient(180deg, #FFFFFF 0%, var(--pine-soft) 100%);
   color: var(--pine-deep);
   font-family: var(--font-body);
-  font-size: 1.08rem;
+  font-size: 1.38rem;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.14);
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
@@ -15237,20 +15239,20 @@ summary,
   display: none !important;
 }
 
-/* Nút xoay Tetris nổi bật thuận tay */
+/* Nút xoay Tetris to rõ thuận tay */
 .mg-tetris-ctrl {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  max-width: 280px;
-  margin: 10px auto 0;
+  gap: 10px;
+  max-width: 340px;
+  margin: 12px auto 0;
 }
 
 .mg-ctrl-rotate {
   background: linear-gradient(135deg, var(--gold-bright, #dfba70), var(--pine, #1e4635)) !important;
   color: #fffdf8 !important;
   border-color: var(--gold-bright, #dfba70) !important;
-  font-size: 1.15rem !important;
+  font-size: 1.44rem !important;
 }
 
 /* Vòng quay quà tặng xen kẽ trong mục Quẻ Năng Lượng (#daily-fortune) */
@@ -16434,15 +16436,15 @@ body::before {
   transition: opacity 0.45s ease, transform 0.65s ease;
 }
 
-/* Bảng màu Bình Minh Ghibli ấm áp cho 1 ngày bình thường (Ban ngày) */
+/* Bảng màu Bình Minh Vàng Tươi Đậm cho 1 ngày bình thường (Ban ngày — đồng bộ toàn bộ icon tab, tách biệt hẳn xanh Giáng Sinh!) */
 html[data-season="daily"][data-sky="day"],
 html[data-season="daily"]:not([data-sky="night"]) {
-  --pine: #255E4B;
-  --pine-hover: #1C4A3A;
-  --pine-deep: #173D30;
-  --pine-soft: #E9F6F0;
-  --gold-bright: #E8B95B;
-  --berry: #D07250;
+  --pine: #C27412;
+  --pine-hover: #A6600B;
+  --pine-deep: #8A4E08;
+  --pine-soft: #FFF4DC;
+  --gold-bright: #FFE38F;
+  --berry: #E07A2F;
   --paper: #FFFDF7;
 }
 
@@ -16543,27 +16545,30 @@ html[data-season="winter"][data-sky="day"] {
    PWA 3 LỰA CHỌN · NÚT NHẠC 15 HIỆU ỨNG ĐẶC TRƯNG · TẠM DỪNG NỀN KHI MỞ MODAL
    ========================================================================== */
 
-/* 1. 5 Bảng màu nhẹ nhàng khác nhau cho 5 bài hát trong "1 ngày bình thường" */
+/* 1. 5 Bảng màu nhẹ nhàng khác nhau cho 5 bài hát trong "1 ngày bình thường" (không trùng xanh Giáng Sinh!) */
 html[data-season="daily"][data-theme="daily-dawn-gold"] {
-  --pine: #2B5E4C;
-  --pine-deep: #1C4033;
-  --gold-bright: #E8B84B;
-  --berry: #D47A4B;
+  --pine: #C27412;
+  --pine-hover: #A6600B;
+  --pine-deep: #8A4E08;
+  --gold-bright: #FFE38F;
+  --berry: #E07A2F;
   --paper: #FFFDF7;
 }
 html[data-season="daily"][data-theme="daily-sky-breeze"] {
-  --pine: #1E5A7A;
-  --pine-deep: #123D54;
-  --gold-bright: #6CC6E8;
+  --pine: #1E6B94;
+  --pine-hover: #155578;
+  --pine-deep: #124663;
+  --gold-bright: #A5E0FF;
   --berry: #3E8FB8;
   --paper: #F7FCFF;
 }
 html[data-season="daily"][data-theme="daily-meadow-sage"] {
-  --pine: #2D6A4F;
-  --pine-deep: #1B4332;
-  --gold-bright: #95D5B2;
-  --berry: #52B788;
-  --paper: #F7FCF8;
+  --pine: #A87C18;
+  --pine-hover: #8C6610;
+  --pine-deep: #75540B;
+  --gold-bright: #F7DF8A;
+  --berry: #D49A2A;
+  --paper: #FFFDF5;
 }
 html[data-season="daily"][data-theme="daily-peach-bloom"] {
   --pine: #8B4A3E;
@@ -16713,8 +16718,14 @@ html[data-season="daily"][data-theme="daily-lavender-mist"] {
 }
 body.is-chrome-dimmed .playlist-toggle {
   opacity: 1 !important;
-  background: rgba(24, 38, 32, 0.42) !important;
-  border-color: rgba(230, 198, 125, 0.45) !important;
+  background: var(--pine) !important;
+  background: color-mix(in srgb, var(--pine) 44%, transparent) !important;
+  border-color: color-mix(in srgb, var(--gold-bright, #E6C67D) 48%, transparent) !important;
+}
+html[data-season="daily"] body.is-chrome-dimmed .playlist-toggle,
+html[data-season="daily"] .is-chrome-dimmed .playlist-toggle {
+  background: rgba(217, 119, 6, 0.44) !important;
+  border-color: rgba(255, 244, 194, 0.5) !important;
 }
 body.is-chrome-dimmed .playlist-toggle .playlist-toggle-icon {
   opacity: 0.42;
@@ -16853,11 +16864,29 @@ body.is-chrome-hidden .playlist-toggle {
 }
 
 /* Màng hiệu ứng tinh tế + họa tiết SVG 15 chủ đề nở xòe ôm sát tâm nút (thuần GPU transform/opacity) */
-html[data-season="daily"] .playlist-toggle {
+html[data-season="daily"]:not([data-sky="night"]) .toc-toggle,
+html[data-season="daily"]:not([data-sky="night"]) .account-toggle,
+html[data-season="daily"]:not([data-sky="night"]) .pwa-fab-toggle,
+html[data-season="daily"]:not([data-sky="night"]) .weather-edge-tab,
+html[data-season="daily"]:not([data-sky="night"]) .back-to-top-fab,
+html[data-season="daily"]:not([data-sky="night"]) .next-section-fab,
+html[data-season="daily"]:not([data-sky="night"]) .sound-toggle,
+html[data-season="daily"]:not([data-sky="night"]) .playlist-toggle {
   background: linear-gradient(145deg, #F6B93B 0%, #D97706 100%) !important;
   border-color: #FFF4C2 !important;
   color: #FFFDF7 !important;
-  box-shadow: 0 8px 22px rgba(217, 119, 6, 0.44);
+  box-shadow: 0 7px 20px rgba(180, 96, 8, 0.36);
+}
+html[data-season="daily"]:not([data-sky="night"]) .gemini-toggle {
+  background: linear-gradient(145deg, #F59E0B 0%, #C25E00 100%) !important;
+  border-color: #FFF4C2 !important;
+  color: #FFFDF7 !important;
+}
+html[data-season="daily"]:not([data-sky="night"]) .chapter-whisper-pill,
+html[data-season="daily"]:not([data-sky="night"]) .hint-ticker {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.92), rgba(180, 83, 9, 0.92)) !important;
+  border-color: #FFF4C2 !important;
+  color: #FFFDF7 !important;
 }
 html[data-season="daily"] .playlist-toggle .playlist-toggle-icon {
   color: #FFFDF7 !important;

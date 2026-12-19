@@ -11183,19 +11183,15 @@
       const btnRotate = el("button", "mg-ctrl-btn mg-ctrl-rotate", "↻");
       const btnDown = el("button", "mg-ctrl-btn", "▼");
       const btnRight = el("button", "mg-ctrl-btn", "▶");
-      const btnFinishScore = el("button", "mg-ctrl-btn mg-ctrl-finish", "✓ Chốt");
-      [btnLeft, btnRotate, btnDown, btnRight, btnFinishScore].forEach(function (b) { b.type = "button"; });
+      [btnLeft, btnRotate, btnDown, btnRight].forEach(function (b) { b.type = "button"; });
       btnLeft.setAttribute("aria-label", "Sang trái");
       btnRotate.setAttribute("aria-label", "Xoay khối");
       btnDown.setAttribute("aria-label", "Thả nhanh");
       btnRight.setAttribute("aria-label", "Sang phải");
-      btnFinishScore.setAttribute("aria-label", "Dừng và chốt điểm Tetris");
-      btnFinishScore.hidden = true;
       ctrlRow.appendChild(btnLeft);
       ctrlRow.appendChild(btnRotate);
       ctrlRow.appendChild(btnDown);
       ctrlRow.appendChild(btnRight);
-      ctrlRow.appendChild(btnFinishScore);
       wrapGame.appendChild(ctrlRow);
       mgAltHost.appendChild(wrapGame);
 
@@ -11216,7 +11212,6 @@
       }
 
       function updateScore() {
-        btnFinishScore.hidden = !running || tetrisScore <= 0;
         movesText.innerHTML =
           '<strong class="puzzle-moves-num">' + tetrisScore + ' đ</strong><span class="puzzle-moves-unit">' + lines + ' hàng</span>';
       }
@@ -11395,14 +11390,10 @@
         }
       }
 
-      function stepDown(fromUser) {
+      function stepDown() {
         if (!running || !curPiece) return;
         if (!collides(curPiece.mat, curPiece.x, curPiece.y + 1)) {
           curPiece.y += 1;
-          if (fromUser) {
-            tetrisScore += 2;
-            updateScore();
-          }
           draw();
         } else {
           lockAndClear();
@@ -11423,7 +11414,7 @@
         updateScore();
         spawnPiece();
         draw();
-        tickTimer = setInterval(function () { stepDown(false); }, isHard ? 320 : 500);
+        tickTimer = setInterval(stepDown, isHard ? 320 : 500);
       }
 
       startBtn.addEventListener("click", function () {
@@ -11434,12 +11425,7 @@
       btnLeft.addEventListener("click", function () { moveX(-1); });
       btnRotate.addEventListener("click", function () { rotatePiece(); });
       btnRight.addEventListener("click", function () { moveX(1); });
-      btnDown.addEventListener("click", function () { stepDown(true); });
-      btnFinishScore.addEventListener("click", function () {
-        if (running && tetrisScore > 0) {
-          finishTetrisRound(false, "🧱 Đã chốt điểm Tetris!");
-        }
-      });
+      btnDown.addEventListener("click", stepDown);
 
       let tx0 = 0;
       let ty0 = 0;
@@ -22394,8 +22380,8 @@
         '  <div class="haha-auth-benefits">' +
         '    <strong>✨ Quyền lợi thành viên:</strong>' +
         '    <ul>' +
-        '      <li>Mở khóa <b>Bộ Sưu Tập 14 chủ đề</b>, lên bậc <b>Rank &amp; Khung Avatar LMHT</b>.</li>' +
-        '      <li>Lưu lịch sử trò chuyện AI (tối đa 100 hội thoại), bình luận, biểu cảm cộng dồn &amp; BXH từng trò.</li>' +
+        '      <li>Mở khóa <b>Bộ Sưu Tập các chủ đề</b>, lên bậc <b>Rank &amp; Khung Avatar</b>.</li>' +
+        '      <li>Lưu lịch sử trò chuyện AI, bình luận, biểu cảm &amp; BXH trò chơi.</li>' +
         '    </ul>' +
         '  </div>' +
         '</div>';
