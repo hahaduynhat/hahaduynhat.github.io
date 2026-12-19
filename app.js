@@ -13,42 +13,49 @@
     document.addEventListener("gesturechange", function (e) { e.preventDefault(); }, { passive: false });
   } catch (e) { }
 
-  // Chặn cử chỉ kéo nền trên backdrop CHỈ KHI có modal đang mở (tránh passive:false làm lag cuộn 60fps ngoài trang!)
-  let touchBlockerAttached = false;
-  function onOverlayTouchMove(ev) {
-    const t = ev.target;
-    if (
-      t &&
-      t.closest &&
-      (t.closest(".haha-mod-backdrop") ||
-        t.closest(".lightbox-backdrop") ||
-        t.closest(".toc-backdrop") ||
-        t.closest(".gemini-backdrop") ||
-        t.closest(".playlist-modal-backdrop") ||
-        t.closest(".pwa-modal-backdrop") ||
-        t.closest(".weather-drawer-backdrop"))
-    ) {
-      ev.preventDefault();
-    }
-  }
+  // Khóa cuộn trang nền chuẩn iOS Safari / Android (Body-Fixed Lock + giữ đúng vị trí scrollY, 0% touchmove passive:false!)
+  let lockedScrollY = 0;
+  let isBodyScrollLocked = false;
+  let snowFieldControl = null;
 
-  // Khóa cuộn trang nền & tạm dừng hoạt ảnh nền tập trung cho mọi hộp thoại / drawer / game
   function syncBodyScrollLock() {
     try {
       const hasOpenModal = Boolean(
         document.querySelector(
-          ".haha-mod-modal:not([hidden]), #lightbox:not([hidden]), #gemini-modal:not([hidden]), #badge-modal:not([hidden]), #toc-drawer:not([hidden]), #weather-drawer:not([hidden]), #playlist-modal:not([hidden]), #story-modal:not([hidden]), #pwa-install-modal:not([hidden]), #hero-cover-sheet:not([hidden]), #candle-modal:not([hidden]), #mystery-modal:not([hidden]), .lightbox:not([hidden])"
+          ".haha-mod-modal:not([hidden]), #lightbox:not([hidden]), #gemini-modal:not([hidden]), #badge-modal:not([hidden]), #toc-drawer:not([hidden]), #weather-drawer:not([hidden]), #playlist-modal:not([hidden]), #story-modal:not([hidden]), #pwa-install-modal:not([hidden]), #hero-cover-sheet:not([hidden]), #candle-modal:not([hidden]), #mystery-modal:not([hidden]), #gift-cinema:not([hidden]), .lightbox:not([hidden])"
         )
       );
-      document.documentElement.classList.toggle("no-scroll", hasOpenModal);
-      document.body.classList.toggle("no-scroll", hasOpenModal);
-      document.body.classList.toggle("haha-overlay-open", hasOpenModal);
-      if (hasOpenModal && !touchBlockerAttached) {
-        document.addEventListener("touchmove", onOverlayTouchMove, { passive: false });
-        touchBlockerAttached = true;
-      } else if (!hasOpenModal && touchBlockerAttached) {
-        document.removeEventListener("touchmove", onOverlayTouchMove, { passive: false });
-        touchBlockerAttached = false;
+      if (hasOpenModal && !isBodyScrollLocked) {
+        lockedScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+        isBodyScrollLocked = true;
+        document.documentElement.classList.add("no-scroll");
+        document.body.classList.add("no-scroll", "haha-overlay-open");
+        document.body.style.position = "fixed";
+        document.body.style.top = "-" + lockedScrollY + "px";
+        document.body.style.left = "0";
+        document.body.style.right = "0";
+        document.body.style.width = "100%";
+        if (snowFieldControl && typeof snowFieldControl.pause === "function") snowFieldControl.pause();
+      } else if (!hasOpenModal && isBodyScrollLocked) {
+        const restoreY = lockedScrollY;
+        isBodyScrollLocked = false;
+        document.documentElement.classList.remove("no-scroll");
+        document.body.classList.remove("no-scroll", "haha-overlay-open");
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.left = "";
+        document.body.style.right = "";
+        document.body.style.width = "";
+        try {
+          window.scrollTo({ top: restoreY, left: 0, behavior: "auto" });
+        } catch (eSc) {
+          window.scrollTo(0, restoreY);
+        }
+        if (snowFieldControl && typeof snowFieldControl.resume === "function") snowFieldControl.resume();
+      } else {
+        document.documentElement.classList.toggle("no-scroll", hasOpenModal);
+        document.body.classList.toggle("no-scroll", hasOpenModal);
+        document.body.classList.toggle("haha-overlay-open", hasOpenModal);
       }
     } catch (e) { }
   }
@@ -2982,7 +2989,8 @@
       if (!canvas) return;
       width = window.innerWidth;
       height = window.innerHeight;
-      const dprCap = width < 768 ? 1.25 : 2;
+      // Mobile dùng dpr = 1 để giảm 56–75% tải GPU vẽ Canvas mà vẫn mượt 60fps
+      const dprCap = width < 768 ? 1 : 1.75;
       const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -3385,10 +3393,9 @@
 
     function draw(ts) {
       if (!ctx) return;
-      // Khi đang mở hộp thoại toàn màn hình (Lightbox, Phim, Playlist, Gemini...) -> tạm nhường 100% GPU!
-      if (document.body.classList.contains("no-scroll")) {
-        lastDrawTs = ts || performance.now();
-        rafId = requestAnimationFrame(draw);
+      // Khi đang mở hộp thoại toàn màn hình (Lightbox, Phim, Playlist, Gemini...) -> dừng rAF nhường 100% GPU!
+      if (document.hidden || document.body.classList.contains("no-scroll")) {
+        rafId = null;
         return;
       }
       // Giữ tuyết/hoa/lá rơi mượt liên tục 30fps trên mobile kể cả lúc đang vuốt hoặc giữ tay trên màn hình!
@@ -3510,7 +3517,20 @@
       if (!rafId) draw();
     }
 
-    return { init: init, flurry: flurry, setTheme: setTheme, setSeason: setSeason, setRealWeather: setRealWeather };
+    function pauseSnow() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+    function resumeSnow() {
+      if (prefersReducedMotion || !ctx || document.hidden || document.body.classList.contains("no-scroll")) return;
+      lastDrawTs = 0;
+      if (!rafId) rafId = requestAnimationFrame(draw);
+    }
+    snowFieldControl = { pause: pauseSnow, resume: resumeSnow };
+
+    return { init: init, flurry: flurry, setTheme: setTheme, setSeason: setSeason, setRealWeather: setRealWeather, pause: pauseSnow, resume: resumeSnow };
   })();
 
   /* --------------------------------------------------------------------------
@@ -3548,7 +3568,8 @@
       if (!canvas) return;
       width = window.innerWidth;
       height = window.innerHeight;
-      const dprCap = width < 768 ? 1.25 : 2;
+      // Mobile dùng dpr = 1 để giảm 56–75% tải GPU vẽ Canvas mà vẫn mượt 60fps
+      const dprCap = width < 768 ? 1 : 1.75;
       const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -4209,11 +4230,11 @@
         if (typeof onRevealComplete === "function") onRevealComplete();
       }
       overlay.classList.add("is-fading-out");
-      document.body.classList.remove("no-scroll");
       // Khôi phục âm lượng nhạc nền tăng đều mượt mà về mức chuẩn sau khi mở quà xong!
       festiveAudio.restoreBgVolume(900);
       setTimeout(function () {
         overlay.hidden = true;
+        syncBodyScrollLock();
         overlay.classList.remove("is-active", "is-countdown", "is-playing", "is-bursting", "is-blessing", "is-fading-out");
         if (cdWrap) cdWrap.classList.remove("is-hidden");
         if (blessingEl) blessingEl.hidden = true;
@@ -4242,7 +4263,7 @@
       } catch (e) { }
     }
 
-    document.body.classList.add("no-scroll");
+    syncBodyScrollLock();
     requestAnimationFrame(function () {
       overlay.classList.add("is-active", "is-countdown");
       showCountdownStep(3);
@@ -6222,7 +6243,7 @@
 
       updateView();
       root.hidden = false;
-      document.body.classList.add("no-scroll");
+      syncBodyScrollLock();
       closeBtn.focus();
     }
 
@@ -6230,7 +6251,7 @@
       if (root.hidden) return;
       stopAutoplay();
       root.hidden = true;
-      document.body.classList.remove("no-scroll");
+      syncBodyScrollLock();
       imgEl.removeAttribute("src");
       if (lastTrigger && typeof lastTrigger.focus === "function") {
         lastTrigger.focus();
@@ -13017,35 +13038,33 @@
       syncBodyScrollLock();
     }
 
-    // Hiệu ứng biểu tượng đặc trưng lặp mỗi 8s trên lớp sibling #playlist-fx-layer (không mờ theo nút ở mức 40%, chỉ ẩn hẳn khi nút ẩn!)
+    // Gắn lớp hiệu ứng .playlist-fx-skin ngay trong #playlist-toggle -> khớp tâm 100% ở mọi kích thước & lắc đồng bộ!
     if (toggleBtn && !prefersReducedMotion) {
-      let fxLayer = document.getElementById("playlist-fx-layer");
-      if (!fxLayer) {
-        fxLayer = document.createElement("div");
-        fxLayer.id = "playlist-fx-layer";
-        fxLayer.className = "playlist-fx-layer";
-        fxLayer.setAttribute("aria-hidden", "true");
-        fxLayer.innerHTML = '<span class="playlist-fx-ring"></span><span class="playlist-fx-badge"></span>';
-        document.body.appendChild(fxLayer);
+      let fxSkin = toggleBtn.querySelector(".playlist-fx-skin");
+      if (!fxSkin) {
+        fxSkin = document.createElement("span");
+        fxSkin.className = "playlist-fx-skin";
+        fxSkin.setAttribute("aria-hidden", "true");
+        toggleBtn.appendChild(fxSkin);
       }
+      const oldSibling = document.getElementById("playlist-fx-layer");
+      if (oldSibling) oldSibling.remove();
+
       function triggerPlaylistFxBurst() {
         if (document.hidden || document.body.classList.contains("is-chrome-hidden") || document.body.classList.contains("haha-overlay-open")) return;
-        fxLayer.classList.remove("is-theme-fx");
-        toggleBtn.classList.remove("is-shimmer-pulse");
+        toggleBtn.classList.remove("is-theme-fx", "is-shimmer-pulse");
         requestAnimationFrame(function () {
-          fxLayer.classList.add("is-theme-fx");
-          toggleBtn.classList.add("is-shimmer-pulse");
+          toggleBtn.classList.add("is-theme-fx", "is-shimmer-pulse");
         });
         setTimeout(function () {
-          fxLayer.classList.remove("is-theme-fx");
-          toggleBtn.classList.remove("is-shimmer-pulse");
+          toggleBtn.classList.remove("is-theme-fx", "is-shimmer-pulse");
         }, 2100);
       }
       window.addEventListener("haha:theme-changed", function () {
-        fxLayer.classList.remove("is-theme-fx");
+        toggleBtn.classList.remove("is-theme-fx", "is-shimmer-pulse");
         setTimeout(triggerPlaylistFxBurst, 260);
       });
-      setTimeout(triggerPlaylistFxBurst, 2200);
+      setTimeout(triggerPlaylistFxBurst, 2000);
       setInterval(triggerPlaylistFxBurst, 8200);
     }
 
@@ -13809,9 +13828,9 @@
     function closeBadgeModal() {
       if (!badgeModal || badgeModal.hidden) return;
       badgeModal.classList.remove("is-open");
-      document.body.classList.remove("no-scroll");
       badgeCloseTimer = setTimeout(function () {
         badgeModal.hidden = true;
+        syncBodyScrollLock();
       }, 240);
     }
 
@@ -13829,7 +13848,7 @@
       if (modalTitle) modalTitle.textContent = b.title || "";
       if (modalStory) modalStory.textContent = b.story || "";
       badgeModal.hidden = false;
-      document.body.classList.add("no-scroll");
+      syncBodyScrollLock();
       requestAnimationFrame(function () {
         badgeModal.classList.add("is-open");
       });
@@ -14433,6 +14452,7 @@
     function setOpen(open) {
       drawer.hidden = !open;
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      syncBodyScrollLock();
       if (open) {
         requestAnimationFrame(function () {
           highlightToc(activeTocId);
@@ -15519,7 +15539,7 @@
           node.hidden = true;
         }
       });
-      document.body.classList.remove("no-scroll");
+      syncBodyScrollLock();
       ["toc-toggle", "playlist-toggle", "weather-edge-tab", "gemini-toggle"].forEach(function (id) {
         const b = document.getElementById(id);
         if (b) b.setAttribute("aria-expanded", "false");
@@ -16730,7 +16750,7 @@
       edgeTab.classList.remove("is-showing-weather");
       drawer.hidden = false;
       edgeTab.setAttribute("aria-expanded", "true");
-      document.body.classList.add("no-scroll");
+      syncBodyScrollLock();
       resetWeatherDrawerToTop();
       updateClockAndPeek();
       requestAnimationFrame(function () {
@@ -16745,10 +16765,10 @@
       if (drawer.hidden) return;
       drawer.classList.remove("is-open");
       edgeTab.setAttribute("aria-expanded", "false");
-      document.body.classList.remove("no-scroll");
       drawerCloseTimer = setTimeout(function () {
         resetWeatherDrawerToTop();
         drawer.hidden = true;
+        syncBodyScrollLock();
       }, 320);
     }
 
@@ -16918,15 +16938,17 @@
       if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
       relight();
       modal.hidden = false;
-      document.body.classList.add("no-scroll");
+      syncBodyScrollLock();
       requestAnimationFrame(function () { modal.classList.add("is-open"); });
     }
 
     function closeModal() {
       stopMic();
       modal.classList.remove("is-open");
-      document.body.classList.remove("no-scroll");
-      closeTimer = setTimeout(function () { modal.hidden = true; }, 280);
+      closeTimer = setTimeout(function () {
+        modal.hidden = true;
+        syncBodyScrollLock();
+      }, 280);
     }
 
     window.__openHahaCandleModal = openModal;
@@ -17268,7 +17290,7 @@
       setPaused(false);
       renderProgressSegments();
       modal.hidden = false;
-      document.body.classList.add("no-scroll");
+      syncBodyScrollLock();
       requestAnimationFrame(function () { modal.classList.add("is-open"); });
       festiveAudio.enableIfNeeded();
       showSlide(0);
@@ -17282,9 +17304,9 @@
       cancelAnimationFrame(rafId);
       clearTimeout(interludeTimer);
       modal.classList.remove("is-open");
-      document.body.classList.remove("no-scroll");
       closeTimer = setTimeout(function () {
         modal.hidden = true;
+        syncBodyScrollLock();
         imgA.removeAttribute("src");
         imgB.removeAttribute("src");
       }, 360);
@@ -18226,7 +18248,7 @@
       if (modal.hidden) return;
       modal.hidden = true;
       toggleBtn.setAttribute("aria-expanded", "false");
-      document.body.classList.remove("no-scroll");
+      syncBodyScrollLock();
     }
 
     toggleBtn.addEventListener("click", function () {
@@ -18634,7 +18656,7 @@
     function openSheet(startInUploadMode) {
       updateHeroStoryBadge();
       sheet.hidden = false;
-      document.body.classList.add("no-scroll");
+      syncBodyScrollLock();
       if (uploadForm) uploadForm.hidden = !startInUploadMode;
       if (startInUploadMode && fileInput) {
         pendingDataUrl = "";
@@ -18646,7 +18668,7 @@
       if (sheet.hidden) return;
       sheet.hidden = true;
       if (uploadForm) uploadForm.hidden = true;
-      if (modal.hidden) document.body.classList.remove("no-scroll");
+      syncBodyScrollLock();
     }
 
     function compressStoryImage(file, done) {
@@ -18774,7 +18796,7 @@
       closeSheet();
       renderStoryReactions();
       modal.hidden = false;
-      document.body.classList.add("no-scroll");
+      syncBodyScrollLock();
       renderStorySlide(startIdx || 0);
     }
 
@@ -18782,7 +18804,7 @@
       clearAdvance();
       if (modal.hidden) return;
       modal.hidden = true;
-      document.body.classList.remove("no-scroll");
+      syncBodyScrollLock();
       if (storyImg) storyImg.removeAttribute("src");
     }
 
@@ -19398,7 +19420,7 @@
       }
 
       mysteryModal.hidden = false;
-      document.body.classList.add("no-scroll");
+      syncBodyScrollLock();
       festiveAudio.playSparkle();
     }
 
@@ -19420,7 +19442,7 @@
     function closeMysteryModal() {
       if (!mysteryModal || mysteryModal.hidden) return;
       mysteryModal.hidden = true;
-      document.body.classList.remove("no-scroll");
+      syncBodyScrollLock();
     }
 
     if (mysteryCloseBtn) mysteryCloseBtn.addEventListener("click", closeMysteryModal);
@@ -20709,7 +20731,8 @@
      - Cuộn ngược lên trả về giữa màn hình -> tiêu đề tự nổi trở lại vị trí ban đầu mượt mà!
      -------------------------------------------------------------------------- */
   function initSectionHeaderDepth() {
-    if (prefersReducedMotion) return;
+    // Trên điện thoại tắt Depth JS khi cuộn để trình duyệt cuộn thuần GPU 60fps không bao giờ giật
+    if (prefersReducedMotion || isCompactMobile()) return;
     const headers = Array.from(document.querySelectorAll(".section > .container > .section-header"));
     if (!headers.length) return;
     let rafPending = false;

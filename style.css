@@ -10096,18 +10096,30 @@ body.is-chrome-dimmed .sound-toggle:focus-visible {
 }
 
 .gemini-icon-btn {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  line-height: 1;
   border-radius: 50%;
-  border: 1px solid rgba(255, 240, 200, 0.4);
-  background: rgba(255, 255, 255, 0.12);
-  color: #FFFDF8;
-  font-size: 0.85rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.86);
+  background: rgba(15, 22, 18, 0.38);
+  color: #FFFFFF !important;
+  font-size: 0.9rem;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.gemini-icon-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex-shrink: 0;
+  stroke: #FFFFFF !important;
 }
 
 .gemini-icon-btn:hover {
@@ -16639,12 +16651,23 @@ html[data-season="daily"][data-theme="daily-lavender-mist"] {
   font-weight: 800 !important;
 }
 
-/* 7. Nút Chọn Chủ đề & Nhạc (#playlist-toggle) + Lớp hiệu ứng sibling #playlist-fx-layer
-      (KHÔNG mờ theo nút khi is-chrome-dimmed 40% — chỉ ẩn hẳn khi nút ẩn 0%!) */
+/* 7. Nút Chọn Chủ đề & Nhạc (#playlist-toggle): Light-leak mượt + 15 lớp màng hiệu ứng tinh tế ôm sát tâm
+      (Khi nút mờ 40%, lớp vỏ giữ opacity: 1 để .playlist-fx-skin rõ 100%; chỉ ẩn hẳn khi nút ẩn 0%!) */
 .playlist-toggle {
   overflow: hidden;
-  border: 2px solid color-mix(in srgb, var(--gold-bright, #E6C67D) 85%, #ffffff) !important;
-  box-shadow: 0 8px 22px rgba(15, 28, 22, 0.34), 0 0 16px color-mix(in srgb, var(--gold-bright, #E6C67D) 45%, transparent) !important;
+  border: 2px solid var(--gold-bright, #E6C67D) !important;
+  box-shadow: 0 8px 22px rgba(15, 28, 22, 0.32);
+}
+body.is-chrome-dimmed .playlist-toggle {
+  opacity: 1 !important;
+  background: rgba(24, 38, 32, 0.42) !important;
+  border-color: rgba(230, 198, 125, 0.45) !important;
+}
+body.is-chrome-dimmed .playlist-toggle .playlist-toggle-icon {
+  opacity: 0.42;
+}
+body.is-chrome-hidden .playlist-toggle {
+  opacity: 0 !important;
 }
 .playlist-stage.is-send-mode {
   justify-content: center;
@@ -16655,124 +16678,122 @@ html[data-season="daily"][data-theme="daily-lavender-mist"] {
   width: 100%;
 }
 
-.playlist-fx-layer {
-  position: fixed;
-  right: 16px;
-  bottom: 60px;
-  width: 40px;
-  height: 40px;
-  z-index: 922;
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 1;
-  transition: opacity 0.28s ease;
-}
-/* Khi nút mờ 40%, lớp hiệu ứng vẫn giữ sáng 100% rõ nét; chỉ khi nút ẩn hẳn mới ẩn theo! */
-body.is-chrome-dimmed .playlist-fx-layer {
-  opacity: 1 !important;
-}
-body.is-chrome-hidden .playlist-fx-layer,
-body.haha-overlay-open .playlist-fx-layer {
-  opacity: 0 !important;
-  visibility: hidden !important;
-}
-.playlist-fx-ring {
+/* Màng hiệu ứng tinh tế bên trong nút (khớp 100% hình tròn ở mọi màn hình & lắc đồng bộ theo nút) */
+.playlist-fx-skin {
   position: absolute;
-  inset: -6px;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+}
+.playlist-fx-skin::before {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  background: linear-gradient(120deg, transparent 34%, rgba(255, 255, 255, 0.72) 50%, transparent 66%);
+  transform: translateX(-115%) rotate(22deg);
+}
+.playlist-fx-skin::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
   border-radius: 50%;
   opacity: 0;
-  pointer-events: none;
 }
-.playlist-fx-badge {
-  position: relative;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
+.playlist-toggle.is-theme-fx .playlist-fx-skin {
+  animation: hahaSkinPulse 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.playlist-toggle.is-theme-fx .playlist-fx-skin::before {
+  animation: hahaSkinLightLeak 1.9s ease-in-out forwards;
+}
+.playlist-toggle.is-theme-fx .playlist-fx-skin::after {
+  animation: hahaSkinInnerShatter 2s ease-out forwards;
+}
+@keyframes hahaSkinPulse {
+  0% { opacity: 0; transform: scale(0.85); }
+  22% { opacity: 1; transform: scale(1); }
+  68% { opacity: 0.94; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+@keyframes hahaSkinLightLeak {
+  0% { transform: translateX(-115%) rotate(22deg); }
+  100% { transform: translateX(115%) rotate(22deg); }
+}
+@keyframes hahaSkinInnerShatter {
+  0% { opacity: 0; transform: scale(0.75) rotate(0deg); }
+  30% { opacity: 0.95; transform: scale(1) rotate(8deg); }
+  70% { opacity: 0.85; transform: scale(1.04) rotate(16deg); }
+  100% { opacity: 0; transform: scale(1.38) rotate(28deg); }
+}
+
+/* 15 màng hiệu ứng tinh tế chuẩn theo chủ đề (băng kính, bong bóng ánh cầu vồng, dải cờ, cánh sen, tia nắng lá...) */
+html[data-season="winter"] .playlist-fx-skin {
+  background: radial-gradient(circle at 30% 30%, rgba(235, 250, 255, 0.82), rgba(135, 212, 248, 0.65));
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.92);
+}
+html[data-season="winter"] .playlist-fx-skin::after {
+  border: 1.5px dashed rgba(255, 255, 255, 0.92);
+}
+html[data-season="summer"] .playlist-fx-skin {
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.88), rgba(110, 218, 255, 0.45) 60%, rgba(255, 175, 228, 0.48) 100%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.95);
+}
+html[data-season="summer"] .playlist-fx-skin::after {
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+}
+html[data-season="liberation"] .playlist-fx-skin,
+html[data-season="national"] .playlist-fx-skin {
+  background: linear-gradient(135deg, rgba(218, 37, 29, 0.88) 45%, rgba(255, 218, 68, 0.85) 100%);
+  box-shadow: inset 0 0 0 2px #FFE664;
+}
+html[data-season="liberation"] .playlist-fx-skin::after,
+html[data-season="national"] .playlist-fx-skin::after {
+  content: "★";
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.25rem;
-  opacity: 0;
-  pointer-events: none;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  color: #FFEA5A;
+  font-size: 1.05rem;
 }
-.playlist-fx-layer.is-theme-fx .playlist-fx-badge {
-  animation: hahaThemeFxWrapBurst 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+html[data-season="gratitude"] .playlist-fx-skin {
+  background: radial-gradient(circle at 50% 45%, rgba(255, 232, 242, 0.88), rgba(235, 132, 176, 0.68));
+  box-shadow: inset 0 0 0 2px #FFEBF3;
 }
-.playlist-fx-layer.is-theme-fx .playlist-fx-ring {
-  animation: hahaThemeFxRingWave 1.85s ease-out forwards;
+html[data-season="daily"] .playlist-fx-skin {
+  background: linear-gradient(135deg, rgba(255, 244, 198, 0.78), rgba(132, 212, 152, 0.65));
+  box-shadow: inset 0 0 0 2px rgba(255, 250, 224, 0.92);
 }
-@keyframes hahaThemeFxWrapBurst {
-  0% { opacity: 0; transform: scale(0.55) rotate(-14deg); }
-  25% { opacity: 1; transform: scale(1.08) rotate(0deg); }
-  58% { opacity: 0.96; transform: scale(1.12) rotate(6deg); }
-  100% { opacity: 0; transform: scale(1.62) rotate(18deg); }
+html[data-season="spring"] .playlist-fx-skin {
+  background: radial-gradient(circle at 35% 35%, rgba(255, 232, 238, 0.88), rgba(242, 138, 166, 0.68));
+  box-shadow: inset 0 0 0 2px #FFE082;
 }
-@keyframes hahaThemeFxRingWave {
-  0% { opacity: 0; transform: scale(0.85); }
-  30% { opacity: 0.9; transform: scale(1.25); }
-  100% { opacity: 0; transform: scale(1.75); }
+html[data-season="newyear"] .playlist-fx-skin {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 248, 196, 0.9), rgba(218, 154, 42, 0.72));
+  box-shadow: inset 0 0 0 2px #FFF5B8;
 }
-
-/* Đủ 15 hiệu ứng rực rỡ, sắc nét riêng biệt cho từng chủ đề */
-html[data-season="winter"] .playlist-fx-badge { background: radial-gradient(circle, #E6F8FF, #76C6F0); border: 2px solid #FFFFFF; }
-html[data-season="winter"] .playlist-fx-badge::after { content: "❄️"; }
-html[data-season="winter"] .playlist-fx-ring { border: 2px solid #B7EAFF; }
-
-html[data-season="summer"] .playlist-fx-badge { background: radial-gradient(circle, rgba(255,255,255,0.92), #6FD6FF); border: 2px solid #FFFFFF; }
-html[data-season="summer"] .playlist-fx-badge::after { content: "🫧"; }
-html[data-season="summer"] .playlist-fx-ring { border: 2px solid #8CE2FF; }
-
-html[data-season="liberation"] .playlist-fx-badge,
-html[data-season="national"] .playlist-fx-badge { background: linear-gradient(135deg, #DA251D, #B51812); border: 2px solid #FFEA5A; }
-html[data-season="liberation"] .playlist-fx-badge::after,
-html[data-season="national"] .playlist-fx-badge::after { content: "★"; color: #FFEA5A; font-size: 1.38rem; }
-html[data-season="liberation"] .playlist-fx-ring,
-html[data-season="national"] .playlist-fx-ring { border: 2px solid #FFEA5A; }
-
-html[data-season="gratitude"] .playlist-fx-badge { background: radial-gradient(circle, #FFE6F0, #EB82AE); border: 2px solid #FFF8FB; }
-html[data-season="gratitude"] .playlist-fx-badge::after { content: "🪷"; }
-html[data-season="gratitude"] .playlist-fx-ring { border: 2px solid #F6B2CE; }
-
-html[data-season="daily"] .playlist-fx-badge { background: radial-gradient(circle, #E4FCE8, #7ECE94); border: 2px solid #FFFDF6; }
-html[data-season="daily"] .playlist-fx-badge::after { content: "🍃"; }
-html[data-season="daily"] .playlist-fx-ring { border: 2px solid #9AE0AD; }
-
-html[data-season="spring"] .playlist-fx-badge { background: radial-gradient(circle, #FFEAF0, #F28CA6); border: 2px solid #FFE28A; }
-html[data-season="spring"] .playlist-fx-badge::after { content: "🌸"; }
-html[data-season="spring"] .playlist-fx-ring { border: 2px solid #FFB3C6; }
-
-html[data-season="newyear"] .playlist-fx-badge { background: radial-gradient(circle, #FFF6C4, #D6982E); border: 2px solid #FFFFFF; }
-html[data-season="newyear"] .playlist-fx-badge::after { content: "🎆"; }
-html[data-season="newyear"] .playlist-fx-ring { border: 2px solid #FFD866; }
-
-html[data-season="womensday"] .playlist-fx-badge,
-html[data-season="vnwomen"] .playlist-fx-badge { background: radial-gradient(circle, #FFE8F2, #E46C9C); border: 2px solid #FFFFFF; }
-html[data-season="womensday"] .playlist-fx-badge::after { content: "💐"; }
-html[data-season="vnwomen"] .playlist-fx-badge::after { content: "🌹"; }
-html[data-season="womensday"] .playlist-fx-ring,
-html[data-season="vnwomen"] .playlist-fx-ring { border: 2px solid #FF9EC6; }
-
-html[data-season="hungkings"] .playlist-fx-badge,
-html[data-season="culture"] .playlist-fx-badge { background: radial-gradient(circle, #FFF0C2, #A86A24); border: 2px solid #FFE082; }
-html[data-season="hungkings"] .playlist-fx-badge::after { content: "🏛️"; }
-html[data-season="culture"] .playlist-fx-badge::after { content: "🥁"; }
-html[data-season="hungkings"] .playlist-fx-ring,
-html[data-season="culture"] .playlist-fx-ring { border: 2px solid #F2C363; }
-
-html[data-season="autumn"] .playlist-fx-badge { background: radial-gradient(circle, #FFF4C4, #D68026); border: 2px solid #FFE699; }
-html[data-season="autumn"] .playlist-fx-badge::after { content: "🌕"; }
-html[data-season="autumn"] .playlist-fx-ring { border: 2px solid #FFD56B; }
-
-html[data-season="halloween"] .playlist-fx-badge { background: radial-gradient(circle, #FFB85C, #6E309E); border: 2px solid #FFD178; }
-html[data-season="halloween"] .playlist-fx-badge::after { content: "🎃"; }
-html[data-season="halloween"] .playlist-fx-ring { border: 2px solid #FF9F40; }
-
-html[data-season="teachersday"] .playlist-fx-badge { background: radial-gradient(circle, #FFF2B8, #3466B0); border: 2px solid #FFFFFF; }
-html[data-season="teachersday"] .playlist-fx-badge::after { content: "🌻"; }
-html[data-season="teachersday"] .playlist-fx-ring { border: 2px solid #FFD866; }
+html[data-season="womensday"] .playlist-fx-skin,
+html[data-season="vnwomen"] .playlist-fx-skin {
+  background: radial-gradient(circle at 35% 35%, rgba(255, 230, 242, 0.88), rgba(226, 108, 156, 0.66));
+  box-shadow: inset 0 0 0 2px #FFD4E6;
+}
+html[data-season="hungkings"] .playlist-fx-skin,
+html[data-season="culture"] .playlist-fx-skin {
+  background: radial-gradient(circle at 50% 40%, rgba(255, 236, 178, 0.88), rgba(172, 112, 38, 0.72));
+  box-shadow: inset 0 0 0 2px #F5CE72;
+}
+html[data-season="autumn"] .playlist-fx-skin {
+  background: radial-gradient(circle at 40% 35%, rgba(255, 245, 186, 0.92), rgba(218, 132, 36, 0.72));
+  box-shadow: inset 0 0 0 2px #FFE588;
+}
+html[data-season="halloween"] .playlist-fx-skin {
+  background: radial-gradient(circle at 40% 35%, rgba(255, 182, 82, 0.88), rgba(112, 48, 160, 0.78));
+  box-shadow: inset 0 0 0 2px #FFC86B;
+}
+html[data-season="teachersday"] .playlist-fx-skin {
+  background: radial-gradient(circle at 40% 35%, rgba(255, 240, 172, 0.88), rgba(52, 104, 178, 0.74));
+  box-shadow: inset 0 0 0 2px #FFE27A;
+}
 
 /* 8. Tạm dừng hoạt ảnh nền ngoài khi đang mở màn chơi, Hồ sơ hoặc modal chuyên sâu (giữ nguyên DOM -> nhẹ & mượt!) */
 body.haha-overlay-open .hero-lights *,
@@ -16783,6 +16804,9 @@ body.haha-overlay-open .account-toggle.has-notif-alert {
 }
 body.haha-overlay-open .snow-canvas,
 body.haha-overlay-open #critter-layer {
-  opacity: 0.18;
+  opacity: 0.14;
   pointer-events: none !important;
+}
+.critter-actor {
+  touch-action: manipulation;
 }
