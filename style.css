@@ -6292,14 +6292,17 @@ html[data-theme="candy-mint"] .section-wishes {
 }
 
 /* Nút mũi tên đôi lướt nhanh lên đầu trang — đối diện nút chọn bài hát, hạ cùng chiều cao gọn gàng */
-.back-to-top-fab[hidden] {
+.back-to-top-fab[hidden],
+.next-section-fab[hidden],
+.pwa-fab-toggle[hidden] {
   display: none;
 }
 
-.back-to-top-fab {
+.back-to-top-fab,
+.next-section-fab {
   position: fixed;
   left: 16px;
-  bottom: 60px;
+  bottom: 108px;
   z-index: 920;
   width: 40px;
   height: 40px;
@@ -6319,17 +6322,24 @@ html[data-theme="candy-mint"] .section-wishes {
     background-color 0.45s ease, border-color 0.45s ease;
 }
 
-.back-to-top-fab.is-visible {
+.next-section-fab {
+  bottom: 60px;
+}
+
+.back-to-top-fab.is-visible,
+.next-section-fab.is-visible {
   opacity: 1;
   transform: translateY(0) scale(1);
 }
 
-.back-to-top-fab:hover {
+.back-to-top-fab:hover,
+.next-section-fab:hover {
   background: var(--berry);
   transform: translateY(-2px) scale(1.06);
 }
 
-.back-to-top-fab:active {
+.back-to-top-fab:active,
+.next-section-fab:active {
   transform: scale(0.95);
 }
 
@@ -7013,6 +7023,13 @@ html[data-theme="candy-mint"] .section-wishes {
   }
 
   .back-to-top-fab {
+    left: 12px;
+    bottom: 102px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .next-section-fab {
     left: 12px;
     bottom: 56px;
     width: 38px;
@@ -9897,9 +9914,11 @@ html[data-theme="heritage-gold"] {
 body.is-chrome-dimmed .toc-toggle,
 body.is-chrome-dimmed .account-toggle,
 body.is-chrome-dimmed .gemini-toggle,
+body.is-chrome-dimmed .pwa-fab-toggle,
 body.is-chrome-dimmed .chapter-whisper-pill.is-visible,
 body.is-chrome-dimmed .weather-edge-tab,
 body.is-chrome-dimmed .back-to-top-fab.is-visible,
+body.is-chrome-dimmed .next-section-fab.is-visible,
 body.is-chrome-dimmed .hint-ticker,
 body.is-chrome-dimmed .playlist-toggle,
 body.is-chrome-dimmed .sound-toggle {
@@ -9913,9 +9932,11 @@ body.is-chrome-dimmed .sound-toggle {
 body.is-chrome-hidden .toc-toggle,
 body.is-chrome-hidden .account-toggle,
 body.is-chrome-hidden .gemini-toggle,
+body.is-chrome-hidden .pwa-fab-toggle,
 body.is-chrome-hidden .chapter-whisper-pill.is-visible,
 body.is-chrome-hidden .weather-edge-tab,
 body.is-chrome-hidden .back-to-top-fab.is-visible,
+body.is-chrome-hidden .next-section-fab.is-visible,
 body.is-chrome-hidden .playlist-toggle,
 body.is-chrome-hidden .sound-toggle {
   opacity: 0 !important;
@@ -9937,9 +9958,11 @@ body.is-chrome-hidden .hint-ticker {
   body.is-chrome-dimmed .toc-toggle:hover,
   body.is-chrome-dimmed .account-toggle:hover,
   body.is-chrome-dimmed .gemini-toggle:hover,
+  body.is-chrome-dimmed .pwa-fab-toggle:hover,
   body.is-chrome-dimmed .chapter-whisper-pill.is-visible:hover,
   body.is-chrome-dimmed .weather-edge-tab:hover,
   body.is-chrome-dimmed .back-to-top-fab.is-visible:hover,
+  body.is-chrome-dimmed .next-section-fab.is-visible:hover,
   body.is-chrome-dimmed .hint-ticker:hover,
   body.is-chrome-dimmed .playlist-toggle:hover,
   body.is-chrome-dimmed .sound-toggle:hover {
@@ -9950,6 +9973,7 @@ body.is-chrome-hidden .hint-ticker {
 body.is-chrome-dimmed .toc-toggle:focus-visible,
 body.is-chrome-dimmed .account-toggle:focus-visible,
 body.is-chrome-dimmed .gemini-toggle:focus-visible,
+body.is-chrome-dimmed .pwa-fab-toggle:focus-visible,
 body.is-chrome-dimmed .weather-edge-tab:focus-visible,
 body.is-chrome-dimmed .playlist-toggle:focus-visible,
 body.is-chrome-dimmed .sound-toggle:focus-visible {
@@ -9989,9 +10013,43 @@ body.is-chrome-dimmed .sound-toggle:focus-visible {
   transform: scale(1.07);
 }
 
+/* Nút Cài App nhanh nằm ngay dưới nút Gemini AI */
+.pwa-fab-toggle {
+  position: fixed;
+  top: calc(156px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
+  left: 14px;
+  z-index: 925;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold-bright);
+  background: var(--pine);
+  color: var(--gold-bright);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  transition: transform 0.22s ease, opacity 0.35s ease, background-color 0.45s ease, border-color 0.45s ease;
+}
+
+.pwa-fab-toggle:hover {
+  transform: scale(1.07);
+  background: var(--berry);
+  color: #FFFDF8;
+}
+
 @media (max-width: 520px) {
   .gemini-toggle {
     top: calc(100px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
+    left: 12px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .pwa-fab-toggle {
+    top: calc(146px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
     left: 12px;
     width: 38px;
     height: 38px;
@@ -12111,23 +12169,6 @@ body.no-scroll .viewport-edge-fade {
 
 .mystery-modal-media:hover {
   transform: scale(1.02);
-}
-
-.mystery-modal-media::after {
-  content: "🔍";
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.72rem;
-  background: rgba(16, 24, 30, 0.66);
-  border: 1px solid rgba(255, 240, 200, 0.72);
-  pointer-events: none;
 }
 
 .mystery-modal-media[hidden] {
@@ -16811,7 +16852,17 @@ body.is-chrome-hidden .playlist-toggle {
   gap: 8px;
 }
 
-/* Màng hiệu ứng tinh tế bên trong nút (khớp 100% hình tròn ở mọi màn hình & lắc đồng bộ theo nút) */
+/* Màng hiệu ứng tinh tế + họa tiết SVG 15 chủ đề nở xòe ôm sát tâm nút (thuần GPU transform/opacity) */
+html[data-season="daily"] .playlist-toggle {
+  background: linear-gradient(145deg, #F6B93B 0%, #D97706 100%) !important;
+  border-color: #FFF4C2 !important;
+  color: #FFFDF7 !important;
+  box-shadow: 0 8px 22px rgba(217, 119, 6, 0.44);
+}
+html[data-season="daily"] .playlist-toggle .playlist-toggle-icon {
+  color: #FFFDF7 !important;
+  filter: drop-shadow(0 1px 2px rgba(120, 53, 15, 0.42));
+}
 .playlist-fx-skin {
   position: absolute;
   inset: 0;
@@ -16819,12 +16870,25 @@ body.is-chrome-hidden .playlist-toggle {
   pointer-events: none;
   opacity: 0;
   z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.playlist-fx-skin .fx-orn-svg {
+  position: relative;
+  z-index: 2;
+  width: 82%;
+  height: 82%;
+  display: block;
+  opacity: 0;
+  transform: scale(0.42) rotate(-24deg);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
 }
 .playlist-fx-skin::before {
   content: "";
   position: absolute;
   inset: -45%;
-  background: linear-gradient(120deg, transparent 34%, rgba(255, 255, 255, 0.72) 50%, transparent 66%);
+  background: linear-gradient(120deg, transparent 34%, rgba(255, 255, 255, 0.76) 50%, transparent 66%);
   transform: translateX(-115%) rotate(22deg);
 }
 .playlist-fx-skin::after {
@@ -16835,29 +16899,93 @@ body.is-chrome-hidden .playlist-toggle {
   opacity: 0;
 }
 .playlist-toggle.is-theme-fx .playlist-fx-skin {
-  animation: hahaSkinPulse 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: hahaSkinPulse 2.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.playlist-toggle.is-theme-fx .playlist-fx-skin .fx-orn-svg {
+  animation: hahaSkinOrnBloom 2.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .playlist-toggle.is-theme-fx .playlist-fx-skin::before {
-  animation: hahaSkinLightLeak 1.9s ease-in-out forwards;
+  animation: hahaSkinLightLeak 2.2s ease-in-out forwards;
 }
 .playlist-toggle.is-theme-fx .playlist-fx-skin::after {
-  animation: hahaSkinInnerShatter 2s ease-out forwards;
+  animation: hahaSkinInnerShatter 2.6s ease-out forwards;
 }
 @keyframes hahaSkinPulse {
-  0% { opacity: 0; transform: scale(0.85); }
-  22% { opacity: 1; transform: scale(1); }
-  68% { opacity: 0.94; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.12); }
+  0% { opacity: 0; transform: scale(0.82); }
+  20% { opacity: 1; transform: scale(1); }
+  72% { opacity: 0.96; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.16); }
+}
+@keyframes hahaSkinOrnBloom {
+  0% { opacity: 0; transform: scale(0.35) rotate(-32deg); }
+  26% { opacity: 1; transform: scale(0.98) rotate(0deg); }
+  62% { opacity: 0.96; transform: scale(1.06) rotate(10deg); }
+  100% { opacity: 0; transform: scale(1.52) rotate(34deg); }
 }
 @keyframes hahaSkinLightLeak {
   0% { transform: translateX(-115%) rotate(22deg); }
   100% { transform: translateX(115%) rotate(22deg); }
 }
 @keyframes hahaSkinInnerShatter {
-  0% { opacity: 0; transform: scale(0.75) rotate(0deg); }
-  30% { opacity: 0.95; transform: scale(1) rotate(8deg); }
-  70% { opacity: 0.85; transform: scale(1.04) rotate(16deg); }
-  100% { opacity: 0; transform: scale(1.38) rotate(28deg); }
+  0% { opacity: 0; transform: scale(0.72) rotate(0deg); }
+  30% { opacity: 0.95; transform: scale(1) rotate(10deg); }
+  72% { opacity: 0.85; transform: scale(1.06) rotate(22deg); }
+  100% { opacity: 0; transform: scale(1.42) rotate(36deg); }
+}
+
+/* 9. Phân tầng Z-index chuẩn cho Bảng Chứng Nhận nổi trên cùng + nút Chốt điểm Tetris */
+#haha-victory-modal,
+.haha-victory-modal {
+  z-index: 9960 !important;
+}
+#haha-leaderboard-modal {
+  z-index: 9970 !important;
+}
+.haha-mod-modal:has(.haha-profile-hub-card) {
+  z-index: 9980 !important;
+}
+.haha-victory-card {
+  max-width: 440px;
+  border: 2px solid var(--gold-bright, #DFBA70);
+  box-shadow: 0 24px 60px rgba(15, 24, 20, 0.42);
+}
+.haha-vic-summary {
+  margin: 4px 0 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--pine, #1E4635);
+  background: rgba(223, 186, 112, 0.18);
+  padding: 4px 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+.mg-ctrl-finish {
+  min-width: 64px !important;
+  padding: 0 10px !important;
+  font-size: 0.76rem !important;
+  font-weight: 800 !important;
+  background: linear-gradient(135deg, #2B7A54, #1E5C3E) !important;
+  color: #FFFDF8 !important;
+  border-color: var(--gold-bright, #DFBA70) !important;
+}
+
+/* 10. Tối ưu GPU cho iPhone X & máy cấu hình thấp (gỡ backdrop-filter: blur nặng khi cuộn trên mobile) */
+@media (max-width: 768px) {
+  .haha-mod-backdrop,
+  .playlist-modal-backdrop,
+  .toc-drawer-backdrop,
+  .weather-drawer-backdrop,
+  .gemini-modal-backdrop,
+  .pwa-modal-backdrop,
+  .mystery-modal-backdrop,
+  .badge-modal-backdrop,
+  .chapter-whisper-pill,
+  .hint-ticker,
+  .weather-edge-tab,
+  .hero-greet-pill {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }
 
 /* 15 màng hiệu ứng tinh tế chuẩn theo chủ đề (băng kính, bong bóng ánh cầu vồng, dải cờ, cánh sen, tia nắng lá...) */

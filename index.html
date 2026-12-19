@@ -37,7 +37,7 @@
 
   <link rel="preload" as="image" href="assets/photos/cover.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/photos/bg-christmas-soft.jpg">
-  <link rel="stylesheet" href="style.css?v=20261219e">
+  <link rel="stylesheet" href="style.css?v=20261219f">
 </head>
 
 <body>
@@ -465,6 +465,17 @@
     </svg>
   </button>
 
+  <!-- Nút Cài App nhanh ngay dưới nút Gemini AI -->
+  <button type="button" id="pwa-fab-toggle" class="pwa-fab-toggle" aria-haspopup="dialog" aria-expanded="false"
+    aria-label="Tải &amp; Cài App Bé Haha" title="Tải &amp; Cài App Bé Haha">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3v12" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M5 19h14" />
+    </svg>
+  </button>
+
   <!-- Hộp thoại Người bạn AI trong nhà Haha (biến hóa thành 14 nhân vật thân thuộc theo từng chủ đề lễ hội) -->
   <div id="gemini-modal" class="gemini-modal" role="dialog" aria-modal="true" aria-labelledby="gemini-modal-title"
     hidden>
@@ -594,13 +605,23 @@
     </div>
   </div>
 
-  <!-- Nút mũi tên đôi lướt nhanh lên đầu trang (đối diện nút chọn bài hát, cùng kích thước 50x50px) -->
+  <!-- Nút mũi tên đôi lướt nhanh lên đầu trang (đẩy lên trên nút Xuống từng mục) -->
   <button type="button" id="back-to-top-fab" class="back-to-top-fab" aria-label="Lướt nhanh lên đầu trang"
     title="Lên đầu trang" hidden>
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="m17 11-5-5-5 5" />
       <path d="m17 18-5-5-5 5" />
+    </svg>
+  </button>
+
+  <!-- Nút mũi tên đôi nhảy nhanh xuống từng mục theo Mục lục chung (ẩn ở đầu trang, hiện từ mục 1 trở đi) -->
+  <button type="button" id="next-section-fab" class="next-section-fab" aria-label="Xuống mục tiếp theo"
+    title="Xuống mục tiếp theo" hidden>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m7 6 5 5 5-5" />
+      <path d="m7 13 5 5 5-5" />
     </svg>
   </button>
 
@@ -862,8 +883,8 @@
   <!-- Lớp sinh vật & bất ngờ tương tác ngẫu nhiên theo 14 dịp lễ (chỉ hiện ở trang chính / mục lục / thời tiết / nhạc, tự ẩn khi xem ảnh hoặc video) -->
   <div id="critter-layer" class="critter-layer" aria-hidden="true"></div>
 
-  <script src="content.js?v=20261219e" defer></script>
-  <script src="app.js?v=20261219e" defer></script>
+  <script src="content.js?v=20261219f" defer></script>
+  <script src="app.js?v=20261219f" defer></script>
 </body>
 
 </html>

@@ -3481,9 +3481,13 @@
     function flurry(durationMs, burstCount) {
       if (prefersReducedMotion || !width) return;
       flurryUntil = Math.max(flurryUntil, Date.now() + (durationMs || 3200));
-      const add = burstCount || 36;
+      const add = Math.min(isCompactMobile() ? 18 : 30, burstCount || 24);
       for (let i = 0; i < add; i += 1) {
         extraFlakes.push(makeFlake(false, true));
+      }
+      const cap = isCompactMobile() ? 28 : 44;
+      if (extraFlakes.length > cap) {
+        extraFlakes.splice(0, extraFlakes.length - cap);
       }
     }
 
@@ -7847,7 +7851,7 @@
       list.appendChild(article);
     });
 
-    function selectRegularMonth(idx) {
+    function selectRegularMonth(idx, silent) {
       if (!regularArticles.length) return;
       activeRegularIdx = Math.max(0, Math.min(idx, regularArticles.length - 1));
 
@@ -7868,10 +7872,15 @@
         const isAct = i === activeRegularIdx;
         btn.classList.toggle("is-active", isAct);
         btn.setAttribute("aria-selected", isAct ? "true" : "false");
-        if (isAct && typeof btn.scrollIntoView === "function") {
+        if (isAct && btn.parentElement) {
+          // Chỉ cuộn ngang bên trong thanh tab — TUYỆT ĐỐI không dùng scrollIntoView kéo trôi trang chính!
+          const p = btn.parentElement;
+          const targetLeft = Math.max(0, btn.offsetLeft - (p.clientWidth - btn.offsetWidth) / 2);
           try {
-            btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-          } catch (e) { }
+            p.scrollTo({ left: targetLeft, behavior: silent ? "auto" : "smooth" });
+          } catch (e) {
+            p.scrollLeft = targetLeft;
+          }
         }
       });
 
@@ -7889,25 +7898,25 @@
           }
         });
       }
-      if (typeof window.__hahaCheckSpotlightsNow === "function") {
+      if (!silent && typeof window.__hahaCheckSpotlightsNow === "function") {
         setTimeout(window.__hahaCheckSpotlightsNow, 180);
       }
     }
 
     prevMonthBtn.addEventListener("click", function () {
       hapticTap(8);
-      selectRegularMonth(activeRegularIdx - 1);
+      selectRegularMonth(activeRegularIdx - 1, false);
     });
     nextMonthBtn.addEventListener("click", function () {
       hapticTap(8);
-      selectRegularMonth(activeRegularIdx + 1);
+      selectRegularMonth(activeRegularIdx + 1, false);
     });
 
     // Mặc định hiển thị gọn Tháng 1 (cùng thanh chọn tất cả các tháng & Hộp quà đặc biệt ngay dưới)
-    selectRegularMonth(0);
+    selectRegularMonth(0, true);
     window.__hahaResetHandlers = window.__hahaResetHandlers || [];
     window.__hahaResetHandlers.push(function () {
-      selectRegularMonth(0);
+      selectRegularMonth(0, true);
     });
 
     wrap.appendChild(list);
@@ -9755,8 +9764,12 @@
         '  </div>' +
         '</div>';
       document.body.appendChild(m);
-      m.querySelector(".haha-mod-backdrop").addEventListener("click", function () { m.hidden = true; });
-      m.querySelector(".haha-mod-close").addEventListener("click", function () { m.hidden = true; });
+      const closeLb = function () {
+        m.hidden = true;
+        syncBodyScrollLock();
+      };
+      m.querySelector(".haha-mod-backdrop").addEventListener("click", closeLb);
+      m.querySelector(".haha-mod-close").addEventListener("click", closeLb);
       m.querySelector("#haha-lb-modal-refresh").addEventListener("click", function () {
         syncGameLeaderboard(true);
       });
@@ -9872,10 +9885,10 @@
         m.querySelectorAll("[data-lb-mode]").forEach(function (btn) {
           const isAct = btn.dataset.lbMode === activeLbFilterMode;
           btn.classList.toggle("is-active", isAct);
-          if (isAct && typeof btn.scrollIntoView === "function") {
-            try {
-              btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-            } catch (e) { }
+          if (isAct && btn.parentElement) {
+            const p = btn.parentElement;
+            const targetLeft = Math.max(0, btn.offsetLeft - (p.clientWidth - btn.offsetWidth) / 2);
+            try { p.scrollTo({ left: targetLeft, behavior: "smooth" }); } catch (e) { p.scrollLeft = targetLeft; }
           }
         });
         const host = m.querySelector("#haha-lb-modal-list");
@@ -9892,6 +9905,7 @@
             if (b) {
               b.addEventListener("click", function () {
                 m.hidden = true;
+                syncBodyScrollLock();
                 if (typeof window.__hahaOpenAccountModal === "function") window.__hahaOpenAccountModal();
               });
             }
@@ -9913,12 +9927,13 @@
       const m = getOrCreateLbModal();
       renderLeaderboardRows(cachedLeaderboardRows, cachedLeaderboardsByMode);
       m.hidden = false;
+      syncBodyScrollLock();
       syncGameLeaderboard(true);
     }
     window.__hahaOpenLeaderboardModal = openLeaderboardModal;
 
-    function openDirectVictoryModal(gCfg, earnedScore, totalPts, isGuest) {
-      const modeKey = (gCfg && gCfg.mode) ? gCfg.mode : "puzzle";
+    function openDirectVictoryModal(gCfg, earnedScore, totalPts, isGuest, customTitle, customMsg, summaryNote) {
+      const modeKey = getCurrentGameMode();
       const modeTitle = GAME_MODE_LABELS[modeKey] || "Trò chơi";
       let vm = document.getElementById("haha-victory-modal");
       if (!vm) {
@@ -9929,17 +9944,18 @@
         vm.innerHTML =
           '<div class="haha-mod-backdrop"></div>' +
           '<div class="haha-mod-card haha-victory-card">' +
-          '  <button type="button" class="haha-mod-close haha-vic-close" aria-label="Đóng">✕</button>' +
+          '  <button type="button" class="haha-mod-close haha-vic-close" aria-label="Đóng"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
           '  <div class="haha-vic-hero">' +
           '    <span class="puzzle-reward-badge" id="haha-vic-badge"></span>' +
           '    <h3 class="puzzle-reward-title" id="haha-vic-title"></h3>' +
           '    <p class="haha-vic-msg" id="haha-vic-msg"></p>' +
+          '    <p class="haha-vic-summary" id="haha-vic-summary" hidden></p>' +
           '    <div class="haha-reward-score-pill" id="haha-vic-score"></div>' +
           '  </div>' +
           '  <div class="haha-vic-actions">' +
           '    <button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-vic-share">📤 Chia sẻ kỷ lục</button>' +
-          '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-vic-save-card">🎴 Lưu thiệp</button>' +
-          '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-vic-replay">↻ Chơi tiếp</button>' +
+          '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-vic-save-card">🎴 Lưu thiệp Chứng nhận</button>' +
+          '    <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-vic-replay">↻ Chơi ván mới</button>' +
           '  </div>' +
           '  <div class="haha-vic-lb-wrap">' +
           '    <div class="haha-game-lb-head">' +
@@ -9951,13 +9967,17 @@
           '  </div>' +
           '</div>';
         document.body.appendChild(vm);
-        const closeVm = function () { vm.hidden = true; };
+        const closeVm = function () {
+          vm.hidden = true;
+          syncBodyScrollLock();
+        };
         vm.querySelector(".haha-mod-backdrop").addEventListener("click", closeVm);
         vm.querySelector(".haha-vic-close").addEventListener("click", closeVm);
         vm.querySelector("#haha-vic-share").addEventListener("click", shareRecordImageCard);
         vm.querySelector("#haha-vic-save-card").addEventListener("click", downloadCertificateCard);
         vm.querySelector("#haha-vic-replay").addEventListener("click", function () {
           vm.hidden = true;
+          syncBodyScrollLock();
           mountSeasonMiniGame(activeGameSeason, true);
         });
         vm.querySelector("#haha-vic-full-lb").addEventListener("click", function () {
@@ -9965,12 +9985,21 @@
           openLeaderboardModal(getCurrentGameMode());
         });
       }
-      vm.querySelector("#haha-vic-badge").textContent = gCfg.badge || "";
-      vm.querySelector("#haha-vic-title").textContent = gCfg.prizeTitle || "";
-      vm.querySelector("#haha-vic-msg").textContent = gCfg.prizeMsg || "";
+      vm.querySelector("#haha-vic-badge").textContent = (gCfg && gCfg.badge) || "✦ Chứng Nhận Hoàn Thành ✦";
+      vm.querySelector("#haha-vic-title").textContent = customTitle || (gCfg && gCfg.prizeTitle) || "Chúc mừng bạn đã hoàn thành!";
+      vm.querySelector("#haha-vic-msg").textContent = customMsg || (gCfg && gCfg.prizeMsg) || "";
+      const sumEl = vm.querySelector("#haha-vic-summary");
+      if (sumEl) {
+        if (summaryNote) {
+          sumEl.textContent = summaryNote;
+          sumEl.hidden = false;
+        } else {
+          sumEl.hidden = true;
+        }
+      }
       vm.querySelector("#haha-vic-lb-title").textContent = "🏆 BXH · " + modeTitle;
       vm.querySelector("#haha-vic-score").textContent = earnedScore <= 0
-        ? "Hoàn thành bằng Xếp giúp (không cộng điểm BXH)"
+        ? "Chưa có điểm cộng cho ván này — thử ván mới nhé!"
         : isGuest
           ? ("+" + earnedScore + " đ (" + modeTitle + ") · Tạm tích lũy: " + totalPts + " đ")
           : ("+" + earnedScore + " đ (" + modeTitle + ") · 🏆 Tổng: " + totalPts + " đ");
@@ -9986,6 +10015,7 @@
         if (lbBtn) {
           lbBtn.addEventListener("click", function () {
             vm.hidden = true;
+            syncBodyScrollLock();
             if (typeof window.__hahaOpenAccountModal === "function") window.__hahaOpenAccountModal();
           });
         }
@@ -9993,6 +10023,7 @@
         ctaEl.hidden = true;
       }
       vm.hidden = false;
+      syncBodyScrollLock();
     }
 
     function syncGameLeaderboard(forceRefresh) {
@@ -10240,7 +10271,10 @@
       });
     });
 
+    let victoryOpenTimer = null;
+
     function openGameArena(forceMode, joinRoomId) {
+      if (victoryOpenTimer) { clearTimeout(victoryOpenTimer); victoryOpenTimer = null; }
       activeGameModeOverride = forceMode || "";
       pendingJoinXoRoomId = joinRoomId || "";
       if (arenaLbDrawer) arenaLbDrawer.hidden = true;
@@ -10253,7 +10287,13 @@
     }
 
     function closeGameArena() {
-      if (arenaModal.hidden) return;
+      if (victoryOpenTimer) { clearTimeout(victoryOpenTimer); victoryOpenTimer = null; }
+      const vmNow = document.getElementById("haha-victory-modal");
+      if (vmNow && !vmNow.hidden) vmNow.hidden = true;
+      if (arenaModal.hidden) {
+        syncBodyScrollLock();
+        return;
+      }
       exitGameFocus();
       if (typeof activeGameCleanup === "function") {
         activeGameCleanup();
@@ -10464,36 +10504,40 @@
       if (gameFocusDimmer) gameFocusDimmer.classList.remove("is-active");
     }
 
-    function showGameReward(customTitle, customMsg) {
+    function showGameReward(customTitle, customMsg, customPoints, summaryNote) {
       exitGameFocus();
       const gCfg = getCurGameCfg();
+      const modeNow = getCurrentGameMode();
+      const diffMult = activeDifficulty === "hard" ? 1.5 : 1;
+      const diffTag = activeDifficulty === "hard" ? "Khó (×1.5)" : "Dễ";
+      let earnedScore = 0;
+      if (typeof customPoints === "number" && Number.isFinite(customPoints)) {
+        earnedScore = Math.max(0, Math.min(2500, Math.round(customPoints)));
+      } else {
+        const basePts = Math.max(60, 160 - Math.min(90, (moves || 0) * 2));
+        earnedScore = Math.min(280, Math.round(basePts * diffMult));
+      }
+      usedAutoSolveThisRound = false;
+
+      const finalTitle = customTitle || gCfg.prizeTitle;
+      const finalMsg = customMsg || gCfg.prizeMsg;
+      const finalSummary = summaryNote || ("🎮 " + (GAME_MODE_LABELS[modeNow] || "Trò chơi") + " · Độ khó: " + diffTag);
+
       rewardBadgeEl.textContent = gCfg.badge;
-      rewardTitleEl.textContent = customTitle || gCfg.prizeTitle;
-      rewardMsgEl.textContent = customMsg || gCfg.prizeMsg;
+      rewardTitleEl.textContent = finalTitle;
+      rewardMsgEl.textContent = finalMsg;
+
       const rect = (board.hidden ? mgAltHost : board).getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
-      spawnSnowBurst(cx, cy, 24);
+      spawnSnowBurst(cx, cy, isCompactMobile() ? 14 : 22);
       confettiField.launchGrandCelebration();
-      snowField.flurry(3800, isCompactMobile() ? 22 : 42);
+      snowField.flurry(2800, isCompactMobile() ? 14 : 28);
       festiveAudio.playCelebrationFanfare(true);
       setTimeout(function () {
         festiveAudio.playSeasonalMagic(activeGameSeason);
       }, 420);
-      setTimeout(function () {
-        reward.hidden = false;
-        const curPlayerNow = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
-        const isGuestNow = !(curPlayerNow && curPlayerNow.name);
-        const totalShow = isGuestNow ? sessionGuestAccumulated : Number(curPlayerNow.totalScore || earnedScore);
-        openDirectVictoryModal(gCfg, earnedScore, totalShow, isGuestNow);
-      }, 480);
 
-      // Tính điểm trò chơi công bằng (nhân ×1.5 ở mức Khó; dùng lượt gợi ý miễn phí vẫn tính điểm bình thường!)
-      const modeNow = getCurrentGameMode();
-      const basePts = Math.max(60, 160 - Math.min(90, (moves || 0) * 2));
-      const diffMult = activeDifficulty === "hard" ? 1.5 : 1;
-      const earnedScore = Math.min(280, Math.round(basePts * diffMult));
-      usedAutoSolveThisRound = false;
       const curPlayer = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
       if (earnedScore > 0) {
         if (curPlayer && curPlayer.name) {
@@ -10501,25 +10545,22 @@
         } else {
           sessionGuestAccumulated += earnedScore;
           pendingGuestScore = { score: sessionGuestAccumulated, game: gCfg.title || "Mini-game", gameMode: modeNow };
-          rewardScorePill.textContent =
-            "+" + earnedScore + " điểm ván này · Tạm tích lũy: " + sessionGuestAccumulated + " điểm";
-          rewardScorePill.hidden = false;
-          lbPrompt.innerHTML =
-            '<span>Đăng nhập để lưu <b>' + sessionGuestAccumulated + ' điểm</b> kỷ lục của bạn!</span>' +
-            '<button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-lb-login-cta">Đăng nhập lưu điểm</button>';
-          lbPrompt.hidden = false;
-          const cta = lbPrompt.querySelector("#haha-lb-login-cta");
-          if (cta) {
-            cta.addEventListener("click", function () {
-              if (typeof window.__hahaOpenAccountModal === "function") {
-                window.__hahaOpenAccountModal();
-              }
-            });
-          }
         }
       }
 
-      magicToast.show("✦ Chúc mừng! Bạn đã nhận " + (customTitle || gCfg.prizeTitle) + " ✦", 3600);
+      // Ẩn khối thưởng tụt ở dưới và mở thẳng Bảng Chứng Nhận nổi rõ ràng trên cùng (z-index: 9960)!
+      reward.hidden = true;
+      if (victoryOpenTimer) clearTimeout(victoryOpenTimer);
+      victoryOpenTimer = setTimeout(function () {
+        victoryOpenTimer = null;
+        if (arenaModal && arenaModal.hidden) return;
+        const curPlayerNow = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
+        const isGuestNow = !(curPlayerNow && curPlayerNow.name);
+        const totalShow = isGuestNow ? sessionGuestAccumulated : Number(curPlayerNow.totalScore || earnedScore);
+        openDirectVictoryModal(gCfg, earnedScore, totalShow, isGuestNow, finalTitle, finalMsg, finalSummary);
+      }, 380);
+
+      magicToast.show("✦ Chúc mừng! +" + earnedScore + " điểm · " + finalTitle + " ✦", 3400);
     }
 
     function celebrateSolved() {
@@ -10531,7 +10572,8 @@
       const shufLbl = shuffleBtn.querySelector(".puzzle-lbl");
       if (shufLbl) shufLbl.textContent = "Chơi lại";
       renderPositions();
-      showGameReward();
+      const pts3 = Math.max(70, 180 - Math.min(100, moves * 2));
+      showGameReward(null, null, pts3, "🧩 Ghép ảnh 3×3 · Hoàn thành trong " + moves + " bước · Độ khó: Dễ");
     }
 
     function movePieceAtPos(targetPos, recordHistory, isUserMove) {
@@ -10828,8 +10870,10 @@
             const pos = getEventCoords(second.ev, second.card);
             spawnSnowBurst(pos.x, pos.y, 12);
             if (matched >= pairCount) {
-              hintText.textContent = "Tuyệt vời! Bạn đã lật trọn 6 cặp kỷ niệm của Haha ✦";
-              showGameReward();
+              const isHardMem = activeDifficulty === "hard";
+              const memPts = Math.round((pairCount * 22 + 40) * (isHardMem ? 1.5 : 1));
+              hintText.textContent = "Tuyệt vời! Bạn đã lật trọn " + pairCount + " cặp kỷ niệm của Haha (+" + memPts + " đ) ✦";
+              showGameReward(null, null, memPts, "🃏 Lật thẻ trí nhớ · " + pairCount + " cặp · Độ khó: " + (isHardMem ? "Khó (×1.5)" : "Dễ"));
             }
           } else {
             locked = true;
@@ -10856,6 +10900,7 @@
       const isHard = activeDifficulty === "hard";
       const goal = isHard ? 12 : 8;
       let caught = 0;
+      let catchScore = 0;
       let finished = false;
       let spawnInterval = null;
       const timers = [];
@@ -10863,8 +10908,8 @@
       function updateScore() {
         movesText.innerHTML =
           caught >= goal
-            ? '<strong class="puzzle-moves-num">' + goal + '/' + goal + ' ✦</strong><span class="puzzle-moves-unit">Xuất sắc!</span>'
-            : '<strong class="puzzle-moves-num">' + caught + '/' + goal + '</strong><span class="puzzle-moves-unit">món quà</span>';
+            ? '<strong class="puzzle-moves-num">' + catchScore + ' đ ✦</strong><span class="puzzle-moves-unit">' + goal + '/' + goal + ' quà</span>'
+            : '<strong class="puzzle-moves-num">' + catchScore + ' đ</strong><span class="puzzle-moves-unit">' + caught + '/' + goal + ' quà</span>';
       }
       updateScore();
 
@@ -10907,15 +10952,17 @@
           hit = true;
           if (isPenalty) {
             caught = Math.max(0, caught - 1);
+            catchScore = Math.max(0, catchScore - 15);
             updateScore();
             hapticTap(28);
-            hintText.textContent = "💥 Ối dính bom phạt (-1 điểm)! Né 💣 ra nha!";
+            hintText.textContent = "💥 Ối dính bom phạt (-15 điểm)! Né 💣 ra nha!";
             btn.style.opacity = "0";
             btn.style.pointerEvents = "none";
             timers.push(setTimeout(function () { btn.remove(); }, 180));
             return;
           }
           caught += 1;
+          catchScore += isHard ? 25 : 15;
           updateScore();
           hapticTap(10);
           festiveAudio.playSparkle();
@@ -10929,8 +10976,9 @@
             finished = true;
             if (spawnInterval) clearInterval(spawnInterval);
             stage.querySelectorAll(".mg-catch-target").forEach(function (n) { n.remove(); });
-            hintText.textContent = "Tuyệt vời! Bạn đã bắt đủ " + goal + " món quà của Haha ✦";
-            showGameReward();
+            const finalCatchPts = catchScore + (isHard ? 60 : 40);
+            hintText.textContent = "Tuyệt vời! Bạn đã bắt đủ " + goal + " món quà (+" + finalCatchPts + " đ) ✦";
+            showGameReward(null, null, finalCatchPts, "🎁 Bắt quà lễ hội · " + goal + " quà · Độ khó: " + (isHard ? "Khó (×1.5)" : "Dễ"));
           }
         });
 
@@ -11097,7 +11145,8 @@
       const COLS = 10;
       const ROWS = 16;
       const CELL = 22;
-      const GOAL_LINES = isHard ? 5 : 3;
+      const GOAL_LINES = isHard ? 8 : 5;
+      const LINE_POINTS = [0, 100, 300, 500, 800]; // Chuẩn Tetris: 1 hàng +100, 2 hàng +300, 3 hàng +500, 4 hàng TETRIS +800
       const COLORS = gCfg.blockColors || ["#F2BA36", "#E04848", "#3FA3E6", "#4AC29A", "#C084FC", "#FB923C"];
       const SHAPES = [
         [[1, 1, 1, 1]],
@@ -11106,6 +11155,7 @@
         [[1, 0], [1, 0], [1, 1]],
         [[0, 1], [0, 1], [1, 1]],
         [[1, 1, 0], [0, 1, 1]],
+        [[0, 1, 1], [1, 1, 0]],
       ];
 
       const wrapGame = el("div", "mg-arcade-wrap");
@@ -11119,7 +11169,7 @@
       const ctx = canvas.getContext("2d");
 
       const overlay = el("div", "mg-arcade-overlay");
-      const ovTitle = el("p", "mg-arcade-overlay-title", "🧱 Xếp kín " + GOAL_LINES + " hàng (" + (isHard ? "Khó" : "Dễ") + ") để mở quà!");
+      const ovTitle = el("p", "mg-arcade-overlay-title", "🧱 Xếp kín hàng ăn điểm (1 hàng +100 · 2 hàng +300 · 4 hàng +800" + (isHard ? " · Khó ×1.5" : "") + ")!");
       const startBtn = el("button", "mg-arcade-start-btn", "▶ Bắt đầu chơi");
       startBtn.type = "button";
       overlay.appendChild(ovTitle);
@@ -11133,21 +11183,27 @@
       const btnRotate = el("button", "mg-ctrl-btn mg-ctrl-rotate", "↻");
       const btnDown = el("button", "mg-ctrl-btn", "▼");
       const btnRight = el("button", "mg-ctrl-btn", "▶");
-      [btnLeft, btnRotate, btnDown, btnRight].forEach(function (b) { b.type = "button"; });
+      const btnFinishScore = el("button", "mg-ctrl-btn mg-ctrl-finish", "✓ Chốt");
+      [btnLeft, btnRotate, btnDown, btnRight, btnFinishScore].forEach(function (b) { b.type = "button"; });
       btnLeft.setAttribute("aria-label", "Sang trái");
       btnRotate.setAttribute("aria-label", "Xoay khối");
       btnDown.setAttribute("aria-label", "Thả nhanh");
       btnRight.setAttribute("aria-label", "Sang phải");
+      btnFinishScore.setAttribute("aria-label", "Dừng và chốt điểm Tetris");
+      btnFinishScore.hidden = true;
       ctrlRow.appendChild(btnLeft);
       ctrlRow.appendChild(btnRotate);
       ctrlRow.appendChild(btnDown);
       ctrlRow.appendChild(btnRight);
+      ctrlRow.appendChild(btnFinishScore);
       wrapGame.appendChild(ctrlRow);
       mgAltHost.appendChild(wrapGame);
 
       let grid = [];
       let curPiece = null;
       let lines = 0;
+      let tetrisScore = 0;
+      let maxCombo = 0;
       let running = false;
       let finished = false;
       let tickTimer = null;
@@ -11160,10 +11216,35 @@
       }
 
       function updateScore() {
+        btnFinishScore.hidden = !running || tetrisScore <= 0;
         movesText.innerHTML =
-          lines >= GOAL_LINES
-            ? '<strong class="puzzle-moves-num">' + GOAL_LINES + '/' + GOAL_LINES + ' ✦</strong><span class="puzzle-moves-unit">Xuất sắc!</span>'
-            : '<strong class="puzzle-moves-num">' + lines + '/' + GOAL_LINES + '</strong><span class="puzzle-moves-unit">hàng</span>';
+          '<strong class="puzzle-moves-num">' + tetrisScore + ' đ</strong><span class="puzzle-moves-unit">' + lines + ' hàng</span>';
+      }
+
+      function finishTetrisRound(reachedGoal, reasonLabel) {
+        running = false;
+        finished = true;
+        clearInterval(tickTimer);
+        curPiece = null;
+        draw();
+        updateScore();
+        const mult = isHard ? 1.5 : 1;
+        const goalBonus = reachedGoal ? Math.round(150 * mult) : 0;
+        const finalPts = tetrisScore + goalBonus;
+        if (finalPts > 0) {
+          const comboNote = maxCombo >= 4 ? " · 💥 TETRIS 4 hàng!" : maxCombo === 3 ? " · 🔥 Triple 3 hàng!" : maxCombo === 2 ? " · ✨ Double 2 hàng!" : "";
+          const titleTxt = reachedGoal
+            ? "🧱 Chinh phục Tetris xuất sắc!"
+            : (reasonLabel || "🧱 Hoàn thành ván Xếp Khối Tetris!");
+          const msgTxt = "Bạn đã ăn " + lines + " hàng và ghi được tổng cộng " + finalPts + " điểm" + (goalBonus ? " (gồm +" + goalBonus + " đ thưởng hoàn thành)" : "") + "!";
+          hintText.textContent = "🎉 Tổng kết Tetris: " + finalPts + " điểm · " + lines + " hàng" + comboNote;
+          showGameReward(titleTxt, msgTxt, finalPts, "🧱 Tetris · " + lines + " hàng" + comboNote + " · Độ khó: " + (isHard ? "Khó (×1.5)" : "Dễ"));
+        } else {
+          exitGameFocus();
+          ovTitle.textContent = "Hết chỗ xếp rồi (0 đ) — thử xếp ăn hàng ở ván mới nha!";
+          startBtn.textContent = "↻ Chơi lại";
+          overlay.hidden = false;
+        }
       }
 
       function collides(mat, px, py) {
@@ -11189,12 +11270,7 @@
           y: 0,
         };
         if (collides(curPiece.mat, curPiece.x, curPiece.y)) {
-          running = false;
-          clearInterval(tickTimer);
-          exitGameFocus();
-          ovTitle.textContent = "Hết chỗ xếp rồi — chơi ván mới nha!";
-          startBtn.textContent = "↻ Chơi lại";
-          overlay.hidden = false;
+          finishTetrisRound(false, "🧱 Kết thúc ván Tetris · Đầy bảng!");
         }
       }
 
@@ -11268,19 +11344,20 @@
         }
         if (cleared > 0) {
           lines += cleared;
+          if (cleared > maxCombo) maxCombo = cleared;
+          const mult = isHard ? 1.5 : 1;
+          const baseAdd = LINE_POINTS[Math.min(4, cleared)] || (cleared * 200);
+          const ptsGain = Math.round(baseAdd * mult);
+          tetrisScore += ptsGain;
           updateScore();
           hapticTap(14);
           festiveAudio.playSparkle();
+          const comboLbl = cleared >= 4 ? "💥 TETRIS 4 HÀNG!" : cleared === 3 ? "🔥 TRIPLE 3 HÀNG!" : cleared === 2 ? "✨ DOUBLE 2 HÀNG!" : "✓ Ăn 1 hàng!";
+          hintText.textContent = comboLbl + " +" + ptsGain + " đ (Tổng: " + tetrisScore + " đ · " + lines + " hàng)";
           const rect = stage.getBoundingClientRect();
           spawnSnowBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
           if (lines >= GOAL_LINES) {
-            running = false;
-            finished = true;
-            clearInterval(tickTimer);
-            curPiece = null;
-            draw();
-            hintText.textContent = "Tuyệt vời! Bạn đã xếp trọn 3 hàng khối rực rỡ ✦";
-            showGameReward();
+            finishTetrisRound(true);
             return;
           }
         }
@@ -11318,10 +11395,14 @@
         }
       }
 
-      function stepDown() {
+      function stepDown(fromUser) {
         if (!running || !curPiece) return;
         if (!collides(curPiece.mat, curPiece.x, curPiece.y + 1)) {
           curPiece.y += 1;
+          if (fromUser) {
+            tetrisScore += 2;
+            updateScore();
+          }
           draw();
         } else {
           lockAndClear();
@@ -11333,6 +11414,8 @@
         enterGameFocus();
         emptyGrid();
         lines = 0;
+        tetrisScore = 0;
+        maxCombo = 0;
         finished = false;
         running = true;
         reward.hidden = true;
@@ -11340,7 +11423,7 @@
         updateScore();
         spawnPiece();
         draw();
-        tickTimer = setInterval(stepDown, isHard ? 320 : 500);
+        tickTimer = setInterval(function () { stepDown(false); }, isHard ? 320 : 500);
       }
 
       startBtn.addEventListener("click", function () {
@@ -11351,7 +11434,12 @@
       btnLeft.addEventListener("click", function () { moveX(-1); });
       btnRotate.addEventListener("click", function () { rotatePiece(); });
       btnRight.addEventListener("click", function () { moveX(1); });
-      btnDown.addEventListener("click", stepDown);
+      btnDown.addEventListener("click", function () { stepDown(true); });
+      btnFinishScore.addEventListener("click", function () {
+        if (running && tetrisScore > 0) {
+          finishTetrisRound(false, "🧱 Đã chốt điểm Tetris!");
+        }
+      });
 
       let tx0 = 0;
       let ty0 = 0;
@@ -11607,6 +11695,21 @@
         if (hitSelf || hitObstacle || hitBomb) {
           running = false;
           clearInterval(tickTimer);
+          const snakePts = eaten * (isHard ? 30 : 20);
+          if (snakePts > 0) {
+            const crashTitle = hitBomb
+              ? "💥 Dính bom hẹn giờ · Đã ghi điểm!"
+              : hitObstacle
+                ? "🪨 Đụng tường đá · Đã ghi điểm!"
+                : "🐍 Kết thúc ván Rắn Săn Quà!";
+            showGameReward(
+              crashTitle,
+              "Chú rắn đã săn được " + eaten + " " + (gCfg.foodName || "món quà") + " và ghi được " + snakePts + " điểm!",
+              snakePts,
+              "🐍 Rắn Săn Quà · " + eaten + "/" + GOAL + " quà · Độ khó: " + (isHard ? "Khó (×1.5)" : "Dễ")
+            );
+            return;
+          }
           exitGameFocus();
           ovTitle.textContent = hitBomb
             ? "💥 Chạm bom nổ rồi! Thử lại cùng Haha nha!"
@@ -11638,8 +11741,9 @@
             running = false;
             clearInterval(tickTimer);
             draw();
-            hintText.textContent = "Tuyệt vời! Chú rắn đã săn đủ " + GOAL + " " + (gCfg.foodName || "món quà") + " ✦";
-            showGameReward();
+            const winSnakePts = eaten * (isHard ? 30 : 20) + (isHard ? 120 : 80);
+            hintText.textContent = "Tuyệt vời! Chú rắn đã săn đủ " + GOAL + " " + (gCfg.foodName || "món quà") + " (+" + winSnakePts + " đ) ✦";
+            showGameReward(null, null, winSnakePts, "🐍 Rắn Săn Quà · Hoàn thành " + GOAL + "/" + GOAL + " quà · Độ khó: " + (isHard ? "Khó (×1.5)" : "Dễ"));
             return;
           }
           placeFood();
@@ -11783,7 +11887,8 @@
           done = true;
           moves = stepCount;
           render4x4();
-          showGameReward();
+          const pts4 = Math.max(150, Math.round((220 - Math.min(100, stepCount)) * 1.5));
+          showGameReward(null, null, pts4, "🧩 Ghép ảnh 4×4 (Khó) · Hoàn thành trong " + stepCount + " bước");
           return true;
         }
         render4x4();
@@ -11932,6 +12037,18 @@
         grid[pick[0]][pick[1]] = Math.random() < 0.85 ? 2 : 4;
       }
 
+      function hasAny2048Move() {
+        for (let r = 0; r < 4; r += 1) {
+          for (let c = 0; c < 4; c += 1) {
+            const v = grid[r][c];
+            if (v === 0) return true;
+            if (c < 3 && grid[r][c + 1] === v) return true;
+            if (r < 3 && grid[r + 1][c] === v) return true;
+          }
+        }
+        return false;
+      }
+
       function render2048() {
         boardEl.innerHTML = "";
         let maxTile = 0;
@@ -11946,9 +12063,20 @@
         movesText.innerHTML = '<strong class="puzzle-moves-num">' + score2048 + ' đ</strong><span class="puzzle-moves-unit">Mục tiêu ' + targetTile + '</span>';
         if (!won && maxTile >= targetTile) {
           won = true;
-          moves = Math.max(5, Math.round(40 - score2048 / 80));
-          hintText.textContent = "🎉 Tuyệt đỉnh! Bạn đã đạt ô " + targetTile + "!";
-          showGameReward();
+          alive = false;
+          const pts2048 = Math.max(120, Math.round((score2048 / 4 + 80) * (activeDifficulty === "hard" ? 1.5 : 1)));
+          hintText.textContent = "🎉 Tuyệt đỉnh! Bạn đã đạt ô " + targetTile + " (+" + pts2048 + " đ)!";
+          showGameReward(null, null, pts2048, "🔢 2048 · Đạt ô " + maxTile + " · Điểm gộp: " + score2048);
+        } else if (alive && !won && !hasAny2048Move()) {
+          alive = false;
+          const endPts = Math.max(30, Math.round(score2048 / 5));
+          hintText.textContent = "🔢 Hết nước ghép! Đã chốt thành tích " + endPts + " điểm (Ô cao nhất: " + maxTile + ")";
+          showGameReward(
+            "🔢 Hoàn thành ván 2048!",
+            "Bạn đã ghép tới ô " + maxTile + " với tổng điểm gộp " + score2048 + "!",
+            endPts,
+            "🔢 2048 · Hết nước đi · Ô cao nhất: " + maxTile
+          );
         }
       }
 
@@ -12178,10 +12306,12 @@
               gameOver = true;
               renderXo();
               if (w1 === "X") {
-                hintText.textContent = "🎉 Bạn đã thắng " + peerName + "!";
-                showGameReward();
+                const xoWinPts = activeDifficulty === "hard" ? 210 : 140;
+                hintText.textContent = "🎉 Bạn đã thắng " + peerName + " (+" + xoWinPts + " đ)!";
+                showGameReward(null, null, xoWinPts, "⭕ Cờ Caro XO (" + size + "×" + size + ") · Thắng " + peerName);
               } else {
-                hintText.textContent = "🤝 Hòa nhau kịch tính với " + peerName + "! Bấm Chơi lại nhé!";
+                hintText.textContent = "🤝 Hòa nhau kịch tính với " + peerName + " (+45 đ)!";
+                showGameReward("🤝 Ván Cờ Caro XO Hòa Kịch Tính!", "Bạn và " + peerName + " ngang tài ngang sức! Nhận ngay +45 điểm khích lệ nhé!", 45, "⭕ Cờ Caro XO · Hòa " + peerName);
               }
               return;
             }
@@ -12603,7 +12733,8 @@
       cdBox.appendChild(reachedEl);
 
       function updateCountdown() {
-        if (document.hidden) return;
+        if (document.hidden || document.body.classList.contains("no-scroll")) return;
+        if (window.__hahaLastScrollTs && Date.now() - window.__hahaLastScrollTs < 600) return;
         const closingSec = document.getElementById("closing");
         if (closingSec) {
           const cr = closingSec.getBoundingClientRect();
@@ -13049,7 +13180,7 @@
       syncBodyScrollLock();
     }
 
-    // Gắn lớp hiệu ứng .playlist-fx-skin ngay trong #playlist-toggle -> khớp tâm 100% ở mọi kích thước & lắc đồng bộ!
+    // Gắn lớp hiệu ứng .playlist-fx-skin kèm SVG họa tiết đặc trưng 15 chủ đề (hoa/lá bọc xòe, băng vỡ, bong bóng, cờ VN, hoa sen, đèn lồng...)
     if (toggleBtn && !prefersReducedMotion) {
       let fxSkin = toggleBtn.querySelector(".playlist-fx-skin");
       if (!fxSkin) {
@@ -13061,22 +13192,47 @@
       const oldSibling = document.getElementById("playlist-fx-layer");
       if (oldSibling) oldSibling.remove();
 
+      const PLAYLIST_FX_SVGS = {
+        winter: '<svg class="fx-orn-svg" viewBox="0 0 60 60" fill="none"><g stroke="#FFF" stroke-width="2.2" stroke-linecap="round"><path d="M30 6v48M6 30h48M13 13l34 34M47 13L13 47"/><circle cx="30" cy="30" r="9" fill="rgba(225,248,255,0.45)"/></g></svg>',
+        daily: '<svg class="fx-orn-svg" viewBox="0 0 60 60" fill="none"><path d="M12 34C12 18 26 10 42 12C38 28 28 38 12 34Z" fill="#7AD66E" stroke="#FFF9D6" stroke-width="2"/><path d="M48 26C48 42 34 50 18 48C22 32 32 22 48 26Z" fill="#FFD15C" stroke="#FFF9D6" stroke-width="2"/></svg>',
+        spring: '<svg class="fx-orn-svg" viewBox="0 0 60 60" fill="none"><g fill="#FF9EB8" stroke="#FFF3D6" stroke-width="1.5"><circle cx="30" cy="14" r="9"/><circle cx="45" cy="25" r="9"/><circle cx="39" cy="43" r="9"/><circle cx="21" cy="43" r="9"/><circle cx="15" cy="25" r="9"/></g><circle cx="30" cy="30" r="6" fill="#FFE066"/></svg>',
+        newyear: '<svg class="fx-orn-svg" viewBox="0 0 60 60" fill="none"><g stroke="#FFF3A8" stroke-width="2.5" stroke-linecap="round"><path d="M30 6v14M30 40v14M6 30h14M40 30h14M13 13l10 10M37 37l10 10M47 13L37 23M23 37L13 47"/></g><circle cx="30" cy="30" r="6" fill="#FFD43B"/></svg>',
+        womensday: '<svg class="fx-orn-svg" viewBox="0 0 60 60" fill="none"><g fill="#FF79A8" stroke="#FFE4EE" stroke-width="1.5"><ellipse cx="30" cy="15" rx="8" ry="11"/><ellipse cx="44" cy="27" rx="11" ry="8"/><ellipse cx="38" cy="43" rx="9" ry="10"/><ellipse cx="22" cy="43" rx="9" ry="10"/><ellipse cx="16" cy="27" rx="11" ry="8"/></g><circle cx="30" cy="30" r="7" fill="#FF3B7F"/></svg>',
+        vnwomen: '<svg class="fx-orn-svg" viewBox="0 0 60 60" fill="none"><g fill="#F05A8D" stroke="#FFE4EE" stroke-width="1.5"><ellipse cx="30" cy="15" rx="8" ry="11"/><ellipse cx="44" cy="27" rx="11" ry="8"/><ellipse cx="38" cy="43" rx="9" ry="10"/><ellipse cx="22" cy="43" rx="9" ry="10"/><ellipse cx="16" cy="27" rx="11" ry="8"/></g><circle cx="30" cy="30" r="7" fill="#FFE28A"/></svg>',
+        hungkings: '<svg class="fx-orn-svg" viewBox="0 0 60 60" fill="none"><circle cx="30" cy="30" r="21" stroke="#FFE28A" stroke-width="2.4" stroke-dasharray="5 3"/><polygon points="30,11 35,24 49,30 35,36 30,49 25,36 11,30 25,24" fill="#FFD15C" stroke="#FFF8DC" stroke-width="1.5"/></svg>',
+        culture: '<svg class="fx-orn-svg" viewBox="0 0 60 60" fill="none"><circle cx="30" cy="30" r="21" stroke="#FFE28A" stroke-width="2.4" stroke-dasharray="4 3"/><polygon points="30,11 35,24 49,30 35,36 30,49 25,36 11,30 25,24" fill="#F4C25B" stroke="#FFF8DC" stroke-width="1.5"/></svg>',
+        liberation: '<svg class="fx-orn-svg" viewBox="0 0 60 60" fill="none"><polygon points="30,10 35.5,24 50,24.5 38.5,33.5 42.5,48 30,39.5 17.5,48 21.5,33.5 10,24.5 24.5,24" fill="#FFE84D" stroke="#FFF7B8" stroke-width="1.5"/></svg>',
+        national: '<svg class="fx-orn-svg" viewBox="0 0 60 60" fill="none"><polygon points="30,10 35.5,24 50,24.5 38.5,33.5 42.5,48 30,39.5 17.5,48 21.5,33.5 10,24.5 24.5,24" fill="#FFE84D" stroke="#FFF7B8" stroke-width="1.5"/></svg>',
+        summer: '<svg class="fx-orn-svg" viewBox="0 0 60 60" fill="none"><circle cx="30" cy="30" r="21" stroke="#FFF" stroke-width="2.4" fill="rgba(145,230,255,0.28)"/><path d="M18 22a13 13 0 0 1 14-8" stroke="#FFF" stroke-width="3" stroke-linecap="round"/><circle cx="43" cy="18" r="3" fill="#FFF"/></svg>',
+        gratitude: '<svg class="fx-orn-svg" viewBox="0 0 60 60" fill="none"><g fill="#FFAED0" stroke="#FFF5FA" stroke-width="1.5"><path d="M30 8C37 18 37 28 30 34C23 28 23 18 30 8Z"/><path d="M14 20C25 22 30 29 30 36C21 34 15 28 14 20Z"/><path d="M46 20C35 22 30 29 30 36C39 34 45 28 46 20Z"/><path d="M11 36C21 33 28 36 30 42C21 44 14 41 11 36Z"/><path d="M49 36C39 33 32 36 30 42C39 44 46 41 49 36Z"/></g><circle cx="30" cy="35" r="5" fill="#FFE066"/></svg>',
+        autumn: '<svg class="fx-orn-svg" viewBox="0 0 60 60" fill="none"><circle cx="30" cy="30" r="20" stroke="#FFE680" stroke-width="2"/><polygon points="30,12 35,25 48,25 37.5,33 41.5,46 30,38 18.5,46 22.5,33 12,25 25,25" fill="#FFD449" stroke="#FFF6C4" stroke-width="1.5"/></svg>',
+        halloween: '<svg class="fx-orn-svg" viewBox="0 0 60 60" fill="none"><ellipse cx="30" cy="33" rx="18" ry="14" fill="#FF922B" stroke="#FFE09E" stroke-width="2"/><path d="M30 19v-7c0-2 3-3 5-2" stroke="#8CE99A" stroke-width="2.6" stroke-linecap="round"/><polygon points="21,31 26,27 27,33" fill="#2B1438"/><polygon points="39,31 34,27 33,33" fill="#2B1438"/><path d="M22 39q8 5 16 0" stroke="#2B1438" stroke-width="2.4" stroke-linecap="round"/></svg>',
+        teachersday: '<svg class="fx-orn-svg" viewBox="0 0 60 60" fill="none"><path d="M30 18C22 14 14 15 10 19v24c5-3 13-3 20 1 7-4 15-4 20-1V19c-4-4-12-5-20-1Z" fill="#FFF7D6" stroke="#F4C25B" stroke-width="2"/><path d="M30 18v26" stroke="#D99B26" stroke-width="2"/></svg>',
+      };
+      function syncPlaylistFxSvg() {
+        const sKey = resolveSeasonName(activeSeasonMode);
+        fxSkin.innerHTML = PLAYLIST_FX_SVGS[sKey] || PLAYLIST_FX_SVGS.daily;
+      }
+      syncPlaylistFxSvg();
+
       function triggerPlaylistFxBurst() {
         if (document.hidden || document.body.classList.contains("is-chrome-hidden") || document.body.classList.contains("haha-overlay-open")) return;
+        if (window.__hahaLastScrollTs && Date.now() - window.__hahaLastScrollTs < 550) return;
         toggleBtn.classList.remove("is-theme-fx", "is-shimmer-pulse");
         requestAnimationFrame(function () {
           toggleBtn.classList.add("is-theme-fx", "is-shimmer-pulse");
         });
         setTimeout(function () {
           toggleBtn.classList.remove("is-theme-fx", "is-shimmer-pulse");
-        }, 2100);
+        }, 2800);
       }
       window.addEventListener("haha:theme-changed", function () {
+        syncPlaylistFxSvg();
         toggleBtn.classList.remove("is-theme-fx", "is-shimmer-pulse");
-        setTimeout(triggerPlaylistFxBurst, 260);
+        setTimeout(triggerPlaylistFxBurst, 280);
       });
       setTimeout(triggerPlaylistFxBurst, 2000);
-      setInterval(triggerPlaylistFxBurst, 8200);
+      setInterval(triggerPlaylistFxBurst, 8600);
     }
 
     toggleBtn.addEventListener("click", openModal);
@@ -14289,33 +14445,47 @@
   }
 
   /* --------------------------------------------------------------------------
-     Nút mũi tên đôi lướt nhanh lên đầu trang (đối diện nút chọn bài hát)
+     Nút mũi tên đôi Lên đầu trang & Xuống từng mục theo Mục lục chung
+     - Ở đầu trang (#hero): ẩn cả 2 nút cho gọn thoáng
+     - Khi cuộn xuống từ mục 1 trở đi: hiện nút Xuống từng mục (vị trí cũ) & nút Lên đầu trang nằm ngay phía trên!
      -------------------------------------------------------------------------- */
   function initBackToTopFab() {
     const btn = document.getElementById("back-to-top-fab");
+    const nextBtn = document.getElementById("next-section-fab");
     if (!btn) return;
-    let shown = false;
+    const TOC_STEP_IDS = [
+      "hero", "letter", "daily-fortune", "milestones", "timeline",
+      "videos", "five-loves", "puzzle", "wishes", "closing"
+    ];
+    let shownTop = false;
+    let shownNext = false;
+
+    function setFabVisible(elNode, show, prev) {
+      if (!elNode || show === prev) return show;
+      if (show) {
+        elNode.hidden = false;
+        requestAnimationFrame(function () {
+          elNode.classList.add("is-visible");
+        });
+      } else {
+        elNode.classList.remove("is-visible");
+        setTimeout(function () {
+          if (!elNode.classList.contains("is-visible")) elNode.hidden = true;
+        }, 280);
+      }
+      return show;
+    }
 
     function checkScroll() {
+      if (document.body.classList.contains("no-scroll")) return;
       const y = window.scrollY || document.documentElement.scrollTop || 0;
       const closingEl = document.getElementById("closing");
       const atClosingBottom =
-        Boolean(closingEl && closingEl.getBoundingClientRect().top < window.innerHeight - 60);
-      const shouldShow = y > 220 && !atClosingBottom;
-      if (shouldShow !== shown) {
-        shown = shouldShow;
-        if (shown) {
-          btn.hidden = false;
-          requestAnimationFrame(function () {
-            btn.classList.add("is-visible");
-          });
-        } else {
-          btn.classList.remove("is-visible");
-          setTimeout(function () {
-            if (!shown) btn.hidden = true;
-          }, 280);
-        }
-      }
+        Boolean(closingEl && closingEl.getBoundingClientRect().top < window.innerHeight * 0.55);
+      const shouldShowTop = y > 220;
+      const shouldShowNext = y > 220 && !atClosingBottom;
+      shownTop = setFabVisible(btn, shouldShowTop, shownTop);
+      shownNext = setFabVisible(nextBtn, shouldShowNext, shownNext);
     }
 
     let fabRaf = false;
@@ -14338,7 +14508,36 @@
       });
     });
 
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function (ev) {
+        hapticTap(8);
+        const pos = getEventCoords(ev, nextBtn);
+        spawnSnowBurst(pos.x, pos.y, 10);
+        const nodes = TOC_STEP_IDS
+          .map(function (id) { return document.getElementById(id); })
+          .filter(function (elN) { return elN && elN.offsetHeight > 0; });
+        if (!nodes.length) return;
+        let nextTarget = null;
+        for (let i = 0; i < nodes.length; i += 1) {
+          const top = nodes[i].getBoundingClientRect().top;
+          if (top > 90) {
+            nextTarget = nodes[i];
+            break;
+          }
+        }
+        if (!nextTarget) nextTarget = nodes[nodes.length - 1];
+        if (nextTarget) {
+          const destY = Math.max(0, (window.scrollY || 0) + nextTarget.getBoundingClientRect().top - 14);
+          window.scrollTo({
+            top: destY,
+            behavior: prefersReducedMotion ? "auto" : "smooth",
+          });
+        }
+      });
+    }
+
     window.addEventListener("scroll", scheduleFabCheck, { passive: true });
+    window.addEventListener("haha:theme-changed", function () { setTimeout(checkScroll, 80); });
     checkScroll();
   }
 
@@ -15569,19 +15768,28 @@
           try { fn(); } catch (e) { }
         });
       }
+      let userTouchedAfterSwitch = false;
+      const onUserTouchCancelTop = function () { userTouchedAfterSwitch = true; };
+      window.addEventListener("touchstart", onUserTouchCancelTop, { passive: true, once: true });
+      window.addEventListener("wheel", onUserTouchCancelTop, { passive: true, once: true });
       const forceTopNow = function () {
+        if (userTouchedAfterSwitch) return;
         lockedScrollY = 0;
+        const prevBeh = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = "auto";
         try {
-          window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         } catch (e) {
           window.scrollTo(0, 0);
         }
         document.documentElement.scrollTop = 0;
         document.body.scrollTop = 0;
+        document.documentElement.style.scrollBehavior = prevBeh;
       };
       forceTopNow();
       requestAnimationFrame(forceTopNow);
-      setTimeout(forceTopNow, 220);
+      setTimeout(forceTopNow, 180);
+      setTimeout(forceTopNow, 420);
       if (typeof window.__setActiveTocSection === "function") {
         window.__setActiveTocSection("hero");
       }
@@ -15738,7 +15946,7 @@
      -------------------------------------------------------------------------- */
   function initChromeAutoDim() {
     const CHROME_SELECTOR =
-      ".toc-toggle, .account-toggle, .gemini-toggle, .chapter-whisper-pill, .weather-edge-tab, .back-to-top-fab, .hint-ticker, .playlist-toggle, .sound-toggle";
+      ".toc-toggle, .account-toggle, .gemini-toggle, .pwa-fab-toggle, .chapter-whisper-pill, .weather-edge-tab, .back-to-top-fab, .next-section-fab, .hint-ticker, .playlist-toggle, .sound-toggle";
     const DIM_MS = 5000;
     const HIDE_MS = 5000;
     let dimTimer = null;
@@ -15799,7 +16007,10 @@
       }
     }
 
-    window.addEventListener("scroll", function () { onScreenActivity(false); }, { passive: true });
+    window.__hahaLastScrollTs = 0;
+    const markUserScrolling = function () { window.__hahaLastScrollTs = Date.now(); };
+    window.addEventListener("scroll", function () { markUserScrolling(); onScreenActivity(false); }, { passive: true });
+    window.addEventListener("touchstart", markUserScrolling, { passive: true });
     // Khi nút đang sáng hoặc đang mờ (is-chrome-dimmed): KHÔNG sửa class body trong touchstart/pointerdown
     // để cú chạm đầu tiên đi thẳng vào click mở mục ngay lập tức!
     ["click", "focusin"].forEach(function (evtName) {
@@ -19283,16 +19494,18 @@
       } catch (e) { }
     }
 
+    let cachedVideoNodes = null;
     function isMediaViewerBusy() {
-      if (document.hidden || window.__hahaGamePlaying) return true;
+      if (document.hidden || window.__hahaGamePlaying || document.body.classList.contains("no-scroll")) return true;
       const blockers = ["lightbox", "story-modal", "cinema-modal", "gift-cinema", "snow-intro", "mystery-modal"];
       for (let i = 0; i < blockers.length; i += 1) {
         const node = document.getElementById(blockers[i]);
         if (node && !node.hidden) return true;
       }
-      const vids = document.querySelectorAll("video");
-      for (let i = 0; i < vids.length; i += 1) {
-        if (!vids[i].paused && !vids[i].ended && vids[i].readyState > 1) return true;
+      if (!cachedVideoNodes) cachedVideoNodes = Array.prototype.slice.call(document.querySelectorAll("video"));
+      for (let i = 0; i < cachedVideoNodes.length; i += 1) {
+        const v = cachedVideoNodes[i];
+        if (v && !v.paused && !v.ended && v.readyState > 1) return true;
       }
       return false;
     }
@@ -20226,8 +20439,9 @@
       rafId = requestAnimationFrame(tick);
     }
 
-    // Canh chừng liên tục: hễ người dùng mở ảnh chi tiết (Lightbox/Story/Cinema/Mystery) hay phát video -> lập tức ẩn & tạm dừng toàn bộ!
+    // Canh chừng nhẹ nhàng (1500ms thay vì 550ms, bỏ qua khi đang vuốt tay -> tối ưu iPhone X!)
     setInterval(function () {
+      if (window.__hahaLastScrollTs && Date.now() - window.__hahaLastScrollTs < 550) return;
       const busy = isMediaViewerBusy();
       layer.classList.toggle("is-paused", busy);
       if (busy && activeActors.size > 0) {
@@ -20235,7 +20449,7 @@
       } else if (!busy && activeActors.size < desiredPoolSize && !nextTimer) {
         scheduleNext(1800);
       }
-    }, 550);
+    }, 1500);
 
     // Khi đổi chủ đề lễ hội hoặc đổi Trời Sáng <-> Trời Đêm -> xóa ngay sinh vật cũ & ra mắt đúng sinh vật khung giờ mới!
     window.addEventListener("haha:theme-changed", function () {
@@ -20914,6 +21128,7 @@
 
     const tocPwaBtn = document.getElementById("toc-pwa-install-btn");
     const closingPwaBtn = document.getElementById("closing-pwa-install-btn");
+    const fabPwaBtn = document.getElementById("pwa-fab-toggle");
     const modal = document.getElementById("pwa-install-modal");
     const closeBtn = document.getElementById("pwa-modal-close");
     const stepsEl = document.getElementById("pwa-install-steps");
@@ -20923,6 +21138,7 @@
     function setInstallButtonsHidden(hide) {
       if (tocPwaBtn) tocPwaBtn.hidden = hide;
       if (closingPwaBtn) closingPwaBtn.hidden = hide;
+      if (fabPwaBtn) fabPwaBtn.hidden = hide;
     }
 
     if (isStandalone) {
@@ -21040,6 +21256,7 @@
 
     if (tocPwaBtn) tocPwaBtn.addEventListener("click", triggerInstallOrGuide);
     if (closingPwaBtn) closingPwaBtn.addEventListener("click", triggerInstallOrGuide);
+    if (fabPwaBtn) fabPwaBtn.addEventListener("click", triggerInstallOrGuide);
     if (nativeBtn) {
       nativeBtn.addEventListener("click", function () {
         if (!deferredPrompt) return;
