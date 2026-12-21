@@ -10160,6 +10160,20 @@
       return m;
     }
 
+    function formatCompactScore(rawVal) {
+      const n = Math.max(0, Math.round(Number(rawVal || 0)));
+      if (n < 1000) return String(n);
+      const fmtUnit = function (div, suffix) {
+        const v = n / div;
+        const s = v >= 100 ? String(Math.round(v)) : (Math.round(v * 10) / 10).toString().replace(/\.0$/, "");
+        return s + suffix;
+      };
+      if (n >= 999950000) return fmtUnit(1e9, "B");
+      if (n >= 999950) return fmtUnit(1e6, "M");
+      return fmtUnit(1e3, "k");
+    }
+    window.__hahaFormatCompactScore = formatCompactScore;
+
     function buildLbRowEl(r, rankIdx, curUserKey, curUserName) {
       const row = el("div", "haha-game-lb-row" + (rankIdx < 3 ? " is-top-" + (rankIdx + 1) : ""));
       const rKey = String(r.userKey || r.name || "").trim().toLowerCase();
@@ -10169,8 +10183,8 @@
       );
       if (isMe) row.classList.add("is-current-player");
 
-      const medal = rankIdx === 0 ? "🥇" : rankIdx === 1 ? "🥈" : rankIdx === 2 ? "🥉" : "#" + (rankIdx + 1);
-      row.appendChild(el("span", "haha-game-lb-rank", medal));
+      // Số hạng sạch (1, 2, 3, 4...), Top 1/2/3 nổi bật bằng khung màu Vàng / Bạc / Đồng nâu!
+      row.appendChild(el("span", "haha-game-lb-rank", String(rankIdx + 1)));
 
       let rankId = r.rankId || "";
       if (!rankId && isMe && typeof window.__hahaGetUserRankInfo === "function") {
@@ -10199,15 +10213,24 @@
       }
       row.appendChild(avWrap);
 
+      // 2 dòng gọn: Dòng 1 Tên người chơi đầy đủ · Dòng 2 Huy hiệu & tên Rank
       const nameWrap = el("span", "haha-game-lb-name");
       nameWrap.appendChild(el("span", "haha-game-lb-player", String(r.name || "Thành viên")));
       if (rankId && typeof window.__hahaGetRankBadgeEl === "function") {
-        nameWrap.appendChild(window.__hahaGetRankBadgeEl(rankId, r.userKey || (isMe ? curUserKey : ""), r.score || 0));
+        const rkSub = el("span", "haha-game-lb-rank-sub");
+        rkSub.appendChild(window.__hahaGetRankBadgeEl(rankId, r.userKey || (isMe ? curUserKey : ""), r.score || 0));
+        nameWrap.appendChild(rkSub);
       }
-      if (r.wins) nameWrap.appendChild(el("span", "haha-lb-wins", r.wins + " ván"));
       row.appendChild(nameWrap);
 
-      row.appendChild(el("span", "haha-game-lb-score", (r.score || 0) + " đ"));
+      // Cột phải gom sát Điểm (k/M/B) & Số ván chơi
+      const statsCol = el("span", "haha-game-lb-stats");
+      const rawScore = Math.max(0, Math.round(Number(r.score || 0)));
+      const scEl = el("span", "haha-game-lb-score", formatCompactScore(rawScore) + " đ");
+      scEl.title = rawScore.toLocaleString("vi-VN") + " điểm";
+      statsCol.appendChild(scEl);
+      if (r.wins) statsCol.appendChild(el("span", "haha-lb-wins", r.wins + " ván"));
+      row.appendChild(statsCol);
       row.classList.add("is-clickable-member");
       row.setAttribute("role", "button");
       row.setAttribute("tabindex", "0");
@@ -18208,7 +18231,7 @@
         name: "Tiên Tuyết Bông",
         shortName: "Tiên Bông",
         avatar: "🧚",
-        avatarImg: "assets/ai/ai-winter.jpg",
+        avatarImg: "assets/ai-winter.jpg",
         role: "Tiên nhỏ gác cây thông nhà Haha",
         pronoun: "em / Tiên Bông",
         greeting:
@@ -18218,7 +18241,7 @@
         name: "Bé Pháo Hoa Tí Hon",
         shortName: "Tí Hon",
         avatar: "🎆",
-        avatarImg: "assets/ai/ai-newyear.jpg",
+        avatarImg: "assets/ai-newyear.jpg",
         role: "Sứ giả năm mới nhà Haha",
         pronoun: "con / Tí Hon",
         greeting:
@@ -18228,7 +18251,7 @@
         name: "Lân Con Đậu Đỏ",
         shortName: "Đậu Đỏ",
         avatar: "🦁",
-        avatarImg: "assets/ai/ai-spring.jpg",
+        avatarImg: "assets/ai-spring.jpg",
         role: "Bạn nhỏ múa lân xông đất nhà Haha",
         pronoun: "con / Đậu Đỏ",
         greeting:
@@ -18238,7 +18261,7 @@
         name: "Tiên Hoa Hồng Chi",
         shortName: "Hồng Chi",
         avatar: "🌹",
-        avatarImg: "assets/ai/ai-womensday.jpg",
+        avatarImg: "assets/ai-womensday.jpg",
         role: "Người bạn kết hoa 8/3 nhà Haha",
         pronoun: "em / Hồng Chi",
         greeting:
@@ -18248,7 +18271,7 @@
         name: "Cậu Bé Lạc An",
         shortName: "Lạc An",
         avatar: "🥁",
-        avatarImg: "assets/ai/ai-hungkings.jpg",
+        avatarImg: "assets/ai-hungkings.jpg",
         role: "Bạn nhỏ giữ trống đồng kể chuyện cội nguồn",
         pronoun: "con / Lạc An",
         greeting:
@@ -18258,7 +18281,7 @@
         name: "Bồ Câu Bình Minh",
         shortName: "Bình Minh",
         avatar: "🕊️",
-        avatarImg: "assets/ai/ai-liberation.jpg",
+        avatarImg: "assets/ai-liberation.jpg",
         role: "Chú bồ câu hòa bình nhà Haha",
         pronoun: "em / Bình Minh",
         greeting:
@@ -18268,7 +18291,7 @@
         name: "Bé Bắp · Bạn Cùng Tuổi Haha",
         shortName: "Bé Bắp",
         avatar: "👶",
-        avatarImg: "assets/ai/ai-summer.jpg",
+        avatarImg: "assets/ai-summer.jpg",
         role: "Bạn hàng xóm đáng yêu cùng tuổi Haha",
         pronoun: "con / Bé Bắp",
         greeting:
@@ -18278,7 +18301,7 @@
         name: "Bé Sen Trắng An Nhiên",
         shortName: "An Nhiên",
         avatar: "🪷",
-        avatarImg: "assets/ai/ai-gratitude.jpg",
+        avatarImg: "assets/ai-gratitude.jpg",
         role: "Người bạn giữ nến bình an nhà Haha",
         pronoun: "con / An Nhiên",
         greeting:
@@ -18288,7 +18311,7 @@
         name: "Bé Sao Vàng Minh Khôi",
         shortName: "Minh Khôi",
         avatar: "⭐",
-        avatarImg: "assets/ai/ai-national.jpg",
+        avatarImg: "assets/ai-national.jpg",
         role: "Bạn nhỏ rước cờ 2/9 cùng Haha",
         pronoun: "con / Minh Khôi",
         greeting:
@@ -18298,7 +18321,7 @@
         name: "Thỏ Ngọc Mochi",
         shortName: "Mochi",
         avatar: "🐰",
-        avatarImg: "assets/ai/ai-autumn.jpg",
+        avatarImg: "assets/ai-autumn.jpg",
         role: "Chú thỏ nhỏ rước đèn trên cung trăng",
         pronoun: "em / Mochi",
         greeting:
@@ -18308,7 +18331,7 @@
         name: "Cô Bé Thảo Vy",
         shortName: "Thảo Vy",
         avatar: "🌷",
-        avatarImg: "assets/ai/ai-vnwomen.jpg",
+        avatarImg: "assets/ai-vnwomen.jpg",
         role: "Người bạn nhỏ tặng hoa 20/10 nhà Haha",
         pronoun: "con / Thảo Vy",
         greeting:
@@ -18318,7 +18341,7 @@
         name: "Bé Ma Kẹo Bông Boo",
         shortName: "Bé Boo",
         avatar: "👻",
-        avatarImg: "assets/ai/ai-halloween.jpg",
+        avatarImg: "assets/ai-halloween.jpg",
         role: "Chú ma nhỏ đáng yêu phát kẹo nhà Haha",
         pronoun: "em / Bé Boo",
         greeting:
@@ -18328,7 +18351,7 @@
         name: "Học Sinh Nhỏ Minh Thư",
         shortName: "Minh Thư",
         avatar: "🎒",
-        avatarImg: "assets/ai/ai-teachersday.jpg",
+        avatarImg: "assets/ai-teachersday.jpg",
         role: "Cô học trò nhỏ ngoan hiền nhà Haha",
         pronoun: "con / Minh Thư",
         greeting:
@@ -18338,7 +18361,7 @@
         name: "Nghệ Nhân Nhí Nam Phong",
         shortName: "Nam Phong",
         avatar: "🏛️",
-        avatarImg: "assets/ai/ai-culture.jpg",
+        avatarImg: "assets/ai-culture.jpg",
         role: "Người bạn nhỏ giữ di sản nhà Haha",
         pronoun: "con / Nam Phong",
         greeting:
@@ -18348,7 +18371,7 @@
         name: "Bé Nắng Mai An Nhi",
         shortName: "Nắng Mai",
         avatar: "☀️",
-        avatarImg: "assets/ai/ai-daily.jpg",
+        avatarImg: "assets/ai-daily.jpg",
         role: "Người bạn nhỏ đón bình minh cùng Haha",
         pronoun: "em / Nắng Mai",
         greeting:
@@ -18384,13 +18407,27 @@
       const friend = getActiveFriend();
       if (avatarEl) {
         if (friend.avatarImg) {
-          avatarEl.innerHTML = '<img class="gemini-avatar-img" src="' + friend.avatarImg + '" alt="' + escapeHtmlSafe(friend.name) + '" decoding="async">';
+          avatarEl.innerHTML = "";
+          const imA = document.createElement("img");
+          imA.className = "gemini-avatar-img";
+          imA.src = friend.avatarImg;
+          imA.alt = friend.name;
+          imA.decoding = "async";
+          imA.onerror = function () { avatarEl.textContent = friend.avatar; };
+          avatarEl.appendChild(imA);
         } else {
           avatarEl.textContent = friend.avatar;
         }
       }
       if (toggleBtn && friend.avatarImg) {
-        toggleBtn.innerHTML = '<img class="gemini-toggle-av-img" src="' + friend.avatarImg + '" alt="' + escapeHtmlSafe(friend.shortName) + '" decoding="async">';
+        toggleBtn.innerHTML = "";
+        const imT = document.createElement("img");
+        imT.className = "gemini-toggle-av-img";
+        imT.src = friend.avatarImg;
+        imT.alt = friend.shortName;
+        imT.decoding = "async";
+        imT.onerror = function () { toggleBtn.textContent = friend.avatar; };
+        toggleBtn.appendChild(imT);
       }
       if (titleEl) titleEl.textContent = friend.name;
       toggleBtn.setAttribute("aria-label", "Trò chuyện cùng " + friend.name);
