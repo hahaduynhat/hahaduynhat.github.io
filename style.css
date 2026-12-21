@@ -18936,3 +18936,189 @@ body.is-scrolling .haha-mq-track {
   color: #FFFDF6 !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
 }
+
+/* ==========================================================================
+   NÂNG CẤP v20261221j — ICON HỒ SƠ/ĐĂNG XUẤT/MỤC LỤC TO RÕ · THỜI TIẾT MÀU CHỦ ĐỀ + 1 HÀNG 4 Ô
+   · LIGHTBOX BÌNH LUẬN ĐỒNG SIZE · TOAST MÀU CHỦ ĐỀ · XO AVATAR & XÓA KHUNG TRẮNG THỪA
+   ========================================================================== */
+
+/* 1. Phóng to sắc nét hơn nữa các icon Hồ sơ, Đăng xuất & Mục lục (sau khi tight-crop) */
+.haha-ptab-ico {
+  width: 34px !important;
+  height: 34px !important;
+}
+.haha-ptab-ico-img {
+  width: 34px !important;
+  height: 34px !important;
+}
+.haha-logout-ico-img {
+  width: 30px !important;
+  height: 30px !important;
+}
+.toc-item-icon-imgwrap {
+  width: 38px !important;
+  height: 38px !important;
+  padding: 2px !important;
+  border-radius: 10px !important;
+}
+.toc-ico-img {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+/* 2. Thời tiết: Khung nhiệt độ rõ nét, màu chữ/số theo chủ đề (bỏ đen tuyền & trắng chìm nền), nhiệt độ to rõ, 4 ô 1 hàng ngang */
+.weather-vn-clock {
+  color: var(--pine, #1e4635) !important;
+}
+.weather-vn-date {
+  color: var(--berry, #8e2933) !important;
+  font-weight: 700 !important;
+}
+.weather-live-badge {
+  color: var(--berry, #8e2933) !important;
+  font-weight: 800 !important;
+}
+.weather-hero-card {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--pine-soft, #eaf4ef) 86%, #ffffff) 0%, rgba(255, 253, 249, 0.94) 100%) !important;
+  border: 1.5px solid var(--gold, #c69b4b) !important;
+  box-shadow: 0 6px 18px rgba(18, 28, 22, 0.12) !important;
+}
+.weather-selected-badge {
+  color: var(--berry, #8e2933) !important;
+  font-weight: 800 !important;
+}
+.weather-temp {
+  font-size: clamp(2.25rem, 8.4vw, 2.75rem) !important;
+  font-weight: 900 !important;
+  line-height: 1.05 !important;
+  color: var(--pine, #1e4635) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+.weather-desc {
+  color: var(--berry, #8e2933) !important;
+  font-weight: 800 !important;
+}
+.weather-hi-lo {
+  color: var(--pine-hover, #173729) !important;
+  font-weight: 700 !important;
+}
+.weather-metrics-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+}
+.weather-metric {
+  padding: 6px 4px !important;
+  text-align: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+}
+.weather-metric-label {
+  font-size: 0.6rem !important;
+  font-weight: 700 !important;
+  color: var(--berry, #8e2933) !important;
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.weather-metric-val {
+  font-size: 0.74rem !important;
+  font-weight: 800 !important;
+  color: var(--pine, #1e4635) !important;
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.weather-lunar-canchi,
+.weather-lunar-advice,
+.weather-baby-tip,
+.weather-upcoming-title,
+.weather-ip-note,
+.weather-updated-at {
+  color: var(--pine, #1e4635) !important;
+}
+.weather-lunar-hours {
+  color: var(--berry-deep, #722028) !important;
+  font-weight: 600 !important;
+}
+
+/* 3. Khung thông báo (Toast) đồng bộ màu sắc theo chủ đề hiện tại */
+.magic-toast {
+  background: linear-gradient(135deg, var(--pine, #1e4635) 0%, var(--pine-deep, #132a21) 100%) !important;
+  border: 1.5px solid var(--gold-bright, #e6bd63) !important;
+  color: #FFFDF8 !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.30) !important;
+}
+
+/* 4. Lightbox ("Tâm tư của Ha"): chặn .lightbox-figure img ghi đè icon bình luận & đồng size 28px với nút Thả cảm xúc */
+.lightbox-figure .cmt-ico-img {
+  width: 15px !important;
+  height: 15px !important;
+  max-width: 15px !important;
+  max-height: 15px !important;
+  min-width: 15px !important;
+  min-height: 15px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  object-fit: contain !important;
+  display: inline-block !important;
+}
+.lb-comment-trigger {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 9px !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  gap: 4px !important;
+}
+.lb-comment-count-badge {
+  min-width: 16px !important;
+  height: 16px !important;
+  font-size: 0.68rem !important;
+  margin-left: 2px !important;
+}
+
+/* 5. Caro XO: ẩn tuyệt đối khung mời Online khi hidden=true + avatar mini tròn cho 6 nhân vật */
+.mg-xo-invite-box[hidden] {
+  display: none !important;
+}
+.mg-xo-vs {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+.mg-xo-rival-av {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--gold-bright, #e6bd63);
+  flex-shrink: 0;
+  display: block;
+}
+.mg-xo-vs-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 6. Dòng hướng dẫn Quên mật khẩu cho tài khoản khách */
+.haha-guest-forgot-note {
+  margin: 7px 0 2px;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--text-soft, #6a584c);
+  text-align: center;
+}
+.haha-guest-forgot-note b {
+  color: var(--pine, #1e4635);
+}

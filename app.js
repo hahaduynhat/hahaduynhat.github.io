@@ -5955,7 +5955,7 @@
       const list = photoCmtBadgeEls[pk] || [];
       list.forEach(function (elB) {
         if (!elB || !elB.isConnected) return;
-        if (elB.classList.contains("lb-comment-count-badge")) {
+        if (elB.classList.contains("lb-comment-count-badge") || elB.classList.contains("photo-cmt-card-num")) {
           elB.textContent = String(cnt);
           elB.hidden = false;
         } else {
@@ -6254,11 +6254,6 @@
       triggerBtn.type = "button";
       triggerBtn.setAttribute("aria-label", "Thả cảm xúc cho ảnh này");
 
-      const moreBtn = el("button", "react-more-btn", "☺");
-      moreBtn.type = "button";
-      moreBtn.setAttribute("aria-label", "Chọn biểu tượng cảm xúc khác");
-      moreBtn.setAttribute("title", "Chọn thêm cảm xúc (Yêu, Cưng, Haha, Xỉu, Giỏi)");
-
       const tray = el("div", "react-picker-tray");
       tray.hidden = true;
       tray.setAttribute("role", "menu");
@@ -6338,16 +6333,10 @@
           didLongPress = false;
           return;
         }
-        const pos = getEventCoords(ev, triggerBtn);
-        const curMine = state.mine[key] || "";
-        toggleReaction(key, curMine || "love", pos.x, pos.y, true);
-      });
-
-      moreBtn.addEventListener("click", function (ev) {
-        ev.stopPropagation();
         const willOpen = tray.hidden;
         closeAllPickers(tray);
         tray.hidden = !willOpen;
+        hapticTap(6);
       });
 
       // Trên máy tính, rê chuột nhẹ vào cụm nút cũng bật khay chọn cảm xúc mượt như Facebook
@@ -6385,7 +6374,6 @@
 
       left.appendChild(tray);
       left.appendChild(triggerBtn);
-      left.appendChild(moreBtn);
       bar.appendChild(left);
       bar.appendChild(cardCmtBtn);
       bar.appendChild(summary);
@@ -13039,12 +13027,12 @@
     /* ---- MINI-GAME 9: CỜ CARO XO (MỜI BẠN ONLINE TRONG HỆ THỐNG HAHA & ĐỐI THỦ TÊN NGƯỜI) ---- */
     function buildXoGame(gCfg, joinRoomId) {
       const HUMAN_RIVALS = [
-        { name: "Chị Na Hay Cười", avatar: "🌸" },
-        { name: "Anh Tí Thông Minh", avatar: "🌟" },
-        { name: "Cô Mây Dịu Dàng", avatar: "☁️" },
-        { name: "Bác Gấu Ấm Áp", avatar: "🧸" },
-        { name: "Em Bông Lanh Lợi", avatar: "🎀" },
-        { name: "Chú Sóc Nhanh Nhẹn", avatar: "🐿️" },
+        { name: "Chị Na Hay Cười", avatar: "🌸", avatarImg: "assets/photos/xo-na.jpg" },
+        { name: "Anh Tí Thông Minh", avatar: "🌟", avatarImg: "assets/photos/xo-ti.jpg" },
+        { name: "Cô Mây Dịu Dàng", avatar: "☁️", avatarImg: "assets/photos/xo-may.jpg" },
+        { name: "Bác Gấu Ấm Áp", avatar: "🧸", avatarImg: "assets/photos/xo-gau.jpg" },
+        { name: "Em Bông Lanh Lợi", avatar: "🎀", avatarImg: "assets/photos/xo-bong.jpg" },
+        { name: "Chú Sóc Nhanh Nhẹn", avatar: "🐿️", avatarImg: "assets/photos/xo-soc.jpg" },
       ];
       const rival = HUMAN_RIVALS[Math.floor(Math.random() * HUMAN_RIVALS.length)];
       const isHard = activeDifficulty === "hard";
@@ -13060,7 +13048,15 @@
 
       const wrapXo = el("div", "mg-xo-wrap");
       const topBar = el("div", "mg-xo-topbar");
-      const vsLabel = el("span", "mg-xo-vs", rival.avatar + " Đấu cùng: " + rival.name);
+      const vsLabel = el("span", "mg-xo-vs");
+      const rivalAvImg = document.createElement("img");
+      rivalAvImg.className = "mg-xo-rival-av";
+      rivalAvImg.src = rival.avatarImg;
+      rivalAvImg.alt = rival.name;
+      rivalAvImg.decoding = "async";
+      rivalAvImg.onerror = function () { rivalAvImg.replaceWith(document.createTextNode(rival.avatar + " ")); };
+      vsLabel.appendChild(rivalAvImg);
+      vsLabel.appendChild(el("span", "mg-xo-vs-txt", "Đấu cùng: " + rival.name));
       const inviteBtn = el("button", "haha-mod-btn haha-mod-btn-ghost mg-xo-inv-btn", "⚔️ Mời Online");
       inviteBtn.type = "button";
       topBar.appendChild(vsLabel);
@@ -18436,15 +18432,21 @@
             });
             updateIpNoteDisplay();
           },
-          function () {
+          function (err) {
             currentLocationMode = "auto-ip";
             if (locTrigger) locTrigger.textContent = "🌐 Khu vực IP ▾";
             locOpts.forEach(function (o) { o.classList.toggle("is-active", o.getAttribute("data-city") === "auto-ip"); });
-            magicToast.show("Chưa cấp quyền GPS, giữ khu vực theo IP của bạn nhé!", 2600);
+            const denied = err && err.code === 1;
+            magicToast.show(
+              denied
+                ? "📍 Trình duyệt đang chặn quyền GPS — bạn hãy cho phép Vị trí trong Cài đặt rồi chọn lại GPS nhé!"
+                : "📍 Chưa lấy được tín hiệu GPS — bạn có thể bấm chọn lại GPS hoặc xem tạm theo IP nhé!",
+              3600
+            );
             fetchWeather(detectedIpCity || CITIES.hanoi);
             updateIpNoteDisplay();
           },
-          { timeout: 8000 }
+          { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
         );
         return;
       }
@@ -24411,6 +24413,7 @@
         '        <input type="password" id="haha-guest-pin" maxlength="16" minlength="4" required placeholder="Mật khẩu (4–16 ký tự)" class="haha-mod-input" autocomplete="current-password">' +
         '      </div>' +
         '      <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-guest-submit">Vào tài khoản</button>' +
+        '      <p class="haha-guest-forgot-note">🔑 Quên mật khẩu tài khoản khách? Hãy liên hệ <b>Admin</b> để hỗ trợ hoặc nhập tên mới để <b>tạo tài khoản mới</b> nhé!</p>' +
         '    </form>' +
         '    <div class="haha-auth-divider">hoặc đăng nhập Google / Facebook</div>' +
         '    <div id="haha-google-btn-slot"></div>' +
@@ -27490,8 +27493,10 @@
     const tocAdminBtn = document.getElementById("toc-admin-open-btn");
     if (tocAdminBtn) {
       tocAdminBtn.addEventListener("click", function () {
-        const tocClose = document.getElementById("toc-close");
-        if (tocClose) tocClose.click();
+        const tocDr = document.getElementById("toc-drawer");
+        const tocTog = document.getElementById("toc-toggle");
+        if (tocDr) tocDr.hidden = true;
+        if (tocTog) tocTog.setAttribute("aria-expanded", "false");
         openAdminModal();
       });
     }
