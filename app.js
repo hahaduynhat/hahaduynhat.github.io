@@ -3058,8 +3058,8 @@
     }
 
     function getTargetCount() {
-      const desktop = profile.countDesktop || 36;
-      const mobile = Math.min(16, profile.countMobile || 16);
+      const desktop = profile.countDesktop || 32;
+      const mobile = Math.min(14, profile.countMobile || 14);
       return width < 640 ? mobile : desktop;
     }
 
@@ -3071,8 +3071,8 @@
       if (!canvas) return;
       width = window.innerWidth;
       height = window.innerHeight;
-      // Mobile dùng dpr = 1 để giảm 56–75% tải GPU vẽ Canvas mà vẫn mượt 60fps
-      const dprCap = width < 768 ? 1 : 1.75;
+      // Giữ dpr = 1 trên mobile và 1.25 trên desktop để tối ưu 60fps dài lâu không nóng máy
+      const dprCap = width < 768 ? 1 : 1.25;
       const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -3480,13 +3480,13 @@
         rafId = null;
         return;
       }
-      // Ưu tiên 100% GPU cho luồng vuốt 60fps trên thiết bị yếu/iPhone X: tạm nhường frame trong 150ms đang cuộn
-      if (window.__hahaIsScrolling && width < 768) {
+      // Ưu tiên 100% GPU cho luồng vuốt 60fps trên mọi thiết bị: tạm nhường frame trong 150ms đang cuộn
+      if (window.__hahaIsScrolling) {
         rafId = requestAnimationFrame(draw);
         return;
       }
-      // Giữ tuyết/hoa/lá rơi mượt liên tục 30fps trên mobile!
-      const minInterval = width < 768 ? 33 : 0;
+      // Giữ tuyết/hoa/lá rơi mịn đều tiết kiệm GPU (24fps mobile / 30fps desktop -> mượt lâu dài!)
+      const minInterval = width < 768 ? 42 : 33;
       if (minInterval && ts && ts - lastDrawTs < minInterval) {
         rafId = requestAnimationFrame(draw);
         return;
@@ -13108,10 +13108,14 @@
         const pad2 = function (n) {
           return String(n).padStart(2, "0");
         };
-        numNodes.days.textContent = String(days);
-        numNodes.hours.textContent = pad2(hours);
-        numNodes.mins.textContent = pad2(mins);
-        numNodes.secs.textContent = pad2(secs);
+        const dStr = String(days);
+        const hStr = pad2(hours);
+        const mStr = pad2(mins);
+        const sStr = pad2(secs);
+        if (numNodes.days.textContent !== dStr) numNodes.days.textContent = dStr;
+        if (numNodes.hours.textContent !== hStr) numNodes.hours.textContent = hStr;
+        if (numNodes.mins.textContent !== mStr) numNodes.mins.textContent = mStr;
+        if (numNodes.secs.textContent !== sStr) numNodes.secs.textContent = sStr;
       }
 
       updateCountdown(true);
@@ -16627,6 +16631,12 @@
         }
         window.__syncSeasonTocUi = syncSeasonTocUi;
 
+        function smoothPushPanelToItem(panelEl, itemEl) {
+          if (!panelEl || !itemEl) return;
+          const targetTop = Math.max(0, itemEl.offsetTop - Math.round(panelEl.clientHeight * 0.34));
+          try { panelEl.scrollTo({ top: targetTop, behavior: "smooth" }); } catch (e) { panelEl.scrollTop = targetTop; }
+        }
+
         function setPanelOpen(open) {
           panel.hidden = !open;
           trigger.setAttribute("aria-expanded", open ? "true" : "false");
@@ -16636,10 +16646,7 @@
             requestAnimationFrame(function () {
               const hlKey = resolveSeasonName(activeSeasonMode || "auto");
               const curBtn = btnByVal[hlKey];
-              if (curBtn && typeof curBtn.scrollIntoView === "function") {
-                try { curBtn.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { }
-              }
-              try { panel.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { }
+              if (curBtn) smoothPushPanelToItem(panel, curBtn);
             });
           }
         }
@@ -20725,6 +20732,7 @@
           clearTimeout(returnTimer);
           returnTimer = null;
         }
+        window.removeEventListener("resize", onActorResize);
         if (actor.parentNode) actor.remove();
         activeActors.delete(finishActor);
         activeKeys.delete(actorKey);
@@ -20779,13 +20787,18 @@
           finishActor();
           return;
         }
-        // Khi người dùng đang cuộn trang trên mobile: tạm nhường main-thread cho luồng cuộn 60fps
+        // Khi người dùng đang cuộn trang: tạm nhường main-thread cho luồng cuộn 60fps
         if (window.__hahaIsScrolling) {
           lastTickTs = ts;
           rafId = requestAnimationFrame(tick);
           return;
         }
-        const dtScale = lastTickTs ? Math.min(1.85, Math.max(0.5, (ts - lastTickTs) / 16.67)) : 1;
+        // Mobile tiết lưu 30fps cho linh vật bay -> mượt nhẹ dài lâu, giảm 50% tải CPU
+        if (cachedBoundsW < 768 && lastTickTs && ts - lastTickTs < 32) {
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+        const dtScale = lastTickTs ? Math.min(2.1, Math.max(0.5, (ts - lastTickTs) / 16.67)) : 1;
         lastTickTs = ts;
         const elapsed = ts - passStartTs;
         phase += (isMysteryOrb ? 0.036 : 0.062) * dtScale;
@@ -24414,10 +24427,10 @@
               if (willOpen) {
                 requestAnimationFrame(function () {
                   const curB = colPanel.querySelector(".toc-item-btn.is-current");
-                  if (curB && typeof curB.scrollIntoView === "function") {
-                    try { curB.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { }
+                  if (curB) {
+                    const targetTop = Math.max(0, curB.offsetTop - Math.round(colPanel.clientHeight * 0.34));
+                    try { colPanel.scrollTo({ top: targetTop, behavior: "smooth" }); } catch (e) { colPanel.scrollTop = targetTop; }
                   }
-                  try { colPanel.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { }
                 });
               }
             });
@@ -24857,19 +24870,21 @@
               dcTrig.classList.toggle("is-open", willOpen);
               if (willOpen) {
                 requestAnimationFrame(function () {
-                  try {
-                    dcPanel.scrollIntoView({ behavior: "smooth", block: "end" });
-                    const cardHost = modal.querySelector(".haha-mod-card");
-                    if (cardHost) {
-                      setTimeout(function () {
-                        const rect = dcPanel.getBoundingClientRect();
-                        const cRect = cardHost.getBoundingClientRect();
-                        if (rect.bottom > cRect.bottom - 10) {
-                          cardHost.scrollBy({ top: (rect.bottom - cRect.bottom) + 28, behavior: "smooth" });
-                        }
-                      }, 120);
-                    }
-                  } catch (e) { }
+                  const curOpt = dcPanel.querySelector(".haha-dc-status-opt.is-current");
+                  if (curOpt) {
+                    const targetTop = Math.max(0, curOpt.offsetTop - Math.round(dcPanel.clientHeight * 0.32));
+                    try { dcPanel.scrollTo({ top: targetTop, behavior: "smooth" }); } catch (e) { dcPanel.scrollTop = targetTop; }
+                  }
+                  const cardHost = modal.querySelector(".haha-mod-card");
+                  if (cardHost) {
+                    setTimeout(function () {
+                      const rect = dcPanel.getBoundingClientRect();
+                      const cRect = cardHost.getBoundingClientRect();
+                      if (rect.bottom > cRect.bottom - 10) {
+                        cardHost.scrollBy({ top: (rect.bottom - cRect.bottom) + 24, behavior: "smooth" });
+                      }
+                    }, 90);
+                  }
                 });
               }
             });

@@ -135,7 +135,7 @@ body::before {
   filter: var(--bg-img-filter, none);
   transform: translateZ(0);
   contain: strict;
-  transition: opacity 0.45s ease, filter 0.65s ease;
+  transition: opacity 0.45s ease;
 }
 
 /* Lớp phủ sắc màu + ánh sáng Ban ngày / Ban đêm Việt Nam (0% GPU filter!) */
@@ -12099,8 +12099,8 @@ body.no-scroll .viewport-edge-fade {
 }
 
 @keyframes mysteryOrbPulse {
-  0%, 100% { box-shadow: 0 0 14px rgba(255, 224, 120, 0.72), inset -5px -6px 12px rgba(20, 12, 34, 0.34), inset 4px 4px 8px rgba(255, 255, 255, 0.75); }
-  50% { box-shadow: 0 0 26px 4px rgba(255, 230, 134, 0.95), inset -5px -6px 12px rgba(20, 12, 34, 0.34), inset 4px 4px 8px rgba(255, 255, 255, 0.85); }
+  0%, 100% { transform: scale(1); opacity: 0.94; }
+  50% { transform: scale(1.06); opacity: 1; }
 }
 
 /* Hộp thoại đọc Bí mật nhỏ / Ảnh kỷ niệm ngẫu nhiên khi chạm Viên nang ? */
@@ -16284,10 +16284,7 @@ html[data-dayphase="night"] .haha-sky-moon {
   transform: scale(1.16);
 }
 
-@keyframes lolHighRankPulse {
-  0%, 100% { filter: drop-shadow(0 0 6px rgba(242, 193, 78, 0.55)); transform: scale(1); }
-  50% { filter: drop-shadow(0 0 14px rgba(138, 198, 255, 0.92)) brightness(1.1); transform: scale(1.045); }
-}
+/* 6. Khung Rank tĩnh sắc nét (bỏ hoàn toàn hiệu ứng zoom in/out & filter drop-shadow gây lag!) */
 .lol-glow-diamond img,
 .lol-glow-master img,
 .lol-glow-grandmaster img,
@@ -16296,8 +16293,8 @@ html[data-dayphase="night"] .haha-sky-moon {
 .lol-frame-master,
 .lol-frame-grandmaster,
 .lol-frame-challenger {
-  animation: lolHighRankPulse 2.8s ease-in-out infinite;
-  will-change: transform, filter;
+  animation: none !important;
+  will-change: auto !important;
 }
 
 /* Hộp thoại xem chi tiết Vật phẩm / Rank + Câu thoại châm ngôn */
@@ -17576,9 +17573,9 @@ body.haha-overlay-open #critter-layer {
   flex-shrink: 0;
 }
 .haha-notif-modern-title {
-  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif !important;
+  font-family: var(--font-heading) !important;
   font-weight: 800 !important;
-  letter-spacing: -0.015em;
+  letter-spacing: 0.005em;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -17949,4 +17946,129 @@ body.is-scrolling .milestone-toggle-card::after {
   .logo-seasonal-hat {
     will-change: auto !important;
   }
+}
+
+/* ==========================================================================
+   NÂNG CẤP v20261221d — TĨNH AVATAR, CĂN GIỮA THƯ/QUÀ, FONT ĐỒNG BỘ & LIGHT-LEAK NHẸ 60FPS
+   ========================================================================== */
+
+/* 1. Nút Tài khoản ngoài web: bình thường TĨNH + light-leak nhẹ; CHỈ zoom nhẹ khi có thông báo mới */
+@keyframes accountGentleLeak {
+  0%, 72% { transform: translate3d(-150%, 0, 0) skewX(-22deg); opacity: 0; }
+  82% { opacity: 0.55; }
+  100% { transform: translate3d(240%, 0, 0) skewX(-22deg); opacity: 0; }
+}
+@keyframes accountNotifZoom {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+.account-toggle {
+  animation: none !important;
+  isolation: isolate;
+}
+.account-toggle::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  width: 46%;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 250, 224, 0.55) 50%, transparent 100%);
+  transform: translate3d(-150%, 0, 0) skewX(-22deg);
+  animation: accountGentleLeak 7.2s ease-in-out infinite;
+}
+.account-toggle.has-unread-notif {
+  animation: accountNotifZoom 2.2s ease-in-out infinite !important;
+}
+body.is-scrolling .account-toggle,
+body.is-scrolling .account-toggle::before,
+body.haha-overlay-open .account-toggle,
+body.haha-overlay-open .account-toggle::before {
+  animation-play-state: paused !important;
+}
+
+/* 2. Căn giữa tuyệt đối "Đọc lại thư", "Hộp quà Giáng Sinh" / các chủ đề & light-leak nhẹ thuần GPU */
+.letter-stage {
+  text-align: center !important;
+}
+.chapter-special .chapter-title {
+  text-align: center !important;
+  justify-content: center !important;
+  align-items: center !important;
+  font-family: var(--font-heading) !important;
+}
+.chapter-special .chapter-title-month,
+.chapter-special .chapter-title-main {
+  text-align: center !important;
+  font-family: var(--font-heading) !important;
+}
+.gift-box-wrap {
+  text-align: center !important;
+}
+
+@keyframes revisitGentleLeak {
+  0%, 66% { transform: translate3d(-150%, 0, 0) skewX(-20deg); opacity: 0; }
+  78% { opacity: 0.6; }
+  100% { transform: translate3d(320%, 0, 0) skewX(-20deg); opacity: 0; }
+}
+.letter-envelope.is-revisit-compact,
+.gift-box-wrap.is-revisit-compact .gift-box-btn {
+  position: relative !important;
+  overflow: hidden !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.letter-envelope.is-revisit-compact::before,
+.gift-box-wrap.is-revisit-compact .gift-box-btn::before {
+  content: "";
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 38%;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(108deg, transparent 0%, rgba(255, 252, 236, 0.58) 50%, transparent 100%);
+  transform: translate3d(-150%, 0, 0) skewX(-20deg);
+  animation: revisitGentleLeak 5.6s ease-in-out infinite;
+}
+html[data-sky="night"] .letter-envelope.is-revisit-compact::before,
+html[data-sky="night"] .gift-box-wrap.is-revisit-compact .gift-box-btn::before {
+  background: linear-gradient(108deg, transparent 0%, rgba(255, 234, 168, 0.36) 50%, transparent 100%);
+}
+body.is-scrolling .letter-envelope.is-revisit-compact::before,
+body.is-scrolling .gift-box-wrap.is-revisit-compact .gift-box-btn::before {
+  animation-play-state: paused !important;
+}
+
+/* 3. Đồng bộ font tiêu đề theo đúng chủ đề đang xem trên toàn trang */
+.haha-revisit-title,
+.haha-mod-title,
+.comment-box-title,
+.milestone-toggle-title,
+.puzzle-title,
+.wishes-cta-text,
+.chapter-title,
+.section-title,
+.toc-drawer-title {
+  font-family: var(--font-heading) !important;
+}
+
+/* 4. Cửa sổ cuộn mượt đẩy mục kế tiếp cho Chọn chủ đề & Chọn trạng thái */
+.haha-toc-panel {
+  max-height: 236px;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+}
+.haha-dc-status-panel {
+  max-height: 196px;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+}
+
+/* 5. Ngắt thêm các animation không thiết yếu khi đang cuộn để đạt 60fps tuyệt đối mọi nền tảng */
+body.is-scrolling .critter-mystery-orb,
+body.is-scrolling .playlist-orb,
+body.is-scrolling .playlist-fx-skin {
+  animation-play-state: paused !important;
 }
