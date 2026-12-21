@@ -18691,3 +18691,248 @@ body.is-scrolling .haha-mq-track {
   0%, 16% { transform: translate3d(0, 0, 0); }
   84%, 100% { transform: translate3d(calc(var(--mq-dist, 0px) * -1), 0, 0); }
 }
+
+/* ==========================================================================
+   NÂNG CẤP v20261221i — PHÓNG TO ICON HỒ SƠ & MỤC LỤC · THỜI TIẾT RÕ + TRỜI RÉT + IP/GPS XỔ
+   · HỘP QUÀ 15 CHỦ ĐỀ NANO BANANA · TETRIS NEXT + CAO THOÁNG · BÌNH LUẬN ĐỒNG BỘ CHỦ ĐỀ
+   ========================================================================== */
+
+/* 1. Phóng to icon tab Hồ sơ & Đăng xuất & Mục lục rõ ràng sắc nét */
+.haha-ptab-ico {
+  width: 28px !important;
+  height: 28px !important;
+}
+.haha-ptab-ico-img {
+  width: 28px !important;
+  height: 28px !important;
+}
+.haha-logout-modern-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+.haha-logout-ico-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+.toc-item-icon-imgwrap {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 2px !important;
+  border-radius: 9px !important;
+}
+.toc-ico-img {
+  width: 26px !important;
+  height: 26px !important;
+}
+#chapter-whisper-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chapter-whisper-ico {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+/* 2. Thời tiết: ảnh chìm rõ đầy đủ + đầu bảng giờ/ngày & mọi ô sáng rõ không chìm chữ + menu xổ IP/GPS */
+.weather-bg-layer {
+  opacity: 0.96 !important;
+  background-size: cover !important;
+  background-position: center !important;
+}
+.weather-bg-layer::after {
+  background: linear-gradient(180deg, rgba(255, 253, 249, 0.08) 0%, rgba(255, 250, 242, 0.16) 100%) !important;
+}
+.weather-bg-layer.is-dark-wx::after {
+  background: linear-gradient(180deg, rgba(16, 22, 34, 0.14) 0%, rgba(16, 22, 34, 0.24) 100%) !important;
+}
+.weather-panel-head {
+  padding: 10px 12px !important;
+  border-radius: 16px !important;
+  background: rgba(255, 253, 249, 0.90) !important;
+  border: 1px solid rgba(198, 155, 75, 0.42) !important;
+  box-shadow: 0 4px 14px rgba(18, 26, 22, 0.12);
+}
+.weather-vn-clock,
+.weather-vn-date,
+.weather-live-badge {
+  color: #162B22 !important;
+  text-shadow: none !important;
+}
+.weather-hero-card,
+.weather-calendar-block,
+.weather-lunar-card,
+.weather-metric,
+.weather-baby-tip,
+.weather-upcoming,
+.weather-ip-note,
+.weather-panel-foot {
+  background: rgba(255, 253, 249, 0.90) !important;
+  border-color: rgba(198, 155, 75, 0.44) !important;
+  color: #1B2D24 !important;
+}
+.weather-panel-foot {
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(198, 155, 75, 0.36);
+}
+.weather-loc-dd {
+  position: relative;
+  display: inline-flex;
+}
+.weather-loc-menu[hidden] {
+  display: none !important;
+}
+.weather-loc-menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  min-width: 168px;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.98);
+  border: 1.5px solid var(--gold, #c69b4b);
+  box-shadow: 0 10px 26px rgba(18, 28, 22, 0.24);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.weather-loc-opt {
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #1B2D24;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.weather-loc-opt.is-active,
+.weather-loc-opt:hover {
+  background: var(--pine, #1e4635);
+  color: #fffdf8;
+}
+
+/* 3. Coming Soon luôn 1 dòng gọn đẹp */
+.coming-soon-badge {
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 4. Hộp quà chưa mở Nano Banana 15 chủ đề: to nổi bật (136×136), tách nền trong suốt & rung rinh */
+.gift-visual-3d {
+  width: 136px !important;
+  height: 136px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  filter: drop-shadow(0 12px 18px rgba(24, 18, 12, 0.26));
+}
+.gift-visual-3d img {
+  object-fit: contain !important;
+}
+
+/* 5. Tetris: bố cục Sân chơi cao thoáng + Hộp xem trước Next kế bên */
+.mg-tetris-arena {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.mg-tetris-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: rgba(16, 26, 24, 0.84);
+  border: 1.5px solid rgba(223, 186, 112, 0.56);
+  min-width: 86px;
+}
+.mg-tetris-next-lbl {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #FFE494;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.mg-tetris-next-canvas {
+  display: block;
+  width: 76px;
+  height: 76px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.mg-tetris-goal-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #FFF6DC;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 3px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.mg-tetris-goal-pill.is-qualified {
+  background: linear-gradient(135deg, #E6AD26, #C98212);
+  color: #241608;
+}
+
+/* 6. Chữ trên ảnh chìm thẻ Trò chơi rõ ràng sắc nét tuyệt đối, không chìm vào nền */
+.haha-game-launcher {
+  background:
+    linear-gradient(180deg, rgba(12, 20, 28, 0.56) 0%, rgba(12, 20, 28, 0.78) 100%),
+    var(--game-card-bg, url("assets/game/play-card-bg.jpg")) center / cover no-repeat !important;
+}
+.haha-game-launcher h2,
+.haha-game-launcher h3,
+.haha-game-launcher p,
+.haha-game-launcher .haha-launcher-title,
+.haha-game-launcher .haha-launcher-desc,
+.haha-game-launcher .haha-launcher-meta {
+  color: #FFFDF8 !important;
+  text-shadow: 0 2px 10px rgba(8, 12, 18, 0.92), 0 1px 3px rgba(0, 0, 0, 0.85) !important;
+}
+
+/* 7. Nút Ghé thăm phía trên đồng bộ SVG vàng & Nút Bình luận ảnh đồng điệu màu chủ đề + icon Nano Banana */
+.closing-foot-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+.cmt-ico-img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.photo-cmt-card-btn {
+  background: color-mix(in srgb, var(--pine-soft, #eaf4ef) 86%, #ffffff) !important;
+  border: 1.25px solid color-mix(in srgb, var(--pine, #1e4635) 36%, var(--gold, #c69b4b)) !important;
+  color: var(--pine, #1e4635) !important;
+}
+.lb-comment-trigger {
+  background: linear-gradient(135deg, var(--pine, #1e4635) 0%, var(--pine-deep, #132a21) 100%) !important;
+  border: 1.25px solid var(--gold-bright, #e6bd63) !important;
+  color: #FFFDF6 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+}

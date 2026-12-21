@@ -6364,15 +6364,24 @@
         }, 180);
       });
 
-      const cardCmtBtn = el("button", "photo-cmt-card-btn", "💬 " + getPhotoCommentCount(key));
+      const cardCmtBtn = el("button", "photo-cmt-card-btn");
       cardCmtBtn.type = "button";
+      const cardCmtIco = document.createElement("img");
+      cardCmtIco.className = "cmt-ico-img";
+      cardCmtIco.src = "assets/photos/ico-comment.png";
+      cardCmtIco.alt = "";
+      cardCmtIco.decoding = "async";
+      cardCmtIco.onerror = function () { cardCmtIco.replaceWith(document.createTextNode("💬")); };
+      const cardCmtNum = el("span", "photo-cmt-card-num", String(getPhotoCommentCount(key)));
+      cardCmtBtn.appendChild(cardCmtIco);
+      cardCmtBtn.appendChild(cardCmtNum);
       cardCmtBtn.setAttribute("aria-label", "Xem & viết bình luận cho ảnh này");
       cardCmtBtn.title = "Bình luận ảnh này";
       cardCmtBtn.addEventListener("click", function (ev) {
         ev.stopPropagation();
         openPhotoCommentsModal(key);
       });
-      registerPhotoCmtBadge(key, cardCmtBtn);
+      registerPhotoCmtBadge(key, cardCmtNum);
 
       left.appendChild(tray);
       left.appendChild(triggerBtn);
@@ -6417,7 +6426,14 @@
       const cmtBtn = el("button", "lb-comment-trigger");
       cmtBtn.type = "button";
       cmtBtn.setAttribute("aria-label", "Bình luận riêng cho ảnh này");
-      cmtBtn.appendChild(document.createTextNode("💬 Bình luận"));
+      const lbCmtIco = document.createElement("img");
+      lbCmtIco.className = "cmt-ico-img";
+      lbCmtIco.src = "assets/photos/ico-comment.png";
+      lbCmtIco.alt = "";
+      lbCmtIco.decoding = "async";
+      lbCmtIco.onerror = function () { lbCmtIco.replaceWith(document.createTextNode("💬")); };
+      cmtBtn.appendChild(lbCmtIco);
+      cmtBtn.appendChild(document.createTextNode(" Bình luận"));
       const lbCmtCntBadge = el("span", "lb-comment-count-badge", String(getPhotoCommentCount(key)));
       cmtBtn.appendChild(lbCmtCntBadge);
       registerPhotoCmtBadge(key, lbCmtCntBadge);
@@ -9047,6 +9063,15 @@
     );
 
     const SEASON_INTERACT = {
+      daily: {
+        btn: "☀️ Gửi cái ôm nắng mai cho Haha",
+        unit: "cái ôm nắng mai",
+        replies: [
+          "“Haha cảm ơn cái ôm nắng mai siêu ấm áp của ông bà ạ!” ☀️",
+          "“Một ngày bình yên có thêm cái ôm của cả nhà là tuyệt nhất!” ♥",
+          "“Con cười tít mắt đón bình minh cùng cả nhà nè!” 🌅",
+        ],
+      },
       winter: {
         btn: "🎄 Gửi cái ôm Giáng Sinh",
         unit: "cái ôm ấm áp",
@@ -11893,14 +11918,14 @@
       };
     }
 
-    /* ---- MINI-GAME 5: XẾP KHỐI TETRIS MỞ RỘNG (10×16 CAO THOÁNG + DỄ/KHÓ) ---- */
+    /* ---- MINI-GAME 5: XẾP KHỐI TETRIS NÂNG CẤP (10×18 CAO THOÁNG · KHUNG XEM TRƯỚC NEXT · GIỮ ▼ RƠI NHANH · MỐC 5 HÀNG + VÔ TẬN + CHECKPOINT) ---- */
     function buildTetrisGame(gCfg) {
       const isHard = activeDifficulty === "hard";
       const COLS = 10;
-      const ROWS = 16;
-      const CELL = 22;
-      const GOAL_LINES = isHard ? 8 : 5;
-      const LINE_POINTS = [0, 100, 300, 500, 800]; // Chuẩn Tetris: 1 hàng +100, 2 hàng +300, 3 hàng +500, 4 hàng TETRIS +800
+      const ROWS = 18;
+      const CELL = 21;
+      const GOAL_LINES = 5;
+      const LINE_POINTS = [0, 100, 300, 500, 800];
       const COLORS = gCfg.blockColors || ["#F2BA36", "#E04848", "#3FA3E6", "#4AC29A", "#C084FC", "#FB923C"];
       const SHAPES = [
         [[1, 1, 1, 1]],
@@ -11913,7 +11938,8 @@
       ];
 
       const wrapGame = el("div", "mg-arcade-wrap");
-      const stage = el("div", "mg-arcade-stage");
+      const arenaRow = el("div", "mg-tetris-arena");
+      const stage = el("div", "mg-arcade-stage mg-tetris-stage");
       const canvas = document.createElement("canvas");
       canvas.className = "mg-arcade-canvas";
       canvas.width = COLS * CELL;
@@ -11922,15 +11948,28 @@
       canvas.style.height = ROWS * CELL + "px";
       const ctx = canvas.getContext("2d");
 
+      const sidePanel = el("div", "mg-tetris-side");
+      sidePanel.appendChild(el("span", "mg-tetris-next-lbl", "Tiếp theo"));
+      const nextCanvas = document.createElement("canvas");
+      nextCanvas.className = "mg-tetris-next-canvas";
+      nextCanvas.width = 76;
+      nextCanvas.height = 76;
+      const nextCtx = nextCanvas.getContext("2d");
+      sidePanel.appendChild(nextCanvas);
+      const goalPillEl = el("span", "mg-tetris-goal-pill", "Mốc: 0/5 hàng");
+      sidePanel.appendChild(goalPillEl);
+
       const overlay = el("div", "mg-arcade-overlay");
-      const ovTitle = el("p", "mg-arcade-overlay-title", "🧱 Xếp kín hàng ăn điểm (1 hàng +100 · 2 hàng +300 · 4 hàng +800" + (isHard ? " · Khó ×1.5" : "") + ")!");
+      const ovTitle = el("p", "mg-arcade-overlay-title", "🧱 Ăn 5 hàng mở khóa điểm BXH · Chơi vô tận phá kỷ lục (1 hàng +100 · 4 hàng +800" + (isHard ? " · Khó ×1.5" : "") + ")!");
       const startBtn = el("button", "mg-arcade-start-btn", "▶ Bắt đầu chơi");
       startBtn.type = "button";
       overlay.appendChild(ovTitle);
       overlay.appendChild(startBtn);
       stage.appendChild(canvas);
       stage.appendChild(overlay);
-      wrapGame.appendChild(stage);
+      arenaRow.appendChild(stage);
+      arenaRow.appendChild(sidePanel);
+      wrapGame.appendChild(arenaRow);
 
       const ctrlRow = el("div", "mg-ctrl-row mg-tetris-ctrl");
       const btnLeft = el("button", "mg-ctrl-btn", "◀");
@@ -11940,7 +11979,7 @@
       [btnLeft, btnRotate, btnDown, btnRight].forEach(function (b) { b.type = "button"; });
       btnLeft.setAttribute("aria-label", "Sang trái");
       btnRotate.setAttribute("aria-label", "Xoay khối");
-      btnDown.setAttribute("aria-label", "Thả nhanh");
+      btnDown.setAttribute("aria-label", "Nhấn giữ thả rơi nhanh");
       btnRight.setAttribute("aria-label", "Sang phải");
       ctrlRow.appendChild(btnLeft);
       ctrlRow.appendChild(btnRotate);
@@ -11951,12 +11990,58 @@
 
       let grid = [];
       let curPiece = null;
+      let nextPieceSpec = null;
       let lines = 0;
       let tetrisScore = 0;
       let maxCombo = 0;
       let running = false;
       let finished = false;
       let tickTimer = null;
+      let fastDropTimer = null;
+      let tetrisRunId = "tetris-" + Date.now();
+      let tetrisQualified = false;
+
+      function stopFastDrop() {
+        if (fastDropTimer) {
+          clearInterval(fastDropTimer);
+          fastDropTimer = null;
+        }
+      }
+
+      function makeRandomPieceSpec() {
+        const idx = Math.floor(Math.random() * SHAPES.length);
+        return {
+          mat: SHAPES[idx].map(function (row) { return row.slice(); }),
+          color: COLORS[idx % COLORS.length],
+        };
+      }
+
+      function drawNextPreview() {
+        if (!nextCtx) return;
+        nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+        if (!nextPieceSpec) return;
+        const m = nextPieceSpec.mat;
+        const cellSz = 16;
+        const pw = m[0].length * cellSz;
+        const ph = m.length * cellSz;
+        const ox = Math.floor((nextCanvas.width - pw) / 2);
+        const oy = Math.floor((nextCanvas.height - ph) / 2);
+        for (let r = 0; r < m.length; r += 1) {
+          for (let c = 0; c < m[r].length; c += 1) {
+            if (!m[r][c]) continue;
+            const x = ox + c * cellSz + 1;
+            const y = oy + r * cellSz + 1;
+            const s = cellSz - 2;
+            nextCtx.fillStyle = nextPieceSpec.color;
+            nextCtx.fillRect(x, y, s, s);
+            nextCtx.fillStyle = "rgba(255,255,255,0.3)";
+            nextCtx.fillRect(x + 1, y + 1, s - 2, 3);
+            nextCtx.strokeStyle = "rgba(0,0,0,0.25)";
+            nextCtx.lineWidth = 1;
+            nextCtx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
+          }
+        }
+      }
 
       function emptyGrid() {
         grid = [];
@@ -11967,27 +12052,32 @@
 
       function updateScore() {
         movesText.innerHTML =
-          '<strong class="puzzle-moves-num">' + tetrisScore + ' đ</strong><span class="puzzle-moves-unit">' + lines + ' hàng</span>';
+          '<strong class="puzzle-moves-num">' + tetrisScore + ' đ</strong><span class="puzzle-moves-unit">' + lines + ' hàng' + (tetrisQualified ? ' · Vô tận' : '') + '</span>';
+        if (goalPillEl) {
+          goalPillEl.textContent = tetrisQualified ? ("🔥 " + lines + " hàng") : ("Mốc: " + lines + "/" + GOAL_LINES);
+          goalPillEl.classList.toggle("is-qualified", tetrisQualified);
+        }
       }
 
       function finishTetrisRound(reachedGoal, reasonLabel) {
         running = false;
         finished = true;
+        stopFastDrop();
         clearInterval(tickTimer);
         curPiece = null;
         draw();
         updateScore();
         const mult = isHard ? 1.5 : 1;
-        const goalBonus = reachedGoal ? Math.round(150 * mult) : 0;
+        const goalBonus = (reachedGoal || tetrisQualified) ? Math.round(150 * mult) : 0;
         const finalPts = tetrisScore + goalBonus;
         if (finalPts > 0) {
           const comboNote = maxCombo >= 4 ? " · 💥 TETRIS 4 hàng!" : maxCombo === 3 ? " · 🔥 Triple 3 hàng!" : maxCombo === 2 ? " · ✨ Double 2 hàng!" : "";
-          const titleTxt = reachedGoal
-            ? "🧱 Chinh phục Tetris xuất sắc!"
+          const titleTxt = tetrisQualified
+            ? ("🏆 Kỷ lục Tetris · " + lines + " hàng!")
             : (reasonLabel || "🧱 Hoàn thành ván Xếp Khối Tetris!");
-          const msgTxt = "Bạn đã ăn " + lines + " hàng và ghi được tổng cộng " + finalPts + " điểm" + (goalBonus ? " (gồm +" + goalBonus + " đ thưởng hoàn thành)" : "") + "!";
+          const msgTxt = "Bạn đã ăn " + lines + " hàng và ghi được tổng cộng " + finalPts + " điểm" + (goalBonus ? " (gồm +" + goalBonus + " đ thưởng mốc 5 hàng)" : "") + "!";
           hintText.textContent = "🎉 Tổng kết Tetris: " + finalPts + " điểm · " + lines + " hàng" + comboNote;
-          showGameReward(titleTxt, msgTxt, finalPts, "🧱 Tetris · " + lines + " hàng" + comboNote + " · Độ khó: " + (isHard ? "Khó (×1.5)" : "Dễ"));
+          showGameReward(titleTxt, msgTxt, finalPts, "🧱 Tetris · " + lines + " hàng" + comboNote + " · Độ khó: " + (isHard ? "Khó (×1.5)" : "Dễ"), tetrisRunId);
         } else {
           exitGameFocus();
           ovTitle.textContent = "Hết chỗ xếp rồi (0 đ) — thử xếp ăn hàng ở ván mới nha!";
@@ -12010,12 +12100,13 @@
       }
 
       function spawnPiece() {
-        const idx = Math.floor(Math.random() * SHAPES.length);
-        const mat = SHAPES[idx].map(function (row) { return row.slice(); });
+        const picked = nextPieceSpec || makeRandomPieceSpec();
+        nextPieceSpec = makeRandomPieceSpec();
+        drawNextPreview();
         curPiece = {
-          mat: mat,
-          color: COLORS[idx % COLORS.length],
-          x: Math.floor((COLS - mat[0].length) / 2),
+          mat: picked.mat,
+          color: picked.color,
+          x: Math.floor((COLS - picked.mat[0].length) / 2),
           y: 0,
         };
         if (collides(curPiece.mat, curPiece.x, curPiece.y)) {
@@ -12106,8 +12197,13 @@
           const rect = stage.getBoundingClientRect();
           spawnSnowBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
           if (lines >= GOAL_LINES) {
-            finishTetrisRound(true);
-            return;
+            const liveTot = tetrisScore + Math.round(150 * mult);
+            if (!tetrisQualified) {
+              tetrisQualified = true;
+              updateScore();
+              magicToast.show("🎉 Đạt mốc 5 hàng Tetris! Mở khóa cộng BXH — tiếp tục chơi vô tận phá kỷ lục nhé!", 2800);
+            }
+            updateRunCheckpoint(tetrisRunId, "tetris", gCfg.title || "Xếp Khối Tetris", liveTot);
           }
         }
         spawnPiece();
@@ -12155,9 +12251,13 @@
       }
 
       function startTetris() {
+        stopFastDrop();
         clearInterval(tickTimer);
         enterGameFocus();
         emptyGrid();
+        tetrisRunId = "tetris-" + Date.now() + "-" + Math.floor(Math.random() * 999);
+        tetrisQualified = false;
+        nextPieceSpec = makeRandomPieceSpec();
         lines = 0;
         tetrisScore = 0;
         maxCombo = 0;
@@ -12179,7 +12279,21 @@
       btnLeft.addEventListener("click", function () { moveX(-1); });
       btnRotate.addEventListener("click", function () { rotatePiece(); });
       btnRight.addEventListener("click", function () { moveX(1); });
-      btnDown.addEventListener("click", stepDown);
+      // Nhấn giữ ▼ rơi nhanh liên tục mượt mà (48ms/nấc)
+      btnDown.addEventListener("pointerdown", function (ev) {
+        if (!running) return;
+        ev.preventDefault();
+        stopFastDrop();
+        stepDown();
+        fastDropTimer = setInterval(function () {
+          if (!running) { stopFastDrop(); return; }
+          stepDown();
+        }, 48);
+      });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (evName) {
+        btnDown.addEventListener(evName, stopFastDrop);
+      });
+      window.addEventListener("blur", stopFastDrop);
 
       let tx0 = 0;
       let ty0 = 0;
@@ -13421,8 +13535,18 @@
     const magicRow = el("div", "closing-interactive-row");
     const candleBtn = el("button", "closing-magic-btn", "🕯️ Thổi nến");
     candleBtn.type = "button";
-    const footBtn = el("button", "closing-magic-btn", "🐾 Ghé thăm");
+    const brightPawTopSvg =
+      '<svg class="closing-paw-svg" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">' +
+      '<g fill="#FFE680" stroke="#5A2A0A" stroke-width="1.35" stroke-linejoin="round">' +
+      '<ellipse cx="6.2" cy="8.2" rx="2.1" ry="2.7" transform="rotate(-16 6.2 8.2)"/>' +
+      '<ellipse cx="10.2" cy="5.7" rx="2.0" ry="2.6" transform="rotate(-5 10.2 5.7)"/>' +
+      '<ellipse cx="14.5" cy="6.1" rx="2.0" ry="2.6" transform="rotate(8 14.5 6.1)"/>' +
+      '<ellipse cx="18.1" cy="9.1" rx="2.0" ry="2.6" transform="rotate(20 18.1 9.1)"/>' +
+      '<path d="M12 10.5c-3.1 0-5.4 2.2-5.4 4.8 0 1.9 1.5 3.1 3.3 3.1 1 0 1.5-.3 2.1-.3s1.1.3 2.1.3c1.8 0 3.3-1.2 3.3-3.1 0-2.6-2.3-4.8-5.4-4.8Z"/>' +
+      '</g></svg>';
+    const footBtn = el("button", "closing-magic-btn closing-foot-btn");
     footBtn.type = "button";
+    footBtn.innerHTML = brightPawTopSvg + '<span>Ghé thăm</span>';
     magicRow.appendChild(candleBtn);
     magicRow.appendChild(footBtn);
     card.appendChild(magicRow);
@@ -13925,7 +14049,13 @@
           : '<span aria-hidden="true">♫</span> Gửi 1 bài hát tới bé Ha';
         if (headerBoxEl) headerBoxEl.hidden = isOpen;
         if (seasonBoxEl) seasonBoxEl.hidden = isOpen;
-        if (listBoxEl) listBoxEl.hidden = isOpen;
+        if (songsTriggerBtn) songsTriggerBtn.hidden = isOpen;
+        // Khi thu gọn mục gửi bài hát, GIỮ danh sách bài hát đóng gọn (tuyệt đối không tự xổ ra!)
+        if (listBoxEl) listBoxEl.hidden = true;
+        if (songsTriggerBtn && !isOpen) {
+          songsTriggerBtn.classList.remove("is-open");
+          songsTriggerBtn.setAttribute("aria-expanded", "false");
+        }
         if (nowPlayEl) nowPlayEl.hidden = isOpen;
       }
       setSendSongModeFn = setSendSongMode;
@@ -15721,13 +15851,20 @@
     highlightToc("hero");
 
     function setOpen(open) {
-      drawer.hidden = !open;
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      syncBodyScrollLock();
-      if (open) {
-        requestAnimationFrame(function () {
-          highlightToc(activeTocId);
-        });
+      const runToggle = function () {
+        drawer.hidden = !open;
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        syncBodyScrollLock();
+        if (open) {
+          requestAnimationFrame(function () {
+            highlightToc(activeTocId);
+          });
+        }
+      };
+      if (!open && isBodyScrollLocked && lockedScrollY > 120 && typeof window.__hahaFlashLoader === "function") {
+        window.__hahaFlashLoader(runToggle);
+      } else {
+        runToggle();
       }
     }
 
@@ -16210,7 +16347,7 @@
       fortuneSubtitle: "Cào nhẹ lớp nhũ nắng mai để đón năng lượng tích cực & nụ cười ngọt ngào từ bé Haha nhé!",
       fortuneFoilTitle: "🌅 Quẻ Nắng Mai Bình Yên 🌅",
       foilFont: "'Quicksand', 'Be Vietnam Pro', sans-serif",
-      kissPrompt: "Gửi một cái thơm má bình yên đầu ngày tới thiên thần nhỏ Haha nhé!",
+      kissPrompt: "Gửi một cái ôm nắng mai bình yên đầu ngày tới thiên thần nhỏ Haha nhé!",
       giftTag: "🌅 Món Quà Ngày Mới An Lành 🌅",
       giftMsg: "Chúc cả nhà một ngày bình thường thật dịu dàng, khỏe mạnh, thuận lợi và luôn rộn tiếng cười trong veo bên bé Haha! ☀️",
       giftToast: "🌅 Chào ngày mới an lành! Gửi ngàn năng lượng bình minh tới bé Haha ♥",
@@ -16231,7 +16368,7 @@
       fortuneSubtitle: "Dùng ngón tay cào nhẹ lớp nhũ vàng (hoặc bấm nút) để xem hôm nay Haha nhắn gì nhé!",
       fortuneFoilTitle: "✦ Quẻ Năng Lượng Giáng Sinh ✦",
       foilFont: "'Playfair Display', Georgia, serif",
-      kissPrompt: "Gửi một cái thơm má ấm áp mùa Giáng Sinh tới Haha nhé!",
+      kissPrompt: "Gửi một cái ôm Giáng Sinh thật ấm áp tới Haha nhé!",
       giftTag: "✦ Món Quà Giáng Sinh Yêu Thương ✦",
       giftMsg: "Chúc chàng trai nhỏ của cả nhà luôn mạnh khỏe, hay cười, ăn ngoan chóng lớn trong mùa Giáng Sinh đầu tiên thật ấm áp nhé! ♥",
       giftToast: "Ho Ho Ho! Chúc mừng Haha tròn 5 tháng tuổi & Giáng Sinh ấm áp! ✦",
@@ -16245,7 +16382,7 @@
       fortuneSubtitle: "Cào nhẹ lớp nhũ đỏ son đầu năm để nhận lộc xuân & lời chúc an khang từ bé Haha nhé!",
       fortuneFoilTitle: "✦ Quẻ Lì Xì Khai Xuân ✦",
       foilFont: "'Dancing Script', 'Playfair Display', cursive",
-      kissPrompt: "Gửi một nụ hôn lì xì đầu xuân tới má bánh bao của Haha nhé!",
+      kissPrompt: "Gửi một bao lì xì đầu xuân rộn ràng tới bé Haha nhé!",
       giftTag: "🧧 Lộc Xuân Yêu Thương Đầu Năm 🧧",
       giftMsg: "Chúc Mừng Năm Mới! Chúc ông bà mạnh khỏe trường thọ, bố mẹ vạn sự như ý và bé Haha ăn ngon chóng lớn, nhận đầy bao lì xì yêu thương! 🌸",
       giftToast: "🧧 Chúc Mừng Năm Mới! Gửi trọn lộc xuân & tiếng cười tới bé Haha! 🌸",
@@ -16270,7 +16407,7 @@
       fortuneSubtitle: "Bấm QUAY vòng quà Hòa Bình để nhận món quà tinh thần rạng rỡ ngày Đại Lễ từ Haha nhé!",
       fortuneFoilTitle: "★ Quẻ Rạng Rỡ Đại Lễ 30/4 ★",
       foilFont: "'Merriweather', Georgia, serif",
-      kissPrompt: "Gửi một cái thơm má rộn ràng ngày hội non sông tới Haha nhé!",
+      kissPrompt: "Bấm nút bên dưới để cùng Haha vẫy cờ đỏ sao vàng mừng Đại Lễ 30/4 nhé!",
       giftTag: "★ Quà Tặng Mừng Đại Lễ 30/4 · 1/5 ★",
       giftMsg: "Mừng ngày đất nước thống nhất bình yên! Chúc Haha lớn lên thật khỏe mạnh, tự tin và luôn tự hào về quê hương Việt Nam tươi đẹp! 🇻🇳",
       giftToast: "★ Mừng Đại Lễ 30/4 · 1/5! Chúc Haha lớn khôn trong bình yên & niềm vui! 🇻🇳",
@@ -16295,7 +16432,7 @@
       fortuneSubtitle: "Cào lớp nhũ xanh biển để đón bong bóng cầu vồng và thông điệp đáng yêu ngày 1/6 từ Haha nha!",
       fortuneFoilTitle: "☀️ Quẻ Nắng Vàng Tuổi Thơ ☀️",
       foilFont: "'Baloo 2', 'Be Vietnam Pro', sans-serif",
-      kissPrompt: "Gửi một cái thơm má mát lành mùa hè tới bạn nhỏ Haha nhé!",
+      kissPrompt: "Bấm nút bên dưới để tặng kẹo ngọt & bong bóng 1/6 cho bạn nhỏ Haha nhé!",
       giftTag: "🎈 Món Quà Quốc Tế Thiếu Nhi 1/6 🎈",
       giftMsg: "Chúc bé Haha mùa hè đầu tiên thật mát lành, hay cười giòn tan, khám phá thêm bao nhiêu điều kỳ diệu của tuổi thơ nhé! ☀️",
       giftToast: "☀️ Chúc mừng Quốc Tế Thiếu Nhi 1/6! Chúc bạn nhỏ Haha tuổi thơ rực rỡ! 🫧",
@@ -16320,7 +16457,7 @@
       fortuneSubtitle: "Bấm QUAY vòng quà Sen Hồng để đón nhận món quà tri ân & lời chúc bình an sâu lắng từ Haha.",
       fortuneFoilTitle: "🪷 Quẻ Sen Hồng Bình An 🪷",
       foilFont: "'Merriweather', Georgia, serif",
-      kissPrompt: "Gửi một cái ôm dịu dàng và lời cầu chúc bình an tới Haha nhé!",
+      kissPrompt: "Bấm nút bên dưới để gửi một đóa sen bình an & lời tri ân tới gia đình Haha nhé!",
       giftTag: "🪷 Quà Tặng Bình An · Tri Ân 27/7 🪷",
       giftMsg: "Uống nước nhớ nguồn — trân trọng sự bình yên hôm nay để thế hệ của bé Haha được lớn lên trọn vẹn yêu thương và hiếu nghĩa. ♥",
       giftToast: "🪷 Gửi trọn lời cầu chúc bình an & yêu thương tới gia đình và bé Haha ♥",
@@ -16345,7 +16482,7 @@
       fortuneSubtitle: "Bấm QUAY vòng quà Sao Vàng để nhận lời chúc Tết Độc Lập 2/9 rạng rỡ từ công dân nhí Haha!",
       fortuneFoilTitle: "★ Quẻ Tết Độc Lập 2/9 ★",
       foilFont: "'Merriweather', Georgia, serif",
-      kissPrompt: "Gửi một cái thơm má mừng Tết Độc Lập 2/9 tới công dân nhí Haha nhé!",
+      kissPrompt: "Bấm nút bên dưới để cùng công dân nhí Haha vẫy cờ mừng Quốc Khánh 2/9 nhé!",
       giftTag: "🇻🇳 Món Quà Mừng Quốc Khánh 2/9 🇻🇳",
       giftMsg: "Mừng Quốc Khánh Việt Nam 2/9! Chúc công dân nhí Phạm Nhật Duy lớn khôn khỏe mạnh, giỏi giang và mang trái tim thật ấm áp! ★",
       giftToast: "🇻🇳 Mừng Quốc Khánh 2/9! Chúc công dân nhí Haha luôn khỏe mạnh, hạnh phúc! ★",
@@ -16370,7 +16507,7 @@
       fortuneSubtitle: "Cào lớp nhũ ánh trăng vàng để mở lời chúc phá cỗ đoàn viên từ chú thỏ nhỏ Haha nhé!",
       fortuneFoilTitle: "🌕 Quẻ Trăng Rằm Trung Thu 🌕",
       foilFont: "'Dancing Script', 'Playfair Display', cursive",
-      kissPrompt: "Gửi một cái thơm má ngọt như bánh Trung Thu tới Haha dưới ánh trăng rằm nhé!",
+      kissPrompt: "Bấm nút bên dưới để cùng chú thỏ nhỏ Haha rước đèn ông sao đêm Trung Thu nhé!",
       giftTag: "🏮 Món Quà Đêm Hội Trăng Rằm 🏮",
       giftMsg: "Trăng rằm tròn đầy viên mãn — chúc Haha đêm Trung Thu thật lung linh bên đèn ông sao và vòng tay đoàn viên của cả nhà! 🌕",
       giftToast: "🌕 Đêm Hội Trăng Rằm! Chúc bé Haha phá cỗ Trung Thu thật vui & ấm áp! 🏮",
@@ -16395,7 +16532,7 @@
       fortuneSubtitle: "Cào nhẹ lớp nhũ vàng đồng để đón lời chúc tinh hoa cội nguồn gửi tới bé Haha & gia đình.",
       fortuneFoilTitle: "🏛️ Quẻ Di Sản Việt Nam 23/11 🏛️",
       foilFont: "'Merriweather', Georgia, serif",
-      kissPrompt: "Gửi một cái thơm má gìn giữ nét đẹp gia phong tới bé Haha nhé!",
+      kissPrompt: "Gửi một cái ôm ấm áp gìn giữ nét đẹp gia phong tới bé Haha nhé!",
       giftTag: "🏛️ Quà Tặng Di Sản Văn Hóa 23/11 🏛️",
       giftMsg: "Mỗi kỷ niệm gia đình chính là di sản yêu thương quý giá nhất — chúc bé Haha lớn lên giàu lòng nhân ái và tự hào bản sắc Việt! ✦",
       giftToast: "🏛️ Mừng Ngày Di Sản Văn Hóa 23/11 — lưu giữ trọn vẹn ký ức yêu thương của Haha! ✦",
@@ -16544,6 +16681,16 @@
   };
 
   const SEASON_GIFT_CHAPTER = {
+    daily: {
+      dot: "🌅",
+      badge: "★ Bình Minh · Ngày Bình Yên",
+      title: "Hộp quà Ngày Mới An Lành",
+      caption: "Chương đặc biệt lưu giữ bộ ảnh đáng yêu nhất của bé Haha trong những ngày bình yên.",
+      btnLabel: "Chạm để mở quà Bình Minh 🌅",
+      blessingTitle: "Món quà ngày mới an lành cho Haha!",
+      secretTitle: "Món quà Ngày Mới Bình Yên:",
+      secretMsg: "Chúc chàng trai nhỏ của cả nhà mỗi ngày đều khỏe mạnh, cười giòn tan, ăn ngoan chóng lớn trong vòng tay ông bà và bố mẹ nhé! ☀️",
+    },
     winter: {
       dot: "🎄",
       badge: "★ 25.12 · Giáng Sinh",
@@ -16701,6 +16848,15 @@
       const giftWrapEl = specialCard.querySelector(".gift-box-wrap");
       const giftLblEl = specialCard.querySelector(".gift-label");
       const secretNoteEl = specialCard.querySelector(".gift-secret-note");
+      const giftThumbImg = specialCard.querySelector(".gift-visual-3d img");
+      if (giftThumbImg) {
+        const nextGiftSrc = "assets/photos/gift-" + (SEASON_GIFT_CHAPTER[season] ? season : "daily") + ".png";
+        if (giftThumbImg.getAttribute("data-gift-src") !== nextGiftSrc) {
+          giftThumbImg.setAttribute("data-gift-src", nextGiftSrc);
+          giftThumbImg.onerror = function () { giftThumbImg.src = "assets/photos/gift-box-idle.jpg"; };
+          giftThumbImg.src = nextGiftSrc;
+        }
+      }
       if (dotEl) dotEl.textContent = giftCh.dot;
       if (badgeEl) badgeEl.textContent = giftCh.badge;
       if (titleMainEl) titleMainEl.textContent = giftCh.title;
@@ -17412,9 +17568,10 @@
     function updateIpNoteDisplay() {
       if (!ipNoteEl) return;
       if (currentLocationMode === "gps") {
-        ipNoteEl.textContent =
-          "📍 Đang xem theo GPS chính xác của bạn" +
-          (detectedIpCity ? " · Khu vực IP: " + detectedIpCity.fullLabel : "");
+        const gpsDetail = activeCity && activeCity.name && activeCity.name !== "Vị trí GPS"
+          ? activeCity.name
+          : (activeCity && isFinite(activeCity.lat) ? (activeCity.lat + ", " + activeCity.lon) : "Vị trí hiện tại");
+        ipNoteEl.textContent = "📍 Khu vực GPS của bạn: " + gpsDetail;
       } else if (currentLocationMode === "auto-ip" && detectedIpCity) {
         ipNoteEl.textContent = "🌐 Khu vực IP của bạn: " + detectedIpCity.fullLabel;
       } else if (detectedIpCity) {
@@ -17939,20 +18096,22 @@
         });
       }
 
-      // 1. Cập nhật khối thời tiết chính & 4 chỉ số + Ảnh nền chìm Nano Banana theo thời tiết ngày đang chọn
+      // 1. Cập nhật khối thời tiết chính & 4 chỉ số + Ảnh nền chìm Nano Banana theo thời tiết ngày đang chọn (kể cả Mưa & Trời rét)
       const bgLayerEl = document.getElementById("weather-bg-layer");
-      const resolveWeatherBackdrop = function (wmoCode, isDayFlag) {
+      const resolveWeatherBackdrop = function (wmoCode, isDayFlag, tempVal) {
         const c = Number(wmoCode);
-        if (isDayFlag === false && (isNaN(c) || c < 51)) return "assets/photos/wx-night.jpg";
+        const t = typeof tempVal === "number" && isFinite(tempVal) ? tempVal : null;
         if (c >= 95) return "assets/photos/wx-storm.jpg";
         if ((c >= 51 && c <= 67) || (c >= 80 && c <= 86)) return "assets/photos/wx-rain.jpg";
+        if (t !== null && t <= 16) return "assets/photos/wx-cold.jpg";
+        if (isDayFlag === false) return "assets/photos/wx-night.jpg";
         if (c === 45 || c === 48) return "assets/photos/wx-fog.jpg";
         if (c === 2 || c === 3) return "assets/photos/wx-cloudy.jpg";
-        return isDayFlag === false ? "assets/photos/wx-night.jpg" : "assets/photos/wx-sunny.jpg";
+        return "assets/photos/wx-sunny.jpg";
       };
-      const applyWeatherBg = function (wmoCode, isDayFlag) {
+      const applyWeatherBg = function (wmoCode, isDayFlag, tempVal) {
         if (!bgLayerEl) return;
-        const imgUrl = resolveWeatherBackdrop(wmoCode, isDayFlag);
+        const imgUrl = resolveWeatherBackdrop(wmoCode, isDayFlag, tempVal);
         if (bgLayerEl.getAttribute("data-wx-src") !== imgUrl) {
           bgLayerEl.setAttribute("data-wx-src", imgUrl);
           bgLayerEl.style.backgroundImage = 'url("' + imgUrl + '")';
@@ -17962,7 +18121,7 @@
 
       if (isToday && currentLive) {
         const w = decodeWmo(currentLive.weather_code, currentLive.is_day !== 0);
-        applyWeatherBg(currentLive.weather_code, currentLive.is_day !== 0);
+        applyWeatherBg(currentLive.weather_code, currentLive.is_day !== 0, currentLive.temperature_2m);
         if (selectedBadgeEl) selectedBadgeEl.textContent = "Hôm nay · " + day.solarFull + " · Trực tiếp";
         if (mainIconEl) mainIconEl.textContent = w.icon;
         if (tempEl) tempEl.textContent = Math.round(currentLive.temperature_2m) + "°C";
@@ -17982,7 +18141,8 @@
         if (tipEl) tipEl.textContent = buildBabyTip(currentLive.temperature_2m, day.rainProb || 0, currentLive.weather_code, true);
       } else {
         const w = day.weatherCode !== null ? decodeWmo(day.weatherCode, true) : { icon: "🌤️", desc: "Đang tải dự báo..." };
-        applyWeatherBg(day.weatherCode !== null ? day.weatherCode : 1, true);
+        const dayAvgT = typeof day.tMax === "number" && typeof day.tMin === "number" ? (day.tMax + day.tMin) / 2 : null;
+        applyWeatherBg(day.weatherCode !== null ? day.weatherCode : 1, true, dayAvgT);
         const avgTemp =
           typeof day.tMax === "number" && typeof day.tMin === "number" ? (day.tMax + day.tMin) / 2 : null;
         if (selectedBadgeEl) {
@@ -18223,51 +18383,91 @@
     }
 
     const cityChips = drawer.querySelectorAll(".weather-city-chip");
-    cityChips.forEach(function (chip) {
-      chip.addEventListener("click", function () {
-        const key = chip.getAttribute("data-city");
-        cityChips.forEach(function (c) { c.classList.toggle("is-active", c === chip); });
-        if (key === "auto-ip") {
-          currentLocationMode = "auto-ip";
-          if (detectedIpCity) {
-            fetchWeather(detectedIpCity);
-            updateIpNoteDisplay();
-          } else {
-            detectViewerLocationByIp();
-          }
-          return;
+    const locTrigger = document.getElementById("weather-loc-trigger");
+    const locMenu = document.getElementById("weather-loc-menu");
+    const locOpts = drawer.querySelectorAll(".weather-loc-opt");
+
+    function closeLocMenu() {
+      if (locMenu) locMenu.hidden = true;
+      if (locTrigger) locTrigger.setAttribute("aria-expanded", "false");
+    }
+    if (locTrigger && locMenu) {
+      locTrigger.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        const willOpen = locMenu.hidden;
+        locMenu.hidden = !willOpen;
+        locTrigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      });
+      drawer.addEventListener("click", function (ev) {
+        if (!locMenu.hidden && !locMenu.contains(ev.target) && ev.target !== locTrigger) {
+          closeLocMenu();
         }
-        if (key === "gps") {
-          if (!navigator.geolocation) {
-            magicToast.show("Thiết bị chưa hỗ trợ định vị GPS nhé!", 2400);
-            return;
-          }
-          currentLocationMode = "gps";
-          if (descEl) descEl.textContent = "Đang định vị vị trí GPS của bạn...";
-          navigator.geolocation.getCurrentPosition(
-            function (pos) {
-              fetchWeather({
-                name: "Vị trí GPS",
-                lat: Number(pos.coords.latitude.toFixed(4)),
-                lon: Number(pos.coords.longitude.toFixed(4)),
-              });
-              updateIpNoteDisplay();
-            },
-            function () {
-              currentLocationMode = "auto-ip";
-              magicToast.show("Chưa cấp quyền GPS, giữ khu vực theo IP của bạn nhé!", 2600);
-              fetchWeather(detectedIpCity || CITIES.hanoi);
-              updateIpNoteDisplay();
-            },
-            { timeout: 8000 }
-          );
-          return;
-        }
-        if (CITIES[key]) {
-          currentLocationMode = key;
-          fetchWeather(CITIES[key]);
+      });
+    }
+
+    function pickWeatherLocation(key, activeChipEl) {
+      cityChips.forEach(function (c) { c.classList.toggle("is-active", c === activeChipEl); });
+      locOpts.forEach(function (o) { o.classList.toggle("is-active", o.getAttribute("data-city") === key); });
+      if (key === "auto-ip") {
+        currentLocationMode = "auto-ip";
+        if (locTrigger) locTrigger.textContent = "🌐 Khu vực IP ▾";
+        if (detectedIpCity) {
+          fetchWeather(detectedIpCity);
           updateIpNoteDisplay();
+        } else {
+          detectViewerLocationByIp();
         }
+        return;
+      }
+      if (key === "gps") {
+        if (!navigator.geolocation) {
+          magicToast.show("Thiết bị chưa hỗ trợ định vị GPS nhé!", 2400);
+          return;
+        }
+        currentLocationMode = "gps";
+        if (locTrigger) locTrigger.textContent = "📍 Khu vực GPS ▾";
+        if (descEl) descEl.textContent = "Đang định vị vị trí GPS của bạn...";
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            fetchWeather({
+              name: "Vị trí GPS",
+              lat: Number(pos.coords.latitude.toFixed(4)),
+              lon: Number(pos.coords.longitude.toFixed(4)),
+            });
+            updateIpNoteDisplay();
+          },
+          function () {
+            currentLocationMode = "auto-ip";
+            if (locTrigger) locTrigger.textContent = "🌐 Khu vực IP ▾";
+            locOpts.forEach(function (o) { o.classList.toggle("is-active", o.getAttribute("data-city") === "auto-ip"); });
+            magicToast.show("Chưa cấp quyền GPS, giữ khu vực theo IP của bạn nhé!", 2600);
+            fetchWeather(detectedIpCity || CITIES.hanoi);
+            updateIpNoteDisplay();
+          },
+          { timeout: 8000 }
+        );
+        return;
+      }
+      if (CITIES[key]) {
+        currentLocationMode = key;
+        fetchWeather(CITIES[key]);
+        updateIpNoteDisplay();
+      }
+    }
+
+    locOpts.forEach(function (opt) {
+      opt.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        closeLocMenu();
+        pickWeatherLocation(opt.getAttribute("data-city"), locTrigger);
+      });
+    });
+
+    cityChips.forEach(function (chip) {
+      if (chip === locTrigger) return;
+      chip.addEventListener("click", function () {
+        closeLocMenu();
+        pickWeatherLocation(chip.getAttribute("data-city"), chip);
       });
     });
 
@@ -18454,48 +18654,65 @@
     if (!pill || !textEl || !("IntersectionObserver" in window)) return;
 
     const sections = [
-      { id: "hero", label: "" },
-      { id: "letter", label: "💌 Lá thư bí mật" },
-      { id: "daily-fortune", label: "☀️ Quẻ năng lượng hôm nay" },
-      { id: "milestones", label: "🏅 Hành trình & Lần đầu tiên" },
-      { id: "timeline", label: "📸 Dòng thời gian của Haha" },
-      { id: "videos", label: "🎬 Thước phim chuyển động" },
-      { id: "five-loves", label: "♥ 5 điều bố mẹ yêu" },
-      { id: "puzzle", label: "🧩 Mini-game xếp hình" },
-      { id: "wishes", label: "🎁 Thơm má & Lời chúc" },
-      { id: "closing", label: "🌙 Hẹn con mốc kế tiếp" },
+      { id: "hero", img: "", label: "" },
+      { id: "letter", img: "assets/photos/toc-letter.png", label: "Lá thư bí mật" },
+      { id: "daily-fortune", img: "assets/photos/toc-fortune.png", label: "Quẻ năng lượng hôm nay" },
+      { id: "milestones", img: "assets/photos/toc-milestones.png", label: "Huy hiệu & Lớn khôn" },
+      { id: "timeline", img: "assets/photos/toc-timeline.png", label: "Dòng thời gian của Haha" },
+      { id: "videos", img: "assets/photos/toc-videos.png", label: "Thước phim chuyển động" },
+      { id: "five-loves", img: "assets/photos/toc-loves.png", label: "5 điều bố mẹ yêu" },
+      { id: "puzzle", img: "assets/photos/toc-puzzle.png", label: "Mini-game xếp hình" },
+      { id: "wishes", img: "assets/photos/toc-wishes.png", label: "Quà lễ hội & Lời chúc" },
+      { id: "closing", img: "assets/photos/toc-closing.png", label: "Hẹn con mốc kế tiếp" },
     ];
 
-    const labelById = {};
-    sections.forEach(function (s) { labelById[s.id] = s.label; });
+    const metaById = {};
+    sections.forEach(function (s) { metaById[s.id] = { img: s.img, label: s.label }; });
+    let curWhisperId = "hero";
+    let shown = false;
+    function renderWhisperContent(id) {
+      const m = metaById[id];
+      if (!m || !m.label) return false;
+      textEl.innerHTML = "";
+      if (m.img) {
+        const im = document.createElement("img");
+        im.className = "chapter-whisper-ico";
+        im.src = m.img;
+        im.alt = "";
+        im.decoding = "async";
+        textEl.appendChild(im);
+      }
+      textEl.appendChild(document.createTextNode(m.label));
+      return true;
+    }
     function syncWhisperDynamicLabels() {
       const s = resolveSeasonName(activeSeasonMode);
       if (typeof window.__getSeasonalTocPuzzleMeta === "function") {
         const pm = window.__getSeasonalTocPuzzleMeta(s);
-        labelById.puzzle = pm.icon + " " + pm.label;
+        metaById.puzzle = { img: pm.img || "assets/photos/toc-puzzle.png", label: pm.label };
       }
-      labelById.wishes = "🎁 Quà lễ hội & Lời chúc";
+      metaById.wishes = { img: "assets/photos/toc-wishes.png", label: "Quà lễ hội & Lời chúc" };
+      if (shown && curWhisperId) renderWhisperContent(curWhisperId);
     }
     syncWhisperDynamicLabels();
     window.addEventListener("haha:theme-changed", syncWhisperDynamicLabels);
-    let shown = false;
 
     const io = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
+          curWhisperId = entry.target.id;
           if (typeof window.__setActiveTocSection === "function") {
             window.__setActiveTocSection(entry.target.id);
           }
-          const lbl = labelById[entry.target.id] || "";
-          if (!lbl) {
+          const ok = renderWhisperContent(entry.target.id);
+          if (!ok) {
             if (shown) {
               shown = false;
               pill.classList.remove("is-visible");
               setTimeout(function () { if (!shown) pill.hidden = true; }, 300);
             }
           } else {
-            textEl.textContent = lbl;
             if (!shown) {
               shown = true;
               pill.hidden = false;
@@ -25400,7 +25617,7 @@
             (isOwnerAccount(currentUser)
               ? '<button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-open-owner-panel">🛡️ Mở Quản trị Owner</button>'
               : "") +
-            '  <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-user-logout-btn">🚪 Đăng xuất</button>' +
+            '  <button type="button" class="haha-mod-btn haha-mod-btn-ghost haha-logout-modern-btn" id="haha-user-logout-btn"><img class="haha-logout-ico-img" src="assets/photos/ico-logout.png" alt="" decoding="async" onerror="this.replaceWith(document.createTextNode(\'🚪\'))"><span>Đăng xuất</span></button>' +
             '</div>';
 
           const pickAvBtn = bodyHost.querySelector("#haha-pick-avatar-btn");

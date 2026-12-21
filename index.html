@@ -37,7 +37,7 @@
 
   <link rel="preload" as="image" href="assets/photos/cover.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/photos/bg-christmas-soft.jpg">
-  <link rel="stylesheet" href="style.css?v=20261221h">
+  <link rel="stylesheet" href="style.css?v=20261221i">
 </head>
 
 <body class="is-page-loading">
@@ -392,11 +392,16 @@
         </div>
 
         <div class="weather-cities" role="group" aria-label="Chọn khu vực xem thời tiết">
-          <button type="button" class="weather-city-chip is-active" data-city="auto-ip">🌐 Khu vực IP</button>
+          <div class="weather-loc-dd" id="weather-loc-dd">
+            <button type="button" class="weather-city-chip is-active" id="weather-loc-trigger" aria-haspopup="menu" aria-expanded="false">🌐 Khu vực IP ▾</button>
+            <div class="weather-loc-menu" id="weather-loc-menu" role="menu" hidden>
+              <button type="button" class="weather-loc-opt is-active" role="menuitem" data-city="auto-ip">🌐 Khu vực theo IP</button>
+              <button type="button" class="weather-loc-opt" role="menuitem" data-city="gps">📍 Định vị GPS</button>
+            </div>
+          </div>
           <button type="button" class="weather-city-chip" data-city="hanoi">Hà Nội</button>
           <button type="button" class="weather-city-chip" data-city="hcm">TP. HCM</button>
           <button type="button" class="weather-city-chip" data-city="danang">Đà Nẵng</button>
-          <button type="button" class="weather-city-chip" data-city="gps">📍 GPS</button>
         </div>
 
         <div id="weather-ip-note" class="weather-ip-note">
@@ -905,8 +910,8 @@
   <!-- Lớp sinh vật & bất ngờ tương tác ngẫu nhiên theo 14 dịp lễ (chỉ hiện ở trang chính / mục lục / thời tiết / nhạc, tự ẩn khi xem ảnh hoặc video) -->
   <div id="critter-layer" class="critter-layer" aria-hidden="true"></div>
 
-  <script src="content.js?v=20261221h" defer></script>
-  <script src="app.js?v=20261221h" defer></script>
+  <script src="content.js?v=20261221i" defer></script>
+  <script src="app.js?v=20261221i" defer></script>
 </body>
 
 </html>
