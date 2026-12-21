@@ -60,6 +60,21 @@
     } catch (e) { }
   }
   window.__hahaSyncScrollLock = syncBodyScrollLock;
+  function unlockScrollForNavigation() {
+    try {
+      if (!isBodyScrollLocked) return;
+      isBodyScrollLocked = false;
+      document.documentElement.classList.remove("no-scroll");
+      document.body.classList.remove("no-scroll", "haha-overlay-open");
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.left = "";
+      document.body.style.right = "";
+      document.body.style.width = "";
+      if (snowFieldControl && typeof snowFieldControl.resume === "function") snowFieldControl.resume();
+    } catch (e) { }
+  }
+  window.__hahaUnlockScrollForNavigation = unlockScrollForNavigation;
 
   function escapeHtmlSafe(str) {
     return String(str == null ? "" : str)
@@ -278,10 +293,21 @@
       const computeY = function () {
         if (typeof targetOrY === "number" && isFinite(targetOrY)) return Math.max(0, Math.round(targetOrY));
         if (targetOrY && typeof targetOrY.getBoundingClientRect === "function") {
-          return Math.max(0, Math.round((window.scrollY || 0) + targetOrY.getBoundingClientRect().top - offset));
+          return Math.max(0, Math.round((window.scrollY || window.pageYOffset || 0) + targetOrY.getBoundingClientRect().top - offset));
         }
         return 0;
       };
+      const revealTargetNow = function () {
+        if (!targetOrY || typeof targetOrY.querySelectorAll !== "function") return;
+        try {
+          if (targetOrY.classList && targetOrY.classList.contains("reveal")) targetOrY.classList.add("is-visible");
+          targetOrY.querySelectorAll(".reveal").forEach(function (n) { n.classList.add("is-visible"); });
+        } catch (e) { }
+      };
+      if (isBodyScrollLocked) {
+        unlockScrollForNavigation();
+      }
+      revealTargetNow();
       const elL = document.getElementById("haha-action-loader");
       if (!elL || prefersReducedMotion) {
         try { window.scrollTo({ top: computeY(), left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, computeY()); }
@@ -292,17 +318,27 @@
       elL.hidden = false;
       requestAnimationFrame(function () { elL.classList.add("is-shown"); });
       stepTimer = setTimeout(function () {
+        if (isBodyScrollLocked) unlockScrollForNavigation();
+        revealTargetNow();
         const y = computeY();
         try { window.scrollTo({ top: y, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, y); }
         if (typeof o.onDone === "function") { try { o.onDone(); } catch (e) { } }
         hideTimer = setTimeout(function () {
+          // Hiệu chỉnh lại 1 nhịp nếu content-visibility / ảnh lazy vừa bung chiều cao
+          if (targetOrY && typeof targetOrY.getBoundingClientRect === "function") {
+            const drift = targetOrY.getBoundingClientRect().top - offset;
+            if (Math.abs(drift) > 28) {
+              const y2 = computeY();
+              try { window.scrollTo({ top: y2, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, y2); }
+            }
+          }
           elL.classList.remove("is-shown");
           setTimeout(function () {
             if (!elL.classList.contains("is-shown")) elL.hidden = true;
           }, 150);
-        }, 90);
-      }, 95);
-      safetyTimer = setTimeout(hideNow, 420);
+        }, 110);
+      }, 85);
+      safetyTimer = setTimeout(hideNow, 440);
     }
     return { navigate: navigate, hideNow: hideNow };
   })();
@@ -339,7 +375,7 @@
 
   function smoothScrollTo(targetEl) {
     if (!targetEl) return;
-    __hahaLoaderCtrl.navigate(targetEl, { offset: 16 });
+    __hahaLoaderCtrl.navigate(targetEl, { offset: 68 });
   }
 
   /* --------------------------------------------------------------------------
@@ -1657,6 +1693,111 @@
     let giftRestoreTimer = null;
     let giftDucked = false;
 
+    // Ẩn thanh điều khiển Media trên màn hình khóa / thông báo hệ thống (tránh bấm nhầm tắt nhạc nền)
+    function clearOsMediaSession() {
+      try {
+        if (typeof navigator !== "undefined" && "mediaSession" in navigator && navigator.mediaSession) {
+          navigator.mediaSession.metadata = null;
+          navigator.mediaSession.playbackState = "none";
+          ["play", "pause", "stop", "seekbackward", "seekforward", "previoustrack", "nexttrack"].forEach(function (act) {
+            try { navigator.mediaSession.setActionHandler(act, null); } catch (e0) { }
+          });
+        }
+      } catch (e) { }
+    }
+
+    // Trình phát Web Audio API (AudioBufferSourceNode) cho nhạc nền .mp3 -> KHÔNG dựng thanh thông báo nhạc của hệ điều hành!
+    const webBgBuffers = {};
+    let webBgSource = null;
+    let webBgGain = null;
+    let webBgSrc = "";
+    let webBgActive = false;
+    let webBgToken = 0;
+
+    function stopWebBgImmediate() {
+      webBgToken += 1;
+      webBgActive = false;
+      if (webBgSource) {
+        try { webBgSource.onended = null; webBgSource.stop(); } catch (e) { }
+        try { webBgSource.disconnect(); } catch (e) { }
+        webBgSource = null;
+      }
+      if (webBgGain) {
+        try { webBgGain.disconnect(); } catch (e) { }
+        webBgGain = null;
+      }
+    }
+
+    function playLocalViaWebAudio(src, targetVol, fadeMs, onFallback) {
+      const audioCtx = ensureContext();
+      if (!audioCtx || typeof fetch !== "function" || typeof audioCtx.decodeAudioData !== "function") {
+        if (typeof onFallback === "function") onFallback();
+        return;
+      }
+      const myToken = ++webBgToken;
+      const startBuffer = function (decoded) {
+        if (myToken !== webBgToken || !enabled || pausedByVideo) return;
+        if (webBgSource) {
+          try { webBgSource.onended = null; webBgSource.stop(); webBgSource.disconnect(); } catch (e) { }
+          webBgSource = null;
+        }
+        if (webBgGain) {
+          try { webBgGain.disconnect(); } catch (e) { }
+          webBgGain = null;
+        }
+        if (bgAudio && !bgAudio.paused) {
+          try { bgAudio.pause(); } catch (e) { }
+        }
+        const srcNode = audioCtx.createBufferSource();
+        srcNode.buffer = decoded;
+        const gNode = audioCtx.createGain();
+        const nowT = audioCtx.currentTime;
+        const initV = fadeMs > 0 ? 0.001 : Math.max(0.001, targetVol);
+        gNode.gain.setValueAtTime(initV, nowT);
+        if (fadeMs > 0) {
+          gNode.gain.linearRampToValueAtTime(Math.max(0.001, targetVol), nowT + fadeMs / 1000);
+        }
+        srcNode.connect(gNode);
+        gNode.connect(audioCtx.destination);
+        srcNode.onended = function () {
+          if (myToken !== webBgToken) return;
+          webBgActive = false;
+          if (enabled && !pausedByVideo && !isYoutubeTrack(getCurrentTrack())) {
+            playNextTrackInCurrentSeason();
+          }
+        };
+        webBgSource = srcNode;
+        webBgGain = gNode;
+        webBgSrc = src;
+        webBgActive = true;
+        try {
+          srcNode.start(0);
+          clearOsMediaSession();
+        } catch (e) {
+          webBgActive = false;
+          if (typeof onFallback === "function") onFallback();
+        }
+      };
+
+      if (webBgBuffers[src]) {
+        startBuffer(webBgBuffers[src]);
+        return;
+      }
+      fetch(src)
+        .then(function (r) {
+          if (!r || !r.ok) throw new Error("audio fetch failed");
+          return r.arrayBuffer();
+        })
+        .then(function (ab) { return audioCtx.decodeAudioData(ab); })
+        .then(function (decoded) {
+          webBgBuffers[src] = decoded;
+          startBuffer(decoded);
+        })
+        .catch(function () {
+          if (myToken === webBgToken && typeof onFallback === "function") onFallback();
+        });
+    }
+
     function fadeBgVolume(toVolume, durationMs, onDone) {
       if (fadeTimer) {
         clearInterval(fadeTimer);
@@ -1697,6 +1838,19 @@
             if (typeof onDone === "function") onDone();
           }
         }, 35);
+        return;
+      }
+      if (webBgActive && webBgGain && ctx) {
+        try {
+          const nowT = ctx.currentTime;
+          const sec = Math.max(0.04, (durationMs || 500) / 1000);
+          webBgGain.gain.cancelScheduledValues(nowT);
+          webBgGain.gain.setValueAtTime(webBgGain.gain.value, nowT);
+          webBgGain.gain.linearRampToValueAtTime(Math.max(0.0001, Math.min(1, toVolume)), nowT + sec);
+          if (typeof onDone === "function") setTimeout(onDone, durationMs || 500);
+        } catch (e) {
+          if (typeof onDone === "function") onDone();
+        }
         return;
       }
       const audio = getBgAudio(track.src);
@@ -1746,6 +1900,10 @@
         return;
       }
 
+      if (webBgActive && webBgGain && ctx) {
+        fadeBgVolume(TARGET_BG_VOLUME, durationMs || 850);
+        return;
+      }
       const audio = getBgAudio(track.src);
       audio.muted = false;
       if (audio.paused) {
@@ -1768,9 +1926,11 @@
       giftDucked = false;
       const track = getCurrentTrack();
       if (isYoutubeTrack(track)) {
+        stopWebBgImmediate();
         if (bgAudio && !bgAudio.paused) {
           bgAudio.pause();
         }
+        clearOsMediaSession();
         loadYoutubeApi();
         if (ytPlayer && ytReady) {
           try {
@@ -1789,6 +1949,7 @@
               ytPlayer.setVolume(4);
               fadeBgVolume(TARGET_BG_VOLUME, fadeInMs || 900);
             }
+            setTimeout(clearOsMediaSession, 450);
           } catch (e) { }
         } else {
           pendingYtId = track.youtubeId;
@@ -1797,21 +1958,44 @@
       }
 
       stopYoutubeImmediate();
-      const audio = getBgAudio(track.src);
-      audio.muted = false;
-      audio.volume = isIOSDevice ? TARGET_BG_VOLUME : 0.02;
-      const p = audio.play();
-      if (p && typeof p.then === "function") {
-        p.then(function () {
-          if (!isIOSDevice) fadeBgVolume(TARGET_BG_VOLUME, fadeInMs || 1000);
-        }).catch(function () { });
-      } else if (!isIOSDevice) {
-        fadeBgVolume(TARGET_BG_VOLUME, fadeInMs || 1000);
+      const targetSrc = track.src || "assets/audio/bg-music.mp3";
+      // Ưu tiên phát qua Web Audio API để ẩn 100% thanh điều khiển nhạc trên thông báo hệ thống điện thoại
+      if (webBgActive && webBgSrc === targetSrc && webBgSource) {
+        fadeBgVolume(TARGET_BG_VOLUME, fadeInMs || 700);
+        clearOsMediaSession();
+        return;
       }
+      playLocalViaWebAudio(targetSrc, TARGET_BG_VOLUME, fadeInMs || 850, function () {
+        if (!enabled || pausedByVideo) return;
+        const audio = getBgAudio(targetSrc);
+        audio.muted = false;
+        audio.volume = isIOSDevice ? TARGET_BG_VOLUME : 0.02;
+        const p = audio.play();
+        if (p && typeof p.then === "function") {
+          p.then(function () {
+            clearOsMediaSession();
+            if (!isIOSDevice) fadeBgVolume(TARGET_BG_VOLUME, fadeInMs || 1000);
+          }).catch(function () { });
+        } else if (!isIOSDevice) {
+          fadeBgVolume(TARGET_BG_VOLUME, fadeInMs || 1000);
+        }
+      });
     }
 
     function stopBgMusic(immediate) {
       stopYoutubeImmediate();
+      clearOsMediaSession();
+      if (webBgActive) {
+        if (immediate) {
+          stopWebBgImmediate();
+        } else {
+          fadeBgVolume(0, 360, function () {
+            if (!enabled || pausedByVideo || isYoutubeTrack(getCurrentTrack())) {
+              stopWebBgImmediate();
+            }
+          });
+        }
+      }
       if (!bgAudio) return;
       if (immediate) {
         if (fadeTimer) {
@@ -2365,6 +2549,7 @@
       enabled = true;
       syncButton();
       if (changed) {
+        stopWebBgImmediate();
         if (bgAudio && !bgAudio.paused) bgAudio.pause();
         if (isYoutubeTrack(track)) {
           currentYtId = "";
@@ -2411,6 +2596,9 @@
               ytPlayer.playVideo();
             }
           } catch (e) { }
+        } else if (webBgActive) {
+          stopWebBgImmediate();
+          startBgMusic(250);
         } else if (bgAudio) {
           bgAudio.currentTime = 0;
           bgAudio.play().catch(function () { });
@@ -10920,7 +11108,84 @@
       if (gameFocusDimmer) gameFocusDimmer.classList.remove("is-active");
     }
 
-    function showGameReward(customTitle, customMsg, customPoints, summaryNote) {
+    // Hệ thống lưu đỉnh điểm Checkpoint tự cứu điểm khi mất mạng / thoát giữa chừng (chống cộng đúp bằng runId)
+    const GAME_CP_KEY = "haha_game_checkpoint_v1";
+    let activeRunCp = null;
+    function saveCheckpointStorage(cp) {
+      try {
+        if (!cp) localStorage.removeItem(GAME_CP_KEY);
+        else localStorage.setItem(GAME_CP_KEY, JSON.stringify(cp));
+      } catch (e) { }
+    }
+    function flushCheckpointDelta(cpObj, isExit) {
+      const cp = cpObj || activeRunCp;
+      if (!cp || !cp.bestScore || cp.bestScore <= (cp.submittedScore || 0)) return 0;
+      const delta = Math.round(cp.bestScore - (cp.submittedScore || 0));
+      if (delta <= 0) return 0;
+      const curP = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
+      if (curP && curP.name) {
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          saveCheckpointStorage(cp);
+          return 0;
+        }
+        cp.submittedScore = (cp.submittedScore || 0) + delta;
+        cp.lastSyncTs = Date.now();
+        saveCheckpointStorage(isExit ? null : cp);
+        submitPlayerScore(delta, cp.title || "Mini-game", cp.mode || "snake");
+        return delta;
+      }
+      if (isExit) {
+        sessionGuestAccumulated += delta;
+        pendingGuestScore = { score: sessionGuestAccumulated, game: cp.title || "Mini-game", gameMode: cp.mode || "snake" };
+        cp.submittedScore = (cp.submittedScore || 0) + delta;
+        saveCheckpointStorage(null);
+      }
+      return delta;
+    }
+    function updateRunCheckpoint(runId, mode, title, totalPts) {
+      if (!runId || !totalPts || totalPts <= 0) return;
+      if (!activeRunCp || activeRunCp.runId !== runId) {
+        activeRunCp = { runId: runId, mode: mode, title: title, bestScore: 0, submittedScore: 0, lastSyncTs: 0 };
+      }
+      if (totalPts > activeRunCp.bestScore) {
+        activeRunCp.bestScore = Math.round(totalPts);
+        saveCheckpointStorage(activeRunCp);
+        const unsynced = activeRunCp.bestScore - (activeRunCp.submittedScore || 0);
+        if (unsynced >= 40 || (Date.now() - (activeRunCp.lastSyncTs || 0) >= 8000 && unsynced >= 15)) {
+          flushCheckpointDelta(activeRunCp, false);
+        }
+      }
+    }
+    function consumeRunCheckpointAlreadySubmitted(runId) {
+      if (!activeRunCp || (runId && activeRunCp.runId !== runId)) return 0;
+      const already = Number(activeRunCp.submittedScore || 0);
+      activeRunCp = null;
+      saveCheckpointStorage(null);
+      return already;
+    }
+    // Tự cứu điểm ván chơi dở từ lần trước nếu vừa mất mạng / đóng tab đột ngột
+    setTimeout(function () {
+      try {
+        const raw = localStorage.getItem(GAME_CP_KEY);
+        if (!raw) return;
+        const stale = JSON.parse(raw);
+        if (stale && stale.bestScore > (stale.submittedScore || 0)) {
+          const recovered = flushCheckpointDelta(stale, true);
+          if (recovered > 0) {
+            magicToast.show("✦ Đã tự khôi phục +" + recovered + " điểm kỷ lục từ ván chơi trước!", 3200);
+          }
+        } else {
+          localStorage.removeItem(GAME_CP_KEY);
+        }
+      } catch (e) { }
+    }, 2400);
+    window.addEventListener("pagehide", function () { flushCheckpointDelta(activeRunCp, true); });
+    window.addEventListener("beforeunload", function () { flushCheckpointDelta(activeRunCp, true); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden && activeRunCp) flushCheckpointDelta(activeRunCp, false);
+    });
+
+    function showGameReward(customTitle, customMsg, customPoints, summaryNote, runId) {
       exitGameFocus();
       const gCfg = getCurGameCfg();
       const modeNow = getCurrentGameMode();
@@ -10928,12 +11193,14 @@
       const diffTag = activeDifficulty === "hard" ? "Khó (×1.5)" : "Dễ";
       let earnedScore = 0;
       if (typeof customPoints === "number" && Number.isFinite(customPoints)) {
-        earnedScore = Math.max(0, Math.min(2500, Math.round(customPoints)));
+        earnedScore = Math.max(0, Math.min(1000000, Math.round(customPoints)));
       } else {
         const basePts = Math.max(60, 160 - Math.min(90, (moves || 0) * 2));
         earnedScore = Math.min(280, Math.round(basePts * diffMult));
       }
       usedAutoSolveThisRound = false;
+      const alreadySynced = runId ? consumeRunCheckpointAlreadySubmitted(runId) : 0;
+      const deltaToSubmit = Math.max(0, earnedScore - alreadySynced);
 
       const finalTitle = customTitle || gCfg.prizeTitle;
       const finalMsg = customMsg || gCfg.prizeMsg;
@@ -10955,11 +11222,11 @@
       }, 420);
 
       const curPlayer = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
-      if (earnedScore > 0) {
+      if (deltaToSubmit > 0) {
         if (curPlayer && curPlayer.name) {
-          submitPlayerScore(earnedScore, gCfg.title || "Mini-game", modeNow);
+          submitPlayerScore(deltaToSubmit, gCfg.title || "Mini-game", modeNow);
         } else {
-          sessionGuestAccumulated += earnedScore;
+          sessionGuestAccumulated += deltaToSubmit;
           pendingGuestScore = { score: sessionGuestAccumulated, game: gCfg.title || "Mini-game", gameMode: modeNow };
         }
       }
@@ -11890,14 +12157,15 @@
       };
     }
 
-    /* ---- MINI-GAME 6: RẮN SĂN QUÀ LỄ HỘI (12×12 XUYÊN TƯỜNG THÂN THIỆN MỌI LỨA TUỔI) ---- */
+    /* ---- MINI-GAME 6: RẮN SĂN QUÀ LỄ HỘI (SÂN RỘNG 15×15 · CHƠI VÔ TẬN PHÁ KỶ LỤC + CHECKPOINT TỰ CỨU ĐIỂM) ---- */
     function buildSnakeGame(gCfg) {
       const isHard = activeDifficulty === "hard";
-      const GRID = 14;
-      const CELL = 20;
+      const GRID = 15;
+      const availW = Math.min(window.innerWidth || 375, 430) - 42;
+      const CELL = Math.max(21, Math.min(24, Math.floor(availW / GRID)));
       const GOAL = isHard ? 12 : 8;
       const obstacles = isHard
-        ? [{ x: 3, y: 3 }, { x: 4, y: 3 }, { x: 10, y: 3 }, { x: 3, y: 10 }, { x: 9, y: 10 }, { x: 10, y: 10 }]
+        ? [{ x: 3, y: 3 }, { x: 4, y: 3 }, { x: 11, y: 3 }, { x: 3, y: 11 }, { x: 10, y: 11 }, { x: 11, y: 11 }]
         : [];
       const foodPool = Array.isArray(gCfg.foodItems) && gCfg.foodItems.length ? gCfg.foodItems : [gCfg.foodEmoji || "🎁"];
       let currentFoodEmoji = foodPool[0];
@@ -11911,14 +12179,20 @@
       const stage = el("div", "mg-arcade-stage");
       const canvas = document.createElement("canvas");
       canvas.className = "mg-arcade-canvas";
-      canvas.width = GRID * CELL;
-      canvas.height = GRID * CELL;
-      canvas.style.width = GRID * CELL + "px";
-      canvas.style.height = GRID * CELL + "px";
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssSize = GRID * CELL;
+      canvas.width = Math.round(cssSize * dpr);
+      canvas.height = Math.round(cssSize * dpr);
+      canvas.style.width = cssSize + "px";
+      canvas.style.height = cssSize + "px";
       const ctx = canvas.getContext("2d");
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      let snakeRunId = "snake-" + Date.now();
+      let snakeQualified = false;
 
       const overlay = el("div", "mg-arcade-overlay");
-      const ovTitle = el("p", "mg-arcade-overlay-title", "🐍 Ăn đủ " + GOAL + " " + (gCfg.foodName || "món quà") + (isHard ? " (né tường đá 🪨)" : "") + "!");
+      const ovTitle = el("p", "mg-arcade-overlay-title", "🐍 Mốc ghi điểm: " + GOAL + " " + (gCfg.foodName || "món quà") + " · Chơi vô tận phá kỷ lục!" + (isHard ? " (né tường đá 🪨)" : ""));
       const startBtn = el("button", "mg-arcade-start-btn", "▶ Bắt đầu chơi");
       startBtn.type = "button";
       overlay.appendChild(ovTitle);
@@ -12097,18 +12371,21 @@
         if (hitSelf || hitObstacle || hitBomb) {
           running = false;
           clearInterval(tickTimer);
-          const snakePts = eaten * (isHard ? 30 : 20);
+          const snakePts = eaten * (isHard ? 30 : 20) + (snakeQualified ? (isHard ? 120 : 80) : 0);
           if (snakePts > 0) {
-            const crashTitle = hitBomb
-              ? "💥 Dính bom hẹn giờ · Đã ghi điểm!"
-              : hitObstacle
-                ? "🪨 Đụng tường đá · Đã ghi điểm!"
-                : "🐍 Kết thúc ván Rắn Săn Quà!";
+            const crashTitle = snakeQualified
+              ? "🏆 Kỷ lục Rắn Săn Quà · " + eaten + " " + (gCfg.foodName || "món quà") + "!"
+              : hitBomb
+                ? "💥 Dính bom hẹn giờ · Đã ghi điểm!"
+                : hitObstacle
+                  ? "🪨 Đụng tường đá · Đã ghi điểm!"
+                  : "🐍 Kết thúc ván Rắn Săn Quà!";
             showGameReward(
               crashTitle,
-              "Chú rắn đã săn được " + eaten + " " + (gCfg.foodName || "món quà") + " và ghi được " + snakePts + " điểm!",
+              "Chú rắn đã săn được " + eaten + " " + (gCfg.foodName || "món quà") + " và ghi tổng " + snakePts + " điểm!",
               snakePts,
-              "🐍 Rắn Săn Quà · " + eaten + "/" + GOAL + " quà · Độ khó: " + (isHard ? "Khó (×1.5)" : "Dễ")
+              "🐍 Rắn Săn Quà · " + eaten + " quà (mốc " + GOAL + ") · Độ khó: " + (isHard ? "Khó (×1.5)" : "Dễ"),
+              snakeRunId
             );
             return;
           }
@@ -12139,14 +12416,16 @@
           festiveAudio.playSparkle();
           const rect = stage.getBoundingClientRect();
           spawnSnowBurst(rect.left + head.x * CELL + 16, rect.top + head.y * CELL + 16, 12);
+          const liveSnakePts = eaten * (isHard ? 30 : 20) + (eaten >= GOAL ? (isHard ? 120 : 80) : 0);
           if (eaten >= GOAL) {
-            running = false;
-            clearInterval(tickTimer);
-            draw();
-            const winSnakePts = eaten * (isHard ? 30 : 20) + (isHard ? 120 : 80);
-            hintText.textContent = "Tuyệt vời! Chú rắn đã săn đủ " + GOAL + " " + (gCfg.foodName || "món quà") + " (+" + winSnakePts + " đ) ✦";
-            showGameReward(null, null, winSnakePts, "🐍 Rắn Săn Quà · Hoàn thành " + GOAL + "/" + GOAL + " quà · Độ khó: " + (isHard ? "Khó (×1.5)" : "Dễ"));
-            return;
+            if (!snakeQualified) {
+              snakeQualified = true;
+              hintText.textContent = "🎉 Đạt mốc " + GOAL + " quà! Chơi tiếp vô tận để lập điểm cao nhất (" + liveSnakePts + " đ) ✦";
+              magicToast.show("🎉 Đạt ngưỡng ghi điểm Rắn Săn Quà! Tiếp tục săn vô tận nhé!", 2800);
+            } else {
+              hintText.textContent = "🔥 Đang phá kỷ lục: " + eaten + " quà · " + liveSnakePts + " đ (tự lưu điểm an toàn)";
+            }
+            updateRunCheckpoint(snakeRunId, "snake", gCfg.title || "Rắn Săn Quà", liveSnakePts);
           }
           placeFood();
         } else {
@@ -12158,7 +12437,9 @@
       function startSnake() {
         clearInterval(tickTimer);
         enterGameFocus();
-        snake = [{ x: 6, y: 6 }, { x: 5, y: 6 }, { x: 4, y: 6 }];
+        snakeRunId = "snake-" + Date.now() + "-" + Math.floor(Math.random() * 999);
+        snakeQualified = false;
+        snake = [{ x: 7, y: 7 }, { x: 6, y: 7 }, { x: 5, y: 7 }];
         dir = { x: 1, y: 0 };
         nextDir = { x: 1, y: 0 };
         eaten = 0;
@@ -12451,6 +12732,13 @@
         return false;
       }
 
+      let run2048Id = "g2048-" + Date.now() + "-" + Math.floor(Math.random() * 999);
+      function calc2048Points(curScore, reachedGoal) {
+        const mult = activeDifficulty === "hard" ? 1.5 : 1;
+        if (reachedGoal) return Math.max(120, Math.round((curScore / 4 + 80) * mult));
+        return Math.max(30, Math.round((curScore / 5) * mult));
+      }
+
       function render2048() {
         boardEl.innerHTML = "";
         let maxTile = 0;
@@ -12462,22 +12750,28 @@
             boardEl.appendChild(cell);
           }
         }
-        movesText.innerHTML = '<strong class="puzzle-moves-num">' + score2048 + ' đ</strong><span class="puzzle-moves-unit">Mục tiêu ' + targetTile + '</span>';
-        if (!won && maxTile >= targetTile) {
-          won = true;
+        movesText.innerHTML = '<strong class="puzzle-moves-num">' + score2048 + ' đ</strong><span class="puzzle-moves-unit">' + (won ? 'Vô tận · Ô ' + maxTile : 'Mốc ' + targetTile) + '</span>';
+        if (maxTile >= targetTile) {
+          const livePts2048 = calc2048Points(score2048, true);
+          if (!won) {
+            won = true;
+            hintText.textContent = "🎉 Đạt mốc ô " + targetTile + "! Tiếp tục ghép vô tận để lập điểm cao nhất (" + livePts2048 + " đ)!";
+            magicToast.show("🎉 Đạt ngưỡng ghi điểm 2048! Tiếp tục ghép vô tận phá kỷ lục nhé!", 2800);
+          } else {
+            hintText.textContent = "🔥 Kỷ lục 2048: Ô " + maxTile + " · " + livePts2048 + " đ (tự lưu điểm an toàn)";
+          }
+          updateRunCheckpoint(run2048Id, "g2048", gCfg.title || "Ghép Số 2048", livePts2048);
+        }
+        if (alive && !hasAny2048Move()) {
           alive = false;
-          const pts2048 = Math.max(120, Math.round((score2048 / 4 + 80) * (activeDifficulty === "hard" ? 1.5 : 1)));
-          hintText.textContent = "🎉 Tuyệt đỉnh! Bạn đã đạt ô " + targetTile + " (+" + pts2048 + " đ)!";
-          showGameReward(null, null, pts2048, "🔢 2048 · Đạt ô " + maxTile + " · Điểm gộp: " + score2048);
-        } else if (alive && !won && !hasAny2048Move()) {
-          alive = false;
-          const endPts = Math.max(30, Math.round(score2048 / 5));
+          const endPts = calc2048Points(score2048, won);
           hintText.textContent = "🔢 Hết nước ghép! Đã chốt thành tích " + endPts + " điểm (Ô cao nhất: " + maxTile + ")";
           showGameReward(
-            "🔢 Hoàn thành ván 2048!",
-            "Bạn đã ghép tới ô " + maxTile + " với tổng điểm gộp " + score2048 + "!",
+            won ? ("🏆 Kỷ lục 2048 · Ô " + maxTile + "!") : "🔢 Hoàn thành ván 2048!",
+            "Bạn đã ghép tới ô " + maxTile + " với tổng điểm gộp " + score2048 + " (+" + endPts + " đ)!",
             endPts,
-            "🔢 2048 · Hết nước đi · Ô cao nhất: " + maxTile
+            "🔢 2048 · Ô cao nhất: " + maxTile + " · Điểm gộp: " + score2048,
+            run2048Id
           );
         }
       }
@@ -12618,6 +12912,44 @@
         return "";
       }
 
+      // Kiểm tra thế cờ bế tắc (không còn bất kỳ hàng ngang/dọc/chéo độ dài winLen nào có thể thắng cho X hoặc O)
+      function isXoStalemate(arr, sz, wLen) {
+        const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        for (let r = 0; r < sz; r += 1) {
+          for (let c = 0; c < sz; c += 1) {
+            for (let di = 0; di < dirs.length; di += 1) {
+              const dr = dirs[di][0], dc = dirs[di][1];
+              const er = r + dr * (wLen - 1), ec = c + dc * (wLen - 1);
+              if (er < 0 || er >= sz || ec < 0 || ec >= sz) continue;
+              let hasX = false, hasO = false;
+              for (let k = 0; k < wLen; k += 1) {
+                const v = arr[(r + dr * k) * sz + (c + dc * k)];
+                if (v === "X") hasX = true;
+                else if (v === "O") hasO = true;
+              }
+              if (!(hasX && hasO)) return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      let xoResetTimer = null;
+      function triggerXoAutoClearContinue() {
+        if (xoResetTimer) return;
+        hintText.textContent = "⚖️ Thế cờ hòa — xóa sạch bàn đấu tiếp ván mới ngay!";
+        magicToast.show("⚖️ Không thể phân thắng bại — tự xóa bàn đấu tiếp ngay!", 1800);
+        renderXo();
+        xoResetTimer = setTimeout(function () {
+          xoResetTimer = null;
+          boardCells = new Array(size * size).fill("");
+          gameOver = false;
+          curTurn = "X";
+          hintText.textContent = "⚔️ Ván mới bắt đầu! Tới lượt bạn (X) đánh tiếp nhé!";
+          renderXo();
+        }, 650);
+      }
+
       function pickAiMove() {
         const empties = [];
         for (let i = 0; i < boardCells.length; i += 1) if (!boardCells[i]) empties.push(i);
@@ -12712,24 +13044,34 @@
                 hintText.textContent = "🎉 Bạn đã thắng " + peerName + " (+" + xoWinPts + " đ)!";
                 showGameReward(null, null, xoWinPts, "⭕ Cờ Caro XO (" + size + "×" + size + ") · Thắng " + peerName);
               } else {
-                hintText.textContent = "🤝 Hòa nhau kịch tính với " + peerName + " (+45 đ)!";
-                showGameReward("🤝 Ván Cờ Caro XO Hòa Kịch Tính!", "Bạn và " + peerName + " ngang tài ngang sức! Nhận ngay +45 điểm khích lệ nhé!", 45, "⭕ Cờ Caro XO · Hòa " + peerName);
+                gameOver = false;
+                triggerXoAutoClearContinue();
               }
+              return;
+            }
+            if (isXoStalemate(boardCells, size, winLen)) {
+              triggerXoAutoClearContinue();
               return;
             }
             curTurn = "O";
             renderXo();
             setTimeout(function () {
-              if (gameOver) return;
+              if (gameOver || xoResetTimer) return;
               const aiIdx = pickAiMove();
               if (aiIdx >= 0) boardCells[aiIdx] = "O";
               const w2 = checkWinner(boardCells, size, winLen);
               if (w2) {
+                if (w2 === "DRAW") {
+                  triggerXoAutoClearContinue();
+                  return;
+                }
                 gameOver = true;
                 renderXo();
-                hintText.textContent = w2 === "O"
-                  ? (rival.avatar + " " + peerName + " thắng ván này rồi — phục thù ngay nhé!")
-                  : "🤝 Hòa nhau với " + peerName + "!";
+                hintText.textContent = rival.avatar + " " + peerName + " thắng ván này rồi — phục thù ngay nhé!";
+                return;
+              }
+              if (isXoStalemate(boardCells, size, winLen)) {
+                triggerXoAutoClearContinue();
                 return;
               }
               curTurn = "X";
@@ -13860,6 +14202,9 @@
     const stage = el("div", "fortune-stage");
 
     const revealBox = el("div", "fortune-reveal-content");
+    const cardBgEl = el("div", "fortune-card-bg");
+    cardBgEl.setAttribute("aria-hidden", "true");
+    revealBox.appendChild(cardBgEl);
     const tagEl = el("span", "fortune-tag", "");
     const photoFrame = el("div", "fortune-photo-frame");
     const photoEl = document.createElement("img");
@@ -13881,7 +14226,7 @@
     scratchCanvas.setAttribute("aria-label", "Cào lớp nhũ vàng để mở quẻ từ Haha");
     stage.appendChild(scratchCanvas);
 
-    // Chế độ Vòng Quay Quà Tặng xen kẽ 7/14 chủ đề (7 Cào quẻ · 7 Vòng quay)
+    // Chế độ Vòng Quay Quà Tặng xen kẽ 7/15 chủ đề (8 Cào quẻ · 7 Vòng quay — mỗi chủ đề có câu chuyện & ảnh nền Nano Banana riêng)
     const WHEEL_FORTUNE_SEASONS = {
       newyear: true,
       hungkings: true,
@@ -13891,21 +14236,50 @@
       vnwomen: true,
       teachersday: true,
     };
+    const WHEEL_THEME_SLICES = {
+      newyear: ["🎆", "🥂", "✨", "🎊", "🌟", "🎁"],
+      hungkings: ["🥁", "🏛️", "🪷", "☀️", "🐉", "✨"],
+      liberation: ["🇻🇳", "🕊️", "★", "☀️", "🌼", "🎉"],
+      gratitude: ["🪷", "🕯️", "🌿", "💛", "✨", "🕊️"],
+      national: ["🇻🇳", "★", "🎆", "🍂", "🪷", "🎁"],
+      vnwomen: ["🌹", "💐", "💖", "🎀", "🌷", "✨"],
+      teachersday: ["📖", "🌻", "💐", "🎓", "✏️", "🌟"],
+    };
+    const FORTUNE_BACKDROP_MAP = {
+      daily: "assets/photos/ft-daily.jpg",
+      winter: "assets/photos/ft-winter.jpg",
+      spring: "assets/photos/ft-spring.jpg",
+      womensday: "assets/photos/ft-womensday.jpg",
+      summer: "assets/photos/ft-summer.jpg",
+      autumn: "assets/photos/ft-autumn.jpg",
+      halloween: "assets/photos/ft-halloween.jpg",
+      culture: "assets/photos/ft-culture.jpg",
+      newyear: "assets/photos/fw-newyear.jpg",
+      hungkings: "assets/photos/fw-hungkings.jpg",
+      liberation: "assets/photos/fw-liberation.jpg",
+      gratitude: "assets/photos/fw-gratitude.jpg",
+      national: "assets/photos/fw-national.jpg",
+      vnwomen: "assets/photos/fw-vnwomen.jpg",
+      teachersday: "assets/photos/fw-teachersday.jpg",
+    };
     const wheelLayer = el("div", "fortune-wheel-layer");
     wheelLayer.hidden = true;
     const wheelPointer = el("div", "fortune-wheel-pointer", "▼");
+    const wheelRingWrap = el("div", "fortune-wheel-ring-wrap");
     const wheelDisc = el("div", "fortune-wheel-disc");
-    const wheelIcons = ["🎁", "✨", "💖", "🍀", "🌟", "🎀"];
-    wheelIcons.forEach(function (ic, idx) {
+    const wheelSliceEls = [];
+    ["🎁", "✨", "💖", "🍀", "🌟", "🎀"].forEach(function (ic, idx) {
       const sp = el("span", "fortune-wheel-slice-ico", ic);
       sp.style.setProperty("--slice-deg", idx * 60 + 30 + "deg");
       wheelDisc.appendChild(sp);
+      wheelSliceEls.push(sp);
     });
     const wheelSpinBtn = el("button", "fortune-wheel-center-btn", "QUAY");
     wheelSpinBtn.type = "button";
+    wheelRingWrap.appendChild(wheelDisc);
+    wheelRingWrap.appendChild(wheelSpinBtn);
     wheelLayer.appendChild(wheelPointer);
-    wheelLayer.appendChild(wheelDisc);
-    wheelLayer.appendChild(wheelSpinBtn);
+    wheelLayer.appendChild(wheelRingWrap);
     stage.appendChild(wheelLayer);
     shell.appendChild(stage);
 
@@ -13915,7 +14289,21 @@
       const s = typeof activeSeasonMode !== "undefined" ? resolveSeasonName(activeSeasonMode) : "winter";
       return !!WHEEL_FORTUNE_SEASONS[s];
     }
+    function applyFortuneVisualTheme() {
+      const s = typeof activeSeasonMode !== "undefined" ? resolveSeasonName(activeSeasonMode) : "winter";
+      const bgUrl = FORTUNE_BACKDROP_MAP[s] || FORTUNE_BACKDROP_MAP.daily;
+      if (cardBgEl.getAttribute("data-ft-src") !== bgUrl) {
+        cardBgEl.setAttribute("data-ft-src", bgUrl);
+        cardBgEl.style.backgroundImage = 'url("' + bgUrl + '")';
+      }
+      stage.setAttribute("data-fortune-season", s);
+      const slices = WHEEL_THEME_SLICES[s];
+      if (slices && slices.length === wheelSliceEls.length) {
+        wheelSliceEls.forEach(function (elSlice, idx) { elSlice.textContent = slices[idx]; });
+      }
+    }
     function applyFortuneModeUI() {
+      applyFortuneVisualTheme();
       const useWheel = isWheelSeasonNow();
       if (useWheel) {
         scratchCanvas.hidden = true;
@@ -14071,20 +14459,21 @@
     }
 
     const FORTUNE_EMBLEM_MAP = {
-      winter: "assets/seasonal/emblem-noel.jpg",
-      newyear: "assets/seasonal/emblem-tet-xuan.jpg",
-      spring: "assets/seasonal/emblem-tet-xuan.jpg",
-      womensday: "assets/seasonal/emblem-hoa-hong.jpg",
-      hungkings: "assets/seasonal/emblem-trong-dong.jpg",
-      liberation: "assets/seasonal/emblem-vn-flag.jpg",
-      summer: "assets/seasonal/emblem-thieu-nhi.jpg",
-      gratitude: "assets/seasonal/emblem-hoa-sen.jpg",
-      national: "assets/seasonal/emblem-vn-flag.jpg",
-      autumn: "assets/seasonal/emblem-trung-thu.jpg",
-      vnwomen: "assets/seasonal/emblem-hoa-hong.jpg",
-      halloween: "assets/seasonal/emblem-halloween.jpg",
-      teachersday: "assets/seasonal/emblem-nha-giao.jpg",
-      culture: "assets/seasonal/emblem-trong-dong.jpg",
+      daily: "assets/photos/ft-daily.jpg",
+      winter: "assets/photos/ft-winter.jpg",
+      newyear: "assets/photos/fw-newyear.jpg",
+      spring: "assets/photos/ft-spring.jpg",
+      womensday: "assets/photos/ft-womensday.jpg",
+      hungkings: "assets/photos/fw-hungkings.jpg",
+      liberation: "assets/photos/fw-liberation.jpg",
+      summer: "assets/photos/ft-summer.jpg",
+      gratitude: "assets/photos/fw-gratitude.jpg",
+      national: "assets/photos/fw-national.jpg",
+      autumn: "assets/photos/ft-autumn.jpg",
+      vnwomen: "assets/photos/fw-vnwomen.jpg",
+      halloween: "assets/photos/ft-halloween.jpg",
+      teachersday: "assets/photos/fw-teachersday.jpg",
+      culture: "assets/photos/ft-culture.jpg",
     };
     const fortuneEmblemCache = {};
 
@@ -14218,6 +14607,7 @@
 
       const savedToday = getLoggedDailyFortuneEntry(curSeason);
       if (savedToday && savedToday.card) {
+        applyFortuneVisualTheme();
         // Tài khoản đã đăng nhập & đã rút quẻ/quay vòng hôm nay ở chủ đề này -> khóa gọn, hiện thẳng thẻ quẻ + Xem chi tiết / Chia sẻ!
         currentCard = savedToday.card;
         currentPhoto = savedToday.photo || "assets/photos/cover.jpg";
@@ -15140,6 +15530,7 @@
     cinemaTocBtn.addEventListener("click", function () {
       drawer.hidden = true;
       toggle.setAttribute("aria-expanded", "false");
+      syncBodyScrollLock();
       if (typeof window.__openHahaCinema === "function") {
         window.__openHahaCinema();
       }
@@ -15160,6 +15551,9 @@
       btn.addEventListener("click", function () {
         drawer.hidden = true;
         toggle.setAttribute("aria-expanded", "false");
+        // Mở khóa cuộn trước khi nhảy (không bật về vị trí cũ) để tuyệt đối không kẹt hay lệch vị trí
+        unlockScrollForNavigation();
+        highlightToc(item.id);
         smoothScrollTo(target);
         festiveAudio.playSparkle();
       });
@@ -15216,9 +15610,12 @@
       Object.keys(tocBtnById).forEach(function (k) {
         tocBtnById[k].classList.toggle("is-current", k === activeTocId);
       });
-      if (!drawer.hidden && typeof tocBtnById[activeTocId].scrollIntoView === "function") {
+      // CHỈ cuộn nội bộ bên trong #toc-list (tuyệt đối không gọi scrollIntoView gây lệch viewport trên mobile khi đang ở đáy trang!)
+      if (!drawer.hidden && list) {
         try {
-          tocBtnById[activeTocId].scrollIntoView({ behavior: "smooth", block: "center" });
+          const curBtn = tocBtnById[activeTocId];
+          const targetTop = Math.max(0, curBtn.offsetTop - list.clientHeight / 2 + curBtn.clientHeight / 2);
+          list.scrollTop = targetTop;
         } catch (e) { }
       }
     }
@@ -15655,10 +16052,10 @@
         eave.innerHTML = meta.roofSvg || "";
       }
 
-      // Gài thêm nhân vật/đồ trang trí nhỏ ở góc hộp tiêu biểu (riêng 1 ngày bình thường giữ tối giản, không gắn charm rườm rà)
+      // Gài thêm nhân vật/đồ trang trí nhỏ: riêng Hero đặt căn giữa cân đối bên dưới cụm nút ở TẤT CẢ 15 chủ đề
       if (card.classList.contains("hero-inner") || card.classList.contains("puzzle-card") || card.classList.contains("closing-card")) {
         let charm = card.querySelector(":scope > .seasonal-corner-charm");
-        if (seasonKey === "daily") {
+        if (seasonKey === "daily" && !card.classList.contains("hero-inner")) {
           if (charm) charm.remove();
         } else {
           if (!charm) {
@@ -15666,7 +16063,9 @@
             charm.setAttribute("aria-hidden", "true");
             card.appendChild(charm);
           }
-          if (Array.isArray(customAssets.cornerCharms) && customAssets.cornerCharms.length) {
+          if (seasonKey === "daily" && card.classList.contains("hero-inner")) {
+            charm.innerHTML = '<img src="assets/photos/daily-milestone-firsts.png" alt="" decoding="async">';
+          } else if (Array.isArray(customAssets.cornerCharms) && customAssets.cornerCharms.length) {
             const charmSrc = customAssets.cornerCharms[idx % customAssets.cornerCharms.length];
             charm.innerHTML = '<img src="' + charmSrc + '" alt="" decoding="async">';
           } else if (customAssets.cornerCharm) {
@@ -15708,6 +16107,27 @@
      KHO CÂU CHUYỆN, QUẺ NĂNG LƯỢNG, GỢI Ý & LỜI CHÚC RIÊNG THEO TỪNG CHỦ ĐỀ LỄ HỘI
      -------------------------------------------------------------------------- */
   const SEASON_STORY = {
+    daily: {
+      fortuneTitle: "Rút 1 quẻ Bình Minh An Lành từ Haha",
+      fortuneSubtitle: "Cào nhẹ lớp nhũ nắng mai để đón năng lượng tích cực & nụ cười ngọt ngào từ bé Haha nhé!",
+      fortuneFoilTitle: "🌅 Quẻ Nắng Mai Bình Yên 🌅",
+      foilFont: "'Quicksand', 'Be Vietnam Pro', sans-serif",
+      kissPrompt: "Gửi một cái thơm má bình yên đầu ngày tới thiên thần nhỏ Haha nhé!",
+      giftTag: "🌅 Món Quà Ngày Mới An Lành 🌅",
+      giftMsg: "Chúc cả nhà một ngày bình thường thật dịu dàng, khỏe mạnh, thuận lợi và luôn rộn tiếng cười trong veo bên bé Haha! ☀️",
+      giftToast: "🌅 Chào ngày mới an lành! Gửi ngàn năng lượng bình minh tới bé Haha ♥",
+      magicToast: "☀️ Một ngày bình yên rạng rỡ cùng nụ cười nắng mai của bé Haha ♥",
+      tickerBonus: "🌅 Chạm đúp màn hình để thả cánh lá nắng mai & lời chúc bình yên cùng bé Haha nhé",
+      letterParagraphs: null,
+      fortuneCards: [
+        { tag: "🌅 Quẻ Nắng Mai · Khởi Đầu Dịu Dàng", message: "Hôm nay là một ngày thật đẹp để mỉm cười nhẹ nhàng, uống ly nước ấm và ngắm má bánh bao của bé Haha!", luck: "An nhiên: 100% · Năng lượng: Nắng sớm" },
+        { tag: "🌿 Quẻ Chồi Non · Vững Vàng", message: "Mỗi ngày bình thường trôi qua êm ả bên gia đình chính là món quà quý giá nhất — chúc bạn mọi việc hôm nay đều trôi chảy!", luck: "Thuận lợi: 100% · Bình an: Trọn ngày" },
+        { tag: "☀️ Quẻ Ánh Nắng · Yêu Đời", message: "Dù hôm nay có hơi bận rộn, chỉ cần nhìn nụ cười tít mắt của Haha là bao mệt mỏi tan biến ngay lập tức!", luck: "Tích cực: 200% · Tiếng cười: Giòn tan" },
+        { tag: "🌼 Quẻ Hoa Đồng Nội · Ngọt Lành", message: "Chúc ông bà mạnh khỏe, bố mẹ hanh thông và hôm nay sẽ có một niềm vui nho nhỏ gõ cửa gia đình mình nhé!", luck: "May mắn: Đong đầy · Hạnh phúc: Dịu êm" },
+        { tag: "☁️ Quẻ Mây Trắng · Thảnh Thơi", message: "Hít một hơi thật sâu, thả lỏng vai và tận hưởng những điều giản dị ngọt ngào của ngày hôm nay nha!", luck: "Thư thái: 100% · Tâm trạng: Phơi phới" },
+        { tag: "💛 Quẻ Hạnh Phúc · Bình Yên", message: "Haha gửi bạn một cái ôm nắng sớm ấm áp — chúc cả ngày làm gì cũng suôn sẻ và tối về ngủ thật ngon giấc!", luck: "Suôn sẻ: Tuyệt đối · Ấm áp: 100%" },
+      ],
+    },
     winter: {
       fortuneTitle: "Rút 1 quẻ năng lượng từ Haha",
       fortuneSubtitle: "Dùng ngón tay cào nhẹ lớp nhũ vàng (hoặc bấm nút) để xem hôm nay Haha nhắn gì nhé!",
@@ -15748,8 +16168,8 @@
       ],
     },
     liberation: {
-      fortuneTitle: "Rút 1 quẻ Tự Hào & Hân Hoan 30/4",
-      fortuneSubtitle: "Cào nhẹ lớp nhũ sao vàng để nhận năng lượng rạng rỡ cho kỳ nghỉ đại lễ 30/4 · 1/5 nhé!",
+      fortuneTitle: "Vòng Quay Quà Đại Lễ 30/4 · 1/5",
+      fortuneSubtitle: "Bấm QUAY vòng quà Hòa Bình để nhận món quà tinh thần rạng rỡ ngày Đại Lễ từ Haha nhé!",
       fortuneFoilTitle: "★ Quẻ Rạng Rỡ Đại Lễ 30/4 ★",
       foilFont: "'Merriweather', Georgia, serif",
       kissPrompt: "Gửi một cái thơm má rộn ràng ngày hội non sông tới Haha nhé!",
@@ -15798,8 +16218,8 @@
       ],
     },
     gratitude: {
-      fortuneTitle: "Rút 1 quẻ Bình An & Tri Ân 27/7",
-      fortuneSubtitle: "Chạm nhẹ lớp nhũ sen hồng để gửi gắm lòng biết ơn và đón nhận lời chúc bình an sâu lắng.",
+      fortuneTitle: "Vòng Quay Hoa Sen Bình An 27/7",
+      fortuneSubtitle: "Bấm QUAY vòng quà Sen Hồng để đón nhận món quà tri ân & lời chúc bình an sâu lắng từ Haha.",
       fortuneFoilTitle: "🪷 Quẻ Sen Hồng Bình An 🪷",
       foilFont: "'Merriweather', Georgia, serif",
       kissPrompt: "Gửi một cái ôm dịu dàng và lời cầu chúc bình an tới Haha nhé!",
@@ -15823,8 +16243,8 @@
       ],
     },
     national: {
-      fortuneTitle: "Rút 1 quẻ Rạng Rỡ Quốc Khánh 2/9",
-      fortuneSubtitle: "Cào lớp nhũ đỏ sao vàng để đón lời chúc an vui mừng Tết Độc Lập 2/9 từ công dân nhí Haha!",
+      fortuneTitle: "Vòng Quay Quà Quốc Khánh 2/9",
+      fortuneSubtitle: "Bấm QUAY vòng quà Sao Vàng để nhận lời chúc Tết Độc Lập 2/9 rạng rỡ từ công dân nhí Haha!",
       fortuneFoilTitle: "★ Quẻ Tết Độc Lập 2/9 ★",
       foilFont: "'Merriweather', Georgia, serif",
       kissPrompt: "Gửi một cái thơm má mừng Tết Độc Lập 2/9 tới công dân nhí Haha nhé!",
@@ -15903,8 +16323,8 @@
       giftMsg: "Happy New Year! Chúc chàng trai nhỏ Haha và cả nhà một năm mới dồi dào sức khỏe, bình an và thật nhiều bước tiến rạng rỡ! 🎆",
       giftToast: "🎆 Happy New Year! Chúc gia đình Haha năm mới ngập tràn hạnh phúc! ♥",
       tickerBonus: "Chạm đúp bất kỳ đâu để thả pháo hoa vàng kim chào Năm Mới cùng bé Haha!",
-      fortuneTitle: "Quẻ Khởi Đầu Năm Mới Từ Haha",
-      fortuneSubtitle: "Cào lớp nhũ vàng năm mới để nhận lời chúc may mắn mở màn năm nay từ Haha!",
+      fortuneTitle: "Vòng Quay Quà Khởi Đầu Năm Mới 1/1",
+      fortuneSubtitle: "Bấm QUAY vòng pháo hoa Năm Mới để nhận món quà khai niên may mắn từ bé Haha nhé!",
       fortuneFoilTitle: "✦ Quẻ Năm Mới 01/01 ✦",
       foilFont: "'Playfair Display', Georgia, serif",
       letterParagraphs: [
@@ -15945,8 +16365,8 @@
       giftMsg: "Chúc mừng Ngày Phụ Nữ Việt Nam 20/10! Gửi trọn yêu thương, sức khỏe và ngàn nụ cười của Haha tới Mẹ Ngọc và hai Bà! 🌹",
       giftToast: "🌹 Chúc mừng ngày 20/10! Chúc Bà và Mẹ mãi rạng rỡ bên bé Haha! ♥",
       tickerBonus: "Chạm đúp bất kỳ đâu để thả ngàn cánh hoa hồng 20/10 yêu thương cùng bé Haha!",
-      fortuneTitle: "Quẻ Yêu Thương 20/10 Từ Haha",
-      fortuneSubtitle: "Cào lớp nhũ hoa hồng để nhận lời chúc 20/10 ngọt lịm từ bé Haha nhé!",
+      fortuneTitle: "Vòng Quay Quà Yêu Thương 20/10",
+      fortuneSubtitle: "Bấm QUAY vòng Hoa Hồng Nhung để nhận món quà 20/10 ngọt lịm từ bé Haha nhé!",
       fortuneFoilTitle: "✦ Quẻ Hoa Hồng 20/10 ✦",
       foilFont: "'Dancing Script', 'Playfair Display', cursive",
       letterParagraphs: [
@@ -15966,8 +16386,8 @@
       giftMsg: "Dù ai đi ngược về xuôi, nhớ ngày Giỗ Tổ mùng mười tháng ba — chúc gia đình Haha luôn sum vầy, bình an và thịnh vượng! 🏛️",
       giftToast: "🏛️ Mừng Giỗ Tổ Hùng Vương 10/3 ÂL — gửi bình an tới đại gia đình Haha! ♥",
       tickerBonus: "Chạm đúp bất kỳ đâu để thắp sáng ánh mặt trời Trống Đồng ngày Giỗ Tổ 10/3 ÂL!",
-      fortuneTitle: "Quẻ Lạc Hồng 10/3 ÂL Từ Haha",
-      fortuneSubtitle: "Cào nhẹ lớp nhũ trống đồng để nhận lời chúc cội nguồn bình an từ Haha!",
+      fortuneTitle: "Vòng Quay Quà Lạc Hồng 10/3 ÂL",
+      fortuneSubtitle: "Bấm QUAY vòng Trống Đồng Lạc Hồng để nhận món quà cội nguồn bình an từ Haha!",
       fortuneFoilTitle: "✦ Quẻ Giỗ Tổ 10/3 ÂL ✦",
       foilFont: "'Merriweather', Georgia, serif",
       letterParagraphs: [
@@ -16008,8 +16428,8 @@
       giftMsg: "Mừng Ngày Nhà Giáo Việt Nam 20/11! Chúc các thầy cô cùng ông bà, bố mẹ — những người thầy đầu đời của Haha — luôn mạnh khỏe và hạnh phúc! 📖",
       giftToast: "📖 Chúc mừng Ngày Nhà Giáo Việt Nam 20/11 thật ấm áp & ý nghĩa! ♥",
       tickerBonus: "Chạm đúp bất kỳ đâu để thả nắng vàng & hoa tri ân 20/11 cùng bé Haha!",
-      fortuneTitle: "Quẻ Tri Ân 20/11 Từ Haha",
-      fortuneSubtitle: "Cào lớp nhũ xanh lam để nhận bó hoa chúc mừng 20/11 thật ấm áp từ bé Haha!",
+      fortuneTitle: "Vòng Quay Quà Tri Ân 20/11",
+      fortuneSubtitle: "Bấm QUAY vòng Hoa Hướng Dương để nhận bó hoa tri ân 20/11 thật ấm áp từ bé Haha!",
       fortuneFoilTitle: "✦ Quẻ Tri Ân 20/11 ✦",
       foilFont: "'Playfair Display', Georgia, serif",
       letterParagraphs: [
@@ -17421,9 +17841,30 @@
         });
       }
 
-      // 1. Cập nhật khối thời tiết chính & 4 chỉ số
+      // 1. Cập nhật khối thời tiết chính & 4 chỉ số + Ảnh nền chìm Nano Banana theo thời tiết ngày đang chọn
+      const bgLayerEl = document.getElementById("weather-bg-layer");
+      const resolveWeatherBackdrop = function (wmoCode, isDayFlag) {
+        const c = Number(wmoCode);
+        if (isDayFlag === false && (isNaN(c) || c < 51)) return "assets/photos/wx-night.jpg";
+        if (c >= 95) return "assets/photos/wx-storm.jpg";
+        if ((c >= 51 && c <= 67) || (c >= 80 && c <= 86)) return "assets/photos/wx-rain.jpg";
+        if (c === 45 || c === 48) return "assets/photos/wx-fog.jpg";
+        if (c === 2 || c === 3) return "assets/photos/wx-cloudy.jpg";
+        return isDayFlag === false ? "assets/photos/wx-night.jpg" : "assets/photos/wx-sunny.jpg";
+      };
+      const applyWeatherBg = function (wmoCode, isDayFlag) {
+        if (!bgLayerEl) return;
+        const imgUrl = resolveWeatherBackdrop(wmoCode, isDayFlag);
+        if (bgLayerEl.getAttribute("data-wx-src") !== imgUrl) {
+          bgLayerEl.setAttribute("data-wx-src", imgUrl);
+          bgLayerEl.style.backgroundImage = 'url("' + imgUrl + '")';
+        }
+        bgLayerEl.classList.toggle("is-dark-wx", imgUrl.indexOf("wx-night") !== -1 || imgUrl.indexOf("wx-storm") !== -1);
+      };
+
       if (isToday && currentLive) {
         const w = decodeWmo(currentLive.weather_code, currentLive.is_day !== 0);
+        applyWeatherBg(currentLive.weather_code, currentLive.is_day !== 0);
         if (selectedBadgeEl) selectedBadgeEl.textContent = "Hôm nay · " + day.solarFull + " · Trực tiếp";
         if (mainIconEl) mainIconEl.textContent = w.icon;
         if (tempEl) tempEl.textContent = Math.round(currentLive.temperature_2m) + "°C";
@@ -17443,6 +17884,7 @@
         if (tipEl) tipEl.textContent = buildBabyTip(currentLive.temperature_2m, day.rainProb || 0, currentLive.weather_code, true);
       } else {
         const w = day.weatherCode !== null ? decodeWmo(day.weatherCode, true) : { icon: "🌤️", desc: "Đang tải dự báo..." };
+        applyWeatherBg(day.weatherCode !== null ? day.weatherCode : 1, true);
         const avgTemp =
           typeof day.tMax === "number" && typeof day.tMin === "number" ? (day.tMax + day.tMin) / 2 : null;
         if (selectedBadgeEl) {
@@ -17515,10 +17957,76 @@
       if (edgePeekTime) edgePeekTime.textContent = t.hhmm;
     }
 
-    function fetchWeather(city) {
+    const WEATHER_CACHE_KEY = "haha_weather_cache_v1";
+    function readWeatherCache(cityObj) {
+      try {
+        const raw = localStorage.getItem(WEATHER_CACHE_KEY);
+        if (!raw) return null;
+        const map = JSON.parse(raw) || {};
+        const key = String((cityObj && cityObj.name) || "default");
+        const entry = map[key];
+        if (!entry || !entry.data || !entry.data.current) return null;
+        // Cache hợp lệ tới 30 phút (và dùng dự phòng nếu mất mạng)
+        return entry;
+      } catch (e) { return null; }
+    }
+    function writeWeatherCache(cityObj, data) {
+      try {
+        const raw = localStorage.getItem(WEATHER_CACHE_KEY);
+        const map = (raw ? JSON.parse(raw) : {}) || {};
+        const key = String((cityObj && cityObj.name) || "default");
+        map[key] = { ts: Date.now(), data: data };
+        localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(map));
+      } catch (e) { }
+    }
+    function applyWeatherPayload(data, isCached) {
+      if (!data || !data.current) return;
+      currentLive = data.current;
+      const daily = data.daily || {};
+      const wNow = decodeWmo(currentLive.weather_code, currentLive.is_day !== 0);
+      latestIcon = wNow.icon;
+      latestTemp = currentLive.temperature_2m;
+
+      forecastDays = buildBaseCalendarDays();
+      if (Array.isArray(daily.time)) {
+        for (let i = 0; i < Math.min(forecastDays.length, daily.time.length); i += 1) {
+          forecastDays[i].weatherCode = daily.weather_code ? daily.weather_code[i] : null;
+          forecastDays[i].tMax = daily.temperature_2m_max ? daily.temperature_2m_max[i] : null;
+          forecastDays[i].tMin = daily.temperature_2m_min ? daily.temperature_2m_min[i] : null;
+          forecastDays[i].rainProb = daily.precipitation_probability_max ? daily.precipitation_probability_max[i] : 0;
+          forecastDays[i].windMax = daily.wind_speed_10m_max ? daily.wind_speed_10m_max[i] : null;
+          forecastDays[i].humMean = daily.relative_humidity_2m_mean ? daily.relative_humidity_2m_mean[i] : null;
+        }
+      }
+
+      renderForecastStrip();
+      selectForecastDay(selectedDayIdx, false);
+      renderUpcomingEvents();
+
+      if (updatedEl) {
+        const t = getVietnamTimeStrings();
+        updatedEl.textContent = (isCached ? "Đã lưu gần nhất · " : "Cập nhật " + t.hhmm + " · ") + "Open-Meteo 10 ngày";
+      }
+      try {
+        const isRainingNow = Number(currentLive.weather_code || 0) >= 51;
+        const windNow = Number(currentLive.wind_speed_10m || 0);
+        if (snowField && typeof snowField.setRealWeather === "function") {
+          snowField.setRealWeather(isRainingNow, windNow);
+        }
+        document.documentElement.setAttribute("data-weather-rain", isRainingNow ? "1" : "0");
+      } catch (e) { }
+      updateClockAndPeek();
+    }
+
+    function fetchWeather(city, retryAttempt) {
       activeCity = city || activeCity;
       if (cityLabelEl) cityLabelEl.textContent = activeCity.name;
-      if (descEl && !currentLive) descEl.textContent = "Đang cập nhật thời tiết 10 ngày...";
+      const cached = readWeatherCache(activeCity);
+      if (cached && !currentLive) {
+        applyWeatherPayload(cached.data, true);
+      } else if (descEl && !currentLive) {
+        descEl.textContent = "Đang cập nhật thời tiết 10 ngày...";
+      }
 
       const url =
         "https://api.open-meteo.com/v1/forecast?latitude=" +
@@ -17529,53 +18037,35 @@
         "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,relative_humidity_2m_mean" +
         "&timezone=Asia%2FHo_Chi_Minh&forecast_days=10";
 
-      fetch(url)
-        .then(function (r) { return r.json(); })
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timerId = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 8000) : null;
+
+      fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+        .then(function (r) {
+          if (!r || !r.ok) throw new Error("Weather HTTP " + (r ? r.status : 0));
+          return r.json();
+        })
         .then(function (data) {
+          if (timerId) clearTimeout(timerId);
           if (!data || !data.current) throw new Error("No weather data");
-          currentLive = data.current;
-          const daily = data.daily || {};
-          const wNow = decodeWmo(currentLive.weather_code, currentLive.is_day !== 0);
-          latestIcon = wNow.icon;
-          latestTemp = currentLive.temperature_2m;
-
-          forecastDays = buildBaseCalendarDays();
-          if (Array.isArray(daily.time)) {
-            for (let i = 0; i < Math.min(forecastDays.length, daily.time.length); i += 1) {
-              forecastDays[i].weatherCode = daily.weather_code ? daily.weather_code[i] : null;
-              forecastDays[i].tMax = daily.temperature_2m_max ? daily.temperature_2m_max[i] : null;
-              forecastDays[i].tMin = daily.temperature_2m_min ? daily.temperature_2m_min[i] : null;
-              forecastDays[i].rainProb = daily.precipitation_probability_max ? daily.precipitation_probability_max[i] : 0;
-              forecastDays[i].windMax = daily.wind_speed_10m_max ? daily.wind_speed_10m_max[i] : null;
-              forecastDays[i].humMean = daily.relative_humidity_2m_mean ? daily.relative_humidity_2m_mean[i] : null;
-            }
-          }
-
-          renderForecastStrip();
-          selectForecastDay(selectedDayIdx, false);
-          renderUpcomingEvents();
-
-          if (updatedEl) {
-            const t = getVietnamTimeStrings();
-            updatedEl.textContent = "Cập nhật " + t.hhmm + " · Open-Meteo 10 ngày";
-          }
-          // Nối dữ liệu thời tiết thật (mưa / gió) vào lớp khí quyển 60fps toàn trang
-          try {
-            const isRainingNow = Number(currentLive.weather_code || 0) >= 51;
-            const windNow = Number(currentLive.wind_speed_10m || 0);
-            if (snowField && typeof snowField.setRealWeather === "function") {
-              snowField.setRealWeather(isRainingNow, windNow);
-            }
-            document.documentElement.setAttribute("data-weather-rain", isRainingNow ? "1" : "0");
-          } catch (e) { }
-          updateClockAndPeek();
+          writeWeatherCache(activeCity, data);
+          applyWeatherPayload(data, false);
         })
         .catch(function () {
+          if (timerId) clearTimeout(timerId);
+          if (!retryAttempt) {
+            setTimeout(function () { fetchWeather(activeCity, 1); }, 1500);
+            return;
+          }
+          if (cached && cached.data) {
+            applyWeatherPayload(cached.data, true);
+            return;
+          }
           if (!forecastDays.length) forecastDays = buildBaseCalendarDays();
           renderForecastStrip();
           selectForecastDay(selectedDayIdx, false);
           renderUpcomingEvents();
-          if (descEl) descEl.textContent = "Lịch Âm Dương sẵn sàng (chưa có mạng)";
+          if (descEl && !currentLive) descEl.textContent = "Lịch Âm Dương sẵn sàng (bấm Làm mới khi có mạng)";
         });
     }
 
@@ -19201,6 +19691,104 @@
       ev.preventDefault();
       handleQuestion(inputEl.value);
     });
+
+    // Bong bóng AI chủ động gợi ý câu hỏi hay (2–3 lần/ngày, áp dụng đủ 15 chủ đề đúng chủ ngữ/vị ngữ nhân vật)
+    (function initProactiveAiBubble() {
+      const bubbleEl = document.getElementById("gemini-proactive-bubble");
+      if (!bubbleEl || !toggleBtn) return;
+      const STORE_KEY = "haha_ai_proactive_v1";
+      const MAX_PER_DAY = 3;
+      const MIN_GAP_MS = 3 * 60 * 1000;
+      const QUESTION_POOL = [
+        { tease: "Hôm nay bé Haha được bao nhiêu ngày tuổi rồi nhỉ?", q: "Bé Haha hôm nay được mấy tháng và bao nhiêu ngày tuổi rồi?" },
+        { tease: "Hỏi xem thời tiết hôm nay đưa Haha đi dạo có đẹp không nha?", q: "Thời tiết hôm nay cho bé Haha ra ngoài tắm nắng dạo chơi ổn không?" },
+        { tease: "Muốn nghe 1 câu chuyện ru ngủ siêu dịu dàng cho Haha không?", q: "Kể 1 câu chuyện ru ngủ ngắn thật dịu dàng cho bé Haha" },
+        { tease: "Cả nhà có muốn xem mẹo giúp bé 5–6 tháng tăng cân chuẩn WHO không?", q: "Bé 5–6 tháng tăng cân bao nhiêu là đạt chuẩn WHO và mẹo giúp bé bú đều?" },
+        { tease: "Để gợi ý 1 lời chúc thật ấm áp gửi tặng bé Haha nhé?", q: "Viết giúp 1 lời chúc thật ấm áp và ý nghĩa gửi tặng bé Haha" },
+        { tease: "Hôm nay Âm lịch ngày mấy, có giờ đẹp nào không nè?", q: "Hôm nay âm lịch là ngày mấy, thời tiết ra sao?" },
+        { tease: "Khám phá các bí mật ẩn thú vị trên trang web nhà Haha nhé?", q: "Trang web nhà Haha có những tính năng bí mật thú vị nào?" },
+        { tease: "Xem lịch ngủ và nhịp sinh hoạt giúp Haha ngủ sâu giấc nha?", q: "Lịch ngủ ngày và ngủ đêm chuẩn cho bé 5–6 tháng ngủ sâu" },
+        { tease: "Cùng xem bí quyết tăng chiều cao & bổ sung Vitamin D3 cho bé nhé?", q: "Bí quyết tăng chiều cao và bổ sung Vitamin D3 cho bé 5–6 tháng" },
+      ];
+      let hideTimer = null;
+      function getTodayKey() {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function loadQuota() {
+        const today = getTodayKey();
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          const obj = raw ? JSON.parse(raw) : null;
+          if (obj && obj.date === today) return obj;
+        } catch (e) { }
+        return { date: today, count: 0, shown: [], lastTs: 0 };
+      }
+      function saveQuota(qObj) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(qObj)); } catch (e) { }
+      }
+      function hideBubble() {
+        clearTimeout(hideTimer);
+        bubbleEl.classList.remove("is-visible");
+        setTimeout(function () {
+          if (!bubbleEl.classList.contains("is-visible")) bubbleEl.hidden = true;
+        }, 220);
+      }
+      function showProactivePrompt(forceDemo) {
+        if (!forceDemo) {
+          if (!modal.hidden || isBodyScrollLocked || document.hidden) return false;
+          const qObj = loadQuota();
+          if (qObj.count >= MAX_PER_DAY) return false;
+          if (qObj.lastTs && Date.now() - qObj.lastTs < MIN_GAP_MS) return false;
+        }
+        const qObj = loadQuota();
+        const avail = [];
+        for (let i = 0; i < QUESTION_POOL.length; i += 1) {
+          if ((qObj.shown || []).indexOf(i) === -1) avail.push(i);
+        }
+        const pickIdx = avail.length ? avail[Math.floor(Math.random() * avail.length)] : Math.floor(Math.random() * QUESTION_POOL.length);
+        const item = QUESTION_POOL[pickIdx];
+        const friend = getActiveFriend();
+        const selfPronoun = String(friend.pronoun || "em").split("/")[0].trim();
+        const capSelf = selfPronoun.charAt(0).toUpperCase() + selfPronoun.slice(1);
+        const leadText = capSelf + " " + friend.shortName + " gợi ý: " + item.tease;
+
+        bubbleEl.innerHTML = "";
+        const txtBtn = el("button", "gemini-proactive-btn", leadText);
+        txtBtn.type = "button";
+        txtBtn.addEventListener("click", function () {
+          hideBubble();
+          openModal(false);
+          setTimeout(function () { handleQuestion(item.q); }, 180);
+        });
+        const xBtn = el("button", "gemini-proactive-close", "×");
+        xBtn.type = "button";
+        xBtn.setAttribute("aria-label", "Ẩn gợi ý");
+        xBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          hideBubble();
+        });
+        bubbleEl.appendChild(txtBtn);
+        bubbleEl.appendChild(xBtn);
+        bubbleEl.hidden = false;
+        requestAnimationFrame(function () { bubbleEl.classList.add("is-visible"); });
+
+        if (!forceDemo) {
+          qObj.count = (qObj.count || 0) + 1;
+          qObj.lastTs = Date.now();
+          qObj.shown = (qObj.shown || []).concat([pickIdx]).slice(-QUESTION_POOL.length);
+          saveQuota(qObj);
+        }
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(hideBubble, 9500);
+        return true;
+      }
+
+      window.__hahaShowAiProactiveNow = function () { return showProactivePrompt(true); };
+      toggleBtn.addEventListener("click", hideBubble);
+      setTimeout(function () { showProactivePrompt(false); }, 18000);
+      setInterval(function () { showProactivePrompt(false); }, 4 * 60 * 1000);
+    })();
 
     function tryExecuteVoiceCommand(rawText) {
       const cmd = String(rawText || "").trim().toLowerCase();

@@ -18273,3 +18273,194 @@ html[data-season="newyear"] .haha-revisit-title {
   display: block;
   border: 1.5px solid rgba(255, 240, 196, 0.85);
 }
+
+/* ==========================================================================
+   NÂNG CẤP v20261221g — MỤC LỤC ỔN ĐỊNH ĐÁY TRANG · HERO CHARM CĂN GIỮA 15 CHỦ ĐỀ
+   · VÒNG QUAY CHỮ "QUAY" CHÍNH TÂM · ẢNH CHÌM THỜI TIẾT & THẺ QUẺ NANO BANANA · AI BUBBLE
+   ========================================================================== */
+
+/* 1. Mục lục nhanh (#toc-drawer): luôn nổi trên cùng, không transform animation kẹt khi mở từ đáy trang */
+.toc-drawer {
+  z-index: 9935 !important;
+  animation: none !important;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#toc-list {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 2. Khôi phục mái tuyết/hoa lên mép trên Hero & căn giữa tuyệt đối biểu tượng dưới cụm nút ở cả 15 chủ đề */
+.hero-inner {
+  padding-bottom: 24px !important;
+}
+.hero-inner > .seasonal-roof-eave {
+  position: absolute !important;
+  top: -12px !important;
+  left: 8px !important;
+  right: 8px !important;
+  z-index: 4 !important;
+}
+.hero-inner > .seasonal-corner-charm {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 16px auto 12px !important;
+  width: 46px !important;
+  height: 46px !important;
+  z-index: 3 !important;
+  animation: none !important;
+}
+html[data-season="daily"] .hero-inner > .seasonal-corner-charm {
+  display: flex !important;
+}
+
+/* 3. Vòng quay quà: bọc đĩa riêng để nút chữ "QUAY" căn chính tâm 50%/50% tuyệt đối */
+.fortune-wheel-ring-wrap {
+  position: relative;
+  width: 206px;
+  height: 206px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fortune-wheel-center-btn {
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  text-align: center !important;
+}
+
+/* 4. Ảnh nền chìm Nano Banana riêng từng chủ đề trong thẻ cào / quà vòng quay */
+.fortune-reveal-content {
+  position: relative;
+  overflow: hidden;
+}
+.fortune-reveal-content > *:not(.fortune-card-bg) {
+  position: relative;
+  z-index: 2;
+}
+.fortune-card-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.34;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.fortune-card-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 44%, rgba(255, 253, 248, 0.56) 0%, rgba(255, 250, 240, 0.18) 100%);
+}
+html[data-sky="night"] .fortune-card-bg {
+  opacity: 0.28;
+}
+html[data-sky="night"] .fortune-card-bg::after {
+  background: radial-gradient(circle at 50% 44%, rgba(16, 22, 34, 0.52) 0%, rgba(12, 18, 28, 0.22) 100%);
+}
+
+/* 5. Ảnh nền chìm Nano Banana theo thời tiết thực tế của ngày đang chọn trong bảng Thời tiết */
+.weather-drawer-panel {
+  position: relative;
+}
+.weather-bg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.30;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.weather-bg-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 253, 249, 0.58) 0%, rgba(247, 239, 224, 0.72) 100%);
+}
+.weather-bg-layer.is-dark-wx::after {
+  background: linear-gradient(180deg, rgba(255, 253, 249, 0.68) 0%, rgba(244, 236, 224, 0.80) 100%);
+}
+.weather-drawer-scroll {
+  position: relative;
+  z-index: 2;
+}
+
+/* 6. Bong bóng AI chủ động gợi ý câu hỏi (2–3 lần/ngày) gọn xinh cạnh nút AI */
+.gemini-proactive-bubble[hidden] {
+  display: none !important;
+}
+.gemini-proactive-bubble {
+  position: fixed;
+  top: calc(114px + max(env(safe-area-inset-top, 0px), var(--notch-top-shift, 0px)));
+  right: 66px;
+  z-index: 945;
+  max-width: min(238px, calc(100vw - 88px));
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 16px 16px 4px 16px;
+  background: rgba(255, 253, 248, 0.97);
+  border: 1.5px solid var(--gold-bright, #e6bd63);
+  box-shadow: 0 10px 26px rgba(19, 32, 26, 0.22);
+  color: var(--pine, #1e4635);
+  opacity: 0;
+  transform: translate3d(8px, 0, 0) scale(0.96);
+  transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gemini-proactive-bubble.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+html[data-sky="night"] .gemini-proactive-bubble {
+  background: rgba(22, 30, 44, 0.96);
+  color: #fff6dc;
+  border-color: #e2be6e;
+}
+.gemini-proactive-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.38;
+  color: inherit;
+  cursor: pointer;
+}
+.gemini-proactive-close {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(198, 155, 75, 0.18);
+  color: inherit;
+  font-size: 0.85rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}

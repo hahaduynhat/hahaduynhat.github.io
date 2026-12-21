@@ -4,7 +4,7 @@
    - Stale-While-Revalidate cho ảnh/icon/nhạc nhẹ -> Mở tức thì 0.1s, xem lại mượt cả khi mạng yếu!
    - Không can thiệp video .mp4 (tránh lỗi Range Request trên iOS Safari) và API ngoài (thời tiết, YouTube, AI).
    ========================================================================== */
-const CACHE_NAME = "haha-pwa-v20261221f";
+const CACHE_NAME = "haha-pwa-v20261221g";
 const CORE_PRECACHE = [
   "./",
   "./index.html",

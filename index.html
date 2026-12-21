@@ -37,7 +37,7 @@
 
   <link rel="preload" as="image" href="assets/photos/cover.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/photos/bg-christmas-soft.jpg">
-  <link rel="stylesheet" href="style.css?v=20261221f">
+  <link rel="stylesheet" href="style.css?v=20261221g">
 </head>
 
 <body class="is-page-loading">
@@ -319,6 +319,7 @@
   <aside id="weather-drawer" class="weather-drawer" aria-label="Thời tiết 10 ngày &amp; Lịch Âm Dương Việt Nam" hidden>
     <div class="weather-drawer-backdrop" data-weather-close></div>
     <div class="weather-drawer-panel">
+      <div id="weather-bg-layer" class="weather-bg-layer" aria-hidden="true"></div>
       <div class="weather-drawer-scroll">
         <div class="weather-panel-head">
           <div>
@@ -471,6 +472,7 @@
         d="M12 2C12.7 7.1 16.9 11.3 22 12C16.9 12.7 12.7 16.9 12 22C11.3 16.9 7.1 12.7 2 12C7.1 11.3 11.3 7.1 12 2Z" />
     </svg>
   </button>
+  <div id="gemini-proactive-bubble" class="gemini-proactive-bubble" role="status" aria-live="polite" hidden></div>
 
   <!-- Nút Cài App nhanh ngay dưới nút Gemini AI -->
   <button type="button" id="pwa-fab-toggle" class="pwa-fab-toggle" aria-haspopup="dialog" aria-expanded="false"
@@ -903,8 +905,8 @@
   <!-- Lớp sinh vật & bất ngờ tương tác ngẫu nhiên theo 14 dịp lễ (chỉ hiện ở trang chính / mục lục / thời tiết / nhạc, tự ẩn khi xem ảnh hoặc video) -->
   <div id="critter-layer" class="critter-layer" aria-hidden="true"></div>
 
-  <script src="content.js?v=20261221f" defer></script>
-  <script src="app.js?v=20261221f" defer></script>
+  <script src="content.js?v=20261221g" defer></script>
+  <script src="app.js?v=20261221g" defer></script>
 </body>
 
 </html>
