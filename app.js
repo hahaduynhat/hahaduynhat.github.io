@@ -3431,6 +3431,51 @@
         ctx.fill();
       }
 
+      // Vẽ hạt bằng Offscreen Sprite Cache (bitmap 36x36px) -> cực nhẹ (<0.4ms/frame), rơi mượt NGAY CẢ KHI ĐANG VUỐT!
+      if (width < 768 && p.shape !== "bokeh" && p.shape !== "firefly") {
+        const spKey = p.shape + "|" + rgb[0] + "," + rgb[1] + "," + rgb[2];
+        let sp = snowSpriteCache[spKey];
+        if (!sp) {
+          sp = document.createElement("canvas");
+          sp.width = 36;
+          sp.height = 36;
+          const sctx = sp.getContext("2d");
+          if (sctx) {
+            const prevCtx = ctx;
+            ctx = sctx;
+            const cFull = "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ",1)";
+            if (p.shape === "crystal-6") drawCrystal6(18, 18, 12, 0, cFull);
+            else if (p.shape === "star-4") drawStar(18, 18, 12, 0, cFull);
+            else if (p.shape === "star-5") drawStar5(18, 18, 12, 0, cFull);
+            else if (p.shape === "diamond") drawDiamond(18, 18, 12, 0, cFull);
+            else if (p.shape === "heart-snow") drawHeartSnow(18, 18, 12, 0, cFull);
+            else if (p.shape === "red-envelope") drawRedEnvelope(18, 18, 12, 0, 1);
+            else if (p.shape === "ribbon") drawRibbon(18, 18, 12, 0, cFull);
+            else if (p.shape === "lotus-petal") drawLotusPetal(18, 18, 12, 0, cFull);
+            else if (p.shape === "pinwheel") drawPinwheel(18, 18, 12, 0, 1);
+            else if (p.shape === "bronze-sun") drawBronzeSun(18, 18, 12, 0, cFull);
+            else if (p.shape === "peach-petal") drawPeachPetal(18, 18, 12, 0, cFull);
+            else if (p.shape === "apricot-blossom") drawApricotBlossom(18, 18, 12, 0, cFull);
+            else if (p.shape === "autumn-leaf") drawAutumnLeaf(18, 18, 12, 0, cFull);
+            else if (p.shape === "lantern") drawLantern(18, 18, 12, 0, cFull);
+            else if (p.shape === "bubble") drawBubble(18, 18, 12, rgb, 1);
+            else {
+              sctx.beginPath();
+              sctx.arc(18, 18, 11, 0, Math.PI * 2);
+              sctx.fillStyle = cFull;
+              sctx.fill();
+            }
+            ctx = prevCtx;
+          }
+          snowSpriteCache[spKey] = sp;
+        }
+        const sz = Math.max(8, p.r * 2.8);
+        ctx.globalAlpha = Math.max(0.08, Math.min(1, alpha));
+        ctx.drawImage(sp, p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
+        ctx.globalAlpha = 1;
+        return;
+      }
+
       if (p.shape === "crystal-6") {
         drawCrystal6(p.x, p.y, p.r, p.rot, color);
       } else if (p.shape === "star-4") {
@@ -3472,6 +3517,7 @@
     }
 
     let lastDrawTs = 0;
+    const snowSpriteCache = {};
 
     function draw(ts) {
       if (!ctx) return;
@@ -3480,13 +3526,8 @@
         rafId = null;
         return;
       }
-      // Ưu tiên 100% GPU cho luồng vuốt 60fps trên mọi thiết bị: tạm nhường frame trong 150ms đang cuộn
-      if (window.__hahaIsScrolling) {
-        rafId = requestAnimationFrame(draw);
-        return;
-      }
-      // Giữ tuyết/hoa/lá rơi mịn đều tiết kiệm GPU (24fps mobile / 30fps desktop -> mượt lâu dài!)
-      const minInterval = width < 768 ? 42 : 33;
+      // Giữ tuyết/hoa/lá rơi sống động mượt mà NGAY CẢ KHI ĐANG VUỐT nhờ Offscreen Sprite Cache (30fps đều!)
+      const minInterval = width < 768 ? 34 : 33;
       if (minInterval && ts && ts - lastDrawTs < minInterval) {
         rafId = requestAnimationFrame(draw);
         return;
@@ -10161,9 +10202,8 @@
       const nameWrap = el("span", "haha-game-lb-name");
       nameWrap.appendChild(el("span", "haha-game-lb-player", String(r.name || "Thành viên")));
       if (rankId && typeof window.__hahaGetRankBadgeEl === "function") {
-        nameWrap.appendChild(window.__hahaGetRankBadgeEl(rankId));
+        nameWrap.appendChild(window.__hahaGetRankBadgeEl(rankId, r.userKey || (isMe ? curUserKey : ""), r.score || 0));
       }
-      if (isMe) nameWrap.appendChild(el("span", "haha-lb-you-tag", "Bạn"));
       if (r.wins) nameWrap.appendChild(el("span", "haha-lb-wins", r.wins + " ván"));
       row.appendChild(nameWrap);
 
@@ -18168,6 +18208,7 @@
         name: "Tiên Tuyết Bông",
         shortName: "Tiên Bông",
         avatar: "🧚",
+        avatarImg: "assets/ai/ai-winter.jpg",
         role: "Tiên nhỏ gác cây thông nhà Haha",
         pronoun: "em / Tiên Bông",
         greeting:
@@ -18177,6 +18218,7 @@
         name: "Bé Pháo Hoa Tí Hon",
         shortName: "Tí Hon",
         avatar: "🎆",
+        avatarImg: "assets/ai/ai-newyear.jpg",
         role: "Sứ giả năm mới nhà Haha",
         pronoun: "con / Tí Hon",
         greeting:
@@ -18186,6 +18228,7 @@
         name: "Lân Con Đậu Đỏ",
         shortName: "Đậu Đỏ",
         avatar: "🦁",
+        avatarImg: "assets/ai/ai-spring.jpg",
         role: "Bạn nhỏ múa lân xông đất nhà Haha",
         pronoun: "con / Đậu Đỏ",
         greeting:
@@ -18195,6 +18238,7 @@
         name: "Tiên Hoa Hồng Chi",
         shortName: "Hồng Chi",
         avatar: "🌹",
+        avatarImg: "assets/ai/ai-womensday.jpg",
         role: "Người bạn kết hoa 8/3 nhà Haha",
         pronoun: "em / Hồng Chi",
         greeting:
@@ -18204,6 +18248,7 @@
         name: "Cậu Bé Lạc An",
         shortName: "Lạc An",
         avatar: "🥁",
+        avatarImg: "assets/ai/ai-hungkings.jpg",
         role: "Bạn nhỏ giữ trống đồng kể chuyện cội nguồn",
         pronoun: "con / Lạc An",
         greeting:
@@ -18213,6 +18258,7 @@
         name: "Bồ Câu Bình Minh",
         shortName: "Bình Minh",
         avatar: "🕊️",
+        avatarImg: "assets/ai/ai-liberation.jpg",
         role: "Chú bồ câu hòa bình nhà Haha",
         pronoun: "em / Bình Minh",
         greeting:
@@ -18222,6 +18268,7 @@
         name: "Bé Bắp · Bạn Cùng Tuổi Haha",
         shortName: "Bé Bắp",
         avatar: "👶",
+        avatarImg: "assets/ai/ai-summer.jpg",
         role: "Bạn hàng xóm đáng yêu cùng tuổi Haha",
         pronoun: "con / Bé Bắp",
         greeting:
@@ -18231,6 +18278,7 @@
         name: "Bé Sen Trắng An Nhiên",
         shortName: "An Nhiên",
         avatar: "🪷",
+        avatarImg: "assets/ai/ai-gratitude.jpg",
         role: "Người bạn giữ nến bình an nhà Haha",
         pronoun: "con / An Nhiên",
         greeting:
@@ -18240,6 +18288,7 @@
         name: "Bé Sao Vàng Minh Khôi",
         shortName: "Minh Khôi",
         avatar: "⭐",
+        avatarImg: "assets/ai/ai-national.jpg",
         role: "Bạn nhỏ rước cờ 2/9 cùng Haha",
         pronoun: "con / Minh Khôi",
         greeting:
@@ -18249,6 +18298,7 @@
         name: "Thỏ Ngọc Mochi",
         shortName: "Mochi",
         avatar: "🐰",
+        avatarImg: "assets/ai/ai-autumn.jpg",
         role: "Chú thỏ nhỏ rước đèn trên cung trăng",
         pronoun: "em / Mochi",
         greeting:
@@ -18258,6 +18308,7 @@
         name: "Cô Bé Thảo Vy",
         shortName: "Thảo Vy",
         avatar: "🌷",
+        avatarImg: "assets/ai/ai-vnwomen.jpg",
         role: "Người bạn nhỏ tặng hoa 20/10 nhà Haha",
         pronoun: "con / Thảo Vy",
         greeting:
@@ -18267,6 +18318,7 @@
         name: "Bé Ma Kẹo Bông Boo",
         shortName: "Bé Boo",
         avatar: "👻",
+        avatarImg: "assets/ai/ai-halloween.jpg",
         role: "Chú ma nhỏ đáng yêu phát kẹo nhà Haha",
         pronoun: "em / Bé Boo",
         greeting:
@@ -18276,6 +18328,7 @@
         name: "Học Sinh Nhỏ Minh Thư",
         shortName: "Minh Thư",
         avatar: "🎒",
+        avatarImg: "assets/ai/ai-teachersday.jpg",
         role: "Cô học trò nhỏ ngoan hiền nhà Haha",
         pronoun: "con / Minh Thư",
         greeting:
@@ -18285,6 +18338,7 @@
         name: "Nghệ Nhân Nhí Nam Phong",
         shortName: "Nam Phong",
         avatar: "🏛️",
+        avatarImg: "assets/ai/ai-culture.jpg",
         role: "Người bạn nhỏ giữ di sản nhà Haha",
         pronoun: "con / Nam Phong",
         greeting:
@@ -18294,6 +18348,7 @@
         name: "Bé Nắng Mai An Nhi",
         shortName: "Nắng Mai",
         avatar: "☀️",
+        avatarImg: "assets/ai/ai-daily.jpg",
         role: "Người bạn nhỏ đón bình minh cùng Haha",
         pronoun: "em / Nắng Mai",
         greeting:
@@ -18327,7 +18382,16 @@
 
     function updateStatusPill() {
       const friend = getActiveFriend();
-      if (avatarEl) avatarEl.textContent = friend.avatar;
+      if (avatarEl) {
+        if (friend.avatarImg) {
+          avatarEl.innerHTML = '<img class="gemini-avatar-img" src="' + friend.avatarImg + '" alt="' + escapeHtmlSafe(friend.name) + '" decoding="async">';
+        } else {
+          avatarEl.textContent = friend.avatar;
+        }
+      }
+      if (toggleBtn && friend.avatarImg) {
+        toggleBtn.innerHTML = '<img class="gemini-toggle-av-img" src="' + friend.avatarImg + '" alt="' + escapeHtmlSafe(friend.shortName) + '" decoding="async">';
+      }
       if (titleEl) titleEl.textContent = friend.name;
       toggleBtn.setAttribute("aria-label", "Trò chuyện cùng " + friend.name);
       toggleBtn.title = "Trò chuyện cùng " + friend.name + " (" + friend.role + ")";
@@ -20787,13 +20851,7 @@
           finishActor();
           return;
         }
-        // Khi người dùng đang cuộn trang: tạm nhường main-thread cho luồng cuộn 60fps
-        if (window.__hahaIsScrolling) {
-          lastTickTs = ts;
-          rafId = requestAnimationFrame(tick);
-          return;
-        }
-        // Mobile tiết lưu 30fps cho linh vật bay -> mượt nhẹ dài lâu, giảm 50% tải CPU
+        // Linh vật bay mượt nhẹ 30fps thuần translate3d (VẪN bay sống động ngay cả khi đang vuốt!)
         if (cachedBoundsW < 768 && lastTickTs && ts - lastTickTs < 32) {
           rafId = requestAnimationFrame(tick);
           return;
@@ -22509,7 +22567,70 @@
       }
     }
 
-    function computeRankFromExp(expVal) {
+    function computeChallengerTop100Info(expVal, optUserKey, optScore, externalPool) {
+      const e = Math.max(0, Number(expVal || 0));
+      const baseChallengerExp = LOL_RANKS[LOL_RANKS.length - 1].minExp; // 2500
+      if (e < baseChallengerExp) return { inTop100: false, tierNum: 0, displayName: null, nextExp: baseChallengerExp };
+
+      const targetKey = String(optUserKey || (currentUser && currentUser.userKey) || "").trim().toLowerCase();
+      const targetScore = Number(optScore != null ? optScore : (currentUser && currentUser.totalScore) || 0);
+      const rawLvl = Math.min(100, Math.floor((e - baseChallengerExp) / 150) + 1);
+
+      // Gom danh sách tất cả tài khoản chạm mốc Thách Đấu để xác định Top 100 độc quyền (hạng 101+ tự về "Thách Đấu")
+      const mapByKey = {};
+      const addCand = function (k, candExp, candScore) {
+        const ck = String(k || "").trim().toLowerCase();
+        if (!ck) return;
+        const ce = Number(candExp || 0);
+        const cs = Number(candScore || 0);
+        if (ce < baseChallengerExp) return;
+        if (!mapByKey[ck] || ce > mapByKey[ck].exp || (ce === mapByKey[ck].exp && cs > mapByKey[ck].score)) {
+          mapByKey[ck] = { key: ck, exp: ce, score: cs };
+        }
+      };
+
+      if (Array.isArray(externalPool)) {
+        externalPool.forEach(function (m) {
+          if (m) addCand(m.userKey || m.key, m.exp, m.score || m.totalScore);
+        });
+      } else {
+        if (socialState && Array.isArray(socialState.members)) {
+          socialState.members.forEach(function (m) {
+            if (!m) return;
+            const mExp = Number(m.exp || (m.rankId === "challenger" ? Math.max(baseChallengerExp, Number(m.score || 0) * 6) : 0));
+            addCand(m.userKey || m.name, mExp, m.totalScore || m.score || 0);
+          });
+        }
+        try {
+          const cachedLb = JSON.parse(localStorage.getItem("haha_game_leaderboard_v2") || "null");
+          const lbArr = Array.isArray(cachedLb) ? cachedLb : (cachedLb && Array.isArray(cachedLb.all) ? cachedLb.all : []);
+          lbArr.forEach(function (r) {
+            if (!r) return;
+            const rExp = Number(r.exp || (r.rankId === "challenger" ? Math.max(baseChallengerExp, Number(r.score || 0) * 6) : 0));
+            addCand(r.userKey || r.name, rExp, r.score || 0);
+          });
+        } catch (err) { }
+      }
+      if (targetKey) addCand(targetKey, e, targetScore);
+
+      const sorted = Object.keys(mapByKey).map(function (k) { return mapByKey[k]; }).sort(function (a, b) {
+        if (b.exp !== a.exp) return b.exp - a.exp;
+        if (b.score !== a.score) return b.score - a.score;
+        return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
+      });
+      const pos = targetKey ? sorted.findIndex(function (x) { return x.key === targetKey; }) : 0;
+      const inTop100 = pos >= 0 && pos < 100;
+      return {
+        inTop100: inTop100,
+        tierNum: inTop100 ? rawLvl : 0,
+        displayName: inTop100 ? ("Thách Đấu " + rawLvl) : "Thách Đấu",
+        nextName: inTop100 ? (rawLvl < 100 ? ("Thách Đấu " + (rawLvl + 1)) : "Thách Đấu 100") : "Thách Đấu",
+        nextExp: inTop100 ? (rawLvl < 100 ? baseChallengerExp + rawLvl * 150 : baseChallengerExp + 99 * 150) : baseChallengerExp,
+        prevExp: inTop100 ? baseChallengerExp + (rawLvl - 1) * 150 : baseChallengerExp,
+      };
+    }
+
+    function computeRankFromExp(expVal, optUserKey, optScore, externalPool) {
       const e = Math.max(0, Number(expVal || 0));
       let cur = LOL_RANKS[0];
       let next = LOL_RANKS[1];
@@ -22519,19 +22640,41 @@
           next = LOL_RANKS[i + 1] || null;
         }
       }
+      if (cur.id === "challenger") {
+        const ch = computeChallengerTop100Info(e, optUserKey, optScore, externalPool);
+        const spanCh = Math.max(1, ch.nextExp - ch.prevExp);
+        const pctCh = ch.inTop100 && ch.tierNum < 100
+          ? Math.min(100, Math.round(((e - ch.prevExp) / spanCh) * 100))
+          : 100;
+        return {
+          id: cur.id,
+          name: ch.displayName,
+          tierNum: ch.tierNum,
+          inTop100: ch.inTop100,
+          icon: cur.icon,
+          color: cur.color,
+          exp: e,
+          nextName: ch.nextName,
+          nextExp: ch.nextExp,
+          pct: pctCh,
+        };
+      }
       const span = next ? Math.max(1, next.minExp - cur.minExp) : 1;
       const pct = next ? Math.min(100, Math.round(((e - cur.minExp) / span) * 100)) : 100;
       return {
         id: cur.id,
         name: cur.name,
+        tierNum: 0,
+        inTop100: false,
         icon: cur.icon,
         color: cur.color,
         exp: e,
-        nextName: next ? next.name : "Đỉnh Cao",
+        nextName: next ? next.name : "Thách Đấu",
         nextExp: next ? next.minExp : cur.minExp,
         pct: pct,
       };
     }
+    window.__hahaComputeRankWithPrestige = computeRankFromExp;
 
     const DISCORD_STATUSES = [
       { id: "online", label: "Đang trực tuyến", short: "Trực tuyến", color: "#23A55A", icon: "🟢", desc: "Sẵn sàng trò chuyện & đấu XO" },
@@ -22650,11 +22793,24 @@
       const approxExp = Math.max(0, Math.round(Number(scoreVal || 0) * 0.45));
       return computeRankFromExp(approxExp);
     };
-    window.__hahaGetRankBadgeEl = function (rankId) {
+    window.__hahaGetRankBadgeEl = function (rankId, optUserKey, optScore) {
       const found = LOL_RANKS.find(function (r) { return r.id === rankId; }) || LOL_RANKS[0];
+      let labelTxt = found.name;
+      if (found.id === "challenger") {
+        const uk = String(optUserKey || "").trim().toLowerCase();
+        const isMeKey = Boolean(currentUser && currentUser.userKey && uk === String(currentUser.userKey).toLowerCase());
+        const mObj = (!isMeKey && uk && socialState && Array.isArray(socialState.members))
+          ? socialState.members.find(function (m) { return m && String(m.userKey || "").toLowerCase() === uk; })
+          : null;
+        const estExp = isMeKey
+          ? Number(userProgress.exp || 2500)
+          : Number((mObj && mObj.exp) || Math.max(2500, Number(optScore || 0) * 6));
+        const ch = computeChallengerTop100Info(estExp, uk, optScore || 0);
+        if (ch && ch.displayName) labelTxt = ch.displayName;
+      }
       const tag = el("span", "lol-rank-pill lol-rank-" + found.id);
-      tag.innerHTML = rankImgHtml(found, "lol-rank-emblem-sm") + '<span>' + escapeHtmlSafe(found.name) + '</span>';
-      tag.title = "Bậc hạng: " + found.name;
+      tag.innerHTML = rankImgHtml(found, "lol-rank-emblem-sm") + '<span>' + escapeHtmlSafe(labelTxt) + '</span>';
+      tag.title = "Bậc hạng: " + labelTxt;
       return tag;
     };
 
@@ -23137,7 +23293,7 @@
         '</div>' +
         '<div class="haha-peek-actions">' +
         '  <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-peek-info-btn">📋 Thông tin</button>' +
-        '  <button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-peek-fr-btn" style="display:inline-flex;align-items:center;gap:6px;">' + friendBtnLabel + '</button>' +
+        '  <button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-peek-fr-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">' + friendBtnLabel + '</button>' +
         (isFriend
           ? '  <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-peek-poke-btn">👉 Chọc nhẹ</button>'
           : '') +

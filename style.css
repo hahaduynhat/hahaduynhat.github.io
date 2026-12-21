@@ -17902,23 +17902,7 @@ html[data-sky="night"] .haha-revisit-title {
   transform: scale(0.95);
 }
 
-/* 13. ĐỘNG CƠ CUỘN SIÊU MƯỢT 60FPS CHUẨN IPHONE X & THIẾT BỊ YẾU */
-body.is-scrolling .hero-bulb,
-body.is-scrolling .hint-ticker-track,
-body.is-scrolling .hero-name-logo,
-body.is-scrolling .seasonal-corner-charm,
-body.is-scrolling .logo-seasonal-hat,
-body.is-scrolling .envelope-seal,
-body.is-scrolling .gift-visual,
-body.is-scrolling .gift-visual-3d,
-body.is-scrolling .envelope-cta::after,
-body.is-scrolling .hero-cta::after,
-body.is-scrolling .fortune-reveal-btn::after,
-body.is-scrolling .wishes-kiss-btn::after,
-body.is-scrolling .milestone-toggle-card::after {
-  animation-play-state: paused !important;
-}
-
+/* 13. Tối ưu 60fps chuẩn iPhone X nhưng VẪN GIỮ hoạt cảnh thuần GPU sống động khi vuốt */
 @media (max-width: 768px) {
   /* Tắt tuyệt đối GPU shader filter toàn màn hình & lớp ánh sáng động trên mobile -> giảm ~75% tải GPU khi cuộn! */
   body::before {
@@ -17980,8 +17964,6 @@ body.is-scrolling .milestone-toggle-card::after {
 .account-toggle.has-unread-notif {
   animation: accountNotifZoom 2.2s ease-in-out infinite !important;
 }
-body.is-scrolling .account-toggle,
-body.is-scrolling .account-toggle::before,
 body.haha-overlay-open .account-toggle,
 body.haha-overlay-open .account-toggle::before {
   animation-play-state: paused !important;
@@ -18066,9 +18048,124 @@ body.is-scrolling .gift-box-wrap.is-revisit-compact .gift-box-btn::before {
   overscroll-behavior: contain;
 }
 
-/* 5. Ngắt thêm các animation không thiết yếu khi đang cuộn để đạt 60fps tuyệt đối mọi nền tảng */
-body.is-scrolling .critter-mystery-orb,
-body.is-scrolling .playlist-orb,
-body.is-scrolling .playlist-fx-skin {
-  animation-play-state: paused !important;
+/* 5. Bổ sung v20261221e — Căn giữa Kết bạn, BXH 1 dòng & scale dòng của mình, Font 15 chủ đề, Logo HAHA & Avatar AI Ghibli */
+.haha-peek-actions .haha-mod-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 6px;
+}
+
+.haha-game-lb-list {
+  padding: 5px 6px !important;
+}
+.haha-game-lb-row.is-current-player {
+  transform: scale(1.028);
+  margin: 3px 2px;
+  position: relative;
+  z-index: 2;
+}
+#haha-leaderboard-modal .haha-mod-head {
+  align-items: center !important;
+  gap: 6px !important;
+}
+#haha-leaderboard-modal .haha-mod-head > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#haha-leaderboard-modal .haha-mod-title {
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: clamp(0.9rem, 3.6vw, 1.08rem) !important;
+  line-height: 1.24;
+}
+#haha-leaderboard-modal .haha-lb-head-actions {
+  margin-left: auto;
+  margin-right: -6px;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+#haha-leaderboard-modal .haha-lb-refresh-compact {
+  padding: 0 7px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  font-size: 0.68rem !important;
+}
+
+/* Màu chữ HAHA: 1 ngày bình thường về đúng xanh lá gốc · Giáng Sinh mang sắc băng tuyết mùa đông Noel */
+html[data-season="daily"] {
+  --logo-filter: none !important;
+  --font-heading: 'Mali', 'Be Vietnam Pro', system-ui, sans-serif;
+}
+html[data-season="daily"] .hero-name-logo {
+  filter: none !important;
+}
+html[data-season="winter"] {
+  --logo-filter: hue-rotate(64deg) saturate(1.35) brightness(1.12) contrast(1.04) !important;
+  --font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+html[data-season="winter"] .hero-name-logo {
+  filter: hue-rotate(64deg) saturate(1.35) brightness(1.12) contrast(1.04) !important;
+}
+
+/* Đồng bộ chuẩn --font-heading cho ĐỦ 15 chủ đề (đồng đều như chủ đề 1/6) */
+html[data-season="newyear"]     { --font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif; }
+html[data-season="spring"]      { --font-heading: 'Dancing Script', 'Playfair Display', cursive; }
+html[data-season="womensday"]   { --font-heading: 'Dancing Script', 'Playfair Display', cursive; }
+html[data-season="hungkings"]   { --font-heading: 'Merriweather', Georgia, 'Times New Roman', serif; }
+html[data-season="liberation"]  { --font-heading: 'Merriweather', Georgia, 'Times New Roman', serif; }
+html[data-season="summer"]      { --font-heading: 'Baloo 2', 'Be Vietnam Pro', system-ui, sans-serif; }
+html[data-season="gratitude"]   { --font-heading: 'Merriweather', Georgia, 'Times New Roman', serif; }
+html[data-season="national"]    { --font-heading: 'Merriweather', Georgia, 'Times New Roman', serif; }
+html[data-season="autumn"]      { --font-heading: 'Dancing Script', 'Playfair Display', cursive; }
+html[data-season="vnwomen"]     { --font-heading: 'Dancing Script', 'Playfair Display', cursive; }
+html[data-season="halloween"]   { --font-heading: 'Baloo 2', 'Be Vietnam Pro', system-ui, sans-serif; }
+html[data-season="teachersday"] { --font-heading: 'Mali', 'Be Vietnam Pro', system-ui, sans-serif; }
+html[data-season="culture"]     { --font-heading: 'Merriweather', Georgia, 'Times New Roman', serif; }
+
+.haha-revisit-title,
+.section-title,
+.chapter-title,
+.chapter-title-main,
+.closing-title,
+.gift-blessing-title,
+.haha-mod-title,
+.haha-notif-modern-title,
+.toc-drawer-title,
+.puzzle-title,
+.comment-box-title,
+.milestone-toggle-title,
+.wishes-cta-text,
+.envelope-title,
+.fortune-title {
+  font-family: var(--font-heading) !important;
+}
+html[data-season="spring"] .haha-revisit-title,
+html[data-season="autumn"] .haha-revisit-title,
+html[data-season="womensday"] .haha-revisit-title,
+html[data-season="vnwomen"] .haha-revisit-title {
+  font-size: 1.24rem !important;
+}
+
+/* Avatar AI Nano Banana Ghibli hiện đại cho 15 nhân vật theo chủ đề */
+.gemini-avatar {
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+.gemini-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+.gemini-toggle-av-img {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  border: 1.5px solid rgba(255, 240, 196, 0.85);
 }
