@@ -37,7 +37,7 @@
 
   <link rel="preload" as="image" href="assets/photos/cover.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/photos/bg-christmas-soft.jpg">
-  <link rel="stylesheet" href="style.css?v=20261221a">
+  <link rel="stylesheet" href="style.css?v=20261221b">
 </head>
 
 <body class="is-page-loading">
@@ -212,7 +212,14 @@
         </div>
         <span id="playlist-event-label" class="playlist-event-label">♫ Nhạc nền · 1 ngày bình thường</span>
       </div>
-      <div id="playlist-list" class="playlist-list" role="listbox" aria-label="Danh sách bài hát theo chủ đề"></div>
+      <button type="button" id="playlist-songs-trigger" class="playlist-songs-trigger" aria-expanded="false" aria-controls="playlist-list">
+        <span class="playlist-songs-trigger-left">
+          <span class="playlist-songs-trigger-ico" aria-hidden="true">♫</span>
+          <span id="playlist-songs-trigger-text" class="playlist-songs-trigger-text">Chọn bài hát (xổ danh sách)</span>
+        </span>
+        <span class="playlist-songs-trigger-chevron" aria-hidden="true">▾</span>
+      </button>
+      <div id="playlist-list" class="playlist-list is-dropdown-panel" role="listbox" aria-label="Danh sách bài hát theo chủ đề" hidden></div>
       <div class="playlist-footer">
         <span id="playlist-now-playing" class="playlist-now-playing">Đang chọn: Bình Minh Nhẹ Nhàng · Carefree</span>
         <button type="button" id="playlist-send-toggle" class="playlist-send-toggle" aria-expanded="false">
@@ -552,7 +559,7 @@
 
   <nav id="toc-drawer" class="toc-drawer" aria-label="Mục lục trang kỷ niệm Haha" hidden>
     <div class="toc-drawer-header">
-      <span class="toc-drawer-title">✦ Mục lục nhanh ✦</span>
+      <span class="toc-drawer-title">Mục lục nhanh</span>
       <button type="button" id="toc-close" class="toc-close" aria-label="Đóng mục lục"><svg viewBox="0 0 24 24"
           width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
           aria-hidden="true">
@@ -614,20 +621,20 @@
   <!-- Nút mũi tên đôi lướt nhanh lên đầu trang (đẩy lên trên nút Xuống từng mục) -->
   <button type="button" id="back-to-top-fab" class="back-to-top-fab" aria-label="Lướt nhanh lên đầu trang"
     title="Lên đầu trang" hidden>
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3"
       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="m17 11-5-5-5 5" />
-      <path d="m17 18-5-5-5 5" />
+      <path d="M17 11L12 6L7 11" />
+      <path d="M17 18L12 13L7 18" />
     </svg>
   </button>
 
   <!-- Nút mũi tên đôi nhảy nhanh xuống từng mục theo Mục lục chung (ẩn ở đầu trang, hiện từ mục 1 trở đi) -->
   <button type="button" id="next-section-fab" class="next-section-fab" aria-label="Xuống mục tiếp theo"
     title="Xuống mục tiếp theo" hidden>
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3"
       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="m7 6 5 5 5-5" />
-      <path d="m7 13 5 5 5-5" />
+      <path d="M7 6L12 11L17 6" />
+      <path d="M7 13L12 18L17 13" />
     </svg>
   </button>
 
@@ -886,11 +893,18 @@
     </div>
   </div>
 
+  <!-- Lớp vòng xoay chuyển mục / thu gọn nhẹ nhàng (thay thế cuộn vù vù trang) -->
+  <div id="haha-action-loader" class="haha-action-loader" aria-hidden="true" hidden>
+    <div class="haha-action-loader-pill">
+      <span class="haha-action-loader-ring" aria-hidden="true"></span>
+    </div>
+  </div>
+
   <!-- Lớp sinh vật & bất ngờ tương tác ngẫu nhiên theo 14 dịp lễ (chỉ hiện ở trang chính / mục lục / thời tiết / nhạc, tự ẩn khi xem ảnh hoặc video) -->
   <div id="critter-layer" class="critter-layer" aria-hidden="true"></div>
 
-  <script src="content.js?v=20261221a" defer></script>
-  <script src="app.js?v=20261221a" defer></script>
+  <script src="content.js?v=20261221b" defer></script>
+  <script src="app.js?v=20261221b" defer></script>
 </body>
 
 </html>

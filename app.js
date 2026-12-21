@@ -254,12 +254,92 @@
     return wrap;
   }
 
+  // Vòng xoay loading mini gọn nhẹ thay cho cuộn trang vù vù (tự tắt tối đa 420ms -> không bao giờ kẹt!)
+  const __hahaLoaderCtrl = (function () {
+    let safetyTimer = null;
+    let hideTimer = null;
+    let stepTimer = null;
+    function clearAll() {
+      clearTimeout(safetyTimer);
+      clearTimeout(hideTimer);
+      clearTimeout(stepTimer);
+      safetyTimer = hideTimer = stepTimer = null;
+    }
+    function hideNow() {
+      clearAll();
+      const elL = document.getElementById("haha-action-loader");
+      if (!elL) return;
+      elL.classList.remove("is-shown");
+      elL.hidden = true;
+    }
+    function navigate(targetOrY, opts) {
+      const o = opts || {};
+      const offset = typeof o.offset === "number" ? o.offset : 58;
+      const computeY = function () {
+        if (typeof targetOrY === "number" && isFinite(targetOrY)) return Math.max(0, Math.round(targetOrY));
+        if (targetOrY && typeof targetOrY.getBoundingClientRect === "function") {
+          return Math.max(0, Math.round((window.scrollY || 0) + targetOrY.getBoundingClientRect().top - offset));
+        }
+        return 0;
+      };
+      const elL = document.getElementById("haha-action-loader");
+      if (!elL || prefersReducedMotion) {
+        try { window.scrollTo({ top: computeY(), left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, computeY()); }
+        if (typeof o.onDone === "function") o.onDone();
+        return;
+      }
+      clearAll();
+      elL.hidden = false;
+      requestAnimationFrame(function () { elL.classList.add("is-shown"); });
+      stepTimer = setTimeout(function () {
+        const y = computeY();
+        try { window.scrollTo({ top: y, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, y); }
+        if (typeof o.onDone === "function") { try { o.onDone(); } catch (e) { } }
+        hideTimer = setTimeout(function () {
+          elL.classList.remove("is-shown");
+          setTimeout(function () {
+            if (!elL.classList.contains("is-shown")) elL.hidden = true;
+          }, 150);
+        }, 90);
+      }, 95);
+      safetyTimer = setTimeout(hideNow, 420);
+    }
+    return { navigate: navigate, hideNow: hideNow };
+  })();
+  window.__hahaNavigateWithLoader = __hahaLoaderCtrl.navigate;
+
+  // Bắt chạm tức thì 0ms kể cả khi đang cuộn quán tính trên iPhone X (chống trùng sự kiện click 340ms)
+  window.__hahaBindFastTap = function (node, handler) {
+    if (!node || typeof handler !== "function") return;
+    let sx = 0, sy = 0, downTs = 0, lastFireTs = 0;
+    const fire = function (ev) {
+      const now = Date.now();
+      if (now - lastFireTs < 340) return;
+      lastFireTs = now;
+      handler(ev);
+    };
+    node.addEventListener("pointerdown", function (ev) {
+      if (ev.pointerType === "mouse" && ev.button !== 0) return;
+      sx = ev.clientX || 0;
+      sy = ev.clientY || 0;
+      downTs = Date.now();
+    }, { passive: true });
+    node.addEventListener("pointerup", function (ev) {
+      if (ev.pointerType === "mouse") return;
+      const dx = Math.abs((ev.clientX || 0) - sx);
+      const dy = Math.abs((ev.clientY || 0) - sy);
+      if (dx <= 12 && dy <= 12 && (Date.now() - downTs) < 480) {
+        fire(ev);
+      }
+    }, { passive: true });
+    node.addEventListener("click", function (ev) {
+      fire(ev);
+    });
+  };
+
   function smoothScrollTo(targetEl) {
     if (!targetEl) return;
-    targetEl.scrollIntoView({
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-      block: "start",
-    });
+    __hahaLoaderCtrl.navigate(targetEl, { offset: 16 });
   }
 
   /* --------------------------------------------------------------------------
@@ -5550,6 +5630,52 @@
       syncBodyScrollLock();
     }
 
+    const PHOTO_CMT_CACHE_KEY = "haha_photo_cmt_cache_v1";
+    const photoCmtCounts = {};
+    const photoCmtBadgeEls = {};
+
+    function readLocalPhotoCmts(pk) {
+      try {
+        const all = JSON.parse(localStorage.getItem(PHOTO_CMT_CACHE_KEY) || "{}");
+        return Array.isArray(all[pk]) ? all[pk] : [];
+      } catch (e) { return []; }
+    }
+    function saveLocalPhotoCmt(pk, entry) {
+      try {
+        const all = JSON.parse(localStorage.getItem(PHOTO_CMT_CACHE_KEY) || "{}");
+        const arr = Array.isArray(all[pk]) ? all[pk] : [];
+        arr.unshift(entry);
+        all[pk] = arr.slice(0, 40);
+        localStorage.setItem(PHOTO_CMT_CACHE_KEY, JSON.stringify(all));
+      } catch (e) { }
+    }
+    function getPhotoCommentCount(pk) {
+      const localLen = readLocalPhotoCmts(pk).length;
+      const srvLen = Number(photoCmtCounts[pk] || 0);
+      return Math.max(localLen, srvLen);
+    }
+    function syncPhotoCommentBadgeUI(pk, knownCount) {
+      if (typeof knownCount === "number" && isFinite(knownCount)) {
+        photoCmtCounts[pk] = Math.max(Number(photoCmtCounts[pk] || 0), knownCount);
+      }
+      const cnt = getPhotoCommentCount(pk);
+      const list = photoCmtBadgeEls[pk] || [];
+      list.forEach(function (elB) {
+        if (!elB || !elB.isConnected) return;
+        if (elB.classList.contains("lb-comment-count-badge")) {
+          elB.textContent = String(cnt);
+          elB.hidden = false;
+        } else {
+          elB.textContent = "💬 " + cnt;
+        }
+      });
+    }
+    function registerPhotoCmtBadge(pk, elB) {
+      if (!photoCmtBadgeEls[pk]) photoCmtBadgeEls[pk] = [];
+      photoCmtBadgeEls[pk].push(elB);
+      syncPhotoCommentBadgeUI(pk);
+    }
+
     function openPhotoCommentsModal(photoKey) {
       let modal = document.getElementById("haha-photo-cmt-modal");
       if (!modal) {
@@ -5562,11 +5688,12 @@
           '<div class="haha-mod-backdrop"></div>' +
           '<div class="haha-mod-card haha-photo-cmt-card">' +
           '  <div class="haha-mod-head">' +
-          '    <div><h3 class="haha-mod-title">💬 Bình luận về ảnh này</h3></div>' +
+          '    <div><h3 class="haha-mod-title" id="haha-photo-cmt-title">💬 Bình luận về ảnh này</h3></div>' +
           '    <button type="button" class="haha-mod-close" aria-label="Đóng"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
           '  </div>' +
           '  <div class="haha-lb-comment-list" id="haha-photo-cmt-list"></div>' +
           '  <form class="haha-mod-form" id="haha-photo-cmt-form">' +
+          '    <input type="text" id="haha-photo-cmt-guest-name" maxlength="40" placeholder="Tên của bạn (khách chưa đăng nhập)" class="haha-mod-input" hidden>' +
           '    <input type="text" id="haha-photo-cmt-input" maxlength="260" required placeholder="Viết bình luận dễ thương cho tấm ảnh này..." class="haha-mod-input">' +
           '    <div class="haha-mod-actions">' +
           '      <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-photo-cmt-submit">Gửi bình luận</button>' +
@@ -5583,26 +5710,19 @@
       }
       modal.dataset.activePhotoKey = photoKey;
       const listHost = modal.querySelector("#haha-photo-cmt-list");
+      const titleEl = modal.querySelector("#haha-photo-cmt-title");
       const form = modal.querySelector("#haha-photo-cmt-form");
+      const guestNameIn = modal.querySelector("#haha-photo-cmt-guest-name");
       const input = modal.querySelector("#haha-photo-cmt-input");
       const submitBtn = modal.querySelector("#haha-photo-cmt-submit");
 
-      const PHOTO_CMT_CACHE_KEY = "haha_photo_cmt_cache_v1";
-      function readLocalPhotoCmts(pk) {
-        try {
-          const all = JSON.parse(localStorage.getItem(PHOTO_CMT_CACHE_KEY) || "{}");
-          return Array.isArray(all[pk]) ? all[pk] : [];
-        } catch (e) { return []; }
+      const curLoggedU = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
+      if (guestNameIn) {
+        const isLoggedNow = Boolean(curLoggedU && curLoggedU.userKey);
+        guestNameIn.hidden = isLoggedNow;
+        guestNameIn.required = !isLoggedNow;
       }
-      function saveLocalPhotoCmt(pk, entry) {
-        try {
-          const all = JSON.parse(localStorage.getItem(PHOTO_CMT_CACHE_KEY) || "{}");
-          const arr = Array.isArray(all[pk]) ? all[pk] : [];
-          arr.unshift(entry);
-          all[pk] = arr.slice(0, 40);
-          localStorage.setItem(PHOTO_CMT_CACHE_KEY, JSON.stringify(all));
-        } catch (e) {}
-      }
+
       function mergePhotoComments(serverArr, localArr) {
         const seen = new Set();
         const out = [];
@@ -5618,20 +5738,67 @@
         return out;
       }
 
+      function buildPhotoCmtRow(c) {
+        const metaInfo = typeof window.__hahaResolveMemberMeta === "function"
+          ? window.__hahaResolveMemberMeta({ userKey: c.userKey || "", name: c.author || "", avatar: c.avatar || "", rankId: c.rankId || "" })
+          : null;
+        const isMember = Boolean(metaInfo && metaInfo.userKey);
+        const isSelf = Boolean(metaInfo && metaInfo.isSelf);
+        const item = el("div", "haha-lb-comment-item is-member-row" + (isMember && !isSelf ? " is-clickable-member" : ""));
+        const avWrap = document.createElement("div");
+        avWrap.className = "haha-cmt-av-wrap" + (isMember && metaInfo.rankId ? (" lol-frame-" + metaInfo.rankId) : "");
+        const avSrc = (metaInfo && metaInfo.avatar) || c.avatar || "";
+        if (avSrc) {
+          avWrap.innerHTML = '<img class="haha-cmt-av-img" src="' + escapeHtmlSafe(avSrc) + '" referrerpolicy="no-referrer" alt="">' +
+            (isMember && metaInfo.dotHtml ? metaInfo.dotHtml : "");
+        } else {
+          const initCh = String(c.author || "N").trim().charAt(0).toUpperCase() || "N";
+          avWrap.innerHTML = '<span>' + escapeHtmlSafe(initCh) + '</span>' + (isMember && metaInfo.dotHtml ? metaInfo.dotHtml : "");
+        }
+        const bodyDiv = el("div", "haha-lb-comment-body");
+        const meta = el("div", "haha-lb-comment-meta");
+        const authorSpan = el("span", "haha-lb-comment-author");
+        authorSpan.innerHTML = escapeHtmlSafe(c.author || "Người thân") +
+          (isMember && metaInfo.rankIcon ? '<img class="haha-cmt-rank-img" src="' + escapeHtmlSafe(metaInfo.rankIcon) + '" alt="' + escapeHtmlSafe(metaInfo.rankName || "") + '" title="Bậc ' + escapeHtmlSafe(metaInfo.rankName || "") + '">' : "");
+        meta.appendChild(authorSpan);
+        meta.appendChild(el("span", "haha-lb-comment-time", c.time || ""));
+        bodyDiv.appendChild(meta);
+        bodyDiv.appendChild(el("p", "haha-lb-comment-text", c.text || ""));
+        item.appendChild(avWrap);
+        item.appendChild(bodyDiv);
+        if (isMember && !isSelf) {
+          item.setAttribute("role", "button");
+          item.tabIndex = 0;
+          item.title = "Xem thông tin & kết bạn với " + (c.author || "thành viên");
+          const openPeek = function () {
+            if (typeof window.__hahaOpenMemberPeek === "function") {
+              window.__hahaOpenMemberPeek({
+                userKey: metaInfo.userKey,
+                name: c.author || metaInfo.name,
+                avatar: avSrc,
+                rankId: metaInfo.rankId,
+              });
+            }
+          };
+          item.addEventListener("click", openPeek);
+          item.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openPeek(); }
+          });
+        }
+        return item;
+      }
+
       function renderPhotoComments(arr) {
         listHost.innerHTML = "";
+        const cnt = Array.isArray(arr) ? arr.length : 0;
+        syncPhotoCommentBadgeUI(photoKey, cnt);
+        if (titleEl) titleEl.textContent = "💬 Bình luận ảnh (" + cnt + ")";
         if (!arr || !arr.length) {
           listHost.appendChild(el("p", "haha-mod-sub", "Chưa có bình luận nào — hãy mở lời khen Haha đầu tiên nhé ♥"));
           return;
         }
         arr.forEach(function (c) {
-          const item = el("div", "haha-lb-comment-item");
-          const meta = el("div", "haha-lb-comment-meta");
-          meta.appendChild(el("span", "haha-lb-comment-author", c.author || "Người thân"));
-          meta.appendChild(el("span", "haha-lb-comment-time", c.time || ""));
-          item.appendChild(meta);
-          item.appendChild(el("p", "haha-lb-comment-text", c.text || ""));
-          listHost.appendChild(item);
+          listHost.appendChild(buildPhotoCmtRow(c));
         });
       }
 
@@ -5664,26 +5831,32 @@
         const txt = input.value.trim();
         if (!txt) return;
         const curU = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
-        const author = (curU && curU.name) ? curU.name : "Người thân";
+        const isLogged = Boolean(curU && curU.userKey);
+        const guestTyped = guestNameIn ? guestNameIn.value.trim() : "";
+        const author = isLogged ? (curU.name || "Thành viên") : (guestTyped || "Người thân");
         const pKey = modal.dataset.activePhotoKey;
         const nowD = new Date();
         const nowStr =
           nowD.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) +
           " · " +
           String(nowD.getDate()).padStart(2, "0") + "/" + String(nowD.getMonth() + 1).padStart(2, "0");
-        const newEntry = { author: author, text: txt, time: nowStr };
+        const newEntry = {
+          author: author,
+          userKey: isLogged ? curU.userKey : "",
+          avatar: isLogged ? (curU.avatar || "") : "",
+          rankId: isLogged ? (curU.rankId || "") : "",
+          text: txt,
+          time: nowStr,
+        };
         input.value = "";
         saveLocalPhotoCmt(pKey, newEntry);
         const emptyMsg = listHost.querySelector(".haha-mod-sub");
         if (emptyMsg) emptyMsg.remove();
-        const item = el("div", "haha-lb-comment-item");
-        const meta = el("div", "haha-lb-comment-meta");
-        meta.appendChild(el("span", "haha-lb-comment-author", author));
-        meta.appendChild(el("span", "haha-lb-comment-time", nowStr));
-        item.appendChild(meta);
-        item.appendChild(el("p", "haha-lb-comment-text", txt));
-        listHost.insertBefore(item, listHost.firstChild);
+        listHost.insertBefore(buildPhotoCmtRow(newEntry), listHost.firstChild);
         listHost.scrollTop = 0;
+        const newCount = listHost.querySelectorAll(".haha-lb-comment-item").length;
+        syncPhotoCommentBadgeUI(pKey, newCount);
+        if (titleEl) titleEl.textContent = "💬 Bình luận ảnh (" + newCount + ")";
 
         if (apiUrl && typeof fetch === "function") {
           submitBtn.disabled = true;
@@ -5694,6 +5867,9 @@
               type: "photo_comment_submit",
               photoKey: pKey,
               author: author,
+              userKey: newEntry.userKey,
+              avatar: newEntry.avatar,
+              rankId: newEntry.rankId,
               text: txt,
               time: nowStr,
             }),
@@ -5895,10 +6071,21 @@
         }, 180);
       });
 
+      const cardCmtBtn = el("button", "photo-cmt-card-btn", "💬 " + getPhotoCommentCount(key));
+      cardCmtBtn.type = "button";
+      cardCmtBtn.setAttribute("aria-label", "Xem & viết bình luận cho ảnh này");
+      cardCmtBtn.title = "Bình luận ảnh này";
+      cardCmtBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        openPhotoCommentsModal(key);
+      });
+      registerPhotoCmtBadge(key, cardCmtBtn);
+
       left.appendChild(tray);
       left.appendChild(triggerBtn);
       left.appendChild(moreBtn);
       bar.appendChild(left);
+      bar.appendChild(cardCmtBtn);
       bar.appendChild(summary);
 
       if (!subscribers[key]) subscribers[key] = [];
@@ -5934,9 +6121,13 @@
         containerEl.appendChild(sumEl);
       }
 
-      const cmtBtn = el("button", "lb-comment-trigger", "💬 Bình luận");
+      const cmtBtn = el("button", "lb-comment-trigger");
       cmtBtn.type = "button";
       cmtBtn.setAttribute("aria-label", "Bình luận riêng cho ảnh này");
+      cmtBtn.appendChild(document.createTextNode("💬 Bình luận"));
+      const lbCmtCntBadge = el("span", "lb-comment-count-badge", String(getPhotoCommentCount(key)));
+      cmtBtn.appendChild(lbCmtCntBadge);
+      registerPhotoCmtBadge(key, lbCmtCntBadge);
       cmtBtn.addEventListener("click", function (ev) {
         ev.stopPropagation();
         openPhotoCommentsModal(key);
@@ -7069,7 +7260,17 @@
       const isRevisit = typeof window.__hahaHasCollectedItem === "function" && window.__hahaHasCollectedItem(curS, "letter");
       envelope.classList.toggle("is-revisit-compact", isRevisit);
       stage.classList.toggle("is-revisit-compact", isRevisit);
-      ctaEl.textContent = isRevisit ? "📖 Đọc lại bức thư" : "✦ Chạm để mở lá thư ✦";
+      section.classList.toggle("is-revisit-section", isRevisit);
+      if (isRevisit) {
+        ctaEl.innerHTML =
+          '<img class="haha-revisit-ico" src="assets/photos/revisit-letter.png" alt="" decoding="async">' +
+          '<span class="haha-revisit-text-col">' +
+          '  <span class="haha-revisit-title">Đọc lại bức thư</span>' +
+          '  <span class="haha-revisit-sub">Chạm để mở lại lời nhắn gia đình ›</span>' +
+          '</span>';
+      } else {
+        ctaEl.textContent = "✦ Chạm để mở lá thư ✦";
+      }
     }
 
     // Nội dung tờ thư (chỉ lật ra sau khi mở phong bì) + luồng ánh sáng phép thuật
@@ -7132,11 +7333,9 @@
     card.appendChild(sig);
 
     function scrollLetterTop() {
-      requestAnimationFrame(function () {
-        const rect = card.getBoundingClientRect();
-        const targetY = Math.max(0, window.scrollY + rect.top - 58);
-        window.scrollTo({ top: targetY, behavior: prefersReducedMotion ? "auto" : "smooth" });
-      });
+      if (typeof window.__hahaNavigateWithLoader === "function") {
+        window.__hahaNavigateWithLoader(card, { offset: 58 });
+      }
     }
 
     let isOpened = false;
@@ -7447,9 +7646,15 @@
           const isOpenedAlready = giftWrap.classList.contains("is-opened");
           const isRevisit = typeof window.__hahaHasCollectedItem === "function" && window.__hahaHasCollectedItem(curS, "gift");
           giftWrap.classList.toggle("is-revisit-compact", isRevisit);
+          article.classList.toggle("is-gift-revisit-done", isRevisit);
           if (!isOpenedAlready) {
             if (isRevisit) {
-              giftLabel.textContent = "🎬 Xem lại quà";
+              giftLabel.innerHTML =
+                '<img class="haha-revisit-ico" src="assets/photos/revisit-gift.png" alt="" decoding="async">' +
+                '<span class="haha-revisit-text-col">' +
+                '  <span class="haha-revisit-title">Xem lại quà</span>' +
+                '  <span class="haha-revisit-sub">Chạm để ngắm lại hộp quà đặc biệt ›</span>' +
+                '</span>';
             } else {
               const gCh = SEASON_GIFT_CHAPTER[curS] || SEASON_GIFT_CHAPTER.winter;
               giftLabel.textContent = (gCh && gCh.btnLabel) || "Chạm để mở hộp quà bí mật ✦";
@@ -8940,14 +9145,10 @@
         showWish(wishIdx);
         restartWishTimer();
         if (wasExpanded && scrollBackToHeader) {
-          requestAnimationFrame(function () {
-            const target = section.querySelector(".section-header") || sliderShell;
-            const r = target.getBoundingClientRect();
-            window.scrollTo({
-              top: Math.max(0, window.scrollY + r.top - 58),
-              behavior: prefersReducedMotion ? "auto" : "smooth",
-            });
-          });
+          const target = section.querySelector(".section-header") || sliderShell;
+          if (typeof window.__hahaNavigateWithLoader === "function") {
+            window.__hahaNavigateWithLoader(target, { offset: 58 });
+          }
         }
       }
     }
@@ -9021,12 +9222,38 @@
     commentBox.appendChild(cHeader);
 
     const form = el("form", "comment-form");
+    const wishIdentityPill = el("div", "haha-wish-identity-pill");
+    wishIdentityPill.hidden = true;
     const nameInput = document.createElement("input");
     nameInput.type = "text";
     nameInput.className = "comment-input";
     nameInput.placeholder = "Tên của bạn (ví dụ: Cô Lan, Chú Minh, Ông nội...)";
     nameInput.maxLength = 50;
     nameInput.setAttribute("aria-label", "Tên người gửi lời nhắn");
+
+    function syncWishAuthorFormUI() {
+      const curU = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
+      const isLogged = Boolean(curU && curU.userKey);
+      if (isLogged) {
+        nameInput.hidden = true;
+        nameInput.required = false;
+        const mMeta = typeof window.__hahaResolveMemberMeta === "function"
+          ? window.__hahaResolveMemberMeta({ userKey: curU.userKey, name: curU.name, avatar: curU.avatar, rankId: curU.rankId })
+          : null;
+        const avHtml = curU.avatar
+          ? '<img class="haha-cmt-av-img" src="' + escapeHtmlSafe(curU.avatar) + '" referrerpolicy="no-referrer" alt="">'
+          : '<span>' + escapeHtmlSafe(String(curU.name || "T").charAt(0).toUpperCase()) + '</span>';
+        wishIdentityPill.innerHTML =
+          '<span class="haha-cmt-av-wrap' + (mMeta && mMeta.rankId ? (' lol-frame-' + mMeta.rankId) : '') + '">' + avHtml + (mMeta && mMeta.dotHtml ? mMeta.dotHtml : '') + '</span>' +
+          '<span style="font-size:0.84rem;font-weight:700;color:var(--pine,#1e4635);">Gửi với tên: <b>' + escapeHtmlSafe(curU.name || "Thành viên") + '</b>' +
+          (mMeta && mMeta.rankIcon ? '<img class="haha-cmt-rank-img" src="' + escapeHtmlSafe(mMeta.rankIcon) + '" alt="">' : '') + '</span>';
+        wishIdentityPill.hidden = false;
+      } else {
+        wishIdentityPill.hidden = true;
+        nameInput.hidden = false;
+        nameInput.required = true;
+      }
+    }
 
     const msgInput = document.createElement("textarea");
     msgInput.className = "comment-textarea";
@@ -9049,13 +9276,23 @@
     submitBtn.type = "submit";
     formFooter.appendChild(submitBtn);
 
+    form.appendChild(wishIdentityPill);
     form.appendChild(nameInput);
     form.appendChild(msgInput);
     form.appendChild(formFooter);
     commentBox.appendChild(form);
 
-    const feed = el("div", "comment-feed");
+    const feed = el("div", "comment-feed is-scrollable-feed");
     commentBox.appendChild(feed);
+    const loadMoreBtn = el("button", "comment-load-more-btn", "▾ Xem thêm lời nhắn");
+    loadMoreBtn.type = "button";
+    loadMoreBtn.hidden = true;
+    commentBox.appendChild(loadMoreBtn);
+    let visibleWishesLimit = 6;
+    loadMoreBtn.addEventListener("click", function () {
+      visibleWishesLimit += 10;
+      renderCommentFeed();
+    });
 
     const STORAGE_KEY = "haha_5m_family_comments";
     let comments = [];
@@ -9084,27 +9321,39 @@
       feed.innerHTML = "";
       cCount.textContent = comments.length + " lời nhắn";
       if (!comments.length) {
+        loadMoreBtn.hidden = true;
         feed.appendChild(
           el("p", "comment-empty", "Hãy là người đầu tiên viết lời nhắn yêu thương cho Haha nhé ♥")
         );
         return;
       }
-      comments.forEach(function (c) {
-        const item = el("div", "comment-item");
-        if (c.avatar) {
-          const avImg = document.createElement("img");
-          avImg.className = "comment-avatar";
-          avImg.src = c.avatar;
-          avImg.alt = c.author || "Thành viên";
-          avImg.style.objectFit = "cover";
-          item.appendChild(avImg);
+      const sliceArr = comments.slice(0, visibleWishesLimit);
+      sliceArr.forEach(function (c) {
+        const isGuestEntry = !c.userKey && (!c.provider || c.provider === "guest") && !c.avatar;
+        const mMeta = (!isGuestEntry && typeof window.__hahaResolveMemberMeta === "function")
+          ? window.__hahaResolveMemberMeta({ userKey: c.userKey || "", name: c.author || "", avatar: c.avatar || "", rankId: c.rankId || "", email: c.email || "" })
+          : null;
+        const isMember = Boolean(mMeta && mMeta.userKey);
+        const isSelf = Boolean(mMeta && mMeta.isSelf);
+        const item = el("div", "comment-item" + (isMember && !isSelf ? " is-clickable-member" : ""));
+
+        const avWrap = document.createElement("div");
+        avWrap.className = "haha-cmt-av-wrap" + (isMember && mMeta.rankId ? (" lol-frame-" + mMeta.rankId) : "");
+        const avSrc = (mMeta && mMeta.avatar) || c.avatar || "";
+        if (avSrc) {
+          avWrap.innerHTML = '<img class="haha-cmt-av-img" src="' + escapeHtmlSafe(avSrc) + '" referrerpolicy="no-referrer" alt="">' +
+            (isMember && mMeta.dotHtml ? mMeta.dotHtml : "");
         } else {
           const initial = String(c.author || "H").trim().charAt(0).toUpperCase() || "H";
-          item.appendChild(el("div", "comment-avatar", initial));
+          avWrap.innerHTML = '<span>' + escapeHtmlSafe(initial) + '</span>' + (isMember && mMeta.dotHtml ? mMeta.dotHtml : "");
         }
+        item.appendChild(avWrap);
+
         const content = el("div", "comment-content");
         const meta = el("div", "comment-meta");
-        const authorSpan = el("span", "comment-author", c.author || "Người thân của Haha");
+        const authorSpan = el("span", "comment-author");
+        authorSpan.innerHTML = escapeHtmlSafe(c.author || "Người thân của Haha") +
+          (isMember && mMeta.rankIcon ? '<img class="haha-cmt-rank-img" src="' + escapeHtmlSafe(mMeta.rankIcon) + '" alt="' + escapeHtmlSafe(mMeta.rankName || "") + '" title="Bậc ' + escapeHtmlSafe(mMeta.rankName || "") + '">' : "");
         if (c.provider === "google" || c.provider === "facebook") {
           const b = el("span", "comment-user-badge", c.provider === "google" ? "✓ Google" : "✓ Facebook");
           authorSpan.appendChild(b);
@@ -9120,8 +9369,34 @@
           content.appendChild(el("p", "comment-text", c.text));
         }
         item.appendChild(content);
+
+        if (isMember && !isSelf) {
+          item.setAttribute("role", "button");
+          item.tabIndex = 0;
+          item.title = "Xem thông tin & kết bạn với " + (c.author || "thành viên");
+          const openPeek = function () {
+            if (typeof window.__hahaOpenMemberPeek === "function") {
+              window.__hahaOpenMemberPeek({
+                userKey: mMeta.userKey,
+                name: c.author || mMeta.name,
+                avatar: avSrc,
+                rankId: mMeta.rankId,
+              });
+            }
+          };
+          item.addEventListener("click", openPeek);
+          item.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openPeek(); }
+          });
+        }
         feed.appendChild(item);
       });
+      if (comments.length > visibleWishesLimit) {
+        loadMoreBtn.hidden = false;
+        loadMoreBtn.textContent = "▾ Xem thêm lời nhắn (" + (comments.length - visibleWishesLimit) + " lời nữa)";
+      } else {
+        loadMoreBtn.hidden = true;
+      }
     }
 
     function syncCommentsFromCloud(forceRefresh) {
@@ -9169,24 +9444,28 @@
     window.__hahaRefreshComments = syncCommentsFromCloud;
     setTimeout(syncCommentsFromCloud, 420);
 
-    // Tự điền tên người gửi nếu khách đã đăng nhập tài khoản cá nhân
-    window.addEventListener("haha:user-changed", function (ev) {
-      const u = ev && ev.detail ? ev.detail : null;
-      if (u && u.name && !nameInput.value.trim()) {
-        nameInput.value = u.name;
-      }
+    // Tự ẩn ô tên & đồng bộ danh tính nếu khách đã đăng nhập tài khoản cá nhân
+    window.addEventListener("haha:user-changed", function () {
+      syncWishAuthorFormUI();
+      renderCommentFeed();
     });
+    setTimeout(syncWishAuthorFormUI, 80);
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       const text = msgInput.value.trim();
       if (!text) return;
       const curUser = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
-      const author = nameInput.value.trim() || (curUser && curUser.name) || "Người thân của Haha";
+      const isLoggedNow = Boolean(curUser && curUser.userKey);
+      const author = isLoggedNow
+        ? (curUser.name || "Thành viên")
+        : (nameInput.value.trim() || "Người thân của Haha");
       const entry = {
         type: "comment_submit",
         id: "cmt-" + Date.now() + "-" + Math.floor(Math.random() * 10000),
         author: author,
+        userKey: isLoggedNow ? curUser.userKey : "",
+        rankId: isLoggedNow ? (curUser.rankId || "") : "",
         email: (curUser && curUser.email) || "",
         avatar: (curUser && curUser.avatar) || "",
         provider: (curUser && curUser.provider) || "guest",
@@ -9406,21 +9685,25 @@
     shell.appendChild(board);
 
     const actions = el("div", "puzzle-actions puzzle-icon-dock");
-    function makeIconBtn(iconChar, shortLabel, titleText, extraClass) {
+    function makeIconBtn(iconSrcOrChar, shortLabel, titleText, extraClass) {
       const btn = el("button", "puzzle-btn puzzle-icon-btn" + (extraClass ? " " + extraClass : ""));
       btn.type = "button";
       btn.setAttribute("aria-label", titleText);
       btn.title = titleText;
+      const isImg = typeof iconSrcOrChar === "string" && iconSrcOrChar.indexOf(".png") !== -1;
+      const icoInner = isImg
+        ? '<img class="puzzle-ico-img" src="' + iconSrcOrChar + '" alt="" decoding="async">'
+        : iconSrcOrChar;
       btn.innerHTML =
-        '<span class="puzzle-ico" aria-hidden="true">' + iconChar + '</span>' +
+        '<span class="puzzle-ico" aria-hidden="true">' + icoInner + '</span>' +
         '<span class="puzzle-lbl">' + shortLabel + '</span>';
       return btn;
     }
-    const previewBtn = makeIconBtn("👁", "Mẫu", "Xem ảnh mẫu");
-    const shuffleBtn = makeIconBtn("↻", "Xáo", "Xáo lại / Chơi lại");
-    const nextPhotoBtn = makeIconBtn("🖼", "Ảnh", "Đổi ảnh khác");
-    const solveBtn = makeIconBtn("✦", "Gợi ý", "Xếp giúp (3 lần free)", "puzzle-btn-magic");
-    const lbToggleBtn = makeIconBtn("🏆", "Kỷ lục", "Xem Bảng Xếp Hạng");
+    const previewBtn = makeIconBtn("assets/game/ui-preview.png", "Mẫu", "Xem ảnh mẫu");
+    const shuffleBtn = makeIconBtn("assets/game/ui-shuffle.png", "Xáo", "Xáo lại / Chơi lại");
+    const nextPhotoBtn = makeIconBtn("assets/game/ui-photo.png", "Ảnh", "Đổi ảnh khác");
+    const solveBtn = makeIconBtn("assets/game/ui-hint.png", "Gợi ý", "Xếp giúp (3 lần free)", "puzzle-btn-magic");
+    const lbToggleBtn = makeIconBtn("assets/game/ui-trophy.png", "Kỷ lục", "Xem Bảng Xếp Hạng");
     actions.appendChild(previewBtn);
     actions.appendChild(shuffleBtn);
     if (imagePool.length > 1) {
@@ -10295,8 +10578,8 @@
       '</div>' +
       '<div class="haha-arena-diff-bar">' +
       '  <span class="haha-diff-label">Độ khó:</span>' +
-      '  <button type="button" class="haha-diff-btn is-active" data-diff="easy">🌱 Dễ</button>' +
-      '  <button type="button" class="haha-diff-btn" data-diff="hard">🔥 Khó (×1.5 đ)</button>' +
+      '  <button type="button" class="haha-diff-btn is-active" data-diff="easy"><img class="haha-diff-ico-img" src="assets/game/ui-easy.png" alt=""><span>Dễ</span></button>' +
+      '  <button type="button" class="haha-diff-btn" data-diff="hard"><img class="haha-diff-ico-img" src="assets/game/ui-hard.png" alt=""><span>Khó (×1.5 đ)</span></button>' +
       '</div>' +
       '<div class="haha-arena-body" id="haha-arena-body"></div>' +
       '<div class="haha-arena-lb-drawer" id="haha-arena-lb-drawer" hidden>' +
@@ -12861,10 +13144,11 @@
       const pos = getEventCoords(event, topBtn);
       spawnSnowBurst(pos.x, pos.y, 14);
       festiveAudio.playSparkle();
-      window.scrollTo({
-        top: 0,
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-      });
+      if (typeof window.__hahaNavigateWithLoader === "function") {
+        window.__hahaNavigateWithLoader(0, { offset: 0 });
+      } else {
+        window.scrollTo(0, 0);
+      }
     });
     card.appendChild(topBtn);
 
@@ -12975,6 +13259,23 @@
     const eventLabelEl = document.getElementById("playlist-event-label");
     const scopeCurrentLabelEl = document.getElementById("song-scope-current-label");
     const scopeAllRadio = document.getElementById("song-scope-all");
+    const songsTriggerBtn = document.getElementById("playlist-songs-trigger");
+    const songsTriggerTextEl = document.getElementById("playlist-songs-trigger-text");
+
+    function setSongsDropdownOpen(open) {
+      const willOpen = Boolean(open);
+      listEl.hidden = !willOpen;
+      if (songsTriggerBtn) {
+        songsTriggerBtn.classList.toggle("is-open", willOpen);
+        songsTriggerBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      }
+    }
+    if (songsTriggerBtn) {
+      songsTriggerBtn.addEventListener("click", function () {
+        hapticTap(6);
+        setSongsDropdownOpen(listEl.hidden);
+      });
+    }
 
     function trackMatchesSeason(track, seasonKey) {
       if (track.isContributed) {
@@ -13011,6 +13312,12 @@
         allTracks.forEach(function (track, idx) {
           if (idx === 0) visibleEntries.push({ track: track, idx: idx });
         });
+      }
+
+      if (songsTriggerTextEl) {
+        const curEntry = visibleEntries.find(function (e) { return e.idx === activeIdx; }) || visibleEntries[0];
+        const curTitle = curEntry && curEntry.track ? curEntry.track.title : "Chọn bài hát";
+        songsTriggerTextEl.textContent = curTitle + " (" + visibleEntries.length + " bài)";
       }
 
       visibleEntries.forEach(function (entry) {
@@ -13228,6 +13535,7 @@
         closeTimer = null;
       }
       if (typeof setSendSongModeFn === "function") setSendSongModeFn(false);
+      setSongsDropdownOpen(false);
       renderList();
       modal.hidden = false;
       syncBodyScrollLock();
@@ -13591,7 +13899,7 @@
     redrawBtn.type = "button";
     redrawBtn.hidden = true;
 
-    const dailyLockNoteEl = el("p", "fortune-daily-lock-note", "✦ Bạn đã rút quẻ chủ đề này hôm nay · Làm mới lúc 00:00 ngày mai");
+    const dailyLockNoteEl = el("p", "fortune-daily-lock-note", "");
     dailyLockNoteEl.hidden = true;
 
     actions.appendChild(quickRevealBtn);
@@ -13864,7 +14172,7 @@
         detailCardBtn.hidden = false;
         saveCardBtn.hidden = false;
         redrawBtn.hidden = true;
-        dailyLockNoteEl.hidden = false;
+        dailyLockNoteEl.hidden = true;
         stage.classList.add("is-daily-locked");
         return;
       }
@@ -13951,7 +14259,7 @@
         '<h4 class="haha-fd-title">Lời nhắn hôm nay · ' + escapeHtmlSafe(sMeta.label || curS) + '</h4>' +
         '<p class="haha-fd-msg">“' + escapeHtmlSafe(currentCard.message || "") + '”</p>' +
         '<p class="haha-fd-luck">' + escapeHtmlSafe(currentCard.luck || "") + '</p>' +
-        '<p class="haha-fd-reset">✦ Mỗi tài khoản được rút 1 quẻ/ngày ở mỗi chủ đề · Làm mới lúc 00:00</p>';
+        '<p class="haha-fd-reset">✦ Làm mới lúc 00:00 ngày mai</p>';
       dm.hidden = false;
       syncBodyScrollLock();
     }
@@ -13971,7 +14279,7 @@
         detailCardBtn.hidden = false;
         saveCardBtn.hidden = false;
         redrawBtn.hidden = true;
-        dailyLockNoteEl.hidden = false;
+        dailyLockNoteEl.hidden = true;
         stage.classList.add("is-daily-locked");
       } else {
         scratchCanvas.classList.add("is-cleared");
@@ -14257,25 +14565,20 @@
     badgesBody.appendChild(badgeFoot);
 
     function scrollSectionToTop(elNode, highlightBtn, isCollapsing) {
-      // Ép trình duyệt cập nhật chiều cao ngay sau khi thu gọn/mở rộng rồi chủ động kéo tiêu đề vào đúng tầm nhìn thoải mái!
       void elNode.offsetHeight;
-      const runScroll = function () {
-        const r = elNode.getBoundingClientRect();
-        const padTop = isCollapsing ? Math.max(92, Math.round(window.innerHeight * 0.16)) : 64;
-        const targetY = Math.max(0, Math.round(window.scrollY + r.top - padTop));
-        window.scrollTo({ top: targetY, behavior: prefersReducedMotion ? "auto" : "smooth" });
-      };
-      requestAnimationFrame(function () {
-        requestAnimationFrame(runScroll);
-      });
-      if (isCollapsing) {
-        setTimeout(runScroll, 110);
-        if (highlightBtn) {
-          highlightBtn.classList.remove("is-just-collapsed");
-          void highlightBtn.offsetWidth;
-          highlightBtn.classList.add("is-just-collapsed");
-          setTimeout(function () { highlightBtn.classList.remove("is-just-collapsed"); }, 900);
-        }
+      const padTop = isCollapsing ? Math.max(92, Math.round(window.innerHeight * 0.16)) : 64;
+      if (typeof window.__hahaNavigateWithLoader === "function") {
+        window.__hahaNavigateWithLoader(elNode, {
+          offset: padTop,
+          onDone: function () {
+            if (isCollapsing && highlightBtn) {
+              highlightBtn.classList.remove("is-just-collapsed");
+              void highlightBtn.offsetWidth;
+              highlightBtn.classList.add("is-just-collapsed");
+              setTimeout(function () { highlightBtn.classList.remove("is-just-collapsed"); }, 900);
+            }
+          },
+        });
       }
     }
 
@@ -14302,6 +14605,11 @@
 
     function syncMilestone3DIcons() {
       const s = resolveSeasonName(activeSeasonMode);
+      if (s === "daily") {
+        badgeIconBox.innerHTML = '<img src="assets/photos/daily-milestone-firsts.png" alt="" decoding="async">';
+        growthIconBox.innerHTML = '<img src="assets/photos/daily-milestone-growth.png" alt="" decoding="async">';
+        return;
+      }
       const custom = typeof CONFIG !== "undefined" && CONFIG.seasonalAssets && CONFIG.seasonalAssets[s];
       const rawPool = custom && Array.isArray(custom.cornerCharms) && custom.cornerCharms.length
         ? custom.cornerCharms
@@ -14683,18 +14991,24 @@
       });
     }
 
-    btn.addEventListener("click", function (ev) {
+    const onTopFabTap = function (ev) {
       const pos = getEventCoords(ev, btn);
       spawnSnowBurst(pos.x, pos.y, 12);
       festiveAudio.playSparkle();
-      window.scrollTo({
-        top: 0,
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-      });
-    });
+      if (typeof window.__hahaNavigateWithLoader === "function") {
+        window.__hahaNavigateWithLoader(0, { offset: 0 });
+      } else {
+        window.scrollTo(0, 0);
+      }
+    };
+    if (typeof window.__hahaBindFastTap === "function") {
+      window.__hahaBindFastTap(btn, onTopFabTap);
+    } else {
+      btn.addEventListener("click", onTopFabTap);
+    }
 
     if (nextBtn) {
-      nextBtn.addEventListener("click", function (ev) {
+      const onNextFabTap = function (ev) {
         hapticTap(8);
         const pos = getEventCoords(ev, nextBtn);
         spawnSnowBurst(pos.x, pos.y, 10);
@@ -14712,13 +15026,19 @@
         }
         if (!nextTarget) nextTarget = nodes[nodes.length - 1];
         if (nextTarget) {
-          const destY = Math.max(0, (window.scrollY || 0) + nextTarget.getBoundingClientRect().top - 14);
-          window.scrollTo({
-            top: destY,
-            behavior: prefersReducedMotion ? "auto" : "smooth",
-          });
+          if (typeof window.__hahaNavigateWithLoader === "function") {
+            window.__hahaNavigateWithLoader(nextTarget, { offset: 14 });
+          } else {
+            const destY = Math.max(0, (window.scrollY || 0) + nextTarget.getBoundingClientRect().top - 14);
+            window.scrollTo(0, destY);
+          }
         }
-      });
+      };
+      if (typeof window.__hahaBindFastTap === "function") {
+        window.__hahaBindFastTap(nextBtn, onNextFabTap);
+      } else {
+        nextBtn.addEventListener("click", onNextFabTap);
+      }
     }
 
     window.addEventListener("scroll", scheduleFabCheck, { passive: true });
@@ -16102,6 +16422,9 @@
       applySkyForSeason(s, true);
       festiveAudio.playSparkle();
       if (fromUser) {
+        try {
+          window.dispatchEvent(new CustomEvent("haha:collect-discover", { detail: { kind: "secret", season: s, source: "sky-toggle" } }));
+        } catch (e) { }
         magicToast.show(
           next === "night"
             ? "🌙 Đã chuyển sang không gian Trời Đêm lung linh · Nhấn đúp HAHA lần nữa để về Ban Ngày"
@@ -17935,11 +18258,20 @@
         greeting:
           "🥁 Con kính chào đại gia đình! Con là Nghệ Nhân Nhí Nam Phong — người bạn nhỏ lưu giữ ký ức và nét đẹp văn hóa cho bé {baby} ({days} ngày tuổi) ạ! Cả nhà muốn hỏi về Haha, văn hóa hay đời sống cứ nhắn Nam Phong nhé ✦",
       },
+      daily: {
+        name: "Bé Nắng Mai An Nhi",
+        shortName: "Nắng Mai",
+        avatar: "☀️",
+        role: "Người bạn nhỏ đón bình minh cùng Haha",
+        pronoun: "em / Nắng Mai",
+        greeting:
+          "🌅 Chào buổi sáng an lành cả nhà ơi! Em là Bé Nắng Mai An Nhi — người bạn nhỏ dịu dàng mỗi ngày bình yên bên bé {baby} ({days} ngày tuổi) ạ! Ông bà và bố mẹ muốn hỏi bất cứ chuyện gì về Haha hay đời sống cứ nhắn Nắng Mai nhé ☀️",
+      },
     };
 
     function getActiveFriend() {
       const season = resolveSeasonName(activeSeasonMode);
-      return SEASON_AI_FRIENDS[season] || SEASON_AI_FRIENDS.winter;
+      return SEASON_AI_FRIENDS[season] || SEASON_AI_FRIENDS.daily;
     }
 
     const KEY_STORAGE = "haha_gemini_api_key_v1";
@@ -21065,13 +21397,28 @@
       {
         key: "letter",
         getEl: function () { return document.querySelector("#letter .letter-envelope"); },
-        isReady: function (node) { return Boolean(node && !node.hidden); },
+        isReady: function (node) {
+          if (!node || node.hidden) return false;
+          const isLogged = Boolean(window.__hahaDailyFortuneStore && typeof window.__hahaDailyFortuneStore.isLoggedIn === "function" && window.__hahaDailyFortuneStore.isLoggedIn());
+          if (isLogged) {
+            const curS = resolveSeasonName(activeSeasonMode);
+            if (typeof window.__hahaHasCollectedItem === "function" && window.__hahaHasCollectedItem(curS, "letter")) {
+              return false;
+            }
+          }
+          return true;
+        },
       },
       {
         key: "fortune",
         getEl: function () { return document.querySelector("#daily-fortune .fortune-stage"); },
         isReady: function (node) {
           if (!node) return false;
+          const isLogged = Boolean(window.__hahaDailyFortuneStore && typeof window.__hahaDailyFortuneStore.isLoggedIn === "function" && window.__hahaDailyFortuneStore.isLoggedIn());
+          if (isLogged) {
+            const curS = resolveSeasonName(activeSeasonMode);
+            if (window.__hahaDailyFortuneStore.getForSeason(curS)) return false;
+          }
           const cv = node.querySelector(".fortune-scratch-canvas");
           return !cv || !cv.classList.contains("is-cleared");
         },
@@ -21079,7 +21426,17 @@
       {
         key: "gift",
         getEl: function () { return document.querySelector(".chapter-special .gift-box-wrap"); },
-        isReady: function (node) { return Boolean(node && !node.classList.contains("is-opened")); },
+        isReady: function (node) {
+          if (!node || node.classList.contains("is-opened")) return false;
+          const isLogged = Boolean(window.__hahaDailyFortuneStore && typeof window.__hahaDailyFortuneStore.isLoggedIn === "function" && window.__hahaDailyFortuneStore.isLoggedIn());
+          if (isLogged) {
+            const curS = resolveSeasonName(activeSeasonMode);
+            if (typeof window.__hahaHasCollectedItem === "function" && window.__hahaHasCollectedItem(curS, "gift")) {
+              return false;
+            }
+          }
+          return true;
+        },
       },
     ];
 
@@ -21725,9 +22082,29 @@
       teachersday: { icon: "📖", title: "Khối tri ân 20/11", hint: "Thắng Tetris ở chủ đề Nhà Giáo 20/11" },
       culture: { icon: "🥁", title: "Đỉnh cao 2048 Di Sản", hint: "Thắng 2048 ở chủ đề Di Sản 23/11" },
     };
+    // Bổ sung ô thứ 9: Nhiệm vụ Ẩn riêng biệt theo từng chủ đề (15 chủ đề × 9 ô = 135 ô!)
+    const SEASON_SECRET_COLLECTIBLES = {
+      daily: { icon: "🌓", title: "Bí mật Đêm Bình Minh", hint: "Nhiệm vụ ẩn: thử nhấn đúp vào chữ HAHA để đổi Trời Sáng ↔ Trời Đêm ở chủ đề 1 ngày bình thường" },
+      winter: { icon: "🌠", title: "Phép màu Tuyết Đêm Noel", hint: "Nhiệm vụ ẩn: nhấn đúp chữ HAHA đổi bầu trời hoặc thắng mức Khó ở chủ đề Giáng Sinh" },
+      newyear: { icon: "🎇", title: "Pháo hoa Giao Thừa Ẩn", hint: "Nhiệm vụ ẩn: nhấn đúp chữ HAHA đổi bầu trời hoặc thắng Tetris mức Khó Năm Mới" },
+      spring: { icon: "🏮", title: "Lộc Xuân Đêm Giao Thừa", hint: "Nhiệm vụ ẩn: nhấn đúp chữ HAHA đổi trời đêm Tết Xuân hoặc thắng mức Khó" },
+      womensday: { icon: "🌙", title: "Vườn Hoa Đêm 8/3", hint: "Nhiệm vụ ẩn: nhấn đúp chữ HAHA ngắm vườn hoa đêm 8/3 hoặc thắng mức Khó" },
+      hungkings: { icon: "🔥", title: "Ngọn Đuốc Lạc Hồng", hint: "Nhiệm vụ ẩn: nhấn đúp chữ HAHA đổi bầu trời Giỗ Tổ 10/3 hoặc thắng 2048 mức Khó" },
+      liberation: { icon: "🎆", title: "Đêm Hội Non Sông 30/4", hint: "Nhiệm vụ ẩn: nhấn đúp chữ HAHA ngắm đêm pháo hoa 30/4 hoặc thắng Rắn mức Khó" },
+      summer: { icon: "🐉", title: "Đêm Rước Đèn 1/6", hint: "Nhiệm vụ ẩn: nhấn đúp chữ HAHA đổi sang đêm sao băng 1/6 hoặc thắng Bắt quà mức Khó" },
+      gratitude: { icon: "🪷", title: "Hoa Đăng Đêm Tri Ân", hint: "Nhiệm vụ ẩn: nhấn đúp chữ HAHA thả hoa đăng đêm 27/7 hoặc thắng Caro XO mức Khó" },
+      national: { icon: "⭐", title: "Bầu Trời Sao 2/9", hint: "Nhiệm vụ ẩn: nhấn đúp chữ HAHA ngắm trời sao Quốc Khánh 2/9 hoặc thắng mức Khó" },
+      autumn: { icon: "☀️", title: "Bình Minh Phố Đèn Lồng", hint: "Nhiệm vụ ẩn: nhấn đúp chữ HAHA đổi sắc trời Trung Thu hoặc thắng Bắt đèn mức Khó" },
+      vnwomen: { icon: "✨", title: "Đêm Hoa Hồng 20/10", hint: "Nhiệm vụ ẩn: nhấn đúp chữ HAHA đổi trời đêm 20/10 hoặc thắng Caro XO mức Khó" },
+      halloween: { icon: "🌤️", title: "Bí Ngô Ngày Nắng", hint: "Nhiệm vụ ẩn: nhấn đúp chữ HAHA chuyển Halloween sang ban ngày hoặc thắng Rắn mức Khó" },
+      teachersday: { icon: "🌟", title: "Đèn Sáng Tri Ân 20/11", hint: "Nhiệm vụ ẩn: nhấn đúp chữ HAHA đổi trời đêm 20/11 hoặc thắng Tetris mức Khó" },
+      culture: { icon: "🏮", title: "Đêm Di Sản Lấp Lánh", hint: "Nhiệm vụ ẩn: nhấn đúp chữ HAHA đổi trời đêm Di Sản 23/11 hoặc thắng 2048 mức Khó" },
+    };
     COLLECTION_THEMES.forEach(function (t) {
       const gm = SEASON_GAME_COLLECTIBLES[t.id];
       if (gm) t.items.push({ k: "game", icon: gm.icon, title: gm.title, hint: gm.hint });
+      const sec = SEASON_SECRET_COLLECTIBLES[t.id];
+      if (sec) t.items.push({ k: "secret", icon: sec.icon, title: sec.title, hint: sec.hint, isSecret: true });
     });
     const TOTAL_COLLECTIBLES = COLLECTION_THEMES.reduce(function (acc, t) { return acc + t.items.length; }, 0);
 
@@ -21830,8 +22207,18 @@
         if (!nid || seen[nid]) continue;
         seen[nid] = true;
         cleaned.push(item);
-        // Invariant: giữ tối đa 100 thông báo mới nhất; từ thông báo thứ 101 trở đi tự động xóa khỏi hệ thống
-        if (cleaned.length >= MAX_NOTIFS_STORE) break;
+      }
+      // Invariant: khi đạt ngưỡng 100/100 thông báo -> tự động xóa sạch thông báo cũ & reset về 0/100 để lặp lại nhẹ máy!
+      if (cleaned.length >= MAX_NOTIFS_STORE) {
+        userProgress.clearedPublicNotifIds = (userProgress.clearedPublicNotifIds && typeof userProgress.clearedPublicNotifIds === "object")
+          ? userProgress.clearedPublicNotifIds
+          : {};
+        PUBLIC_UPDATES.forEach(function (u) {
+          if (u && u.id) userProgress.clearedPublicNotifIds[u.id] = true;
+        });
+        userProgress.notifs = [];
+        userProgress.readNotifIds = {};
+        return;
       }
       userProgress.notifs = cleaned;
       if (userProgress.readNotifIds && typeof userProgress.readNotifIds === "object") {
@@ -21851,11 +22238,15 @@
     function syncPublicUpdatesIntoMemberNotifs() {
       if (!currentUser || !currentUser.userKey) return;
       userProgress.notifs = Array.isArray(userProgress.notifs) ? userProgress.notifs : [];
+      const clearedMap = (userProgress.clearedPublicNotifIds && typeof userProgress.clearedPublicNotifIds === "object")
+        ? userProgress.clearedPublicNotifIds
+        : {};
       const existingById = {};
       userProgress.notifs.forEach(function (x) { if (x && x.id) existingById[x.id] = x; });
       const missingUpdates = [];
       PUBLIC_UPDATES.forEach(function (u) {
         if (!u || !u.id) return;
+        if (clearedMap[u.id]) return;
         if (existingById[u.id]) {
           // Bổ sung trường detail cho dữ liệu cũ nếu chưa có
           if (!existingById[u.id].detail && u.detail) existingById[u.id].detail = u.detail;
@@ -22286,6 +22677,7 @@
       tetris: 45,
       snake: 45,
       2048: 45,
+      secret: 25,
     };
 
     window.addEventListener("haha:collect-discover", function (ev) {
@@ -22363,6 +22755,12 @@
       const sc = Math.max(0, Math.min(280, Number(d.score || 0)));
       if (!userProgress.games[mk]) userProgress.games[mk] = { wins: 0, totalScore: 0, best: 0, name: d.gameName || mk };
       userProgress.games[mk].wins += 1;
+      if (d.difficulty === "hard") {
+        try {
+          const curS = typeof resolveSeasonName === "function" ? resolveSeasonName(activeSeasonMode) : "daily";
+          window.dispatchEvent(new CustomEvent("haha:collect-discover", { detail: { kind: "secret", season: curS, source: "hard-win" } }));
+        } catch (e) { }
+      }
       userProgress.games[mk].totalScore += sc;
       if (sc > userProgress.games[mk].best) userProgress.games[mk].best = sc;
       const baseGExp = GAME_EXP_BY_MODE[mk] || 30;
@@ -22558,8 +22956,47 @@
     let activeModalScreen = "main"; // "main" | "notifications" | "messages"
     let activeSocialSubTab = "friends"; // "friends" | "search"
     let activeNotifDetailId = null;
+    let dismissedActionHighlight = false;
 
-    // Thẻ Hồ Sơ Nhanh khi nhấn vào thành viên ở Bảng Xếp Hạng hoặc Danh sách Biểu cảm ảnh
+    // Tra cứu thông tin thành viên (Avatar, Rank, Chấm trạng thái Discord, isSelf) cho Lời chúc & Bình luận ảnh
+    window.__hahaResolveMemberMeta = function (info) {
+      if (!info) return null;
+      const targetName = String(info.name || "").trim();
+      let targetKey = String(info.userKey || "").trim().toLowerCase();
+      if (!targetKey && socialState && Array.isArray(socialState.members) && targetName) {
+        const foundM = socialState.members.find(function (m) {
+          return m && String(m.name || "").trim().toLowerCase() === targetName.toLowerCase();
+        });
+        if (foundM && foundM.userKey) targetKey = String(foundM.userKey).trim().toLowerCase();
+      }
+      if (!targetKey && currentUser && currentUser.userKey && targetName &&
+        String(currentUser.name || "").trim().toLowerCase() === targetName.toLowerCase()) {
+        targetKey = String(currentUser.userKey).trim().toLowerCase();
+      }
+      if (!targetKey) return null;
+      const memberMeta = (socialState && Array.isArray(socialState.members))
+        ? socialState.members.find(function (m) { return m && String(m.userKey || "").toLowerCase() === targetKey; })
+        : null;
+      const isSelf = !!(currentUser && currentUser.userKey && targetKey === String(currentUser.userKey).toLowerCase());
+      const finalAvatar = info.avatar || (isSelf && currentUser && currentUser.avatar) || (memberMeta && memberMeta.avatar) || "";
+      const selfRk = isSelf && userProgress ? computeRankFromExp(userProgress.exp || 0) : null;
+      const finalRankId = info.rankId || (selfRk && selfRk.id) || (memberMeta && memberMeta.rankId) || "iron";
+      const rkObj = LOL_RANKS.find(function (r) { return r.id === finalRankId; }) || LOL_RANKS[0];
+      const stMeta = resolveUserPublicStatus(targetKey, isSelf);
+      return {
+        userKey: targetKey,
+        name: targetName || (memberMeta && memberMeta.name) || "Thành viên",
+        avatar: finalAvatar,
+        rankId: rkObj.id,
+        rankName: rkObj.name,
+        rankIcon: rkObj.icon,
+        isSelf: isSelf,
+        statusId: stMeta.id,
+        dotHtml: buildDiscordDotHtml(stMeta.id, "is-mini-dot"),
+      };
+    };
+
+    // Thẻ Hồ Sơ Nhanh khi nhấn vào thành viên ở Bảng Xếp Hạng, Danh sách Biểu cảm, Lời chúc hoặc Bình luận ảnh
     function openMemberPeekModal(info) {
       if (!info) return;
       const targetName = String(info.name || "Thành viên").trim();
@@ -22577,11 +23014,16 @@
         })
         : null;
       const finalKey = targetKey || (memberMeta && memberMeta.userKey ? String(memberMeta.userKey).toLowerCase() : "");
+      const isSelf = !!(currentUser && currentUser.userKey && (
+        (finalKey && finalKey === String(currentUser.userKey).toLowerCase()) ||
+        (!finalKey && currentUser.name && String(currentUser.name).trim().toLowerCase() === targetName.toLowerCase())
+      ));
+      // Invariant: nhấn vào chính mình hoặc khách không có tài khoản -> không hiện gì cả!
+      if (isSelf || !finalKey) return;
       const finalAvatar = info.avatar || (memberMeta && memberMeta.avatar) || "";
       const finalRankId = info.rankId || (memberMeta && memberMeta.rankId) || "";
       const rkObj = LOL_RANKS.find(function (r) { return r.id === finalRankId; }) || LOL_RANKS[0];
-      const isSelf = !!(currentUser && currentUser.userKey && finalKey && finalKey === String(currentUser.userKey).toLowerCase());
-      const stMeta = resolveUserPublicStatus(finalKey, isSelf);
+      const stMeta = resolveUserPublicStatus(finalKey, false);
       const activeTxt = formatLastActiveText(finalKey, stMeta.id);
 
       let pm = document.getElementById("haha-member-peek-modal");
@@ -22652,10 +23094,8 @@
         '</div>' +
         '<div class="haha-peek-actions">' +
         '  <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-peek-info-btn">📋 Thông tin</button>' +
-        (isSelf
-          ? '<button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-peek-self-btn">👤 Mở hồ sơ của tôi</button>'
-          : '<button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-peek-fr-btn">' + friendBtnLabel + '</button>' +
-            '<button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-peek-poke-btn">👉 Chọc nhẹ</button>') +
+        '  <button type="button" class="haha-mod-btn haha-mod-btn-primary" id="haha-peek-fr-btn">' + friendBtnLabel + '</button>' +
+        '  <button type="button" class="haha-mod-btn haha-mod-btn-ghost" id="haha-peek-poke-btn">👉 Chọc nhẹ</button>' +
         '</div>' +
         '<div class="haha-peek-info-box" id="haha-peek-info-box" hidden>' +
         '  <div class="haha-peek-stat-grid">' +
@@ -22806,10 +23246,10 @@
         '  <div><h3 class="haha-mod-title" id="haha-auth-modal-heading">👤 Đăng nhập thành viên</h3></div>' +
         '  <div class="haha-head-tools">' +
         '    <button type="button" class="haha-head-icon-btn" id="haha-btn-bell" aria-label="Thông báo" title="Thông báo">' +
-        '      <span aria-hidden="true">🔔</span><span class="haha-head-dot" id="haha-bell-dot" hidden></span>' +
+        '      <img class="haha-head-icon-img" src="assets/photos/icon-bell-modern.png" alt="" aria-hidden="true"><span class="haha-head-dot" id="haha-bell-dot" hidden></span>' +
         '    </button>' +
         '    <button type="button" class="haha-head-icon-btn" id="haha-btn-dm" aria-label="Tin nhắn bạn bè" title="Bạn bè & Tin nhắn" hidden>' +
-        '      <span aria-hidden="true">💬</span><span class="haha-head-dot" id="haha-dm-dot" hidden></span>' +
+        '      <img class="haha-head-icon-img" src="assets/photos/icon-dm-modern.png" alt="" aria-hidden="true"><span class="haha-head-dot" id="haha-dm-dot" hidden></span>' +
         '    </button>' +
         '    <button type="button" class="haha-mod-close" aria-label="Đóng"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
         '  </div>' +
@@ -22930,6 +23370,7 @@
 
       function markAllNotificationsRead() {
         let markedCount = 0;
+        dismissedActionHighlight = true;
         if (!currentUser) {
           const gMap = getGuestReadMap();
           getGuestVisibleUpdates().forEach(function (u) {
@@ -22961,7 +23402,10 @@
       }
 
       function renderNotificationsScreen() {
-        if (modalHeading) modalHeading.textContent = "🔔 Thông Báo Nhà Haha";
+        if (modalHeading) {
+          modalHeading.classList.add("haha-notif-modern-title");
+          modalHeading.innerHTML = '<img class="haha-notif-title-ico" src="assets/photos/icon-bell-modern.png" alt=""><span>Thông Báo Nhà Haha</span>';
+        }
         notifView.hidden = false;
         dmView.hidden = true;
         loggedView.hidden = true;
@@ -23082,7 +23526,7 @@
         if (!isGuest && socialState.incoming && socialState.incoming.length) {
           socialState.incoming.forEach(function (req) {
             itemsHtml.push(
-              '<div class="haha-notif-item is-unread">' +
+              '<div class="haha-notif-item ' + (dismissedActionHighlight ? 'is-read-action' : 'is-unread') + '">' +
               '  <div class="haha-notif-ico">🤝</div>' +
               '  <div class="haha-notif-body">' +
               '    <strong>Lời mời kết bạn từ ' + escapeHtmlSafe(req.name || req.fromKey) + '</strong>' +
@@ -23101,7 +23545,7 @@
         if (!isGuest && socialState.xoInvites && socialState.xoInvites.length) {
           socialState.xoInvites.forEach(function (inv) {
             itemsHtml.push(
-              '<div class="haha-notif-item is-unread is-levelup">' +
+              '<div class="haha-notif-item ' + (dismissedActionHighlight ? 'is-read-action' : 'is-unread is-levelup') + '">' +
               '  <div class="haha-notif-ico">⚔️</div>' +
               '  <div class="haha-notif-body">' +
               '    <strong>' + escapeHtmlSafe(inv.hostName || "Bạn bè") + ' mời bạn đấu Cờ Caro XO (' + Number(inv.size || 3) + '×' + Number(inv.size || 3) + ')</strong>' +
@@ -23116,8 +23560,8 @@
         // 2. Tin nhắn bạn bè mới chưa đọc
         if (!isGuest && socialState.unreadDmCount > 0) {
           itemsHtml.push(
-            '<div class="haha-notif-item is-unread">' +
-            '  <div class="haha-notif-ico">💬</div>' +
+            '<div class="haha-notif-item ' + (dismissedActionHighlight ? 'is-read-action' : 'is-unread') + '">' +
+            '  <div class="haha-notif-ico"><img class="haha-head-icon-img" src="assets/photos/icon-dm-modern.png" alt=""></div>' +
             '  <div class="haha-notif-body">' +
             '    <strong>Bạn có ' + socialState.unreadDmCount + ' tin nhắn mới từ bạn bè</strong>' +
             '    <p>Bấm vào để mở hộp thoại trò chuyện ngay nhé!</p>' +
@@ -23146,7 +23590,7 @@
 
         const footerHintHtml = isGuest
           ? '<p class="haha-notif-foot-note">💡 Khi chưa đăng nhập chỉ hiển thị lần cập nhật gần nhất. Đăng nhập để lưu trọn lịch sử cập nhật mới &amp; cũ nhé ♥</p>'
-          : '<p class="haha-notif-foot-note">Đang lưu ' + visibleNotifs.length + '/' + MAX_NOTIFS_STORE + ' thông báo · Hệ thống tự dọn gọn từ mục 101 trở đi</p>';
+          : '<p class="haha-notif-foot-note">' + visibleNotifs.length + '/' + MAX_NOTIFS_STORE + ' thông báo</p>';
 
         notifView.innerHTML =
           '<div class="haha-subscreen-bar">' +
@@ -23899,11 +24343,12 @@
               .map(function (it) {
                 const isOpen = !!userProgress.collected[activeThemeObj.id + ":" + it.k];
                 const artUrl = isOpen ? resolveCollectibleArtwork(activeThemeObj.id, it.k) : "";
-                return '<button type="button" class="haha-collect-slot' + (isOpen ? ' is-unlocked' : ' is-locked') + '" data-slot-key="' + escapeHtmlSafe(it.k) + '"' + (isOpen ? '' : ' disabled') + ' title="' + escapeHtmlSafe(isOpen ? (it.title + ' — bấm xem hình lớn') : it.hint) + '">' +
+                const secretCls = it.isSecret ? " is-secret-slot" : "";
+                return '<button type="button" class="haha-collect-slot' + secretCls + (isOpen ? ' is-unlocked' : ' is-locked') + '" data-slot-key="' + escapeHtmlSafe(it.k) + '"' + (isOpen ? '' : ' disabled') + ' title="' + escapeHtmlSafe(isOpen ? (it.title + ' — bấm xem hình lớn') : it.hint) + '">' +
                   (isOpen
                     ? '  <span class="haha-slot-ico"><img class="haha-slot-thumb" src="' + escapeHtmlSafe(artUrl) + '" alt="" loading="lazy"></span>'
-                    : '  <span class="haha-slot-ico">🔒</span>') +
-                  '  <span class="haha-slot-name">' + escapeHtmlSafe(isOpen ? it.title : 'Chưa khám phá') + '</span>' +
+                    : '  <span class="haha-slot-ico">' + (it.isSecret ? '❓' : '🔒') + '</span>') +
+                  '  <span class="haha-slot-name">' + escapeHtmlSafe(isOpen ? it.title : (it.isSecret ? 'Nhiệm vụ ẩn' : 'Chưa khám phá')) + '</span>' +
                   '  <span class="haha-slot-hint">' + escapeHtmlSafe(isOpen ? '🔍 Chạm xem lớn' : it.hint) + '</span>' +
                   '</button>';
               }).join("") +
@@ -23954,6 +24399,15 @@
           const cosmicBtn = bodyHost.querySelector("#haha-open-cosmic-btn");
           if (cosmicBtn) cosmicBtn.addEventListener("click", openCosmicRewardDialog);
         } else if (activeProfileTab === "history") {
+          const GAME_ICON_MAP = {
+            puzzle: "assets/game/ico-puzzle.png",
+            memory: "assets/game/ico-memory.png",
+            catch: "assets/game/ico-catch.png",
+            tetris: "assets/game/ico-tetris.png",
+            snake: "assets/game/ico-snake.png",
+            2048: "assets/game/ico-2048.png",
+            xo: "assets/game/ico-xo.png",
+          };
           const gameKeys = Object.keys(userProgress.games || {});
           const totalGScore = Number(currentUser.totalScore || 0);
           const totalGWins = Number(currentUser.wins || 0);
@@ -23961,12 +24415,12 @@
             '<div class="haha-hist-summary-bar">' +
             '  <span>🏆 Tổng điểm: <b>' + totalGScore + ' đ</b></span>' +
             '  <span>🎯 Tổng ván thắng: <b>' + totalGWins + ' ván</b></span>' +
-            '  <span>🕹️ Đã chơi: <b>' + gameKeys.length + ' trò</b></span>' +
             '</div>';
           const gameRowsHtml = gameKeys.length
             ? gameKeys.map(function (gk) {
               const g = userProgress.games[gk];
-              return '<div class="haha-hist-row"><span>🎮 ' + escapeHtmlSafe(g.name || gk) + '</span><strong>' + Number(g.totalScore || 0) + ' đ · ' + Number(g.wins || 0) + ' ván</strong></div>';
+              const gIco = GAME_ICON_MAP[gk] || "assets/game/ico-puzzle.png";
+              return '<div class="haha-hist-row"><span class="haha-hist-game-name"><img class="haha-game-ico-sm" src="' + gIco + '" alt="" loading="lazy" decoding="async">' + escapeHtmlSafe(g.name || gk) + '</span><strong>' + Number(g.totalScore || 0) + ' đ · ' + Number(g.wins || 0) + ' ván</strong></div>';
             }).join("")
             : '<p class="haha-mod-sub">Chưa có lịch sử thắng ván nào — thử chơi mini-game ngay nhé!</p>';
 
@@ -26023,6 +26477,45 @@
     photoReactions.syncFromCloud();
     initUserAccountSystem();
     initCloudPhotoAndAdminSystem();
+    // Tối ưu phản hồi chạm tức thì 0ms cho toàn bộ tab nổi (kể cả khi đang vuốt cuộn quán tính trên iPhone X)
+    (function initZeroDelayFloatingTabs() {
+      const ids = [
+        "weather-edge-tab",
+        "toc-toggle",
+        "playlist-toggle",
+        "account-toggle",
+        "gemini-toggle",
+        "pwa-fab-toggle",
+        "sound-toggle",
+      ];
+      ids.forEach(function (id) {
+        const node = document.getElementById(id);
+        if (!node) return;
+        let sx = 0, sy = 0, downTs = 0, syntheticClickTs = 0;
+        node.addEventListener("pointerdown", function (ev) {
+          if (ev.pointerType === "mouse") return;
+          sx = ev.clientX || 0;
+          sy = ev.clientY || 0;
+          downTs = Date.now();
+          document.body.classList.remove("is-chrome-hidden", "is-chrome-dimmed");
+        }, { passive: true });
+        node.addEventListener("pointerup", function (ev) {
+          if (ev.pointerType === "mouse") return;
+          const dx = Math.abs((ev.clientX || 0) - sx);
+          const dy = Math.abs((ev.clientY || 0) - sy);
+          if (dx <= 12 && dy <= 12 && (Date.now() - downTs) < 420) {
+            syntheticClickTs = Date.now();
+            node.click();
+          }
+        }, { passive: true });
+        node.addEventListener("click", function (ev) {
+          if (ev.isTrusted && Date.now() - syntheticClickTs < 380) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+          }
+        }, true);
+      });
+    })();
   }
 
   if (document.readyState === "loading") {
