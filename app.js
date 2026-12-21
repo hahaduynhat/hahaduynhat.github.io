@@ -46,11 +46,16 @@
         document.body.style.left = "";
         document.body.style.right = "";
         document.body.style.width = "";
+        const prevSb = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = "auto";
         try {
-          window.scrollTo({ top: restoreY, left: 0, behavior: "auto" });
+          window.scrollTo({ top: restoreY, left: 0, behavior: "instant" });
         } catch (eSc) {
           window.scrollTo(0, restoreY);
         }
+        requestAnimationFrame(function () {
+          document.documentElement.style.scrollBehavior = prevSb || "";
+        });
         if (snowFieldControl && typeof snowFieldControl.resume === "function") snowFieldControl.resume();
       } else {
         document.documentElement.classList.toggle("no-scroll", hasOpenModal);
@@ -340,9 +345,30 @@
       }, 85);
       safetyTimer = setTimeout(hideNow, 440);
     }
-    return { navigate: navigate, hideNow: hideNow };
+    function flashTransition(workFn) {
+      const elL = document.getElementById("haha-action-loader");
+      if (!elL || prefersReducedMotion) {
+        if (typeof workFn === "function") workFn();
+        return;
+      }
+      clearAll();
+      elL.hidden = false;
+      requestAnimationFrame(function () { elL.classList.add("is-shown"); });
+      stepTimer = setTimeout(function () {
+        if (typeof workFn === "function") { try { workFn(); } catch (e) { } }
+        hideTimer = setTimeout(function () {
+          elL.classList.remove("is-shown");
+          setTimeout(function () {
+            if (!elL.classList.contains("is-shown")) elL.hidden = true;
+          }, 150);
+        }, 110);
+      }, 65);
+      safetyTimer = setTimeout(hideNow, 380);
+    }
+    return { navigate: navigate, hideNow: hideNow, flashTransition: flashTransition };
   })();
   window.__hahaNavigateWithLoader = __hahaLoaderCtrl.navigate;
+  window.__hahaFlashLoader = __hahaLoaderCtrl.flashTransition;
 
   // Bắt chạm tức thì 0ms kể cả khi đang cuộn quán tính trên iPhone X (chống trùng sự kiện click 340ms)
   window.__hahaBindFastTap = function (node, handler) {
@@ -1003,12 +1029,12 @@
     },
     "victory-sunlight": {
       id: "victory-sunlight",
-      name: "Nắng Vàng Đại Thắng & Xanh Hòa Bình",
-      accent: "#195E8C",
-      soft: "#E4F2FC",
-      orb: "linear-gradient(135deg, #195E8C 0%, #C8242D 100%)",
-      swatches: ["#195E8C", "#C8242D", "#FFE066"],
-      dot: "#C8242D",
+      name: "Đỏ Son Chiến Thắng & Sao Vàng Rực Rỡ",
+      accent: "#C81E25",
+      soft: "#FDECEB",
+      orb: "linear-gradient(135deg, #C81E25 0%, #F2B705 100%)",
+      swatches: ["#C81E25", "#F2B705", "#FFE45E"],
+      dot: "#F2B705",
       snow: {
         countDesktop: 40,
         countMobile: 22,
@@ -1016,19 +1042,19 @@
         wind: 0.28,
         swayAmp: 0.72,
         shapes: ["star-5", "star-5", "confetti-rect", "bokeh"],
-        palette: [[255, 224, 102], [200, 36, 45], [88, 178, 232], [255, 255, 255]],
+        palette: [[255, 228, 94], [200, 30, 37], [242, 183, 5], [255, 246, 214]],
       },
       fx: {
         burstGlyphs: ["🇻🇳", "★", "🕊️", "✦", "🎉"],
-        burstColors: ["#195E8C", "#C8242D", "#FFE066", "#58B2E8", "#FFFFFF"],
-        confettiColors: ["#195E8C", "#C8242D", "#FFE066", "#58B2E8", "#FFFFFF"],
-        heartFill: "#C8242D",
+        burstColors: ["#C81E25", "#F2B705", "#FFE45E", "#E03A2E", "#FFFFFF"],
+        confettiColors: ["#C81E25", "#F2B705", "#FFE45E", "#E03A2E", "#FFF5D4"],
+        heartFill: "#C81E25",
         heartShade: "#8F141C",
         heartHighlight: "#FFB8BE",
-        heartSpark: "#FFE066",
-        stickerRing: "#FFE066",
-        stickerGlow: "rgba(25, 94, 140, 0.44)",
-        magicToast: "🕊️ Nắng Vàng Đại Thắng & Xanh Hòa Bình — chúc cả nhà kỳ nghỉ lễ thật rực rỡ! ★",
+        heartSpark: "#FFE45E",
+        stickerRing: "#FFE45E",
+        stickerGlow: "rgba(200, 30, 37, 0.44)",
+        magicToast: "🇻🇳 Đỏ Son Chiến Thắng & Sao Vàng Rực Rỡ — chúc cả nhà kỳ nghỉ đại lễ thật vui! ★",
       },
     },
     "candy-pumpkin": {
@@ -5743,24 +5769,9 @@
           quickBarEl.appendChild(qb);
         });
       }
+      let activeFilterKey = "all";
       let totalPhotoReacts = 0;
-      if (breakdownEl) {
-        breakdownEl.innerHTML = "";
-        opts.forEach(function (opt) {
-          const n = Math.max(0, parseInt(counts[opt.key] || 0, 10) || 0);
-          totalPhotoReacts += n;
-          if (n > 0) {
-            breakdownEl.appendChild(el("span", "haha-react-chip-stat", opt.emoji + " " + n));
-          }
-        });
-        if (totalPhotoReacts > 0) {
-          const totPill = el("span", "haha-react-chip-stat is-total", "Tổng: " + totalPhotoReacts);
-          breakdownEl.insertBefore(totPill, breakdownEl.firstChild);
-        } else {
-          breakdownEl.appendChild(el("span", "haha-mod-sub", "Chưa có lượt thả cảm xúc nào cho ảnh này."));
-        }
-      }
-      host.innerHTML = "";
+      const statBtns = [];
       // Cộng dồn kiểu Zalo: gộp "Người thân" (chưa đăng nhập) thành 1 dòng/biểu cảm & cộng dồn theo từng tài khoản × từng biểu cảm!
       const groupedMap = {};
       list.forEach(function (it) {
@@ -5808,58 +5819,106 @@
           return b.count - a.count;
         });
 
-      groupedList.forEach(function (it) {
-        const opt = getOptionByKey(it.r) || opts[0];
-        const row = el("div", "haha-react-who-item");
-        const whoLeft = el("span", "haha-react-who-user");
-        const rankCls = it.rk ? (" lol-frame-" + it.rk) : "";
-        const av = el("span", "haha-lb-av" + rankCls);
-        if (!it.isGuest && it.uk && typeof window.__hahaGetStatusDotEl === "function") {
-          const stDot = window.__hahaGetStatusDotEl(it.uk);
-          if (stDot) av.appendChild(stDot);
+      function renderFilteredWhoList() {
+        host.innerHTML = "";
+        const filtered = activeFilterKey === "all"
+          ? groupedList
+          : groupedList.filter(function (x) { return x.r === activeFilterKey; });
+        if (!filtered.length) {
+          host.appendChild(el("p", "haha-mod-sub", "Chưa có lượt thả cảm xúc này."));
+          return;
         }
-        if (it.a) {
-          const img = document.createElement("img");
-          img.src = it.a;
-          img.alt = "";
-          img.referrerPolicy = "no-referrer";
-          img.onerror = function () {
-            av.textContent = String(it.u || "N").trim().slice(0, 1).toUpperCase();
-          };
-          av.appendChild(img);
-        } else {
-          av.textContent = it.isGuest ? "♥" : String(it.u || "N").trim().slice(0, 1).toUpperCase();
-        }
-        whoLeft.appendChild(av);
-        whoLeft.appendChild(el("span", "", it.u));
-        if (it.rk && typeof window.__hahaGetRankBadgeEl === "function") {
-          whoLeft.appendChild(window.__hahaGetRankBadgeEl(it.rk));
-        }
-        row.appendChild(whoLeft);
-        const cntTxt = (opt ? opt.emoji + " " + opt.label : "❤️") + (it.count > 1 ? " ×" + it.count : "");
-        row.appendChild(el("span", "haha-react-who-badge", cntTxt));
-        if (!it.isGuest && (it.uk || it.u)) {
-          row.classList.add("is-clickable-member");
-          row.setAttribute("role", "button");
-          row.setAttribute("tabindex", "0");
-          row.title = "Bấm để xem thông tin thành viên & kết bạn";
-          const openPeek = function () {
-            if (typeof window.__hahaOpenMemberPeek === "function") {
-              window.__hahaOpenMemberPeek({
-                userKey: it.uk || "",
-                name: it.u,
-                avatar: it.a || "",
-                rankId: it.rk || "",
-              });
-            }
-          };
-          row.addEventListener("click", openPeek);
-          row.addEventListener("keydown", function (ev) {
-            if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openPeek(); }
+        filtered.forEach(function (it) {
+          const opt = getOptionByKey(it.r) || opts[0];
+          const row = el("div", "haha-react-who-item");
+          const whoLeft = el("span", "haha-react-who-user");
+          const rankCls = it.rk ? (" lol-frame-" + it.rk) : "";
+          const av = el("span", "haha-lb-av" + rankCls);
+          if (!it.isGuest && it.uk && typeof window.__hahaGetStatusDotEl === "function") {
+            const stDot = window.__hahaGetStatusDotEl(it.uk);
+            if (stDot) av.appendChild(stDot);
+          }
+          if (it.a) {
+            const img = document.createElement("img");
+            img.src = it.a;
+            img.alt = "";
+            img.referrerPolicy = "no-referrer";
+            img.onerror = function () {
+              av.textContent = String(it.u || "N").trim().slice(0, 1).toUpperCase();
+            };
+            av.appendChild(img);
+          } else {
+            av.textContent = it.isGuest ? "♥" : String(it.u || "N").trim().slice(0, 1).toUpperCase();
+          }
+          whoLeft.appendChild(av);
+          whoLeft.appendChild(el("span", "", it.u));
+          if (it.rk && typeof window.__hahaGetRankBadgeEl === "function") {
+            const rBadge = window.__hahaGetRankBadgeEl(it.rk);
+            if (rBadge) whoLeft.appendChild(rBadge);
+          }
+          row.appendChild(whoLeft);
+          const cntTxt = (opt ? opt.emoji + " " + opt.label : "❤️") + (it.count > 1 ? " ×" + it.count : "");
+          row.appendChild(el("span", "haha-react-who-badge", cntTxt));
+          if (!it.isGuest && (it.uk || it.u)) {
+            row.classList.add("is-clickable-member");
+            row.setAttribute("role", "button");
+            row.setAttribute("tabindex", "0");
+            row.title = "Bấm để xem thông tin thành viên & kết bạn";
+            const openPeek = function () {
+              if (typeof window.__hahaOpenMemberPeek === "function") {
+                window.__hahaOpenMemberPeek({
+                  userKey: it.uk || "",
+                  name: it.u,
+                  avatar: it.a || "",
+                  rankId: it.rk || "",
+                });
+              }
+            };
+            row.addEventListener("click", openPeek);
+            row.addEventListener("keydown", function (ev) {
+              if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openPeek(); }
+            });
+          }
+          host.appendChild(row);
+        });
+      }
+
+      if (breakdownEl) {
+        breakdownEl.innerHTML = "";
+        opts.forEach(function (opt) {
+          const n = Math.max(0, parseInt(counts[opt.key] || 0, 10) || 0);
+          totalPhotoReacts += n;
+          if (n > 0) {
+            const sb = el("button", "haha-react-chip-stat haha-react-filter-btn", opt.emoji + " " + n);
+            sb.type = "button";
+            sb.dataset.filterKey = opt.key;
+            sb.title = "Chỉ xem người thả " + opt.label;
+            sb.addEventListener("click", function () {
+              activeFilterKey = (activeFilterKey === opt.key) ? "all" : opt.key;
+              statBtns.forEach(function (b) { b.classList.toggle("is-selected", b.dataset.filterKey === activeFilterKey); });
+              renderFilteredWhoList();
+            });
+            statBtns.push(sb);
+            breakdownEl.appendChild(sb);
+          }
+        });
+        if (totalPhotoReacts > 0) {
+          const totPill = el("button", "haha-react-chip-stat haha-react-filter-btn is-total is-selected", "Tổng: " + totalPhotoReacts);
+          totPill.type = "button";
+          totPill.dataset.filterKey = "all";
+          totPill.title = "Xem tất cả cảm xúc";
+          totPill.addEventListener("click", function () {
+            activeFilterKey = "all";
+            statBtns.forEach(function (b) { b.classList.toggle("is-selected", b.dataset.filterKey === "all"); });
+            renderFilteredWhoList();
           });
+          statBtns.unshift(totPill);
+          breakdownEl.insertBefore(totPill, breakdownEl.firstChild);
+        } else {
+          breakdownEl.appendChild(el("span", "haha-mod-sub", "Chưa có lượt thả cảm xúc nào cho ảnh này."));
         }
-        host.appendChild(row);
-      });
+      }
+      renderFilteredWhoList();
       modal.hidden = false;
       syncBodyScrollLock();
     }
@@ -10881,6 +10940,11 @@
       if (victoryOpenTimer) { clearTimeout(victoryOpenTimer); victoryOpenTimer = null; }
       activeGameModeOverride = forceMode || "";
       pendingJoinXoRoomId = joinRoomId || "";
+      // Mọi trò chơi khi bắt đầu luôn mặc định ở mức Dễ
+      activeDifficulty = "easy";
+      arenaCard.querySelectorAll("[data-diff]").forEach(function (x) {
+        x.classList.toggle("is-active", x.dataset.diff === "easy");
+      });
       if (arenaLbDrawer) arenaLbDrawer.hidden = true;
       arenaModal.hidden = false;
       syncBodyScrollLock();
@@ -10898,17 +10962,24 @@
         syncBodyScrollLock();
         return;
       }
-      exitGameFocus();
-      if (typeof activeGameCleanup === "function") {
-        activeGameCleanup();
-        activeGameCleanup = null;
-      }
-      if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
-      if (arenaLbDrawer) arenaLbDrawer.hidden = true;
-      arenaModal.hidden = true;
-      syncBodyScrollLock();
-      if (festiveAudio && typeof festiveAudio.stopGameBgm === "function") {
-        festiveAudio.stopGameBgm();
+      const doClose = function () {
+        exitGameFocus();
+        if (typeof activeGameCleanup === "function") {
+          activeGameCleanup();
+          activeGameCleanup = null;
+        }
+        if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+        if (arenaLbDrawer) arenaLbDrawer.hidden = true;
+        arenaModal.hidden = true;
+        syncBodyScrollLock();
+        if (festiveAudio && typeof festiveAudio.stopGameBgm === "function") {
+          festiveAudio.stopGameBgm();
+        }
+      };
+      if (typeof window.__hahaFlashLoader === "function") {
+        window.__hahaFlashLoader(doClose);
+      } else {
+        doClose();
       }
     }
 
@@ -12876,7 +12947,7 @@
       const wrapXo = el("div", "mg-xo-wrap");
       const topBar = el("div", "mg-xo-topbar");
       const vsLabel = el("span", "mg-xo-vs", rival.avatar + " Đấu cùng: " + rival.name);
-      const inviteBtn = el("button", "haha-mod-btn haha-mod-btn-ghost mg-xo-inv-btn", "⚔️ Mời bạn Online");
+      const inviteBtn = el("button", "haha-mod-btn haha-mod-btn-ghost mg-xo-inv-btn", "⚔️ Mời Online");
       inviteBtn.type = "button";
       topBar.appendChild(vsLabel);
       topBar.appendChild(inviteBtn);
@@ -13363,12 +13434,21 @@
         kisses = parseInt(localStorage.getItem("haha_5m_kisses") || "0", 10) || 0;
       } catch (e) { }
       const reacts = photoReactions.getTotalAll();
+      const brightPawSvg =
+        '<svg class="closing-paw-svg" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">' +
+        '<g fill="#FFE680" stroke="#5A2A0A" stroke-width="1.35" stroke-linejoin="round">' +
+        '<ellipse cx="6.2" cy="8.2" rx="2.1" ry="2.7" transform="rotate(-16 6.2 8.2)"/>' +
+        '<ellipse cx="10.2" cy="5.7" rx="2.0" ry="2.6" transform="rotate(-5 10.2 5.7)"/>' +
+        '<ellipse cx="14.5" cy="6.1" rx="2.0" ry="2.6" transform="rotate(8 14.5 6.1)"/>' +
+        '<ellipse cx="18.1" cy="9.1" rx="2.0" ry="2.6" transform="rotate(20 18.1 9.1)"/>' +
+        '<path d="M12 10.5c-3.1 0-5.4 2.2-5.4 4.8 0 1.9 1.5 3.1 3.3 3.1 1 0 1.5-.3 2.1-.3s1.1.3 2.1.3c1.8 0 3.3-1.2 3.3-3.1 0-2.6-2.3-4.8-5.4-4.8Z"/>' +
+        '</g></svg>';
       loveSummary.innerHTML =
         '<span class="closing-stat-item"><strong class="closing-stat-val">💋 ' + kisses + '</strong><span class="closing-stat-lbl">nụ hôn</span></span>' +
         '<span class="closing-stat-sep" aria-hidden="true"></span>' +
         '<span class="closing-stat-item"><strong class="closing-stat-val">❤️ ' + reacts + '</strong><span class="closing-stat-lbl">cảm xúc</span></span>' +
         '<span class="closing-stat-sep" aria-hidden="true"></span>' +
-        '<span class="closing-stat-item"><strong class="closing-stat-val">🐾 ' + footCount + '</strong><span class="closing-stat-lbl">ghé thăm</span></span>';
+        '<span class="closing-stat-item"><strong class="closing-stat-val closing-stat-paw">' + brightPawSvg + '<span>' + footCount + '</span></strong><span class="closing-stat-lbl">ghé thăm</span></span>';
     }
     refreshLoveSummary();
     window.addEventListener("haha:love-updated", refreshLoveSummary);
@@ -13392,7 +13472,7 @@
           setTimeout(function () {
             const fp = document.createElement("span");
             fp.className = "fx-footprint";
-            fp.textContent = "🐾";
+            fp.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g fill="#FFE680" stroke="#5A2A0A" stroke-width="1.35"><ellipse cx="6.2" cy="8.2" rx="2.1" ry="2.7"/><ellipse cx="10.2" cy="5.7" rx="2.0" ry="2.6"/><ellipse cx="14.5" cy="6.1" rx="2.0" ry="2.6"/><ellipse cx="18.1" cy="9.1" rx="2.0" ry="2.6"/><path d="M12 10.5c-3.1 0-5.4 2.2-5.4 4.8 0 1.9 1.5 3.1 3.3 3.1 1 0 1.5-.3 2.1-.3s1.1.3 2.1.3c1.8 0 3.3-1.2 3.3-3.1 0-2.6-2.3-4.8-5.4-4.8Z"/></g></svg>';
             const x = startX + idx * stepW;
             const y = baseY + (idx % 2 === 0 ? -8 : 10);
             fp.style.opacity = "0";
@@ -14537,16 +14617,16 @@
         ctx.beginPath();
         ctx.arc(w / 2, h / 2, size * 0.49, 0, Math.PI * 2);
         ctx.clip();
-        ctx.globalCompositeOperation = "screen";
-        ctx.globalAlpha = curSeason === "winter" ? 0.42 : 0.52;
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 0.78;
         ctx.drawImage(emblemImg, ex, ey, size, size);
         ctx.restore();
 
-        // Lớp phủ trung tâm mảnh nhẹ để họa tiết Nano Banana nổi rõ mà chữ tiêu đề vẫn sắc nét 100%
+        // Lớp phủ trung tâm mảnh nhẹ để ảnh Nano Banana hiển thị sắc nét rõ ràng mà chữ tiêu đề vẫn đọc rõ 100%
         ctx.save();
         const veil = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, Math.min(w, h) * 0.46);
-        veil.addColorStop(0, pal.stops[0] + "44");
-        veil.addColorStop(0.62, pal.stops[2] + "1C");
+        veil.addColorStop(0, pal.stops[0] + "58");
+        veil.addColorStop(0.62, pal.stops[2] + "28");
         veil.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = veil;
         ctx.fillRect(0, 0, w, h);
@@ -15507,17 +15587,31 @@
     const list = document.getElementById("toc-list");
     if (!toggle || !drawer || !list) return;
 
+    function makeTocIconEl(imgSrc, fallbackEmoji) {
+      const wrap = el("span", "toc-item-icon toc-item-icon-imgwrap");
+      const im = document.createElement("img");
+      im.className = "toc-ico-img";
+      im.src = imgSrc;
+      im.alt = "";
+      im.decoding = "async";
+      im.onerror = function () {
+        wrap.textContent = fallbackEmoji || "✦";
+      };
+      wrap.appendChild(im);
+      return wrap;
+    }
+
     const entries = [
-      { id: "hero", icon: "✦", label: "Bìa thư mở đầu" },
-      { id: "letter", icon: "💌", label: "Lá thư bí mật" },
-      { id: "daily-fortune", icon: "☀️", label: "Quẻ năng lượng hôm nay" },
-      { id: "milestones", icon: "🏅", label: "Huy hiệu & Lớn khôn" },
-      { id: "timeline", icon: "📸", label: "Dòng thời gian ảnh" },
-      { id: "videos", icon: "🎬", label: "Thước phim chuyển động" },
-      { id: "five-loves", icon: "♥", label: "5 điều bố mẹ yêu" },
-      { id: "puzzle", icon: "🧩", label: "Mini-game xếp hình" },
-      { id: "wishes", icon: "🎁", label: "Thơm má & Lời chúc" },
-      { id: "closing", icon: "🌙", label: "Kết trang & Đếm ngược" },
+      { id: "hero", icon: "✦", img: "assets/photos/toc-hero.png", label: "Bìa thư mở đầu" },
+      { id: "letter", icon: "💌", img: "assets/photos/toc-letter.png", label: "Lá thư bí mật" },
+      { id: "daily-fortune", icon: "☀️", img: "assets/photos/toc-fortune.png", label: "Quẻ năng lượng hôm nay" },
+      { id: "milestones", icon: "🏅", img: "assets/photos/toc-milestones.png", label: "Huy hiệu & Lớn khôn" },
+      { id: "timeline", icon: "📸", img: "assets/photos/toc-timeline.png", label: "Dòng thời gian ảnh" },
+      { id: "videos", icon: "🎬", img: "assets/photos/toc-videos.png", label: "Thước phim chuyển động" },
+      { id: "five-loves", icon: "♥", img: "assets/photos/toc-loves.png", label: "5 điều bố mẹ yêu" },
+      { id: "puzzle", icon: "🧩", img: "assets/photos/toc-puzzle.png", label: "Mini-game xếp hình" },
+      { id: "wishes", icon: "🎁", img: "assets/photos/toc-wishes.png", label: "Thơm má & Lời chúc" },
+      { id: "closing", icon: "🌙", img: "assets/photos/toc-closing.png", label: "Kết trang & Đếm ngược" },
     ];
 
     list.innerHTML = "";
@@ -15525,8 +15619,8 @@
     const cinemaLi = document.createElement("li");
     const cinemaTocBtn = el("button", "toc-item-btn");
     cinemaTocBtn.type = "button";
-    cinemaTocBtn.appendChild(el("span", "toc-item-icon", "🎬"));
-    cinemaTocBtn.appendChild(el("span", "", "Xem Phim Kỷ Niệm 1 chạm"));
+    cinemaTocBtn.appendChild(makeTocIconEl("assets/photos/toc-cinema.png", "🎬"));
+    cinemaTocBtn.appendChild(el("span", "toc-item-label", "Xem Phim Kỷ Niệm 1 chạm"));
     cinemaTocBtn.addEventListener("click", function () {
       drawer.hidden = true;
       toggle.setAttribute("aria-expanded", "false");
@@ -15546,8 +15640,8 @@
       const btn = el("button", "toc-item-btn");
       btn.type = "button";
       btn.setAttribute("data-toc-id", item.id);
-      btn.appendChild(el("span", "toc-item-icon", item.icon));
-      btn.appendChild(el("span", "", item.label));
+      btn.appendChild(makeTocIconEl(item.img, item.icon));
+      btn.appendChild(el("span", "toc-item-label", item.label));
       btn.addEventListener("click", function () {
         drawer.hidden = true;
         toggle.setAttribute("aria-expanded", "false");
@@ -15564,21 +15658,21 @@
 
     function getSeasonalTocPuzzleMeta(seasonKey) {
       const map = {
-        daily: { icon: "🧩", label: "Ghép mảnh kỷ niệm Haha" },
-        winter: { icon: "🧩", label: "Ghép mảnh Giáng Sinh" },
-        newyear: { icon: "🧱", label: "Xếp khối Tetris 1/1" },
-        spring: { icon: "🧧", label: "Lật bao lì xì Tết Xuân" },
-        womensday: { icon: "💐", label: "Lật hoa hồng 8/3" },
-        hungkings: { icon: "🏛️", label: "Ghép số 2048 Lạc Hồng" },
-        liberation: { icon: "🐍", label: "Rắn săn sao vàng 30/4" },
-        summer: { icon: "🫧", label: "Bắt bong bóng 1/6" },
-        gratitude: { icon: "🪷", label: "Cờ Caro XO Sen Bình An" },
-        national: { icon: "🇻🇳", label: "Ghép mảnh Quốc Khánh 2/9" },
-        autumn: { icon: "🏮", label: "Bắt đèn lồng Trung Thu" },
-        vnwomen: { icon: "🌹", label: "Cờ Caro XO Hoa Hồng 20/10" },
-        halloween: { icon: "🎃", label: "Rắn săn kẹo bí ngô" },
-        teachersday: { icon: "📖", label: "Xếp khối Tetris 20/11" },
-        culture: { icon: "🥁", label: "Ghép số 2048 Di Sản" },
+        daily: { icon: "🧩", img: "assets/game/ico-puzzle.png", label: "Ghép mảnh kỷ niệm Haha" },
+        winter: { icon: "🧩", img: "assets/game/ico-puzzle.png", label: "Ghép mảnh Giáng Sinh" },
+        newyear: { icon: "🧱", img: "assets/game/ico-tetris.png", label: "Xếp khối Tetris 1/1" },
+        spring: { icon: "🧧", img: "assets/game/ico-memory.png", label: "Lật bao lì xì Tết Xuân" },
+        womensday: { icon: "💐", img: "assets/game/ico-memory.png", label: "Lật hoa hồng 8/3" },
+        hungkings: { icon: "🏛️", img: "assets/game/ico-2048.png", label: "Ghép số 2048 Lạc Hồng" },
+        liberation: { icon: "🐍", img: "assets/game/ico-snake.png", label: "Rắn săn sao vàng 30/4" },
+        summer: { icon: "🫧", img: "assets/game/ico-catch.png", label: "Bắt bong bóng 1/6" },
+        gratitude: { icon: "🪷", img: "assets/game/ico-xo.png", label: "Cờ Caro XO Sen Bình An" },
+        national: { icon: "🇻🇳", img: "assets/game/ico-puzzle.png", label: "Ghép mảnh Quốc Khánh 2/9" },
+        autumn: { icon: "🏮", img: "assets/game/ico-catch.png", label: "Bắt đèn lồng Trung Thu" },
+        vnwomen: { icon: "🌹", img: "assets/game/ico-xo.png", label: "Cờ Caro XO Hoa Hồng 20/10" },
+        halloween: { icon: "🎃", img: "assets/game/ico-snake.png", label: "Rắn săn kẹo bí ngô" },
+        teachersday: { icon: "📖", img: "assets/game/ico-tetris.png", label: "Xếp khối Tetris 20/11" },
+        culture: { icon: "🥁", img: "assets/game/ico-2048.png", label: "Ghép số 2048 Di Sản" },
       };
       return map[seasonKey] || map.winter;
     }
@@ -15590,13 +15684,17 @@
       const pBtn = tocBtnById.puzzle;
       if (pBtn) {
         const ic = pBtn.querySelector(".toc-item-icon");
-        const lb = pBtn.querySelector("span:last-child");
-        if (ic) ic.textContent = pm.icon;
+        const lb = pBtn.querySelector(".toc-item-label");
+        if (ic) {
+          const imEl = ic.querySelector("img");
+          if (imEl && pm.img) imEl.src = pm.img;
+          else ic.textContent = pm.icon;
+        }
         if (lb) lb.textContent = pm.label;
       }
       const wBtn = tocBtnById.wishes;
       if (wBtn) {
-        const lb = wBtn.querySelector("span:last-child");
+        const lb = wBtn.querySelector(".toc-item-label");
         if (lb) lb.textContent = "Quà lễ hội & Lời chúc";
       }
     }
@@ -16451,7 +16549,7 @@
       badge: "★ 25.12 · Giáng Sinh",
       title: "Hộp quà Giáng Sinh",
       caption: "Chương đặc biệt lưu giữ bộ ảnh ngọt ngào mừng mùa Giáng Sinh đầu tiên của bé Haha.",
-      btnLabel: "Chạm để mở hộp quà Giáng Sinh ✦",
+      btnLabel: "Chạm để mở quà Giáng Sinh ✦",
       blessingTitle: "Món quà Giáng Sinh đầu tiên cho Haha!",
       secretTitle: "Món quà Giáng Sinh 25.12.2026:",
       secretMsg: "Chúc chàng trai nhỏ của cả nhà một mùa Giáng Sinh thật ấm áp, hay cười, ăn ngoan chóng lớn trong vòng tay ông bà và bố mẹ nhé! ♥",
@@ -16461,7 +16559,7 @@
       badge: "★ Mùng 1 Tết · Xuân Mới",
       title: "Hộp quà Lì Xì Khai Xuân",
       caption: "Chương đặc biệt lưu giữ bộ ảnh rộn ràng mừng mùa Xuân đầu tiên của Haha cùng đại gia đình.",
-      btnLabel: "Chạm để mở hộp quà Tết của Haha 🧧",
+      btnLabel: "Chạm để mở quà Tết Haha 🧧",
       blessingTitle: "Chúc Mừng Năm Mới bé Haha yêu!",
       secretTitle: "Món quà Khai Xuân Đầu Năm:",
       secretMsg: "Chúc Mừng Năm Mới! Chúc Haha ăn ngoan chóng lớn, nhận đầy bao lì xì yêu thương và mang thật nhiều tiếng cười đầu xuân cho cả nhà! 🌸",
@@ -16471,7 +16569,7 @@
       badge: "★ 30.04 · Đại Lễ Thống Nhất",
       title: "Hộp quà Đại Lễ 30/4",
       caption: "Chương đặc biệt lưu giữ những khoảnh khắc rạng rỡ của gia đình Haha dịp đại lễ non sông.",
-      btnLabel: "Chạm để mở hộp quà Đại Lễ 30/4 ★",
+      btnLabel: "Chạm để mở quà Đại Lễ 30/4 ★",
       blessingTitle: "Mừng Đại Lễ 30/4 · 1/5 cùng Haha!",
       secretTitle: "Món quà Đại Lễ 30/4 · 1/5:",
       secretMsg: "Mừng ngày hòa bình thống nhất — chúc chàng trai nhỏ của bố mẹ lớn lên khỏe mạnh, tự tin và luôn bình an trong yêu thương của cả nhà! 🇻🇳",
@@ -16481,7 +16579,7 @@
       badge: "★ 01.06 · Thiếu Nhi 1/6",
       title: "Hộp quà Thiếu Nhi 1/6",
       caption: "Chương đặc biệt lưu giữ nụ cười tỏa nắng mừng ngày Quốc tế Thiếu nhi của bạn nhỏ Haha.",
-      btnLabel: "Chạm để mở hộp quà 1/6 của Haha 🎈",
+      btnLabel: "Chạm để mở quà 1/6 Haha 🎈",
       blessingTitle: "Chúc mừng Quốc Tế Thiếu Nhi 1/6!",
       secretTitle: "Món quà Thiếu Nhi 1/6:",
       secretMsg: "Chúc em bé mùa hè của cả nhà tuổi thơ rực rỡ sắc màu, hồn nhiên, luôn mạnh khỏe và cười tít mắt mỗi ngày nhé! ☀️",
@@ -16491,7 +16589,7 @@
       badge: "★ 27.07 · Bình An & Tri Ân",
       title: "Hộp quà Bình An 27/7",
       caption: "Chương đặc biệt lưu giữ những khung hình ấm áp nhất của Haha trong bình yên hôm nay.",
-      btnLabel: "Chạm để mở hộp quà Bình An 🪷",
+      btnLabel: "Chạm để mở quà Bình An 🪷",
       blessingTitle: "Gửi trọn bình an tới gia đình Haha",
       secretTitle: "Món quà Bình An 27/7:",
       secretMsg: "Uống nước nhớ nguồn — cầu chúc ông bà, bố mẹ và bé Haha luôn mạnh khỏe, bình an và mãi gắn kết bên nhau. ♥",
@@ -16501,7 +16599,7 @@
       badge: "★ 02.09 · Quốc Khánh",
       title: "Hộp quà Tết Độc Lập",
       caption: "Chương đặc biệt lưu giữ bộ ảnh đáng yêu của công dân nhí Haha mừng Quốc Khánh 2/9.",
-      btnLabel: "Chạm để mở hộp quà Quốc Khánh 2/9 ★",
+      btnLabel: "Chạm để mở quà Quốc Khánh 2/9 ★",
       blessingTitle: "Mừng Quốc Khánh 2/9 cùng bé Haha!",
       secretTitle: "Món quà Quốc Khánh 2/9:",
       secretMsg: "Mừng Tết Độc Lập 2/9! Chúc công dân nhí Phạm Nhật Duy khỏe mạnh, vui vẻ, ăn ngoan chóng lớn và rạng rỡ mỗi ngày! 🇻🇳",
@@ -16511,7 +16609,7 @@
       badge: "★ Rằm Tháng 8 · Trung Thu",
       title: "Hộp quà Đêm Trăng Rằm",
       caption: "Chương đặc biệt lưu giữ bộ ảnh phá cỗ Trung Thu lung linh của chú thỏ nhỏ Haha.",
-      btnLabel: "Chạm để mở hộp quà Trung Thu 🏮",
+      btnLabel: "Chạm để mở quà Trung Thu 🏮",
       blessingTitle: "Đêm Hội Trăng Rằm vui vẻ cùng Haha!",
       secretTitle: "Món quà Đêm Trăng Rằm:",
       secretMsg: "Trăng rằm tròn đầy viên mãn — chúc Haha phá cỗ thật vui bên ánh đèn ông sao và vòng tay đoàn viên ấm áp của cả nhà! 🌕",
@@ -16521,7 +16619,7 @@
       badge: "★ 23.11 · Di Sản VN",
       title: "Hộp quà Di Sản Ký Ức",
       caption: "Chương đặc biệt lưu giữ kho báu hình ảnh đầu đời — di sản yêu thương của gia đình Haha.",
-      btnLabel: "Chạm để mở hộp quà Di Sản 23/11 ✦",
+      btnLabel: "Chạm để mở quà Di Sản 23/11 ✦",
       blessingTitle: "Gìn giữ di sản ký ức đầu đời của Haha!",
       secretTitle: "Món quà Di Sản 23/11:",
       secretMsg: "Mỗi nụ cười của Haha là di sản quý giá nhất bố mẹ gìn giữ cho con suốt mai sau — chúc con lớn lên thật nhân ái và bình an! 🏛️",
@@ -16531,7 +16629,7 @@
       badge: "★ 01.01 · Năm Mới",
       title: "Hộp quà Chào Năm Mới",
       caption: "Chương đặc biệt lưu giữ bộ ảnh rạng rỡ mừng năm mới ngập tràn hy vọng của bé Haha.",
-      btnLabel: "Chạm để mở hộp quà Năm Mới 🎆",
+      btnLabel: "Chạm để mở quà Năm Mới 🎆",
       blessingTitle: "Happy New Year bé Haha yêu!",
       secretTitle: "Món quà Năm Mới 01/01:",
       secretMsg: "Chúc chàng trai nhỏ Haha và đại gia đình một năm mới mạnh khỏe, bình an, vạn sự như ý và tràn đầy tiếng cười! 🎆",
@@ -16541,7 +16639,7 @@
       badge: "★ 08.03 · Quốc Tế Phụ Nữ",
       title: "Hộp quà Hoa Hồng 8/3",
       caption: "Chương đặc biệt lưu giữ những khung hình ngọt ngào nhất dành tặng Mẹ & Bà nhân ngày 8/3.",
-      btnLabel: "Chạm để mở hộp quà 8/3 💐",
+      btnLabel: "Chạm để mở quà 8/3 💐",
       blessingTitle: "Chúc mừng 8/3 tới Bà & Mẹ yêu!",
       secretTitle: "Món quà Hoa Hồng 08/03:",
       secretMsg: "Haha gửi triệu bông hồng và nụ cười tươi nhất tới Mẹ Ngọc, Bà nội, Bà ngoại nhân Ngày Quốc Tế Phụ Nữ 8/3! 🌹",
@@ -16551,7 +16649,7 @@
       badge: "★ 20.10 · Phụ Nữ VN",
       title: "Hộp quà Yêu Thương 20/10",
       caption: "Chương đặc biệt gói trọn những khoảnh khắc dịu dàng bên Bà & Mẹ mừng ngày 20/10.",
-      btnLabel: "Chạm để mở hộp quà 20/10 🌹",
+      btnLabel: "Chạm để mở quà 20/10 🌹",
       blessingTitle: "Chúc mừng 20/10 tới Bà & Mẹ yêu!",
       secretTitle: "Món quà Phụ Nữ VN 20/10:",
       secretMsg: "Chúc những người phụ nữ tuyệt vời của gia đình Haha ngày 20/10 luôn rạng rỡ, mạnh khỏe và ngập tràn hạnh phúc! 💖",
@@ -16561,7 +16659,7 @@
       badge: "★ 10/3 ÂL · Giỗ Tổ",
       title: "Hộp quà Lạc Hồng 10/3",
       caption: "Chương đặc biệt lưu giữ nét đẹp sum vầy gia đình nhân dịp Giỗ Tổ Hùng Vương.",
-      btnLabel: "Chạm để mở hộp quà Giỗ Tổ 🥁",
+      btnLabel: "Chạm để mở quà Giỗ Tổ 🥁",
       blessingTitle: "Sum vầy ấm áp dịp Giỗ Tổ 10/3 ÂL!",
       secretTitle: "Món quà Giỗ Tổ 10/3 ÂL:",
       secretMsg: "Uống nước nhớ nguồn — chúc đại gia đình nhà Haha mãi mạnh khỏe, bình an và tự hào bên con cháu! 🏛️",
@@ -16571,7 +16669,7 @@
       badge: "★ 31.10 · Halloween",
       title: "Hộp quà Bí Ngô Kẹo Ngọt",
       caption: "Chương đặc biệt lưu giữ những biểu cảm siêu cưng của chú bí ngô nhỏ Haha đêm 31/10.",
-      btnLabel: "Chạm để mở hộp quà Halloween 🎃",
+      btnLabel: "Chạm để mở quà Halloween 🎃",
       blessingTitle: "Happy Halloween chú bí ngô Haha!",
       secretTitle: "Món quà Halloween 31/10:",
       secretMsg: "Trick or Treat! Chúc cả nhà đêm Halloween thật vui tươi, ấm áp và ngập tràn tiếng cười giòn tan bên bé Haha! 🍬",
@@ -16581,7 +16679,7 @@
       badge: "★ 20.11 · Nhà Giáo VN",
       title: "Hộp quà Tri Ân 20/11",
       caption: "Chương đặc biệt gửi tặng những người thầy đầu tiên tuyệt vời nhất trong cuộc đời Haha.",
-      btnLabel: "Chạm để mở hộp quà 20/11 📖",
+      btnLabel: "Chạm để mở quà 20/11 📖",
       blessingTitle: "Tri ân Ngày Nhà Giáo Việt Nam 20/11!",
       secretTitle: "Món quà Tri Ân 20/11:",
       secretMsg: "Chúc các thầy cô cùng ông bà, bố mẹ ngày 20/11 dồi dào sức khỏe, bình an và tràn đầy niềm vui bên bé Haha! 🌻",
@@ -19540,7 +19638,10 @@
         const welcomeBubble = appendMessage("bot", buildFriendWelcomeText(), "is-friend-welcome");
         if (welcomeBubble) welcomeBubble.dataset.friendWelcome = "1";
         if (chatHistory.length >= 2) {
-          const memPill = el("button", "gemini-mem-pill", "🧠 Đang ghi nhớ " + Math.min(MAX_CHAT_TURNS, Math.floor(chatHistory.length / 2)) + " hội thoại gần nhất · Bấm để xem lại");
+          const memPill = el("button", "gemini-mem-pill");
+          memPill.innerHTML =
+            '<span class="gemini-mem-line1">🧠 Đang ghi nhớ ' + Math.min(MAX_CHAT_TURNS, Math.floor(chatHistory.length / 2)) + ' hội thoại gần nhất</span>' +
+            '<span class="gemini-mem-line2">Bấm để xem lại</span>';
           memPill.type = "button";
           memPill.addEventListener("click", function () {
             memPill.remove();
@@ -25632,10 +25733,10 @@
             '  </div>' +
             '</div>' +
             '<div class="haha-admin-tabs haha-profile-tabs haha-profile-tabs-expanding" role="tablist">' +
-            '  <button type="button" class="haha-admin-tab haha-ptab-pill' + (activeProfileTab === "overview" ? " is-active" : "") + '" data-ptab="overview" aria-label="Tổng quan"><span class="haha-ptab-ico">🏅</span><span class="haha-ptab-txt">Tổng quan</span></button>' +
-            '  <button type="button" class="haha-admin-tab haha-ptab-pill' + (activeProfileTab === "collection" ? " is-active" : "") + '" data-ptab="collection" aria-label="Bộ sưu tập"><span class="haha-ptab-ico">🎁</span><span class="haha-ptab-txt">Bộ sưu tập</span></button>' +
-            '  <button type="button" class="haha-admin-tab haha-ptab-pill' + (activeProfileTab === "history" ? " is-active" : "") + '" data-ptab="history" aria-label="Lịch sử"><span class="haha-ptab-ico">📜</span><span class="haha-ptab-txt">Lịch sử</span></button>' +
-            '  <button type="button" class="haha-admin-tab haha-ptab-pill' + (activeProfileTab === "settings" ? " is-active" : "") + '" data-ptab="settings" aria-label="Tài khoản"><span class="haha-ptab-ico">⚙️</span><span class="haha-ptab-txt">Tài khoản</span></button>' +
+            '  <button type="button" class="haha-admin-tab haha-ptab-pill' + (activeProfileTab === "overview" ? " is-active" : "") + '" data-ptab="overview" aria-label="Tổng quan"><span class="haha-ptab-ico"><img class="haha-ptab-ico-img" src="assets/photos/ptab-overview.png" alt="" decoding="async" onerror="this.parentNode.textContent=\'🏅\'"></span><span class="haha-ptab-txt">Tổng quan</span></button>' +
+            '  <button type="button" class="haha-admin-tab haha-ptab-pill' + (activeProfileTab === "collection" ? " is-active" : "") + '" data-ptab="collection" aria-label="Bộ sưu tập"><span class="haha-ptab-ico"><img class="haha-ptab-ico-img" src="assets/photos/ptab-collection.png" alt="" decoding="async" onerror="this.parentNode.textContent=\'🎁\'"></span><span class="haha-ptab-txt">Bộ sưu tập</span></button>' +
+            '  <button type="button" class="haha-admin-tab haha-ptab-pill' + (activeProfileTab === "history" ? " is-active" : "") + '" data-ptab="history" aria-label="Lịch sử"><span class="haha-ptab-ico"><img class="haha-ptab-ico-img" src="assets/photos/ptab-history.png" alt="" decoding="async" onerror="this.parentNode.textContent=\'📜\'"></span><span class="haha-ptab-txt">Lịch sử</span></button>' +
+            '  <button type="button" class="haha-admin-tab haha-ptab-pill' + (activeProfileTab === "settings" ? " is-active" : "") + '" data-ptab="settings" aria-label="Tài khoản"><span class="haha-ptab-ico"><img class="haha-ptab-ico-img" src="assets/photos/ptab-account.png" alt="" decoding="async" onerror="this.parentNode.textContent=\'⚙️\'"></span><span class="haha-ptab-txt">Tài khoản</span></button>' +
             '</div>' +
             '<div id="haha-profile-tab-body"></div>';
 
@@ -27343,6 +27444,44 @@
           }
         }, true);
       });
+    })();
+
+    // Tự động trượt chữ ngang qua lại nhẹ nhàng bằng GPU cho mọi text 1 dòng bị tràn ở bất kỳ chủ đề nào
+    (function initGentleAutoMarquee() {
+      const MQ_SEL = ".react-trigger-btn, .gift-label, .mg-xo-vs, .toc-item-label, .fortune-tag, .fortune-luck, .chapter-whisper-pill";
+      function refreshMarquees() {
+        if (prefersReducedMotion) return;
+        document.querySelectorAll(MQ_SEL).forEach(function (node) {
+          if (!node || node.offsetParent === null) return;
+          const existingTrack = node.querySelector(":scope > .haha-mq-track");
+          if (existingTrack) {
+            node.textContent = existingTrack.textContent;
+            node.classList.remove("haha-mq-active");
+          }
+          if (node.childElementCount > 0) return;
+          const overflow = node.scrollWidth - node.clientWidth;
+          if (overflow > 4 && node.clientWidth > 32) {
+            const rawTxt = node.textContent;
+            const tr = document.createElement("span");
+            tr.className = "haha-mq-track";
+            tr.textContent = rawTxt;
+            tr.style.setProperty("--mq-dist", Math.ceil(overflow + 8) + "px");
+            tr.style.setProperty("--mq-dur", Math.max(5.5, Math.min(11, 4.5 + overflow / 18)).toFixed(1) + "s");
+            node.textContent = "";
+            node.appendChild(tr);
+            node.classList.add("haha-mq-active");
+          }
+        });
+      }
+      window.__hahaRefreshMarquees = refreshMarquees;
+      let mqTimer = null;
+      const schedMq = function () {
+        clearTimeout(mqTimer);
+        mqTimer = setTimeout(refreshMarquees, 240);
+      };
+      window.addEventListener("haha:theme-changed", schedMq);
+      window.addEventListener("resize", schedMq, { passive: true });
+      setTimeout(refreshMarquees, 900);
     })();
   }
 
