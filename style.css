@@ -337,7 +337,8 @@ a:focus-visible {
 .snow-intro {
   position: fixed;
   inset: 0;
-  z-index: 1200;
+  height: 100dvh;
+  z-index: 9995 !important;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -347,8 +348,24 @@ a:focus-visible {
   background-size: cover;
   background-repeat: no-repeat;
   overflow: hidden;
-  transition: opacity 1.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition: opacity 0.65s cubic-bezier(0.25, 0.8, 0.25, 1);
   cursor: pointer;
+}
+
+body.is-page-loading .sound-toggle,
+body.is-page-loading .hint-ticker,
+body.is-page-loading .playlist-toggle,
+body.is-page-loading .toc-toggle,
+body.is-page-loading .account-toggle,
+body.is-page-loading .gemini-toggle,
+body.is-page-loading .pwa-fab-toggle,
+body.is-page-loading .weather-edge-tab,
+body.is-page-loading .chapter-whisper-pill,
+body.is-page-loading .back-to-top-fab,
+body.is-page-loading .next-section-fab {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 .snow-intro.is-video-mode {
@@ -5149,11 +5166,13 @@ html[data-season] .closing-forest {
   position: fixed;
   left: -9999px;
   bottom: 0;
-  width: 2px;
-  height: 2px;
+  width: 1px;
+  height: 1px;
   opacity: 0.001;
   pointer-events: none;
   overflow: hidden;
+  clip-path: inset(50%);
+  -webkit-clip-path: inset(50%);
   z-index: -1;
 }
 
@@ -17099,4 +17118,223 @@ body.haha-overlay-open #critter-layer {
 }
 .critter-actor {
   touch-action: manipulation;
+}
+
+/* 11. Thẻ Hồ Sơ Nhanh khi bấm vào thành viên ở BXH & Danh sách Biểu cảm ảnh */
+.is-clickable-member {
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+.is-clickable-member:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(30, 70, 53, 0.12);
+}
+.is-clickable-member:active {
+  transform: scale(0.99);
+}
+#haha-member-peek-modal {
+  z-index: 9985 !important;
+}
+.haha-member-peek-card {
+  max-width: 390px;
+}
+.haha-peek-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.haha-peek-av-wrap {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pine-soft, #f3ede2);
+}
+.haha-peek-av-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.haha-peek-av-init {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--pine, #1e4635);
+}
+.haha-peek-meta {
+  min-width: 0;
+  flex: 1;
+}
+.haha-peek-meta h4 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  color: #2f2118;
+}
+.haha-peek-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--pine, #1e4635);
+}
+.haha-peek-status {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.74rem;
+  color: #7b6656;
+}
+.haha-peek-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.haha-peek-actions .haha-mod-btn {
+  flex: 1 1 auto;
+  min-height: 38px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+}
+.haha-peek-info-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #fffcf5;
+  border: 1px solid rgba(198, 155, 75, 0.34);
+}
+.haha-peek-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.haha-peek-stat-grid > div {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 7px 9px;
+  border: 1px solid rgba(66, 48, 36, 0.08);
+}
+.haha-peek-stat-grid span {
+  display: block;
+  font-size: 0.68rem;
+  color: #8a7565;
+}
+.haha-peek-stat-grid strong {
+  font-size: 0.84rem;
+  color: #36271d;
+}
+.haha-peek-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+.haha-peek-mode-chip {
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(223, 186, 112, 0.22);
+  color: #4e3518;
+}
+.haha-peek-privacy-note {
+  margin: 8px 0 0;
+  font-size: 0.7rem;
+  color: #8c7868;
+  text-align: center;
+}
+
+/* 12. Thu gọn nhẹ nhàng Thư & Hộp quà sau lần mở đầu tiên khi đã đăng nhập */
+.letter-stage.is-revisit-compact {
+  padding: 6px 0;
+}
+.letter-envelope.is-revisit-compact {
+  max-width: 280px;
+  min-height: auto;
+  padding: 12px 18px;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  animation: none !important;
+}
+.letter-envelope.is-revisit-compact .letter-envelope-flap,
+.letter-envelope.is-revisit-compact .envelope-seal {
+  display: none !important;
+}
+.letter-envelope.is-revisit-compact .envelope-cta {
+  margin: 0;
+  font-size: 0.9rem;
+  animation: none !important;
+}
+
+.gift-box-wrap.is-revisit-compact {
+  margin: 8px auto 4px;
+}
+.gift-box-wrap.is-revisit-compact .gift-box-btn {
+  padding: 10px 18px;
+  min-height: 44px;
+  border-radius: 999px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.12);
+  animation: none !important;
+}
+.gift-box-wrap.is-revisit-compact .gift-visual-3d {
+  display: none !important;
+}
+.gift-box-wrap.is-revisit-compact .gift-label {
+  font-size: 0.88rem;
+}
+
+/* 13. Trạng thái khóa 1 lần/ngày/chủ đề của Quẻ & Chi tiết quẻ */
+.fortune-daily-lock-note {
+  margin: 8px 0 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--pine, #1e4635);
+  text-align: center;
+  opacity: 0.86;
+}
+#haha-fortune-detail-modal {
+  z-index: 9955 !important;
+}
+.haha-fortune-detail-card {
+  max-width: 390px;
+  text-align: center;
+}
+.haha-fd-photo {
+  width: 140px;
+  height: 140px;
+  margin: 10px auto;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid var(--gold-bright, #dfba70);
+}
+.haha-fd-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.haha-fd-title {
+  margin: 6px 0;
+  font-size: 0.96rem;
+  color: var(--pine, #1e4635);
+}
+.haha-fd-msg {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #3e2e24;
+  font-style: italic;
+}
+.haha-fd-luck {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--berry, #8e2933);
+}
+.haha-fd-reset {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  color: #8a7565;
 }
