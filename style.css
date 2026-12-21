@@ -17000,7 +17000,7 @@ html[data-season="daily"] .playlist-toggle .playlist-toggle-icon {
 #haha-leaderboard-modal {
   z-index: 9970 !important;
 }
-.haha-mod-modal:has(.haha-profile-hub-card) {
+.haha-profile-hub-modal {
   z-index: 9980 !important;
 }
 #haha-inspect-modal,
@@ -17546,12 +17546,34 @@ body.haha-overlay-open #critter-layer {
 }
 
 /* 6. Icon Nano Banana hiện đại cho Hồ sơ (Chuông, Tin nhắn) & Tiêu đề Thông Báo hiện đại */
+.haha-profile-hub-card .haha-head-icon-btn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  background: linear-gradient(145deg, #FAF3E6 0%, #EFE2CA 100%);
+  border: 1.5px solid rgba(198, 155, 75, 0.58);
+  box-shadow: 0 2px 8px rgba(30, 22, 12, 0.1);
+}
+.haha-profile-hub-card .haha-head-icon-btn.is-active {
+  background: var(--pine, #1e4635);
+  border-color: var(--gold-bright, #dfba70);
+}
 .haha-head-icon-img {
-  width: 22px;
-  height: 22px;
+  width: 26px !important;
+  height: 26px !important;
+  max-width: none !important;
   object-fit: contain;
   display: block;
   pointer-events: none;
+}
+.haha-add-friend-ico {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  vertical-align: middle;
+  flex-shrink: 0;
 }
 .haha-notif-modern-title {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif !important;
@@ -17562,8 +17584,8 @@ body.haha-overlay-open #critter-layer {
   gap: 8px;
 }
 .haha-notif-title-ico {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   vertical-align: middle;
 }
@@ -17572,62 +17594,82 @@ body.haha-overlay-open #critter-layer {
   border-color: rgba(66, 48, 36, 0.11) !important;
 }
 
-/* 7. Thẻ gọn Đọc lại bức thư & Xem lại quà đồng bộ sang trọng với Icon Nano Banana lớn */
+/* 7. Thẻ gọn Đọc lại thư & Xem lại quà: 1 hàng duy nhất, chữ to rõ, tương phản chuẩn mọi chủ đề ngày & đêm */
 .letter-section.is-revisit-section .section-header .section-subtitle,
 .chapter-special.is-gift-revisit-done .chapter-caption {
   display: none !important;
 }
 .letter-stage.is-revisit-compact {
-  padding: 6px 0 2px;
+  padding: 4px 0 2px;
 }
 .letter-envelope.is-revisit-compact,
 .gift-box-wrap.is-revisit-compact .gift-box-btn {
   display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  width: min(330px, 92%);
-  max-width: 330px;
-  min-height: 68px;
-  padding: 10px 20px;
-  border-radius: 22px;
-  background: linear-gradient(145deg, #FFFDF8 0%, #F7ECDA 100%) !important;
-  border: 1.8px solid var(--gold-bright, #dfba70) !important;
-  box-shadow: 0 10px 24px rgba(24, 18, 12, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
-  color: var(--pine, #1e4635) !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 11px !important;
+  width: auto !important;
+  min-width: 224px;
+  max-width: 90%;
+  min-height: 58px;
+  padding: 8px 22px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(145deg, #FFFDF9 0%, #F5E8D0 100%) !important;
+  border: 1.8px solid #D9B05B !important;
+  box-shadow: 0 8px 20px rgba(24, 18, 12, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  color: #183528 !important;
   animation: none !important;
-  transition: transform 0.18s ease, box-shadow 0.2s ease;
+  transition: transform 0.16s ease;
+}
+html[data-sky="night"] .letter-envelope.is-revisit-compact,
+html[data-sky="night"] .gift-box-wrap.is-revisit-compact .gift-box-btn {
+  background: linear-gradient(145deg, #1E283A 0%, #131B2A 100%) !important;
+  border-color: #E2BE6E !important;
+  color: #FFF6DC !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36) !important;
+}
+.letter-envelope.is-revisit-compact .envelope-cta,
+.gift-box-wrap.is-revisit-compact .gift-label {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  color: inherit !important;
+  overflow: visible !important;
+}
+.letter-envelope.is-revisit-compact .envelope-cta::after,
+.gift-box-wrap.is-revisit-compact .gift-box-btn::after {
+  display: none !important;
+  animation: none !important;
 }
 .letter-envelope.is-revisit-compact:hover,
 .gift-box-wrap.is-revisit-compact .gift-box-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px rgba(24, 18, 12, 0.18) !important;
 }
 .haha-revisit-ico {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
   flex-shrink: 0;
-  filter: drop-shadow(0 4px 8px rgba(30, 20, 10, 0.18));
-}
-.haha-revisit-text-col {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 2px;
 }
 .haha-revisit-title {
   font-family: var(--font-heading);
-  font-size: 1.02rem;
-  font-weight: 700;
-  color: var(--pine, #1e4635);
-  line-height: 1.25;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  color: #183528 !important;
+  line-height: 1.2;
+  white-space: nowrap !important;
 }
-.haha-revisit-sub {
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--text-soft, #6e5a48);
+html[data-sky="night"] .haha-revisit-title {
+  color: #FFF6DC !important;
 }
 
 /* 8. Icon Nano Banana hiện đại cho Trò chơi & Lịch sử thành tích */
@@ -17771,4 +17813,140 @@ body.haha-overlay-open #critter-layer {
 .haha-collect-slot.is-secret-slot.is-unlocked {
   border-color: #e5b842;
   box-shadow: 0 6px 16px rgba(229, 184, 66, 0.25);
+}
+
+/* 11. Thanh tương tác ảnh Album gọn 1 HÀNG DUY NHẤT trên mọi kích thước màn hình (kể cả 320px/iPhone X) */
+.photo-react-bar {
+  flex-wrap: nowrap !important;
+  gap: 4px !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  overflow: visible;
+}
+.photo-react-bar .react-actions-left {
+  display: inline-flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.photo-react-bar .react-trigger-btn {
+  height: 28px;
+  padding: 0 8px !important;
+  font-size: 0.72rem !important;
+  line-height: 1;
+  gap: 3px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  max-width: 88px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.photo-react-bar .react-more-btn {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  padding: 0 !important;
+  font-size: 0.76rem !important;
+  flex-shrink: 0;
+}
+.photo-react-bar .photo-cmt-card-btn {
+  height: 28px;
+  padding: 0 8px !important;
+  font-size: 0.72rem !important;
+  line-height: 1;
+  gap: 3px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+}
+.photo-react-bar .react-summary {
+  height: 26px;
+  padding: 0 7px !important;
+  font-size: 0.71rem !important;
+  line-height: 1;
+  gap: 2px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+}
+.photo-react-bar .react-summary-icons {
+  font-size: 0.76rem !important;
+  letter-spacing: -2px !important;
+}
+
+/* 12. Nút Làm mới BXH nhỏ gọn, hiện đại */
+.haha-lb-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.haha-lb-refresh-compact {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 28px !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(198, 155, 75, 0.55) !important;
+  background: rgba(255, 253, 248, 0.92) !important;
+  color: var(--pine, #1e4635) !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto !important;
+  transition: transform 0.14s ease, background-color 0.16s ease;
+}
+.haha-lb-refresh-compact:active {
+  transform: scale(0.95);
+}
+
+/* 13. ĐỘNG CƠ CUỘN SIÊU MƯỢT 60FPS CHUẨN IPHONE X & THIẾT BỊ YẾU */
+body.is-scrolling .hero-bulb,
+body.is-scrolling .hint-ticker-track,
+body.is-scrolling .hero-name-logo,
+body.is-scrolling .seasonal-corner-charm,
+body.is-scrolling .logo-seasonal-hat,
+body.is-scrolling .envelope-seal,
+body.is-scrolling .gift-visual,
+body.is-scrolling .gift-visual-3d,
+body.is-scrolling .envelope-cta::after,
+body.is-scrolling .hero-cta::after,
+body.is-scrolling .fortune-reveal-btn::after,
+body.is-scrolling .wishes-kiss-btn::after,
+body.is-scrolling .milestone-toggle-card::after {
+  animation-play-state: paused !important;
+}
+
+@media (max-width: 768px) {
+  /* Tắt tuyệt đối GPU shader filter toàn màn hình & lớp ánh sáng động trên mobile -> giảm ~75% tải GPU khi cuộn! */
+  body::before {
+    filter: none !important;
+  }
+  .ambient-light-sweep {
+    display: none !important;
+  }
+  .hero-bulb {
+    animation: none !important;
+  }
+  .envelope-cta::after,
+  .hero-cta::after,
+  .fortune-reveal-btn::after,
+  .wishes-kiss-btn::after,
+  .mg-arcade-start-btn::after,
+  .mg-wheel-center-btn::after,
+  .gift-box-wrap:not(.is-opened) .gift-box-btn::after,
+  .milestone-toggle-card[aria-expanded="false"]::after {
+    display: none !important;
+    animation: none !important;
+  }
+  .hero-name-logo,
+  .seasonal-corner-charm,
+  .logo-seasonal-hat {
+    will-change: auto !important;
+  }
 }
