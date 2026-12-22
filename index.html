@@ -37,7 +37,7 @@
 
   <link rel="preload" as="image" href="assets/photos/cover.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/photos/bg-christmas-soft.jpg">
-  <link rel="stylesheet" href="style.css?v=20261222a">
+  <link rel="stylesheet" href="style.css?v=20261222b">
 </head>
 
 <body class="is-page-loading">
@@ -545,8 +545,13 @@
       </div>
 
       <form id="gemini-form" class="gemini-form">
-        <input type="text" id="gemini-input" class="gemini-input" placeholder="Nhắn hoặc bấm mic để nói..."
-          maxlength="360" autocomplete="off">
+        <div class="gemini-input-wrap">
+          <input type="text" id="gemini-input" class="gemini-input" placeholder=""
+            maxlength="360" autocomplete="off">
+          <div class="gemini-input-ph" id="gemini-input-ph" aria-hidden="true">
+            <span class="gemini-input-ph-track" id="gemini-input-ph-track">Nhắn hỏi về Haha hoặc bất cứ điều gì...</span>
+          </div>
+        </div>
         <button type="button" id="gemini-mic" class="gemini-mic" aria-label="Nói bằng giọng nói"
           title="Nhấn để nói câu hỏi hoặc ra lệnh">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
@@ -914,8 +919,8 @@
   <!-- Lớp sinh vật & bất ngờ tương tác ngẫu nhiên theo 14 dịp lễ (chỉ hiện ở trang chính / mục lục / thời tiết / nhạc, tự ẩn khi xem ảnh hoặc video) -->
   <div id="critter-layer" class="critter-layer" aria-hidden="true"></div>
 
-  <script src="content.js?v=20261222a" defer></script>
-  <script src="app.js?v=20261222a" defer></script>
+  <script src="content.js?v=20261222b" defer></script>
+  <script src="app.js?v=20261222b" defer></script>
 </body>
 
 </html>

@@ -15152,6 +15152,40 @@
       }, 240);
     }
 
+    const MILESTONE_ART_MAP = {
+      "born": "assets/photos/ms-born.png",
+      "first-smile": "assets/photos/ms-first-smile.png",
+      "chatting": "assets/photos/ms-chatting.png",
+      "roll-spray": "assets/photos/ms-roll-spray.png",
+      "first-xmas": "assets/photos/ms-first-xmas.png",
+      "first-tooth": "assets/photos/ms-first-tooth.png",
+      "first-sit": "assets/photos/ms-first-sit.png",
+      "first-word": "assets/photos/ms-first-word.png",
+      "first-step": "assets/photos/ms-first-step.png",
+    };
+
+    function renderMilestoneIconInto(targetEl, b) {
+      if (!targetEl) return;
+      targetEl.innerHTML = "";
+      const imgSrc = b && b.unlocked
+        ? (MILESTONE_ART_MAP[b.id] || "")
+        : "assets/photos/ico-lock-milestone.png";
+      if (imgSrc) {
+        const im = document.createElement("img");
+        im.className = "badge-medal-img";
+        im.src = imgSrc;
+        im.alt = b && b.title ? b.title : "";
+        im.loading = "lazy";
+        im.decoding = "async";
+        im.onerror = function () {
+          targetEl.textContent = (b && b.unlocked) ? (b.icon || "★") : "🔒";
+        };
+        targetEl.appendChild(im);
+      } else {
+        targetEl.textContent = (b && b.unlocked) ? (b.icon || "★") : "🔒";
+      }
+    }
+
     function openBadgeModal(b) {
       if (!badgeModal) return;
       if (badgeCloseTimer) {
@@ -15159,7 +15193,7 @@
         badgeCloseTimer = null;
       }
       if (modalMedal) {
-        modalMedal.textContent = b.unlocked ? (b.icon || "★") : "🔒";
+        renderMilestoneIconInto(modalMedal, b);
         modalMedal.classList.toggle("is-locked", !b.unlocked);
       }
       if (modalDate) modalDate.textContent = b.date || "";
@@ -15189,7 +15223,9 @@
         "badge-card " + (b.unlocked ? "is-unlocked" : "is-locked")
       );
       btn.type = "button";
-      btn.appendChild(el("span", "badge-medal", b.unlocked ? (b.icon || "★") : "🔒"));
+      const medalEl = el("span", "badge-medal");
+      renderMilestoneIconInto(medalEl, b);
+      btn.appendChild(medalEl);
       btn.appendChild(el("span", "badge-title", b.title || ""));
       btn.appendChild(el("span", "badge-date", b.date || ""));
 
@@ -15326,12 +15362,17 @@
 
     if (records.length >= 2) {
       const tabs = el("div", "growth-tabs");
-      const weightTab = el("button", "growth-tab is-active", "⚖️ Cân nặng");
-      weightTab.type = "button";
-      const heightTab = el("button", "growth-tab", "📏 Chiều cao");
-      heightTab.type = "button";
-      const rhythmTab = el("button", "growth-tab", "🍼 Nhịp sinh hoạt");
-      rhythmTab.type = "button";
+      function buildGrowthTab(cls, iconSrc, fallbackEmoji, label) {
+        const b = el("button", cls);
+        b.type = "button";
+        b.innerHTML =
+          '<img class="growth-tab-ico" src="' + iconSrc + '" alt="" decoding="async" onerror="this.replaceWith(document.createTextNode(\'' + fallbackEmoji + '\'))">' +
+          '<span class="growth-tab-txt">' + label + '</span>';
+        return b;
+      }
+      const weightTab = buildGrowthTab("growth-tab is-active", "assets/photos/ico-growth-weight.png", "⚖️", "Cân nặng");
+      const heightTab = buildGrowthTab("growth-tab", "assets/photos/ico-growth-height.png", "📏", "Chiều cao");
+      const rhythmTab = buildGrowthTab("growth-tab", "assets/photos/ico-growth-rhythm.png", "🍼", "Nhịp sinh hoạt");
       tabs.appendChild(weightTab);
       tabs.appendChild(heightTab);
       if (rhythmCards.length) tabs.appendChild(rhythmTab);
@@ -19236,10 +19277,20 @@
         imT.onerror = function () { toggleBtn.textContent = friend.avatar; };
         toggleBtn.appendChild(imT);
       }
+      const inputPhEl = document.getElementById("gemini-input-ph");
+      const inputPhTrackEl = document.getElementById("gemini-input-ph-track");
       if (titleEl) titleEl.textContent = friend.name;
       toggleBtn.setAttribute("aria-label", "Trò chuyện cùng " + friend.name);
       toggleBtn.title = "Trò chuyện cùng " + friend.name + " (" + friend.role + ")";
-      inputEl.placeholder = "Nhắn hỏi " + friend.shortName + " về Haha hoặc bất cứ điều gì...";
+      inputEl.placeholder = "";
+      if (inputPhTrackEl) {
+        inputPhTrackEl.textContent = "Nhắn hỏi " + friend.shortName + " về Haha hoặc bất cứ điều gì...";
+        requestAnimationFrame(function () {
+          if (!inputPhEl || !inputPhTrackEl) return;
+          const diff = Math.max(24, Math.ceil(inputPhTrackEl.scrollWidth - inputPhEl.clientWidth + 10));
+          inputPhTrackEl.style.setProperty("--ph-shift", "-" + diff + "px");
+        });
+      }
       if (statusPill) {
         statusPill.textContent = "";
         statusPill.hidden = true;
@@ -19596,6 +19647,7 @@
       isSending = true;
       appendMessage("user", question);
       inputEl.value = "";
+      if (typeof syncGeminiInputPh === "function") syncGeminiInputPh();
 
       const api = getApiConfig();
       const friend = getActiveFriend();
@@ -19774,44 +19826,77 @@
       });
     }
 
-    const MAX_CHAT_TURNS = 100; // Giới hạn tối đa 100 cuộc hội thoại/tài khoản — vượt quá tự xóa bớt phần cũ cho nhẹ!
-    let loadedHistoryUserKey = "";
+    const MAX_CHAT_TURNS = 100; // Giới hạn tối đa 100 cuộc hội thoại/tài khoản/nhân vật AI
+    let loadedHistoryScopeKey = "";
+    const sessionGuestChats = {};
+    const inputPhBox = document.getElementById("gemini-input-ph");
+
+    function syncGeminiInputPh() {
+      if (!inputPhBox || !inputEl) return;
+      inputPhBox.hidden = Boolean(inputEl.value && inputEl.value.length > 0);
+    }
+    if (inputEl) {
+      ["input", "change", "keyup"].forEach(function (evName) {
+        inputEl.addEventListener(evName, syncGeminiInputPh);
+      });
+      syncGeminiInputPh();
+    }
 
     function getGeminiUserKey() {
       const u = typeof window.__hahaGetCurrentUser === "function" ? window.__hahaGetCurrentUser() : null;
       return u && u.userKey ? String(u.userKey).trim().toLowerCase() : "";
     }
 
-    function persistUserGeminiHistory() {
+    function getActiveAiSeasonKey() {
+      return resolveSeasonName(activeSeasonMode) || "daily";
+    }
+
+    function getGeminiScopedStorageKey(uKey, sKey) {
+      return "haha_gemini_chat_v3_" + uKey + "_" + sKey;
+    }
+
+    function persistUserGeminiHistory(explicitSeasonKey) {
       const uKey = getGeminiUserKey();
-      if (!uKey) return;
-      // Giữ tối đa 100 cặp hội thoại (200 tin nhắn) gần nhất
+      const sKey = explicitSeasonKey || getActiveAiSeasonKey();
       if (chatHistory.length > MAX_CHAT_TURNS * 2) {
         chatHistory.splice(0, chatHistory.length - MAX_CHAT_TURNS * 2);
       }
+      if (!uKey) {
+        sessionGuestChats[sKey] = chatHistory.slice();
+        return;
+      }
+      const storeKey = getGeminiScopedStorageKey(uKey, sKey);
       try {
-        localStorage.setItem("haha_gemini_chat_v2_" + uKey, JSON.stringify(chatHistory));
+        localStorage.setItem(storeKey, JSON.stringify(chatHistory));
       } catch (e) {
-        // Nếu đầy bộ nhớ, tự cắt nửa cũ nhất
         try {
           chatHistory.splice(0, Math.floor(chatHistory.length / 2));
-          localStorage.setItem("haha_gemini_chat_v2_" + uKey, JSON.stringify(chatHistory));
+          localStorage.setItem(storeKey, JSON.stringify(chatHistory));
         } catch (e2) { }
       }
     }
 
-    function loadUserGeminiHistory(forceReload) {
+    function loadUserGeminiHistory(forceReload, explicitSeasonKey) {
       const uKey = getGeminiUserKey();
-      if (!forceReload && uKey === loadedHistoryUserKey) return;
-      loadedHistoryUserKey = uKey;
+      const sKey = explicitSeasonKey || getActiveAiSeasonKey();
+      const scopeKey = (uKey || "__guest__") + "::" + sKey;
+      if (!forceReload && scopeKey === loadedHistoryScopeKey) return;
+      loadedHistoryScopeKey = scopeKey;
       chatHistory.length = 0;
       messagesEl.innerHTML = "";
-      if (!uKey) return;
+      if (!uKey) {
+        const guestArr = Array.isArray(sessionGuestChats[sKey]) ? sessionGuestChats[sKey] : [];
+        guestArr.slice(-(MAX_CHAT_TURNS * 2)).forEach(function (item) {
+          if (item && item.text) {
+            chatHistory.push({ role: item.role === "user" ? "user" : "model", text: String(item.text) });
+          }
+        });
+        return;
+      }
       try {
-        const raw = localStorage.getItem("haha_gemini_chat_v2_" + uKey);
+        const raw = localStorage.getItem(getGeminiScopedStorageKey(uKey, sKey));
         const arr = raw ? JSON.parse(raw) : [];
         if (Array.isArray(arr) && arr.length) {
-          // Nạp ngầm tối đa 100 cuộc hội thoại vào bộ nhớ ngữ cảnh cho AI nhớ, nhưng giữ khung chat mở ra tươi mới sạch sẽ!
           const trimmed = arr.slice(-(MAX_CHAT_TURNS * 2));
           trimmed.forEach(function (item) {
             if (!item || !item.text) return;
@@ -19824,22 +19909,62 @@
     window.__hahaGetGeminiChatStats = function () {
       const uKey = getGeminiUserKey();
       if (!uKey) return { turns: 0, recent: [] };
+      const allUserMsgs = [];
       try {
-        const raw = localStorage.getItem("haha_gemini_chat_v2_" + uKey);
-        const arr = raw ? JSON.parse(raw) : [];
-        const userMsgs = Array.isArray(arr) ? arr.filter(function (x) { return x && x.role === "user"; }) : [];
-        return {
-          turns: Math.min(MAX_CHAT_TURNS, userMsgs.length),
-          recent: userMsgs.slice(-8).reverse().map(function (x) { return String(x.text || "").slice(0, 90); }),
-        };
-      } catch (e) {
-        return { turns: 0, recent: [] };
-      }
+        Object.keys(SEASON_AI_FRIENDS).forEach(function (sKey) {
+          const raw = localStorage.getItem(getGeminiScopedStorageKey(uKey, sKey));
+          const arr = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(arr)) {
+            arr.forEach(function (x) {
+              if (x && x.role === "user" && x.text) allUserMsgs.push(x);
+            });
+          }
+        });
+        if (!allUserMsgs.length) {
+          const legacyRaw = localStorage.getItem("haha_gemini_chat_v2_" + uKey);
+          const legacyArr = legacyRaw ? JSON.parse(legacyRaw) : [];
+          if (Array.isArray(legacyArr)) {
+            legacyArr.forEach(function (x) {
+              if (x && x.role === "user" && x.text) allUserMsgs.push(x);
+            });
+          }
+        }
+      } catch (e) { }
+      return {
+        turns: Math.min(MAX_CHAT_TURNS, allUserMsgs.length),
+        recent: allUserMsgs.slice(-8).reverse().map(function (x) { return String(x.text || "").slice(0, 90); }),
+      };
     };
 
     window.addEventListener("haha:user-changed", function () {
       loadUserGeminiHistory(true);
     });
+
+    function renderFreshFriendScreen() {
+      const curSeason = getActiveAiSeasonKey();
+      const friend = getActiveFriend();
+      messagesEl.innerHTML = "";
+      const welcomeBubble = appendMessage("bot", buildFriendWelcomeText(), "is-friend-welcome");
+      if (welcomeBubble) welcomeBubble.dataset.friendWelcome = "1";
+      if (chatHistory.length >= 2) {
+        const memPill = el("button", "gemini-mem-pill");
+        memPill.innerHTML =
+          '<span class="gemini-mem-line1">🧠 Đang ghi nhớ ' + Math.min(MAX_CHAT_TURNS, Math.floor(chatHistory.length / 2)) + ' hội thoại cùng ' + escapeHtmlSafe(friend.shortName) + '</span>' +
+          '<span class="gemini-mem-line2">Bấm để xem lại</span>';
+        memPill.type = "button";
+        memPill.addEventListener("click", function () {
+          memPill.remove();
+          const recentPairs = chatHistory.slice(-20);
+          recentPairs.forEach(function (it) {
+            appendMessage(it.role === "user" ? "user" : "bot", it.text);
+          });
+          scrollGeminiToBottom();
+        });
+        messagesEl.appendChild(memPill);
+      }
+      lastFriendSeason = curSeason;
+      pendingFriendHandoff = false;
+    }
 
     function openModal(skipWelcome) {
       loadUserGeminiHistory(false);
@@ -19847,54 +19972,15 @@
       toggleBtn.setAttribute("aria-expanded", "true");
       syncBodyScrollLock();
       updateStatusPill();
-      // Đảm bảo gợi ý luôn hiện rõ khi mở lên
+      syncGeminiInputPh();
       if (suggestionsEl && (!suggestionsEl.childElementCount || !skipWelcome)) {
         renderTopicChips(null);
       }
-      const curSeason = resolveSeasonName(activeSeasonMode);
-      const friend = getActiveFriend();
-      if (!messagesEl.childElementCount) {
-        const welcomeBubble = appendMessage("bot", buildFriendWelcomeText(), "is-friend-welcome");
-        if (welcomeBubble) welcomeBubble.dataset.friendWelcome = "1";
-        if (chatHistory.length >= 2) {
-          const memPill = el("button", "gemini-mem-pill");
-          memPill.innerHTML =
-            '<span class="gemini-mem-line1">🧠 Đang ghi nhớ ' + Math.min(MAX_CHAT_TURNS, Math.floor(chatHistory.length / 2)) + ' hội thoại gần nhất</span>' +
-            '<span class="gemini-mem-line2">Bấm để xem lại</span>';
-          memPill.type = "button";
-          memPill.addEventListener("click", function () {
-            memPill.remove();
-            const recentPairs = chatHistory.slice(-20);
-            recentPairs.forEach(function (it) {
-              appendMessage(it.role === "user" ? "user" : "bot", it.text);
-            });
-            scrollGeminiToBottom();
-          });
-          messagesEl.appendChild(memPill);
-        }
-        lastFriendSeason = curSeason;
-        pendingFriendHandoff = false;
-      } else if (pendingFriendHandoff && lastFriendSeason !== curSeason) {
-        lastFriendSeason = curSeason;
-        pendingFriendHandoff = false;
-        if (messagesEl.childElementCount === 1 && messagesEl.firstElementChild && messagesEl.firstElementChild.dataset.friendWelcome === "1") {
-          messagesEl.firstElementChild.textContent = buildFriendWelcomeText();
-        } else if (!skipWelcome) {
-          appendMessage(
-            "bot",
-            friend.avatar +
-            " Chào cả nhà! " +
-            friend.name +
-            " (" +
-            friend.role +
-            ") vừa ghé nhà Haha thay ca rồi đây ạ — cả nhà cần gì cứ gọi " +
-            friend.shortName +
-            " nha ♥"
-          );
-        }
+      const curSeason = getActiveAiSeasonKey();
+      if (!messagesEl.childElementCount || lastFriendSeason !== curSeason) {
+        renderFreshFriendScreen();
       }
       scrollGeminiToBottom();
-      // Không tự bật bàn phím ảo trên điện thoại để tránh che khuất lời chào & gợi ý lúc mới mở
       if (!isCompactMobile()) {
         setTimeout(function () {
           inputEl.focus();
@@ -19916,29 +20002,11 @@
 
     window.addEventListener("haha:theme-changed", function () {
       updateStatusPill();
-      const curSeason = resolveSeasonName(activeSeasonMode);
+      const curSeason = getActiveAiSeasonKey();
       if (lastFriendSeason && lastFriendSeason !== curSeason) {
-        pendingFriendHandoff = true;
-        if (!modal.hidden) {
-          const friend = getActiveFriend();
-          lastFriendSeason = curSeason;
-          pendingFriendHandoff = false;
-          if (messagesEl.childElementCount === 1 && messagesEl.firstElementChild && messagesEl.firstElementChild.dataset.friendWelcome === "1") {
-            messagesEl.firstElementChild.textContent = buildFriendWelcomeText();
-          } else {
-            appendMessage(
-              "bot",
-              friend.avatar +
-              " " +
-              friend.name +
-              " (" +
-              friend.role +
-              ") vừa ghé chơi cùng nhà Haha đây ạ! Cả nhà muốn hỏi gì cứ nhắn " +
-              friend.shortName +
-              " nha ♥"
-            );
-          }
-        }
+        persistUserGeminiHistory(lastFriendSeason);
+        loadUserGeminiHistory(true, curSeason);
+        renderFreshFriendScreen();
       }
     });
     updateStatusPill();
@@ -19952,8 +20020,12 @@
       syncBodyScrollLock();
     }
 
+    let consumeProactiveFromToggle = null;
     toggleBtn.addEventListener("click", function () {
       hapticTap(8);
+      if (typeof consumeProactiveFromToggle === "function" && consumeProactiveFromToggle()) {
+        return;
+      }
       if (modal.hidden) {
         renderTopicChips(null);
         openModal(false);
@@ -20012,7 +20084,7 @@
       handleQuestion(inputEl.value);
     });
 
-    // Bong bóng AI chủ động gợi ý câu hỏi hay (2–3 lần/ngày, áp dụng đủ 15 chủ đề đúng chủ ngữ/vị ngữ nhân vật)
+    // Bong bóng thoại truyện tranh chĩa từ nút icon tab AI (2–3 lần/ngày, bấm bong bóng hoặc nút AI đều mở & hỏi ngay)
     (function initProactiveAiBubble() {
       const bubbleEl = document.getElementById("gemini-proactive-bubble");
       if (!bubbleEl || !toggleBtn) return;
@@ -20031,6 +20103,8 @@
         { tease: "Cùng xem bí quyết tăng chiều cao & bổ sung Vitamin D3 cho bé nhé?", q: "Bí quyết tăng chiều cao và bổ sung Vitamin D3 cho bé 5–6 tháng" },
       ];
       let hideTimer = null;
+      let activeProactiveQ = "";
+
       function getTodayKey() {
         const d = new Date();
         return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -20047,13 +20121,39 @@
       function saveQuota(qObj) {
         try { localStorage.setItem(STORE_KEY, JSON.stringify(qObj)); } catch (e) { }
       }
+      function positionProactiveBubble() {
+        if (!toggleBtn || !bubbleEl) return;
+        const r = toggleBtn.getBoundingClientRect();
+        if (!r || (!r.width && !r.height)) return;
+        const leftPos = Math.round(r.right + 12);
+        const topPos = Math.max(8, Math.round(r.top - 4));
+        const maxW = Math.max(168, Math.min(242, window.innerWidth - leftPos - 12));
+        bubbleEl.style.left = leftPos + "px";
+        bubbleEl.style.top = topPos + "px";
+        bubbleEl.style.right = "auto";
+        bubbleEl.style.maxWidth = maxW + "px";
+      }
       function hideBubble() {
         clearTimeout(hideTimer);
+        activeProactiveQ = "";
         bubbleEl.classList.remove("is-visible");
         setTimeout(function () {
           if (!bubbleEl.classList.contains("is-visible")) bubbleEl.hidden = true;
         }, 220);
       }
+      function triggerProactiveQuestion() {
+        if (!activeProactiveQ || bubbleEl.hidden) return false;
+        const qToAsk = activeProactiveQ;
+        clearTimeout(hideTimer);
+        activeProactiveQ = "";
+        bubbleEl.classList.remove("is-visible");
+        bubbleEl.hidden = true;
+        openModal(true);
+        setTimeout(function () { handleQuestion(qToAsk); }, 180);
+        return true;
+      }
+      consumeProactiveFromToggle = triggerProactiveQuestion;
+
       function showProactivePrompt(forceDemo) {
         if (!forceDemo) {
           if (!modal.hidden || isBodyScrollLocked || document.hidden) return false;
@@ -20073,14 +20173,11 @@
         const capSelf = selfPronoun.charAt(0).toUpperCase() + selfPronoun.slice(1);
         const leadText = capSelf + " " + friend.shortName + " gợi ý: " + item.tease;
 
+        activeProactiveQ = item.q;
         bubbleEl.innerHTML = "";
         const txtBtn = el("button", "gemini-proactive-btn", leadText);
         txtBtn.type = "button";
-        txtBtn.addEventListener("click", function () {
-          hideBubble();
-          openModal(false);
-          setTimeout(function () { handleQuestion(item.q); }, 180);
-        });
+        txtBtn.addEventListener("click", triggerProactiveQuestion);
         const xBtn = el("button", "gemini-proactive-close", "×");
         xBtn.type = "button";
         xBtn.setAttribute("aria-label", "Ẩn gợi ý");
@@ -20090,8 +20187,12 @@
         });
         bubbleEl.appendChild(txtBtn);
         bubbleEl.appendChild(xBtn);
+        positionProactiveBubble();
         bubbleEl.hidden = false;
-        requestAnimationFrame(function () { bubbleEl.classList.add("is-visible"); });
+        requestAnimationFrame(function () {
+          positionProactiveBubble();
+          bubbleEl.classList.add("is-visible");
+        });
 
         if (!forceDemo) {
           qObj.count = (qObj.count || 0) + 1;
@@ -20105,7 +20206,9 @@
       }
 
       window.__hahaShowAiProactiveNow = function () { return showProactivePrompt(true); };
-      toggleBtn.addEventListener("click", hideBubble);
+      window.addEventListener("resize", function () {
+        if (!bubbleEl.hidden) positionProactiveBubble();
+      }, { passive: true });
       setTimeout(function () { showProactivePrompt(false); }, 18000);
       setInterval(function () { showProactivePrompt(false); }, 4 * 60 * 1000);
     })();
@@ -25513,7 +25616,7 @@
             }).join("") +
             '  </div>' +
             '</div>' +
-            '<div class="haha-collect-sub">Chủ đề <b>' + escapeHtmlSafe(activeThemeObj.name) + '</b>: đã mở ' + themeUnlocked + '/' + activeThemeObj.items.length + ' ô · Chạm vào ô đã mở để ngắm hình to</div>' +
+            '<div class="haha-collect-sub">Chủ đề <b>' + escapeHtmlSafe(activeThemeObj.name) + '</b>: đã mở ' + themeUnlocked + '/' + activeThemeObj.items.length + ' ô</div>' +
             '<div class="haha-collect-grid">' +
             activeThemeObj.items
               .slice()
@@ -25529,7 +25632,7 @@
                 return '<button type="button" class="haha-collect-slot' + secretCls + (isOpen ? ' is-unlocked' : ' is-locked') + '" data-slot-key="' + escapeHtmlSafe(it.k) + '"' + (isOpen ? '' : ' disabled') + ' title="' + escapeHtmlSafe(isOpen ? (it.title + ' — bấm xem hình lớn') : it.hint) + '">' +
                   (isOpen
                     ? '  <span class="haha-slot-ico"><img class="haha-slot-thumb" src="' + escapeHtmlSafe(artUrl) + '" alt="" loading="lazy"></span>'
-                    : '  <span class="haha-slot-ico">' + (it.isSecret ? '❓' : '🔒') + '</span>') +
+                    : '  <span class="haha-slot-ico">' + (it.isSecret ? '❓' : '<img class="haha-slot-lock-img" src="assets/photos/ico-lock-collection.png" alt="Chưa mở khóa" loading="lazy" decoding="async">') + '</span>') +
                   '  <span class="haha-slot-name">' + escapeHtmlSafe(isOpen ? it.title : (it.isSecret ? 'Nhiệm vụ ẩn' : 'Chưa khám phá')) + '</span>' +
                   '  <span class="haha-slot-hint">' + escapeHtmlSafe(isOpen ? '🔍 Chạm xem lớn' : it.hint) + '</span>' +
                   '</button>';
