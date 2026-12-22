@@ -19122,3 +19122,110 @@ body.is-scrolling .haha-mq-track {
 .haha-guest-forgot-note b {
   color: var(--pine, #1e4635);
 }
+
+/* ==========================================================================
+   NÂNG CẤP v20261222a — TRƯỢT MỀM 4 TAB HỒ SƠ · QUÊN MẬT KHẨU 2 DÒNG TƯƠNG TÁC
+   · 15 ICON RETINA 3× SẮC NÉT
+   ========================================================================== */
+
+/* 1. 4 tab Hồ sơ trượt trái-phải mềm mại không cắt chữ */
+.haha-profile-tabs-expanding {
+  gap: 5px !important;
+  padding: 5px !important;
+}
+.haha-ptab-pill {
+  flex: 0.001 1 44px !important;
+  min-width: 44px !important;
+  height: 46px !important;
+  padding: 0 7px !important;
+  transition:
+    flex-grow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    flex-basis 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.24s ease,
+    color 0.24s ease,
+    box-shadow 0.24s ease !important;
+}
+.haha-ptab-pill.is-active {
+  flex: 1 1 116px !important;
+  padding: 0 12px !important;
+}
+.haha-ptab-ico {
+  width: 30px !important;
+  height: 30px !important;
+}
+.haha-ptab-ico-img {
+  width: 30px !important;
+  height: 30px !important;
+  image-rendering: -webkit-optimize-contrast;
+}
+.toc-ico-img {
+  width: 32px !important;
+  height: 32px !important;
+  image-rendering: -webkit-optimize-contrast;
+}
+.haha-ptab-pill .haha-ptab-txt {
+  display: inline-block;
+  max-width: 0 !important;
+  opacity: 0 !important;
+  margin-left: 0 !important;
+  transform: translate3d(-10px, 0, 0);
+  transition:
+    max-width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s ease,
+    margin-left 0.30s ease,
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.haha-ptab-pill.is-active .haha-ptab-txt {
+  max-width: 145px !important;
+  opacity: 1 !important;
+  margin-left: 7px !important;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 2. Quên mật khẩu tài khoản khách: xuống dòng rõ ràng + 2 nút Admin & tạo tài khoản mới sáng đồng bộ */
+.haha-guest-forgot-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin: 8px 0 2px !important;
+  font-size: 0.76rem !important;
+  line-height: 1.48 !important;
+}
+.haha-forgot-line1 {
+  display: block;
+  font-weight: 700;
+  color: var(--pine, #1e4635);
+}
+.haha-forgot-line2 {
+  display: block;
+  color: var(--text-soft, #6a584c);
+}
+.haha-forgot-action {
+  display: inline;
+  padding: 1px 6px;
+  margin: 0 1px;
+  border: none;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--berry, #a62b38) 12%, transparent);
+  color: var(--berry, #a62b38) !important;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 800 !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.15s ease;
+}
+.haha-forgot-action:hover,
+.haha-forgot-action:active {
+  background: color-mix(in srgb, var(--berry, #a62b38) 22%, transparent);
+}
+.haha-guest-login-form.is-highlight-pulse {
+  animation: hahaGuestFormGlow 1.15s ease;
+}
+@keyframes hahaGuestFormGlow {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  35% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold-bright, #e6bd63) 72%, transparent); border-radius: 14px; }
+}

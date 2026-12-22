@@ -24413,7 +24413,10 @@
         '        <input type="password" id="haha-guest-pin" maxlength="16" minlength="4" required placeholder="Mật khẩu (4–16 ký tự)" class="haha-mod-input" autocomplete="current-password">' +
         '      </div>' +
         '      <button type="submit" class="haha-mod-btn haha-mod-btn-primary" id="haha-guest-submit">Vào tài khoản</button>' +
-        '      <p class="haha-guest-forgot-note">🔑 Quên mật khẩu tài khoản khách? Hãy liên hệ <b>Admin</b> để hỗ trợ hoặc nhập tên mới để <b>tạo tài khoản mới</b> nhé!</p>' +
+        '      <p class="haha-guest-forgot-note">' +
+        '        <span class="haha-forgot-line1">🔑 Quên mật khẩu tài khoản khách?</span>' +
+        '        <span class="haha-forgot-line2">Hãy liên hệ <a href="mailto:vanthaiphammm@gmail.com?subject=H%E1%BB%97%20tr%E1%BB%A3%20qu%C3%AAn%20m%E1%BA%ADt%20kh%E1%BA%A9u%20t%C3%A0i%20kho%E1%BA%A3n%20kh%C3%A1ch%20%E2%80%94%20Web%20B%C3%A9%20Haha" class="haha-forgot-action" id="haha-forgot-admin-link">Admin</a> để hỗ trợ hoặc <button type="button" class="haha-forgot-action" id="haha-forgot-new-btn">tạo tài khoản mới</button> nhé!</span>' +
+        '      </p>' +
         '    </form>' +
         '    <div class="haha-auth-divider">hoặc đăng nhập Google / Facebook</div>' +
         '    <div id="haha-google-btn-slot"></div>' +
@@ -24475,6 +24478,38 @@
       const guestNameEl = card.querySelector("#haha-guest-name");
       const guestPinEl = card.querySelector("#haha-guest-pin");
       const guestSubmitBtn = card.querySelector("#haha-guest-submit");
+      const forgotAdminLink = card.querySelector("#haha-forgot-admin-link");
+      const forgotNewBtn = card.querySelector("#haha-forgot-new-btn");
+      if (forgotAdminLink) {
+        forgotAdminLink.addEventListener("click", function () {
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText("vanthaiphammm@gmail.com").catch(function () { });
+            }
+          } catch (e) { }
+          magicToast.show("📧 Mở gửi mail tới Admin: vanthaiphammm@gmail.com ♥", 3200);
+        });
+      }
+      if (forgotNewBtn) {
+        forgotNewBtn.addEventListener("click", function () {
+          if (guestForm) {
+            try { guestForm.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { }
+            guestForm.classList.remove("is-highlight-pulse");
+            void guestForm.offsetWidth;
+            guestForm.classList.add("is-highlight-pulse");
+            setTimeout(function () { guestForm.classList.remove("is-highlight-pulse"); }, 1250);
+          }
+          if (guestNameEl) {
+            guestNameEl.value = "";
+            guestNameEl.focus();
+          }
+          if (guestPinEl) guestPinEl.value = "";
+          if (authStatusEl) {
+            authStatusEl.textContent = "✨ Nhập tên đăng nhập mới & mật khẩu (4–16 ký tự) ở trên để tạo tài khoản mới ngay nhé!";
+          }
+          hapticTap(8);
+        });
+      }
 
       function updateHeadButtons() {
         const unread = getUnreadNotificationsCount();
@@ -26006,6 +26041,9 @@
                 x.classList.toggle("is-active", x.dataset.ptab === activeProfileTab);
               });
               renderProfileBody();
+              if (typeof window.__hahaRefreshMarquees === "function") {
+                setTimeout(window.__hahaRefreshMarquees, 400);
+              }
             });
           });
           renderProfileBody();
