@@ -4,7 +4,7 @@
    - Stale-While-Revalidate cho ảnh/icon/nhạc nhẹ -> Mở tức thì 0.1s, xem lại mượt cả khi mạng yếu!
    - Không can thiệp video .mp4 (tránh lỗi Range Request trên iOS Safari) và API ngoài (thời tiết, YouTube, AI).
    ========================================================================== */
-const CACHE_NAME = "haha-pwa-v20261222b";
+const CACHE_NAME = "haha-pwa-v20261226a";
 const CORE_PRECACHE = [
   "./",
   "./index.html",
@@ -57,8 +57,8 @@ self.addEventListener("fetch", function (event) {
   // Chỉ cache tài nguyên cùng tên miền hahaduynhat.github.io (bỏ qua YouTube, Open-Meteo, Puter AI, Google Fonts...)
   if (url.origin !== self.location.origin) return;
 
-  // Bỏ qua video .mp4 hoặc Range Request để phát video mượt chuẩn 100% trên iOS Safari
-  if (req.headers.has("range") || /\.mp4(\?|$)/i.test(url.pathname)) return;
+  // Bỏ qua video .mp4/.mov hoặc Range Request để phát video mượt chuẩn 100% trên iOS Safari
+  if (req.headers.has("range") || /\.(mp4|mov)(\?|$)/i.test(url.pathname)) return;
 
   const isDocumentOrCode =
     req.mode === "navigate" ||

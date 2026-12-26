@@ -1291,7 +1291,7 @@
           return {
             id: item.id,
             title: item.title,
-            artist: item.sender ? "♥ Gửi bởi " + item.sender : "♥ Gia đình gửi tặng bé Ha",
+            artist: item.sender ? "♥ Gửi bởi " + item.sender : "♥ Gia đình gửi tặng bé Haha",
             sender: item.sender || "",
             src: item.src || "",
             youtubeId: item.youtubeId || "",
@@ -1391,7 +1391,7 @@
                 if (!exists) {
                   contributedTracks.push({
                     id: songId,
-                    title: payload.title || "Quà âm nhạc gửi bé Ha",
+                    title: payload.title || "Quà âm nhạc gửi bé Haha",
                     sender: row.author || payload.sender || "Người thân của Haha",
                     src: payload.audioUrl || "",
                     youtubeId: payload.youtubeId || "",
@@ -1413,7 +1413,7 @@
     }
 
     function addContributedSong(options) {
-      const title = String(options.title || "").trim() || "Bài hát tặng bé Ha";
+      const title = String(options.title || "").trim() || "Bài hát tặng bé Haha";
       const sender = String(options.sender || "").trim() || "Người thân của Haha";
       const file = options.file || null;
       const rawLink = String(options.link || "").trim();
@@ -6979,7 +6979,7 @@
       isExactMilestoneDay: isExactMilestoneDay,
       todayDots: todayDots,
       seasonKicker: getSeasonKicker(now, parsed.year),
-      milestoneLine: "✦ " + ageLabel + " · " + todayDots + " ✦",
+      milestoneLine: ageLabel + " · " + todayDots,
       pageTitle: "Haha " + ageLabel.toLowerCase() + " · " + todayDots,
       closingTitle: formatNextMilestoneShort(nextMonths),
       nextTargetDate: nextDate,
@@ -7089,6 +7089,74 @@
     if (seasonKey === "culture") return nextSolar(11, 23) + " · Di Sản 23/11 🥁";
     // Mùa Giáng Sinh: hiện ngày Giáng Sinh kế cận (25.12)
     return nextSolar(12, 25) + " · Giáng Sinh ❄️";
+  }
+
+  /* Tự động xác định ngày lễ gần nhất theo thời gian thực (Việt Nam) cho Cột mốc lễ hội của Haha */
+  function resolveNearestRealTimeHolidayMilestone() {
+    const today = getVietnamTodayParts();
+    const todayDate = new Date(today.year, today.month - 1, today.day);
+    const pad2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    const TET_MAP = {
+      2026: [2, 17, "Bính Ngọ"], 2027: [2, 6, "Đinh Mùi"], 2028: [1, 26, "Mậu Thân"],
+      2029: [2, 13, "Kỷ Dậu"], 2030: [2, 3, "Canh Tuất"], 2031: [1, 23, "Tân Hợi"],
+      2032: [2, 11, "Nhâm Tý"], 2033: [1, 31, "Quý Sửu"], 2034: [2, 19, "Giáp Dần"],
+      2035: [2, 8, "Ất Mão"],
+    };
+    const AUTUMN_MAP = {
+      2026: [9, 25], 2027: [9, 15], 2028: [10, 3], 2029: [9, 22], 2030: [9, 12],
+      2031: [10, 1], 2032: [9, 19], 2033: [9, 8], 2034: [9, 27], 2035: [9, 16],
+    };
+    const HUNGKINGS_MAP = {
+      2026: [4, 26], 2027: [4, 16], 2028: [4, 4], 2029: [4, 23], 2030: [4, 12],
+      2031: [4, 1], 2032: [4, 19], 2033: [4, 9], 2034: [4, 28], 2035: [4, 17],
+    };
+
+    const candidates = [];
+    [today.year - 1, today.year, today.year + 1].forEach(function (y) {
+      const add = function (m, d, title, icon, story) {
+        const dt = new Date(y, m - 1, d);
+        const diffDays = Math.round((dt.getTime() - todayDate.getTime()) / 86400000);
+        candidates.push({
+          diffDays: diffDays,
+          absDiff: Math.abs(diffDays),
+          date: pad2(d) + "." + pad2(m) + "." + y,
+          title: title,
+          icon: icon,
+          story: story,
+        });
+      };
+      add(1, 1, "Tết Dương Lịch bên gia đình", "🎆", "Đón chào năm mới " + y + " tràn đầy năng lượng, bình an và tiếng cười rộn rã bên bé Haha.");
+      if (TET_MAP[y]) {
+        add(TET_MAP[y][0], TET_MAP[y][1], "Tết Nguyên Đán " + TET_MAP[y][2], "🧧", "Cả nhà quây quần đón Xuân " + TET_MAP[y][2] + " ấm áp, gửi bao lì xì đỏ thắm và ngàn lời chúc bình an tới Haha.");
+      }
+      add(3, 8, "Quốc Tế Phụ Nữ 8/3", "💐", "Haha gửi ngàn đóa hoa và cái ôm thật ấm tới Bà, Mẹ và các cô dì nhân ngày 8/3 rạng rỡ.");
+      if (HUNGKINGS_MAP[y]) {
+        add(HUNGKINGS_MAP[y][0], HUNGKINGS_MAP[y][1], "Giỗ Tổ Hùng Vương 10/3 ÂL", "🏛️", "Cùng Haha ghi nhớ cội nguồn Lạc Hồng trong ngày lễ thiêng liêng của dân tộc.");
+      }
+      add(4, 30, "Đại lễ 30/4 – 1/5", "🇻🇳", "Kỳ nghỉ lễ sum vầy tràn ngập nắng vàng, cả nhà ghi thêm thật nhiều khoảnh khắc vui cùng Haha.");
+      add(6, 1, "Quốc Tế Thiếu Nhi 1/6", "☀️", "Ngày hội tuổi thơ rực rỡ dành riêng cho bé Haha — chúc con mãi vui tươi, hồn nhiên và mạnh khỏe.");
+      add(7, 27, "Ngày Tri Ân 27/7", "🪷", "Một ngày lắng dịu để gia đình cùng Haha gửi lòng biết ơn sâu sắc và cầu chúc bình an.");
+      add(9, 2, "Quốc Khánh 2/9", "⭐", "Không khí rộn ràng sắc cờ đỏ sao vàng — Haha cùng ông bà, bố mẹ đón Tết Độc Lập thật tự hào.");
+      if (AUTUMN_MAP[y]) {
+        add(AUTUMN_MAP[y][0], AUTUMN_MAP[y][1], "Tết Trung Thu trăng tròn", "🏮", "Đêm hội trăng rằm lung linh đèn lồng bên gia đình và những nụ cười sáng như trăng của Haha.");
+      }
+      add(10, 20, "Phụ Nữ Việt Nam 20/10", "🌹", "Ngày tri ân thật ngọt ngào bên Mẹ, Bà và các cô dì luôn yêu thương, chăm bẵm cho Haha từng ngày.");
+      add(10, 31, "Lễ hội Halloween vui nhộn", "🎃", "Đêm lễ hội hóa trang siêu dễ thương với kẹo ngọt và tiếng cười giòn tan của bé Haha.");
+      add(11, 20, "Ngày Nhà Giáo Việt Nam 20/11", "📖", "Gửi lời chúc tri ân ấm áp tới thầy cô và lưu giữ kỷ niệm tháng 11 thật đẹp cùng Haha.");
+      add(11, 23, "Ngày Di Sản Văn Hóa 23/11", "🥁", "Tôn vinh nét đẹp truyền thống và giữ gìn những trang ký ức đầu đời quý giá của nhà Haha.");
+      add(12, 25, "Giáng Sinh ấm áp đầu tiên", "❄", "Mùa Giáng Sinh ấm áp bên ông bà, bố mẹ và tràn ngập lời chúc yêu thương dành cho bé Haha.");
+    });
+
+    candidates.sort(function (a, b) {
+      if (a.absDiff !== b.absDiff) return a.absDiff - b.absDiff;
+      return b.diffDays - a.diffDays;
+    });
+    return candidates[0] || {
+      date: "25.12.2026",
+      title: "Giáng Sinh ấm áp đầu tiên",
+      icon: "❄",
+      story: "Mùa Giáng Sinh ấm áp bên ông bà, bố mẹ và tràn ngập lời chúc yêu thương dành cho bé Haha.",
+    };
   }
 
   let heroGhibliCtrl = null;
@@ -7582,8 +7650,17 @@
     bellImg.className = "letter-bell-img";
     bellImg.decoding = "async";
     stamp.appendChild(bellImg);
-    stamp.setAttribute("aria-label", "Bấm chiếc chuông để nhận bất ngờ Giáng Sinh");
-    stamp.setAttribute("title", "Bấm chiếc chuông để gọi Ông Già Noel");
+    stamp.setAttribute("aria-label", "Bấm biểu tượng kỷ niệm để nhận phép màu bất ngờ");
+    stamp.setAttribute("title", "Bấm để nhận phép màu lễ hội bất ngờ");
+    function syncLetterStampMeta() {
+      const s = resolveSeasonName(activeSeasonMode);
+      const sMeta = SEASON_META[s] || SEASON_META.winter;
+      const sName = (sMeta && sMeta.shortName) || "lễ hội";
+      stamp.setAttribute("aria-label", "Bấm biểu tượng " + sName + " để nhận bất ngờ");
+      stamp.setAttribute("title", "Bấm để nhận phép màu " + sName + " bất ngờ");
+    }
+    syncLetterStampMeta();
+    window.addEventListener("haha:theme-changed", syncLetterStampMeta);
     stamp.addEventListener("click", function (event) {
       const pos = getEventCoords(event, stamp);
       triggerChristmasMagic(pos.x, pos.y);
@@ -8194,6 +8271,9 @@
           track.appendChild(btn);
         });
 
+        if (chapterTabCountEl && !chapter.isComingSoon) {
+          chapterTabCountEl.textContent = String(allPhotos.length);
+        }
         updateCarouselArrows();
         if (scrollToEnd) {
           requestAnimationFrame(function () {
@@ -8220,6 +8300,7 @@
       track.addEventListener("scroll", updateCarouselArrows, { passive: true });
       window.addEventListener("resize", updateCarouselArrows, { passive: true });
 
+      let chapterTabCountEl = null;
       if (isSpecial) {
         onSpecialPhotosShown = updateCarouselArrows;
       }
@@ -8231,6 +8312,8 @@
       const contributeWrap = el("div", "chapter-contribute");
       const fileInput = document.createElement("input");
       fileInput.type = "file";
+      fileInput.id = "chapter-upload-" + chapterIdKey;
+      fileInput.name = "chapterUpload_" + chapterIdKey;
       fileInput.accept = "image/*";
       fileInput.multiple = true;
       fileInput.hidden = true;
@@ -8386,10 +8469,11 @@
         const mLabel = chapter.badge || "Tháng " + (chapter.monthNumber || regIdx + 1);
         tabBtn.appendChild(el("span", "", mLabel));
         if (chapter.isComingSoon) {
-          tabBtn.appendChild(el("span", "timeline-tab-count", "✨"));
-        } else if (allPhotos.length > 0) {
-          tabBtn.appendChild(el("span", "timeline-tab-count", String(allPhotos.length)));
+          chapterTabCountEl = el("span", "timeline-tab-count", "✨");
+        } else {
+          chapterTabCountEl = el("span", "timeline-tab-count", String(allPhotos.length));
         }
+        tabBtn.appendChild(chapterTabCountEl);
         tabBtn.addEventListener("click", function () {
           hapticTap(8);
           selectRegularMonth(regIdx);
@@ -8439,11 +8523,19 @@
       const activeArt = regularArticles[activeRegularIdx];
       if (activeArt) {
         activeArt.querySelectorAll("img").forEach(function (im) {
-          if (!im.complete || im.naturalWidth === 0) {
+          // Chỉ thử tải lại ảnh thực sự lỗi (đã tải xong mà naturalWidth === 0), và BẢO TOÀN 100% query params (id, sz của Google Drive)
+          if (im.complete && im.naturalWidth === 0 && !im.dataset.hahaRetryDone) {
             const cur = im.getAttribute("src");
             if (cur) {
-              const base = cur.split("?")[0];
-              im.src = base + "?t=" + Date.now();
+              im.dataset.hahaRetryDone = "1";
+              try {
+                const u = new URL(cur, window.location.href);
+                u.searchParams.set("_retry", String(Date.now()));
+                im.src = u.toString();
+              } catch (e) {
+                const sep = cur.indexOf("?") === -1 ? "?" : "&";
+                im.src = cur + sep + "_retry=" + Date.now();
+              }
             }
           }
         });
@@ -8525,7 +8617,7 @@
         const video = document.createElement("video");
         video.src = videoSrc;
         video.preload = "none";
-        video.controls = true;
+        video.controls = false;
         video.playsInline = true;
         if (item.poster) video.poster = item.poster;
 
@@ -8578,6 +8670,7 @@
           pauseOtherVideos();
           festiveAudio.pauseForVideo();
           stage.classList.add("is-playing-mode");
+          video.controls = true;
           playBtn.hidden = true;
           video.muted = false;
           const playPromise = video.play();
@@ -8594,6 +8687,7 @@
           pauseOtherVideos();
           festiveAudio.pauseForVideo();
           stage.classList.add("is-playing-mode");
+          video.controls = true;
           playBtn.hidden = true;
           video.muted = false;
         });
@@ -9526,8 +9620,10 @@
     wishIdentityPill.hidden = true;
     const nameInput = document.createElement("input");
     nameInput.type = "text";
+    nameInput.id = "comment-author-input";
+    nameInput.name = "commentAuthor";
     nameInput.className = "comment-input";
-    nameInput.placeholder = "Tên của bạn (ví dụ: Cô Lan, Chú Minh, Ông nội...)";
+    nameInput.placeholder = "Tên bạn (vd: Cô Lan, Chú Minh...)";
     nameInput.maxLength = 50;
     nameInput.setAttribute("aria-label", "Tên người gửi lời nhắn");
 
@@ -9556,6 +9652,8 @@
     }
 
     const msgInput = document.createElement("textarea");
+    msgInput.id = "comment-message-input";
+    msgInput.name = "commentMessage";
     msgInput.className = "comment-textarea";
     msgInput.placeholder = "Gõ lời chúc ấm áp gửi tới bé Haha...";
     msgInput.maxLength = 300;
@@ -10950,6 +11048,9 @@
     let victoryOpenTimer = null;
 
     function openGameArena(forceMode, joinRoomId) {
+      if (typeof window.__hahaCloseOtherModals === "function") {
+        window.__hahaCloseOtherModals(arenaModal);
+      }
       if (victoryOpenTimer) { clearTimeout(victoryOpenTimer); victoryOpenTimer = null; }
       activeGameModeOverride = forceMode || "";
       pendingJoinXoRoomId = joinRoomId || "";
@@ -11002,6 +11103,12 @@
     });
     arenaBackdrop.addEventListener("click", closeGameArena);
     arenaCard.querySelector("#haha-arena-close").addEventListener("click", closeGameArena);
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && !arenaModal.hidden) {
+        ev.preventDefault();
+        closeGameArena();
+      }
+    });
     window.__hahaJoinXoRoom = function (roomId) {
       openGameArena("xo", roomId);
     };
@@ -14014,7 +14121,7 @@
 
     window.addEventListener("haha:theme-changed", renderList);
 
-    // Mục "Gửi 1 bài hát tới bé Ha" (file âm thanh hoặc link YouTube)
+    // Mục "Gửi 1 bài hát tới bé Haha" (file âm thanh hoặc link YouTube)
     const sendToggle = document.getElementById("playlist-send-toggle");
     const sendForm = document.getElementById("playlist-send-form");
     const titleInput = document.getElementById("song-title-input");
@@ -14042,7 +14149,7 @@
         sendToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
         sendToggle.innerHTML = isOpen
           ? '<span aria-hidden="true">←</span> Quay lại chọn chủ đề &amp; bài hát'
-          : '<span aria-hidden="true">♫</span> Gửi 1 bài hát tới bé Ha';
+          : '<span aria-hidden="true">♫</span> Gửi 1 bài hát tới bé Haha';
         if (headerBoxEl) headerBoxEl.hidden = isOpen;
         if (seasonBoxEl) seasonBoxEl.hidden = isOpen;
         if (songsTriggerBtn) songsTriggerBtn.hidden = isOpen;
@@ -14116,7 +14223,7 @@
           .then(function (res) {
             if (submitBtn) {
               submitBtn.disabled = false;
-              submitBtn.textContent = "Gửi tặng Ha";
+              submitBtn.textContent = "Gửi tặng Haha";
             }
             if (!res || !res.ok) {
               if (statusEl) statusEl.textContent = (res && res.error) || "Chưa gửi được bài hát, bạn thử lại nhé!";
@@ -14126,7 +14233,7 @@
             if (linkInput) linkInput.value = "";
             if (fileInput) fileInput.value = "";
             if (fileNameEl) fileNameEl.textContent = "Chọn file âm thanh từ máy (.mp3, .m4a, .wav...)";
-            if (statusEl) statusEl.textContent = "Đã gửi tặng bé Ha & đang phát ngay ✦";
+            if (statusEl) statusEl.textContent = "Đã gửi tặng bé Haha & đang phát ngay ✦";
             if (typeof setSendSongModeFn === "function") {
               setSendSongModeFn(false);
             } else {
@@ -15123,9 +15230,8 @@
     badgeTextWrap.appendChild(
       el("span", "milestone-toggle-brief", "Sổ lưu giữ các cột mốc đáng nhớ đầu đời")
     );
-    badgeTextWrap.appendChild(
-      el("span", "milestone-toggle-cta", "Chạm để xem ▾")
-    );
+    const badgeCtaEl = el("span", "milestone-toggle-cta", "Chạm để xem ▾");
+    badgeTextWrap.appendChild(badgeCtaEl);
     badgeLeft.appendChild(badgeTextWrap);
     badgeToggle.appendChild(badgeLeft);
     badgeToggle.appendChild(el("span", "milestone-toggle-chevron", "▾"));
@@ -15216,8 +15322,17 @@
       });
     }
 
+    const nearestHolidayMs = resolveNearestRealTimeHolidayMilestone();
     const badgeBtns = [];
-    (cfg.badges || []).forEach(function (b) {
+    (cfg.badges || []).forEach(function (rawBadge) {
+      const b = rawBadge && rawBadge.id === "first-xmas"
+        ? Object.assign({}, rawBadge, {
+          title: nearestHolidayMs.title,
+          date: nearestHolidayMs.date,
+          icon: nearestHolidayMs.icon || rawBadge.icon,
+          story: nearestHolidayMs.story,
+        })
+        : rawBadge;
       const btn = el(
         "button",
         "badge-card " + (b.unlocked ? "is-unlocked" : "is-locked")
@@ -15252,6 +15367,7 @@
     badgeCollapseBtn.addEventListener("click", function () {
       badgesBody.hidden = true;
       badgeToggle.setAttribute("aria-expanded", "false");
+      badgeCtaEl.textContent = "Chạm để xem ▾";
       hapticTap(6);
       scrollSectionToTop(badgesSection, badgeToggle, true);
     });
@@ -15280,6 +15396,7 @@
       const willOpen = badgesBody.hidden;
       badgesBody.hidden = !willOpen;
       badgeToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      badgeCtaEl.textContent = willOpen ? "Chạm để thu gọn ▴" : "Chạm để xem ▾";
       festiveAudio.playSparkle();
       scrollSectionToTop(badgesSection, badgeToggle, !willOpen);
     });
@@ -15325,9 +15442,8 @@
     growthTextWrap.appendChild(
       el("span", "milestone-toggle-brief", "Cân nặng, chiều cao & nhịp sinh hoạt")
     );
-    growthTextWrap.appendChild(
-      el("span", "milestone-toggle-cta", "Chạm để mở biểu đồ ▾")
-    );
+    const growthCtaEl = el("span", "milestone-toggle-cta", "Chạm để mở biểu đồ ▾");
+    growthTextWrap.appendChild(growthCtaEl);
     growthLeft.appendChild(growthTextWrap);
     growthToggle.appendChild(growthLeft);
     growthToggle.appendChild(el("span", "milestone-toggle-chevron", "▾"));
@@ -15598,6 +15714,7 @@
     growthCollapseBtn.addEventListener("click", function () {
       growthBody.hidden = true;
       growthToggle.setAttribute("aria-expanded", "false");
+      growthCtaEl.textContent = "Chạm để mở biểu đồ ▾";
       hapticTap(6);
       scrollSectionToTop(growthSection, growthToggle, true);
     });
@@ -15608,6 +15725,7 @@
       const willOpen = growthBody.hidden;
       growthBody.hidden = !willOpen;
       growthToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      growthCtaEl.textContent = willOpen ? "Chạm để thu gọn ▴" : "Chạm để mở biểu đồ ▾";
       if (willOpen && initChartFn) {
         initChartFn();
       }
@@ -15623,8 +15741,10 @@
     window.__hahaResetHandlers.push(function () {
       badgesBody.hidden = true;
       badgeToggle.setAttribute("aria-expanded", "false");
+      badgeCtaEl.textContent = "Chạm để xem ▾";
       growthBody.hidden = true;
       growthToggle.setAttribute("aria-expanded", "false");
+      growthCtaEl.textContent = "Chạm để mở biểu đồ ▾";
       if (chartInitialized && typeof renderChart === "function" && typeof setActiveTab === "function") {
         setActiveTab(weightTab);
         renderChart("weight");
@@ -15952,48 +16072,31 @@
         "</svg>",
       snowCapSvg:
         '<svg viewBox="0 0 240 30" preserveAspectRatio="none" aria-hidden="true">' +
-        '<defs>' +
-        '<linearGradient id="logoSnowG" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0%" stop-color="#FFFFFF"/>' +
-        '<stop offset="68%" stop-color="#F6FAFC"/>' +
-        '<stop offset="100%" stop-color="#C9DBE8"/>' +
-        "</linearGradient>" +
-        '<linearGradient id="logoIceG" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0%" stop-color="#EAF4FA" stop-opacity="0.95"/>' +
-        '<stop offset="100%" stop-color="#A8CBE0" stop-opacity="0.35"/>' +
-        "</linearGradient>" +
-        "</defs>" +
-        /* 4 chỏm tuyết bông 3D đắp riêng từng nhịp chữ H - A - H - A kèm nhũ băng nhỏ */
-        '<path d="M2 13 C8 3 26 2 38 7 C46 5 54 9 54 14 C50 18 40 16 34 19 C28 15 16 17 8 18 C3 17 1 15 2 13 Z" fill="url(#logoSnowG)"/>' +
-        '<path d="M64 13 C72 2 92 1 106 7 C114 9 116 14 112 17 C104 20 96 15 88 19 C78 16 68 18 64 13 Z" fill="url(#logoSnowG)"/>' +
-        '<path d="M126 12 C134 2 154 2 166 8 C174 5 182 9 181 14 C176 19 164 16 155 20 C144 16 132 18 126 12 Z" fill="url(#logoSnowG)"/>' +
-        '<path d="M190 13 C198 3 216 2 230 8 C238 11 238 16 232 18 C222 20 212 16 204 19 C195 17 188 16 190 13 Z" fill="url(#logoSnowG)"/>' +
-        '<path d="M35 17 L37 26 L40 17 Z M90 17 L92 27 L95 17 Z M157 18 L159 28 L162 18 Z M214 17 L216 25 L219 17 Z" fill="url(#logoIceG)"/>' +
+        /* 4 chỏm tuyết bông 3D đắp riêng từng nhịp chữ H - A - H - A kèm nhũ băng nhỏ (không trùng ID gradient) */
+        '<path d="M2 13 C8 3 26 2 38 7 C46 5 54 9 54 14 C50 18 40 16 34 19 C28 15 16 17 8 18 C3 17 1 15 2 13 Z" fill="#F8FCFF" stroke="#E4EEF5" stroke-width="0.6"/>' +
+        '<path d="M64 13 C72 2 92 1 106 7 C114 9 116 14 112 17 C104 20 96 15 88 19 C78 16 68 18 64 13 Z" fill="#F8FCFF" stroke="#E4EEF5" stroke-width="0.6"/>' +
+        '<path d="M126 12 C134 2 154 2 166 8 C174 5 182 9 181 14 C176 19 164 16 155 20 C144 16 132 18 126 12 Z" fill="#F8FCFF" stroke="#E4EEF5" stroke-width="0.6"/>' +
+        '<path d="M190 13 C198 3 216 2 230 8 C238 11 238 16 232 18 C222 20 212 16 204 19 C195 17 188 16 190 13 Z" fill="#F8FCFF" stroke="#E4EEF5" stroke-width="0.6"/>' +
+        '<path d="M35 17 L37 26 L40 17 Z M90 17 L92 27 L95 17 Z M157 18 L159 28 L162 18 Z M214 17 L216 25 L219 17 Z" fill="#D5E8F4" opacity="0.82"/>' +
         "</svg>",
       roofSvgs: [
-        /* Dáng 1: Tuyết dày bồng bềnh thiên trái + rủ băng tinh tế */
+        /* Dáng 1: Tuyết dày bồng bềnh thiên trái + rủ băng tinh tế (fill="none" trên đường sáng chống loang đen!) */
         '<svg viewBox="0 0 360 32" preserveAspectRatio="none" aria-hidden="true">' +
-        '<defs><linearGradient id="sn3dA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="65%" stop-color="#F7FAFC"/><stop offset="100%" stop-color="#CDDCE6"/></linearGradient>' +
-        '<linearGradient id="ic3dA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#EFF7FB" stop-opacity="0.92"/><stop offset="100%" stop-color="#B0CFE0" stop-opacity="0.28"/></linearGradient></defs>' +
-        '<path d="M2 15 C14 3 44 1 72 6 C96 2 128 3 152 10 C176 5 212 3 242 9 C272 2 308 3 336 8 C350 10 358 14 356 18 C346 22 328 17 314 21 C296 25 278 18 260 20 C242 23 226 16 206 19 C186 24 166 17 146 21 C124 25 104 18 82 20 C60 24 38 17 18 21 C8 22 0 19 2 15 Z" fill="url(#sn3dA)"/>' +
-        '<path d="M18 11 C46 5 74 6 108 9 M176 9 C206 6 240 8 272 9 M300 7 C322 7 340 10 348 13" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.88"/>' +
-        '<path d="M78 19 L81 30 L84 19 Z M144 20 L147 29 L150 20 Z M242 19 L245 31 L248 19 Z M312 20 L314 28 L317 20 Z" fill="url(#ic3dA)"/>' +
+        '<path d="M2 15 C14 3 44 1 72 6 C96 2 128 3 152 10 C176 5 212 3 242 9 C272 2 308 3 336 8 C350 10 358 14 356 18 C346 22 328 17 314 21 C296 25 278 18 260 20 C242 23 226 16 206 19 C186 24 166 17 146 21 C124 25 104 18 82 20 C60 24 38 17 18 21 C8 22 0 19 2 15 Z" fill="#F7FBFE" stroke="#E2EDF4" stroke-width="0.7"/>' +
+        '<path d="M18 11 C46 5 74 6 108 9 M176 9 C206 6 240 8 272 9 M300 7 C322 7 340 10 348 13" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.92"/>' +
+        '<path d="M78 19 L81 30 L84 19 Z M144 20 L147 29 L150 20 Z M242 19 L245 31 L248 19 Z M312 20 L314 28 L317 20 Z" fill="#D6E8F4" opacity="0.8"/>' +
         "</svg>",
         /* Dáng 2: Tuyết tụ mềm hai bên vai hộp, lõm nhẹ tự nhiên giữa mái */
         '<svg viewBox="0 0 360 32" preserveAspectRatio="none" aria-hidden="true">' +
-        '<defs><linearGradient id="sn3dB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="68%" stop-color="#F6FAFC"/><stop offset="100%" stop-color="#C9D9E5"/></linearGradient>' +
-        '<linearGradient id="ic3dB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ECF5FA" stop-opacity="0.9"/><stop offset="100%" stop-color="#A8C7DA" stop-opacity="0.25"/></linearGradient></defs>' +
-        '<path d="M3 16 C18 2 56 0 92 7 C118 12 146 9 178 11 C210 12 242 4 278 3 C312 1 344 5 357 16 C352 22 332 19 316 23 C296 26 276 18 254 20 C230 22 208 16 184 18 C158 21 136 16 112 20 C88 25 62 18 38 22 C20 24 6 21 3 16 Z" fill="url(#sn3dB)"/>' +
-        '<path d="M24 9 C54 4 82 6 106 10 M248 8 C282 5 316 6 340 12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.9"/>' +
-        '<path d="M52 20 L55 31 L58 20 Z M182 17 L184 26 L187 17 Z M284 20 L287 30 L290 20 Z" fill="url(#ic3dB)"/>' +
+        '<path d="M3 16 C18 2 56 0 92 7 C118 12 146 9 178 11 C210 12 242 4 278 3 C312 1 344 5 357 16 C352 22 332 19 316 23 C296 26 276 18 254 20 C230 22 208 16 184 18 C158 21 136 16 112 20 C88 25 62 18 38 22 C20 24 6 21 3 16 Z" fill="#F7FBFE" stroke="#E2EDF4" stroke-width="0.7"/>' +
+        '<path d="M24 9 C54 4 82 6 106 10 M248 8 C282 5 316 6 340 12" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.92"/>' +
+        '<path d="M52 20 L55 31 L58 20 Z M182 17 L184 26 L187 17 Z M284 20 L287 30 L290 20 Z" fill="#D6E8F4" opacity="0.8"/>' +
         "</svg>",
         /* Dáng 3: Tuyết gợn nhiều lớp không đều tự nhiên + nhũ băng mịn */
         '<svg viewBox="0 0 360 32" preserveAspectRatio="none" aria-hidden="true">' +
-        '<defs><linearGradient id="sn3dC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="62%" stop-color="#F8FBFE"/><stop offset="100%" stop-color="#CFDDE7"/></linearGradient>' +
-        '<linearGradient id="ic3dC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F0F8FC" stop-opacity="0.9"/><stop offset="100%" stop-color="#AECBDA" stop-opacity="0.26"/></linearGradient></defs>' +
-        '<path d="M4 15 C20 5 46 6 68 10 C94 2 132 1 164 8 C196 2 232 5 258 11 C284 4 320 4 344 10 C354 13 358 16 354 19 C340 23 320 18 302 22 C280 25 258 18 236 21 C212 24 190 17 166 21 C140 25 114 17 88 21 C62 24 36 18 14 21 C6 21 1 18 4 15 Z" fill="url(#sn3dC)"/>' +
-        '<path d="M98 7 C126 5 152 6 176 9 M284 9 C308 7 330 9 344 13" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.88"/>' +
-        '<path d="M116 19 L119 29 L122 19 Z M212 20 L215 31 L218 20 Z M326 19 L328 27 L331 19 Z" fill="url(#ic3dC)"/>' +
+        '<path d="M4 15 C20 5 46 6 68 10 C94 2 132 1 164 8 C196 2 232 5 258 11 C284 4 320 4 344 10 C354 13 358 16 354 19 C340 23 320 18 302 22 C280 25 258 18 236 21 C212 24 190 17 166 21 C140 25 114 17 88 21 C62 24 36 18 14 21 C6 21 1 18 4 15 Z" fill="#F7FBFE" stroke="#E2EDF4" stroke-width="0.7"/>' +
+        '<path d="M98 7 C126 5 152 6 176 9 M284 9 C308 7 330 9 344 13" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.92"/>' +
+        '<path d="M116 19 L119 29 L122 19 Z M212 20 L215 31 L218 20 Z M326 19 L328 27 L331 19 Z" fill="#D6E8F4" opacity="0.8"/>' +
         "</svg>",
       ],
     },
@@ -17087,6 +17190,56 @@
   }
 
   /* --------------------------------------------------------------------------
+     QUẢN LÝ MODAL TẬP TRUNG (CHỐNG CHỒNG LỚP & ĐÓNG SẠCH BẰNG PHÍM ESCAPE)
+     -------------------------------------------------------------------------- */
+  window.__hahaCloseOtherModals = function (exceptEl) {
+    ["playlist-modal", "toc-drawer", "weather-drawer", "gemini-modal", "badge-modal", "candle-modal", "hero-cover-sheet", "story-modal", "lightbox", "pwa-install-modal", "mystery-modal", "gift-cinema"].forEach(function (id) {
+      const node = document.getElementById(id);
+      if (node && node !== exceptEl && !node.hidden) {
+        node.classList.remove("is-open");
+        node.hidden = true;
+      }
+    });
+    document.querySelectorAll(".haha-mod-modal:not([hidden])").forEach(function (mNode) {
+      if (mNode !== exceptEl) {
+        mNode.classList.remove("is-open");
+        mNode.hidden = true;
+      }
+    });
+    ["toc-toggle", "playlist-toggle", "weather-edge-tab", "gemini-toggle", "pwa-fab-toggle"].forEach(function (id) {
+      const b = document.getElementById(id);
+      if (b) b.setAttribute("aria-expanded", "false");
+    });
+    syncBodyScrollLock();
+  };
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") return;
+    let closedAny = false;
+    document.querySelectorAll(".haha-mod-modal:not([hidden])").forEach(function (mNode) {
+      if (mNode.id === "haha-game-arena") return;
+      mNode.classList.remove("is-open");
+      mNode.hidden = true;
+      closedAny = true;
+    });
+    ["gemini-modal", "pwa-install-modal", "toc-drawer", "weather-drawer", "playlist-modal", "candle-modal", "hero-cover-sheet", "mystery-modal"].forEach(function (id) {
+      const node = document.getElementById(id);
+      if (node && !node.hidden) {
+        node.classList.remove("is-open");
+        node.hidden = true;
+        closedAny = true;
+      }
+    });
+    if (closedAny) {
+      ["toc-toggle", "playlist-toggle", "weather-edge-tab", "gemini-toggle", "pwa-fab-toggle"].forEach(function (id) {
+        const b = document.getElementById(id);
+        if (b) b.setAttribute("aria-expanded", "false");
+      });
+      syncBodyScrollLock();
+    }
+  });
+
+  /* --------------------------------------------------------------------------
      HỆ THỐNG CHUYỂN TRỜI SÁNG ↔ TRỜI ĐÊM (NHẤN ĐÚP CHỮ HAHA + THỜI GIAN THỰC)
      -------------------------------------------------------------------------- */
   let manualSkyOverride = ""; // "" (theo giờ thực tế) | "day" | "night"
@@ -17216,6 +17369,24 @@
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) updateDaytimePhase();
     });
+
+    // Nút chuyển thủ công Ngày / Đêm trong Mục lục nhanh (#toc-sky-toggle-btn)
+    const skyToggleBtn = document.getElementById("toc-sky-toggle-btn");
+    function syncSkyToggleLabel() {
+      if (!skyToggleBtn) return;
+      const isNight = window.__hahaGetActiveSky() === "night";
+      skyToggleBtn.textContent = isNight ? "☀️ Trời Sáng" : "🌙 Trời Đêm";
+      skyToggleBtn.setAttribute("aria-pressed", isNight ? "true" : "false");
+    }
+    if (skyToggleBtn) {
+      syncSkyToggleLabel();
+      skyToggleBtn.addEventListener("click", function () {
+        hapticTap(8);
+        window.__hahaToggleDayNight(true);
+        syncSkyToggleLabel();
+      });
+      window.addEventListener("haha:sky-changed", syncSkyToggleLabel);
+    }
   }
 
   /* --------------------------------------------------------------------------
@@ -17239,8 +17410,14 @@
       hideTimer = null;
     }
 
+    const isFinePointerDesktop = Boolean(
+      window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    );
+
     function armHideTimer() {
       clearTimeout(hideTimer);
+      // Trên Desktop có chuột: giữ mức dịu (is-chrome-dimmed) nhưng KHÔNG tắt pointer-events để khách luôn bấm được nút ngay!
+      if (isFinePointerDesktop) return;
       hideTimer = setTimeout(function () {
         hideTimer = null;
         if (!document.body.classList.contains("no-scroll") && document.body.classList.contains("is-chrome-dimmed")) {
@@ -17349,6 +17526,26 @@
       },
       { passive: true }
     );
+
+    if (isFinePointerDesktop) {
+      let lastDesktopMoveTs = 0;
+      document.addEventListener(
+        "pointermove",
+        function (ev) {
+          const now = Date.now();
+          if (now - lastDesktopMoveTs < 180) return;
+          lastDesktopMoveTs = now;
+          const nearEdge =
+            ev.clientX <= 110 ||
+            ev.clientX >= window.innerWidth - 110 ||
+            ev.clientY >= window.innerHeight - 96;
+          if (nearEdge || (ev.target && typeof ev.target.closest === "function" && ev.target.closest(CHROME_SELECTOR))) {
+            wakeChromeFull100();
+          }
+        },
+        { passive: true }
+      );
+    }
 
     setTimeout(armDimTimer, 1800);
   }
@@ -19351,8 +19548,29 @@
       });
     }
 
+    function formatGeminiMarkdownSafe(rawText) {
+      const safe = escapeHtmlSafe(String(rawText || ""));
+      return safe
+        .split(/\r?\n/)
+        .map(function (line) {
+          let s = line
+            .replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>")
+            .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>");
+          if (/^\s*[\*\-•]\s+/.test(s)) {
+            s = '<span class="gemini-bullet-line">• ' + s.replace(/^\s*[\*\-•]\s+/, "") + "</span>";
+          }
+          return s;
+        })
+        .join("<br>");
+    }
+
     function appendMessage(role, text, extraClass) {
-      const bubble = el("div", "gemini-msg " + (role === "user" ? "is-user" : "is-bot") + (extraClass ? " " + extraClass : ""), text);
+      const bubble = el("div", "gemini-msg " + (role === "user" ? "is-user" : "is-bot") + (extraClass ? " " + extraClass : ""));
+      if (role === "user") {
+        bubble.textContent = text;
+      } else {
+        bubble.innerHTML = formatGeminiMarkdownSafe(text);
+      }
       messagesEl.appendChild(bubble);
       scrollGeminiToBottom();
       return bubble;
@@ -19368,6 +19586,12 @@
       const tempEl = document.getElementById("weather-temp");
       const descEl = document.getElementById("weather-desc");
       const cityEl = document.getElementById("weather-city-label");
+      const gRecords = (typeof CONFIG !== "undefined" && CONFIG.milestones && Array.isArray(CONFIG.milestones.growthRecords))
+        ? CONFIG.milestones.growthRecords
+        : [];
+      const growthSummary = gRecords.length
+        ? gRecords.map(function (r) { return r.label + ": " + r.weightKg + " kg / " + r.heightCm + " cm"; }).join("; ")
+        : "Sơ sinh: 3.3 kg / 49.9 cm; Tháng 5: 7.5 kg / 65.9 cm (chuẩn tham khảo WHO bé trai 0–5 tháng)";
       return {
         todayVN: formatVietnamLongDate(new Date()),
         babyName: (baby.fullName || "Phạm Nhật Duy") + " (" + (baby.nickname || "Haha") + ")",
@@ -19375,6 +19599,7 @@
         ageLine: live ? live.milestoneLine.replace(/✦/g, "").trim() : "5 tháng tuổi",
         daysTogether: live ? live.daysTogether : 153,
         nextTarget: live ? live.nextTargetTitle : "Haha tròn 6 tháng tuổi",
+        growthSummary: growthSummary,
         seasonName: sMeta.name || "Mùa Giáng Sinh",
         lunarText: lunarDateEl ? lunarDateEl.textContent : "",
         dayQuality: dayQualEl ? dayQualEl.textContent : "",
@@ -19403,7 +19628,7 @@
           "🎵 Để đổi chủ đề ngày lễ & nhạc nền rất dễ ạ:\n" +
           "1. Bấm vào nút Hộp Nhạc (góc dưới bên phải, ngay trên nút Âm thanh).\n" +
           "2. Chọn 14 dịp lễ Việt Nam & thế giới (Giáng Sinh, Tết, 8/3, 10/3, 30/4, 1/6, 27/7, 2/9, Trung Thu, 20/10, Halloween, 20/11, 23/11...) — toàn bộ màu sắc, nhạc, ảnh bìa Ghibli AI, lá thư, người bạn trong nhà và hiệu ứng sẽ tự đổi đồng bộ!\n" +
-          "3. Ông bà cũng có thể bấm “Gửi 1 bài hát tới bé Ha” ở cuối hộp nhạc để tặng file nhạc hoặc link YouTube."
+          "3. Ông bà cũng có thể bấm “Gửi 1 bài hát tới bé Haha” ở cuối hộp nhạc để tặng file nhạc hoặc link YouTube."
         );
       }
       if (/âm lịch|thời tiết|ngày đẹp|hoàng đạo|mưa|nắng|giờ/.test(q)) {
@@ -19551,6 +19776,8 @@
         ctx.lunarText +
         ", thời tiết: " +
         ctx.weatherSummary +
+        ", chỉ số biểu đồ lớn khôn trên trang (chuẩn tham khảo WHO bé trai 0–5 tháng): " +
+        ctx.growthSummary +
         ". " +
         "Trang web nhà Haha có các tính năng: ảnh bìa Ghibli AI tự chuyển sau 3s + Story 24h, hộp nhạc & 14 chủ đề lễ hội ở góc dưới phải, bảng thời tiết 10 ngày & lịch Âm Dương ở viền trái, nút mục lục ở góc trên trái, chạm 5 lần chữ HAHA, nhấn đúp bắn pháo hoa, rút quẻ năng lượng, 6 mini-game lễ hội (ghép ảnh có 3 lần xếp giúp free, lật thẻ, bắt quà, vòng quay, xếp khối Tetris, rắn săn quà), mở hộp quà 3D, thổi nến qua micro, xem ảnh lớn có nút Chiếu điện ảnh & Tạo thiệp Zalo. " +
         "Hãy trả lời tự do, chính xác và đầy đủ MỌI câu hỏi thuộc mọi lĩnh vực (khoa học, lịch sử, toán học, đời sống, chăm sóc bé, viết văn/thơ, tư vấn...) với sự ấm áp đúng tính cách của \"" +
@@ -19967,6 +20194,9 @@
     }
 
     function openModal(skipWelcome) {
+      if (typeof window.__hahaCloseOtherModals === "function") {
+        window.__hahaCloseOtherModals(modal);
+      }
       loadUserGeminiHistory(false);
       modal.hidden = false;
       toggleBtn.setAttribute("aria-expanded", "true");
@@ -20863,7 +21093,7 @@
       btn.title = "Hỏi người bạn trong nhà " + baseLabel;
       btn.setAttribute("aria-label", "Hỏi người bạn trong nhà " + baseLabel);
       btn.innerHTML =
-        '<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 2C12.7 7.1 16.9 11.3 22 12C16.9 12.7 12.7 16.9 12 22C11.3 16.9 7.1 12.7 2 12C7.1 11.3 11.3 7.1 12 2Z"/></svg><span>Hỏi</span>';
+        '<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 2C12.7 7.1 16.9 11.3 22 12C16.9 12.7 12.7 16.9 12 22C11.3 16.9 7.1 12.7 2 12C7.1 11.3 11.3 7.1 12 2Z"/></svg><span>Hỏi bạn</span>';
       btn.addEventListener("click", function (ev) {
         ev.stopPropagation();
         hapticTap(8);
@@ -22881,14 +23111,20 @@
         );
       }
       if (p === "android") {
+        const androidStep1 = deferredPrompt
+          ? '<span>Trên <strong>Android (Chrome / Samsung Internet)</strong>: bấm nút <strong>“📲 Cài đặt ngay (1 chạm)”</strong> bên dưới — hoặc chạm dấu <strong>⋮</strong> ở góc trên phải trình duyệt.</span>'
+          : '<span>Trên <strong>Android (Chrome / Samsung Internet)</strong>: chạm dấu <strong>⋮</strong> ở góc trên phải trình duyệt.</span>';
         return (
           inAppHint +
-          '<div class="pwa-step-item"><span class="pwa-step-num">1</span><span>Trên <strong>Android (Chrome / Samsung Internet)</strong>: bấm nút <strong>“📲 Cài đặt ngay (1 chạm)”</strong> bên dưới — hoặc chạm dấu <strong>⋮</strong> ở góc trên phải trình duyệt.</span></div>' +
+          '<div class="pwa-step-item"><span class="pwa-step-num">1</span>' + androidStep1 + '</div>' +
           '<div class="pwa-step-item"><span class="pwa-step-num">2</span><span>Chọn <strong>“Cài đặt ứng dụng”</strong> (Install App) → <strong>Cài đặt</strong>. App tự cập nhật ảnh mới, mở toàn màn hình chuẩn như file APK mà không cần tải file nặng máy!</span></div>'
         );
       }
+      const desktopStep1 = deferredPrompt
+        ? '<span>Trên <strong>Máy tính (Windows / macOS)</strong>: bấm nút <strong>“📲 Cài đặt ngay (1 chạm)”</strong> bên dưới hoặc biểu tượng <strong>⊕</strong> ở góc phải thanh địa chỉ Chrome / Edge.</span>'
+        : '<span>Trên <strong>Máy tính (Windows / macOS)</strong>: mở trang bằng <strong>Chrome hoặc Edge</strong>, chạm biểu tượng <strong>⊕ (Cài đặt)</strong> ở góc phải thanh địa chỉ — hoặc mở menu <strong>⋮ → Truyền, lưu và chia sẻ → Cài đặt trang như ứng dụng</strong>.</span>';
       return (
-        '<div class="pwa-step-item"><span class="pwa-step-num">1</span><span>Trên <strong>Máy tính (Windows / macOS)</strong>: mở bằng <strong>Chrome hoặc Edge</strong>, bấm nút <strong>“📲 Cài đặt ngay”</strong> bên dưới hoặc biểu tượng <strong>⊕</strong> ở góc phải thanh địa chỉ.</span></div>' +
+        '<div class="pwa-step-item"><span class="pwa-step-num">1</span>' + desktopStep1 + '</div>' +
         '<div class="pwa-step-item"><span class="pwa-step-num">2</span><span>Bấm <strong>Cài đặt</strong> để tạo biểu tượng App Bé Haha ngay trên màn hình Desktop — chạy cửa sổ riêng mượt mà đầy đủ hiệu ứng!</span></div>'
       );
     }
@@ -22914,10 +23150,8 @@
 
     function openPwaModal() {
       if (!modal) return;
-      const tocDrawer = document.getElementById("toc-drawer");
-      if (tocDrawer && !tocDrawer.hidden) {
-        const tocClose = document.getElementById("toc-close");
-        if (tocClose) tocClose.click();
+      if (typeof window.__hahaCloseOtherModals === "function") {
+        window.__hahaCloseOtherModals(modal);
       }
       selectPwaPlatform(detectDefaultPwaPlatform());
       modal.hidden = false;
@@ -23021,7 +23255,7 @@
         icon: "✨",
         title: "Đọc chi tiết Thông báo, Đổi chủ đề lên đầu trang & Cài App chuẩn 3 nền tảng!",
         body: "Bấm vào từng thông báo để đọc chi tiết và đánh dấu đã xem, đổi chủ đề luôn tự lên đầu trang bìa, cùng bộ biểu tượng Cài App mới cực sắc nét ♥",
-        detail: "Ngôi nhà bé Haha vừa được nâng cấp mượt mà hơn:\n• Hộp Thông báo thông minh: Bấm trực tiếp vào từng thư để đọc đầy đủ chi tiết & tự động đánh dấu đã xem; nút Đánh dấu tất cả đã xem cập nhật ngay tức thì; hệ thống tự động xóa gọn từ thông báo thứ 101 trở đi để web luôn nhẹ.\n• Khi chuyển sang bất kỳ chủ đề mới nào, trang luôn tự đưa lên đầu bìa thư gọn gàng.\n• Mở mục Gửi 1 bài hát tới bé Ha sẽ tự thu gọn phần chọn chủ đề & danh sách bài hát cho thoáng mắt.\n• Cửa sổ Cài App đã cập nhật bộ biểu tượng chuẩn cho Apple, Android và Windows!",
+        detail: "Ngôi nhà bé Haha vừa được nâng cấp mượt mà hơn:\n• Hộp Thông báo thông minh: Bấm trực tiếp vào từng thư để đọc đầy đủ chi tiết & tự động đánh dấu đã xem; nút Đánh dấu tất cả đã xem cập nhật ngay tức thì; hệ thống tự động xóa gọn từ thông báo thứ 101 trở đi để web luôn nhẹ.\n• Khi chuyển sang bất kỳ chủ đề mới nào, trang luôn tự đưa lên đầu bìa thư gọn gàng.\n• Mở mục Gửi 1 bài hát tới bé Haha sẽ tự thu gọn phần chọn chủ đề & danh sách bài hát cho thoáng mắt.\n• Cửa sổ Cài App đã cập nhật bộ biểu tượng chuẩn cho Apple, Android và Windows!",
         time: "19/12/2026",
       },
       {
@@ -26307,10 +26541,11 @@
                 magicToast.show("Chào mừng " + uObj.name + " ♥", 2800);
               },
             });
+            const gsiWidth = Math.min(320, Math.max(240, Math.round((googleSlot && googleSlot.clientWidth) || 300)));
             window.google.accounts.id.renderButton(googleSlot, {
               theme: "outline",
               size: "large",
-              width: "100%",
+              width: gsiWidth,
               text: "continue_with",
             });
             googleFallbackBtn.hidden = true;
@@ -26386,6 +26621,9 @@
         ensureDailyQuestNotification();
       }
       const m = ensureAccountModal();
+      if (typeof window.__hahaCloseOtherModals === "function") {
+        window.__hahaCloseOtherModals(m);
+      }
       // Luôn đặt lại về trang ban đầu (Tổng quan / đầu cuộn) mỗi khi mở lại, giống mục Thời tiết!
       activeProfileTab = "overview";
       activeChatFriend = null;
@@ -26393,7 +26631,8 @@
       activeSocialSubTab = "friends";
       const resolvedNow = resolveSeasonName(activeSeasonMode);
       activeCollectionFilter = COLLECTION_THEMES.some(function (t) { return t.id === resolvedNow; }) ? resolvedNow : "winter";
-      const hasAlert = getUnreadNotificationsCount() > 0 || !!(currentUser && userProgress.pendingLevelUp);
+      const isLoggedNow = Boolean(currentUser && currentUser.userKey);
+      const hasAlert = isLoggedNow && (getUnreadNotificationsCount() > 0 || Boolean(userProgress.pendingLevelUp));
       activeModalScreen = hasAlert ? "notifications" : "main";
       m.__refresh();
       m.hidden = false;
@@ -27630,9 +27869,16 @@
       }
     });
 
-    // Lối vào 3 (rõ ràng): Nút "Duyệt ảnh (Admin)" ở cuối mục lục nhanh (#toc-drawer)
+    // Lối vào 3 (chỉ hiện với Owner đã đăng nhập để giao diện khách mới tinh gọn, giữ nguyên 7-tap bí mật trên tem thư)
     const tocAdminBtn = document.getElementById("toc-admin-open-btn");
+    function syncTocAdminBtnVisibility() {
+      if (!tocAdminBtn) return;
+      const isOwnerNow = typeof window.__hahaIsOwnerLoggedIn === "function" && window.__hahaIsOwnerLoggedIn();
+      tocAdminBtn.hidden = !isOwnerNow;
+    }
     if (tocAdminBtn) {
+      syncTocAdminBtnVisibility();
+      window.addEventListener("haha:user-changed", syncTocAdminBtnVisibility);
       tocAdminBtn.addEventListener("click", function () {
         const tocDr = document.getElementById("toc-drawer");
         const tocTog = document.getElementById("toc-toggle");

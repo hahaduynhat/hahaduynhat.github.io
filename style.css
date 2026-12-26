@@ -19378,8 +19378,8 @@ html[data-sky="night"] .gemini-proactive-bubble::after {
   font-size: 0.78rem;
   font-weight: 500;
   white-space: nowrap;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
 }
 .gemini-input-ph[hidden] {
   display: none !important;
@@ -19398,4 +19398,171 @@ html[data-sky="night"] .gemini-proactive-bubble::after {
 .gemini-send {
   width: 34px !important;
   height: 34px !important;
+}
+
+/* ==========================================================================
+   AUDIT 2026-12-26 — P0 / P1 / P2 POLISH, IPHONE X 60FPS HUD & ZERO OVERLAP
+   ========================================================================== */
+
+/* 1. Bảo đảm thuộc tính HTML [hidden] LUÔN thắng mọi display:flex/block (sửa triệt để pill rỗng, nút Xem thêm lời nhắn & nút Google trùng) */
+[hidden] {
+  display: none !important;
+}
+
+/* 2. Bảng z-index phân tầng chuẩn: TOC & Modals không bị nút nổi / badge ló đè */
+.toc-drawer {
+  z-index: 9960 !important;
+}
+.gemini-modal {
+  z-index: 9985 !important;
+}
+.pwa-modal {
+  z-index: 9990 !important;
+}
+.haha-profile-hub-modal,
+.haha-arena-modal {
+  z-index: 9980 !important;
+}
+.toc-tool-sky {
+  background: rgba(30, 70, 53, 0.1) !important;
+  color: var(--pine, #1e4635) !important;
+  border: 1px solid rgba(198, 155, 75, 0.45) !important;
+}
+html[data-sky="night"] .toc-tool-sky,
+html[data-sky="night"] #toc-sky-toggle-btn {
+  background: #1d2b44 !important;
+  color: #fff4c9 !important;
+  border: 1px solid rgba(242, 209, 132, 0.72) !important;
+}
+
+/* Chống cắt mép trái chữ placeholder AI (tắt trượt lệch lúc mở) & wrap dòng trạng thái Playlist trên mobile */
+.gemini-input-ph {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+.gemini-input-ph-track {
+  animation: none !important;
+  transform: none !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  padding-right: 4px !important;
+}
+.playlist-now-playing {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  line-height: 1.38 !important;
+  padding: 2px 6px !important;
+}
+
+/* 3. Logo HAHA giữ đúng tỷ lệ gốc (không bị kéo méo) & định dạng Markdown AI đẹp */
+.hero-name-logo {
+  object-fit: contain;
+  aspect-ratio: 310 / 97;
+}
+.gemini-msg .gemini-bullet-line {
+  display: inline-block;
+  padding-left: 2px;
+}
+.gemini-msg strong {
+  font-weight: 700;
+}
+
+/* 4. P0-4: Đệm đáy Footer đủ cao để thanh .hint-ticker & safe-area không bao giờ đè lên email góp ý */
+#closing.section-closing {
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* 5. P2 Thẩm mỹ Desktop & Chung: Nắp tuyết sạch viền, lá thư thoáng viền, thống kê footer bo góc, hộp quà không đè nơ */
+.logo-snow-cap {
+  transform: translateY(1px);
+}
+#closing .logo-snow-cap {
+  max-width: 180px;
+  margin-inline: auto;
+}
+.letter-card {
+  padding-inline: clamp(22px, 5vw, 44px);
+}
+.gift-box-wrap .gift-title,
+.gift-cinema-blessing {
+  position: relative;
+  z-index: 5;
+  margin-top: 10px;
+}
+.closing-stats,
+.closing-summary-bar,
+.footer-stats-bar {
+  border-radius: 16px !important;
+}
+
+/* 6. P1-1 & P1-5: Gọn hóa HUD & chống cắt chữ trên iPhone X (<= 430px) — 0 đè nội dung, 0 tràn ngang */
+@media (max-width: 480px) {
+  /* Giảm mật độ cụm nút nổi trái trên (ẩn nút PWA nổi trùng vì đã có trong Mục lục & Footer) */
+  .pwa-fab-toggle {
+    display: none !important;
+  }
+  .toc-toggle,
+  .account-toggle,
+  .gemini-toggle {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  .account-toggle {
+    top: calc(var(--notch-top-shift, 0px) + 56px) !important;
+  }
+  .gemini-toggle {
+    top: calc(var(--notch-top-shift, 0px) + 102px) !important;
+  }
+
+  /* Đẩy tiêu đề Hero & các nút trung tâm đủ thoáng khỏi cụm nút tròn bên trái */
+  .hero-inner {
+    padding-top: calc(var(--notch-top-shift, 0px) + 16px) !important;
+  }
+
+  /* Viên thuốc báo chương nhỏ gọn & đặt sát mép trên tránh đè chữ lá thư */
+  .chapter-whisper-pill {
+    font-size: 0.72rem !important;
+    padding: 4px 10px !important;
+    max-width: calc(100vw - 120px) !important;
+  }
+
+  /* Quả cầu bí ẩn ? & sinh vật tương tác: thu gọn & tránh đè nút tương tác ở giữa */
+  .critter-mystery-orb,
+  .mystery-orb-charm {
+    transform: scale(0.82);
+    opacity: 0.92;
+  }
+
+  /* Chống cắt chữ trên 375px cho Thời tiết (metric & dự báo 10 ngày), Playlist, Puzzle, Sổ lưu bút */
+  .weather-metric {
+    padding: 8px 6px !important;
+  }
+  .weather-metric-label {
+    font-size: 0.68rem !important;
+    white-space: normal !important;
+    line-height: 1.2 !important;
+  }
+  .weather-metric-val {
+    font-size: 0.86rem !important;
+  }
+  .weather-forecast-strip,
+  .weather-10day-list,
+  .weather-daily-grid {
+    padding-right: 14px !important;
+  }
+  .playlist-modal-card .playlist-now-playing,
+  .playlist-status-line {
+    font-size: 0.78rem !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+  }
+  .comment-input::placeholder {
+    font-size: 0.8rem;
+  }
+
+  /* Đệm đáy Footer trên iPhone X thoáng hoàn toàn khỏi .hint-ticker */
+  #closing.section-closing {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  }
 }
